@@ -1,0 +1,127 @@
+package sadhana.core
+
+import sadhana.core.library.Library
+import sadhana.core.model.Focus
+import sadhana.core.model.Role
+import sadhana.core.model.Style
+import sadhana.core.plan.Generator
+import sadhana.core.plan.PlanItem
+import sadhana.core.plan.Preferences
+import sadhana.core.plan.SessionParams
+import sadhana.core.plan.SessionPlan
+import sadhana.core.plan.Templates
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.test.fail
+
+class GeneratorTest {
+    private fun params(style: Style, focus: Focus, n: Int, level: Int = 2) =
+        SessionParams(style, focus, n, 1.0, 15, 300, maxLevel = level)
+
+    private fun checkPlan(plan: SessionPlan, n: Int, level: Int, swapped: Boolean = false) {
+        val poses = plan.poses
+        assertEquals(n, poses.size, "pose count for ${plan.params.style}/${plan.focus}")
+        val order = Templates.order(plan.params.style)
+        // Roles never go backwards.
+        poses.zipWithNext().forEach { (a, b) -> assertTrue(order.indexOf(a.role) <= order.indexOf(b.role), "order ${a.asana.id} -> ${b.asana.id}") }
+        // Every pose that needs a counterpose gets it right after.
+        poses.forEachIndexed { i, pose ->
+            if (pose.asana.counter.isNotEmpty()) {
+                val next = poses.getOrNull(i + 1) ?: fail("${pose.asana.id} is last but needs a counterpose")
+                assertTrue(next.asana.id in pose.asana.counter, "${pose.asana.id} followed by ${next.asana.id}")
+            }
+            assertTrue(pose.asana.level <= level || plan.focus == Focus.GENTLE, "level of ${pose.asana.id}")
+            assertEquals(plan.params.style, pose.asana.style)
+        }
+        // No duplicates, apart from counterposes such as Child's Pose.
+        if (swapped) return // a swapped-out lead may leave its old counterpose behind, which is harmless
+        val leads = poses.filterIndexed { i, p -> i == 0 || p.asana.id !in poses[i - 1].asana.counter }.map { it.asana.id }
+        assertEquals(leads.size, leads.toSet().size, "duplicates in ${leads}")
+    }
+
+    @Test
+    fun plansAreValidAcrossManySeeds() {
+        for (style in Style.entries) for (focus in Focus.forStyle(style)) for (n in listOf(1, 3, 5, 8, 12, 16, 20)) {
+            if (style == Style.YIN && n > 12) continue
+            for (seed in 0 until 40) {
+                val level = 1 + seed % 3
+                val plan = Generator(random = Random(seed)).generate(params(style, focus, n, level))
+                checkPlan(plan, n, level)
+            }
+        }
+    }
+
+    @Test
+    fun excludedPosesNeverAppear() {
+        val excluded = setOf("downward_dog", "childs_pose", "triangle", "y_dragon", "y_sphinx")
+        repeat(200) { seed ->
+            val g = Generator(Preferences(excluded = excluded), random = Random(seed))
+            val plan = g.generate(params(if (seed % 2 == 0) Style.HATHA else Style.YIN, Focus.BALANCED, 10))
+            assertTrue(plan.poses.none { it.asana.id in excluded })
+        }
+    }
+
+    @Test
+    fun recentPosesAreMostlyAvoided() {
+        val last = Generator(random = Random(1)).generate(params(Style.HATHA, Focus.BALANCED, 12)).poses.map { it.asana.id }.toSet()
+        var repeats = 0
+        repeat(100) { seed ->
+            val plan = Generator(recent = listOf(last), random = Random(seed + 100)).generate(params(Style.HATHA, Focus.BALANCED, 12))
+            repeats += plan.poses.count { it.asana.id in last }
+        }
+        // Without the penalty roughly a third would repeat; with it, far fewer.
+        assertTrue(repeats / 100.0 < 3.0, "average repeats ${repeats / 100.0}")
+    }
+
+    @Test
+    fun focusShiftsTheMix() {
+        fun share(focus: Focus, roles: Set<Role>): Double {
+            var hits = 0; var total = 0
+            repeat(200) { seed ->
+                val plan = Generator(random = Random(seed)).generate(params(Style.HATHA, focus, 12))
+                hits += plan.poses.count { it.role in roles }; total += plan.poses.size
+            }
+            return hits.toDouble() / total
+        }
+        assertTrue(share(Focus.BALANCE_CORE, setOf(Role.BALANCE, Role.CORE)) > share(Focus.BALANCED, setOf(Role.BALANCE, Role.CORE)) + 0.1)
+        assertTrue(share(Focus.SPINE, setOf(Role.BACKBEND, Role.TWIST)) > share(Focus.BALANCED, setOf(Role.BACKBEND, Role.TWIST)) + 0.1)
+    }
+
+    @Test
+    fun sunSalutationsComeAfterWarmup() {
+        val plan = Generator(random = Random(3)).generate(params(Style.HATHA, Focus.BALANCED, 10).copy(sunRounds = 3))
+        val sunAt = plan.items.indexOfFirst { it is PlanItem.Sun }
+        assertTrue(sunAt >= 0)
+        assertTrue(plan.items.take(sunAt).all { (it as PlanItem.Pose).role == Role.WARMUP })
+        assertEquals(10, plan.poses.size)
+    }
+
+    @Test
+    fun replacementKeepsStructure() {
+        repeat(100) { seed ->
+            val g = Generator(random = Random(seed))
+            val plan = g.generate(params(Style.HATHA, Focus.BALANCED, 12))
+            for (i in plan.items.indices) {
+                val swapped = g.replace(plan, i) ?: continue
+                assertEquals(plan.items.size, swapped.items.size)
+                checkPlan(swapped, 12, 2, swapped = true)
+                assertTrue((swapped.items[i] as PlanItem.Pose).asana.id != (plan.items[i] as PlanItem.Pose).asana.id)
+            }
+        }
+    }
+
+    @Test
+    fun libraryIsConsistent() {
+        val ids = Library.all.map { it.id }
+        assertEquals(ids.size, ids.toSet().size, "duplicate ids")
+        for (a in Library.all) {
+            for (c in a.counter) assertNotNull(Library[c], "${a.id} counter $c")
+            assertTrue(a.roles.all { it.style == a.style }, "role style of ${a.id}")
+            assertTrue(a.cues.isNotEmpty() && a.description.isNotBlank(), a.id)
+            assertTrue(a.targets.isNotEmpty(), a.id)
+        }
+    }
+}

@@ -1,0 +1,194 @@
+package sadhana.core.plan
+
+import sadhana.core.library.Library
+import sadhana.core.model.Asana
+import sadhana.core.model.Focus
+import sadhana.core.model.Position
+import sadhana.core.model.Role
+import sadhana.core.model.Style
+import sadhana.core.model.Target
+import kotlin.math.pow
+import kotlin.random.Random
+
+/**
+ * Builds random but structured practices.
+ *
+ * @param recent pose ids of the most recent sessions of any style, newest first. Poses done
+ *   recently are much less likely to be picked again, which is where day-to-day variety comes from.
+ */
+class Generator(
+    private val prefs: Preferences = Preferences(),
+    private val recent: List<Set<String>> = emptyList(),
+    private val random: Random = Random.Default,
+    private val library: List<Asana> = Library.all,
+) {
+    private val startedRoles = mutableSetOf<Role>()
+
+    fun generate(params: SessionParams): SessionPlan {
+        startedRoles.clear()
+        val focus = resolveFocus(params)
+        val p = if (focus == Focus.GENTLE) params.copy(maxLevel = 1) else params
+        val roles = Templates.order(p.style)
+        val counts = allocate(p, focus, roles)
+
+        val used = mutableSetOf<String>()
+        val picked = roles.associateWith { role -> pickGroups(role, counts[role] ?: 0, p, focus, used).toMutableList() }
+        // A role can come up short (its poses were used elsewhere, or all need counterposes that
+        // don't fit); hand the missing slots to other roles, favouring the heavier ones.
+        var missing = p.poseCount - picked.values.sumOf { groups -> groups.sumOf { it.size } }
+        val weights = Templates.weights(p.style, focus)
+        while (missing > 0) {
+            val extra = roles.sortedByDescending { weights[it] ?: 0.0 }.firstNotNullOfOrNull { role ->
+                pickGroups(role, missing, p, focus, used, limit = 1).firstOrNull()?.let { role to it }
+            } ?: break
+            picked.getValue(extra.first) += extra.second
+            missing -= extra.second.size
+        }
+        val items = mutableListOf<PlanItem>()
+        for (role in roles) {
+            for (group in picked.getValue(role).sortedWith(compareBy({ Templates.flowRank(it.first()) }, { it.first().order }))) {
+                group.forEach { a -> items += PlanItem.Pose(a, role, Timing.holdFor(a, p.holdScale)) }
+            }
+        }
+        if (p.style == Style.HATHA && p.sunRounds > 0) {
+            val afterWarmup = items.count { it is PlanItem.Pose && it.role == Role.WARMUP }
+            items.add(afterWarmup, PlanItem.Sun(p.sunRounds, p.sunStepSec))
+        }
+        return SessionPlan(params, focus, items)
+    }
+
+    /** A random pose that can stand in for item [index], or null if nothing fits. */
+    fun replace(plan: SessionPlan, index: Int): SessionPlan? {
+        val item = plan.items.getOrNull(index) as? PlanItem.Pose ?: return null
+        val p = plan.params
+        val old = item.asana
+        val prev = (plan.items.getOrNull(index - 1) as? PlanItem.Pose)?.asana
+        val next = (plan.items.getOrNull(index + 1) as? PlanItem.Pose)?.asana
+        val inPlan = plan.poses.map { it.asana.id }.toSet()
+
+        val candidates: List<Pair<Asana, Double>> =
+            if (prev != null && old.id in prev.counter) {
+                // This slot is a counterpose; only another valid counterpose may take it.
+                prev.counter.filter { it != old.id }.mapNotNull { library.find { a -> a.id == it } }
+                    .filter { allowed(it, p) && (it.counter.isEmpty() || (next != null && next.id in it.counter)) }
+                    .map { it to 1.0 }
+            } else {
+                val pool = library.filter { a ->
+                    a.style == old.style && a.id != old.id && a.id !in inPlan && allowed(a, p) && a.roles.isNotEmpty() &&
+                        (a.counter.isEmpty() || (next != null && next.id in a.counter))
+                }
+                // Same role first (a backbend for a backbend); poses working the same areas as a fallback.
+                val sameRole = pool.filter { item.role in it.roles }
+                val similar = sameRole.ifEmpty { pool.filter { a -> a.targets.count { it in old.targets } >= 2 } }
+                similar.map { a ->
+                    val overlap = a.targets.count { it in old.targets }
+                    a to (1 + overlap) * (if (a.position == old.position) 2.0 else 1.0) * personal(a)
+                }
+            }
+        val pick = weighted(candidates) ?: return null
+        val items = plan.items.toMutableList()
+        items[index] = PlanItem.Pose(pick, item.role, Timing.holdFor(pick, plan.params.holdScale))
+        return plan.copy(items = items)
+    }
+
+    private fun resolveFocus(p: SessionParams): Focus {
+        if (p.focus != Focus.SURPRISE) return p.focus
+        return Focus.forStyle(p.style).filter { it != Focus.SURPRISE }.random(random)
+    }
+
+    private fun allowed(a: Asana, p: SessionParams) = a.level <= p.maxLevel && a.id !in prefs.excluded
+
+    private fun available(role: Role, p: SessionParams) =
+        library.count { it.style == p.style && role in it.roles && allowed(it, p) }
+
+    private fun allocate(p: SessionParams, focus: Focus, roles: List<Role>): Map<Role, Int> {
+        val cap = roles.associateWith { minOf(Templates.cap(it), available(it, p)) }
+        val counts = roles.associateWith { 0 }.toMutableMap()
+        var left = p.poseCount
+        for (role in Templates.skeleton(p.style, focus)) {
+            if (left == 0) break
+            if (counts.getValue(role) < cap.getValue(role)) { counts[role] = counts.getValue(role) + 1; left-- }
+        }
+        val weights = Templates.weights(p.style, focus)
+        while (left > 0) {
+            val options = roles.filter { counts.getValue(it) < cap.getValue(it) }
+                .map { it to (weights[it] ?: 0.0) / (1.0 + counts.getValue(it)).pow(1.3) }
+            val role = weighted(options) ?: break
+            counts[role] = counts.getValue(role) + 1
+            left--
+        }
+        return counts
+    }
+
+    /**
+     * Picks [slots] poses for a role as groups: a pose plus, if it needs one, its counterpose
+     * (which may have its own, e.g. Shoulderstand → Plough → Fish). Groups never exceed the slots.
+     */
+    private fun pickGroups(
+        role: Role, slots: Int, p: SessionParams, focus: Focus, used: MutableSet<String>, limit: Int = Int.MAX_VALUE,
+    ): List<List<Asana>> {
+        val groups = mutableListOf<List<Asana>>()
+        var left = slots
+        while (left > 0 && groups.size < limit) {
+            var options = library.filter { it.style == p.style && role in it.roles && it.id !in used && allowed(it, p) }
+                .mapNotNull { a -> if (chain(a, left, p, dryRun = true) == null) null else a to weight(a, focus) }
+            // Begin the practice gently: the first warm-up pose comes from the quiet ones.
+            if (role == Role.WARMUP && groups.isEmpty() && role !in startedRoles) {
+                options.filter { it.first.order <= Templates.STARTER_ORDER }.takeIf { it.isNotEmpty() }?.let { options = it }
+                startedRoles += role
+            }
+            val lead = weighted(options) ?: break
+            val group = chain(lead, left, p, dryRun = false)!!
+            groups += group
+            used += group.map { it.id }
+            left -= group.size
+        }
+        return groups
+    }
+
+    /** [a] followed by its counterposes, fitting in [budget] slots; null if impossible. */
+    private fun chain(a: Asana, budget: Int, p: SessionParams, dryRun: Boolean): List<Asana>? {
+        if (budget < 1) return null
+        if (a.counter.isEmpty()) return listOf(a)
+        val options = a.counter.mapNotNull { id -> library.find { it.id == id } }.filter { allowed(it, p) }
+            .mapNotNull { c -> chain(c, budget - 1, p, dryRun = true)?.let { c } }
+        if (options.isEmpty()) return null
+        if (dryRun) return listOf(a)
+        // Prefer a longer chain only when there is room for it.
+        val c = weighted(options.map { it to (if (it.counter.isEmpty()) 1.0 else 0.7) })!!
+        return listOf(a) + chain(c, budget - 1, p, dryRun = false)!!
+    }
+
+    private fun weight(a: Asana, focus: Focus): Double {
+        var w = 1.0
+        if (focus.targets.isNotEmpty()) {
+            w *= when {
+                a.targets.first() in focus.targets -> 6.0
+                a.targets.take(2).any { it in focus.targets } -> 4.0
+                a.targets.any { it in focus.targets } -> 2.0
+                else -> 1.0
+            }
+        }
+        if (focus == Focus.GENTLE) {
+            if (a.position == Position.STANDING) w *= 0.4
+            if (a.targets.any { it == Target.LEGS || it == Target.CORE || it == Target.ARMS }) w *= 0.3
+        }
+        return w * personal(a)
+    }
+
+    /** Favourites up, recently practised poses down. */
+    private fun personal(a: Asana): Double {
+        var w = if (a.id in prefs.favorites) 1.8 else 1.0
+        val penalties = doubleArrayOf(0.12, 0.35, 0.65)
+        recent.take(penalties.size).forEachIndexed { i, ids -> if (a.id in ids) w *= penalties[i] }
+        return w
+    }
+
+    private fun <T> weighted(options: List<Pair<T, Double>>): T? {
+        val total = options.sumOf { it.second }
+        if (options.isEmpty() || total <= 0.0) return null
+        var r = random.nextDouble() * total
+        for ((v, w) in options) { r -= w; if (r <= 0) return v }
+        return options.last().first
+    }
+}

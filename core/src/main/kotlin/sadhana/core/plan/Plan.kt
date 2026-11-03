@@ -1,0 +1,81 @@
+package sadhana.core.plan
+
+import kotlinx.serialization.Serializable
+import sadhana.core.library.Library
+import sadhana.core.library.SunSalutation
+import sadhana.core.model.Asana
+import sadhana.core.model.Focus
+import sadhana.core.model.Role
+import sadhana.core.model.Style
+import kotlin.math.roundToInt
+
+@Serializable
+data class SessionParams(
+    val style: Style,
+    val focus: Focus,
+    val poseCount: Int,
+    val holdScale: Double,
+    val restSec: Int,
+    val savasanaSec: Int,
+    /** Hatha only; 0 turns Sun Salutations off. */
+    val sunRounds: Int = 0,
+    val sunStepSec: Int = 4,
+    val switchSec: Int = 5,
+    val prepSec: Int = 10,
+    /** 1 beginner, 2 intermediate, 3 advanced. */
+    val maxLevel: Int = 2,
+)
+
+data class Preferences(
+    val excluded: Set<String> = emptySet(),
+    val favorites: Set<String> = emptySet(),
+)
+
+sealed interface PlanItem {
+    data class Pose(val asana: Asana, val role: Role, val holdSec: Int) : PlanItem {
+        val sides get() = asana.sides
+    }
+
+    data class Sun(val rounds: Int, val stepSec: Int) : PlanItem {
+        val steps get() = rounds * SunSalutation.round.size
+    }
+}
+
+data class SessionPlan(
+    val params: SessionParams,
+    /** The focus actually used ("Surprise me" resolved to a concrete focus). */
+    val focus: Focus,
+    val items: List<PlanItem>,
+) {
+    val poses get() = items.filterIsInstance<PlanItem.Pose>()
+    val totalSec get() = Timing.total(this)
+}
+
+object Timing {
+    fun holdFor(asana: Asana, scale: Double): Int {
+        val (min, step) = if (asana.style == Style.YIN) 30 to 15.0 else 10 to 5.0
+        return maxOf(min, (asana.hold * scale / step).roundToInt() * step.toInt())
+    }
+
+    fun itemSec(item: PlanItem, p: SessionParams): Int = when (item) {
+        is PlanItem.Pose -> if (item.sides) item.holdSec * 2 + p.switchSec else item.holdSec
+        is PlanItem.Sun -> item.steps * item.stepSec
+    }
+
+    /** Rest follows every item except the last one when there is no savasana. */
+    fun restCount(items: Int, p: SessionParams) = if (p.savasanaSec > 0) items else maxOf(0, items - 1)
+
+    fun total(plan: SessionPlan): Int {
+        val p = plan.params
+        return p.prepSec + plan.items.sumOf { itemSec(it, p) } + restCount(plan.items.size, p) * p.restSec + p.savasanaSec
+    }
+
+    /** A rough duration before a plan exists, from the average pose of the style. */
+    fun estimate(p: SessionParams): Int {
+        val pool = Library.forStyle(p.style).filter { it.roles.isNotEmpty() && it.level <= p.maxLevel }
+        val avg = pool.map { a -> holdFor(a, p.holdScale).let { if (a.sides) it * 2 + p.switchSec else it } }.average()
+        val sun = if (p.style == Style.HATHA) p.sunRounds * SunSalutation.round.size * p.sunStepSec else 0
+        val items = p.poseCount + if (sun > 0) 1 else 0
+        return (p.prepSec + p.poseCount * avg + sun + restCount(items, p) * p.restSec + p.savasanaSec).roundToInt()
+    }
+}

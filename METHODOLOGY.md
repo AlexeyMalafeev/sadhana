@@ -1,0 +1,70 @@
+# How Sadhana builds a practice
+
+Sadhana generates a new practice every time, but every practice follows the same structure, taken from established teaching sources. This document explains the rules and where they come from, so they can be checked and changed.
+
+## Sources
+
+| Source | Used for |
+|---|---|
+| B.K.S. Iyengar, *Light on Yoga* (1966) | Pose descriptions and cautions; Headstand before Shoulderstand, Plough after it; right side first |
+| Swami Satyananda Saraswati, *Asana Pranayama Mudra Bandha* (Bihar School of Yoga, 1969; 4th ed. 2008) | Counterposes; Crocodile as a rest after prone backbends; the 12-position Sun Salutation with its breathing |
+| Mark Stephens, *Yoga Sequencing* (2012) | The arc of a Hatha class; grouping poses by family to keep transitions natural; twists as neutralisers between backbends and forward bends |
+| Leslie Kaminoff & Amy Matthews, *Yoga Anatomy* (2nd ed. 2012) | Target areas of each pose |
+| Paul Grilley, *Yin Yoga: Principles and Practice* (2002/2012) | Yin principles: find an appropriate edge, be still, hold for time; target areas (hips, pelvis, lower spine) |
+| Bernie Clark, *The Complete Guide to Yin Yoga* (2nd ed. 2019) | Yin pose list, hold times (3–5 minutes, less for beginners), rebound between poses, Toe Squat then Ankle Stretch, counterposes for deep backbends |
+| Sarah Powers, *Insight Yoga* (2008) | Yin variants of yang poses |
+
+## Hatha
+
+A Hatha practice runs through these blocks in order. Each pose belongs to one or more blocks (`roles` in `core/.../HathaLibrary.kt`).
+
+1. **Warm-up**: centring, gentle spinal movement (Easy Pose, Cat-Cow, Child's Pose, Down Dog). The first pose is always one of the quiet ones, never Down Dog or a lunge.
+2. *(optional)* **Sun Salutations**: Satyananda's 12 positions, one breath each, right leg leading the first half of a round and left leg the second.
+3. **Standing** poses, in a natural order: Mountain and Chair, the Warriors, Side Angle, Triangle, Pyramid, wide-legged folds, squats.
+4. **Balance**.
+5. **Core**.
+6. **Backbends**, prone first (Sphinx, Cobra, Locust, Bow), then kneeling (Camel), then supine (Bridge, Fish, Wheel).
+7. **Seated** forward bends and hip openers.
+8. **Twists**, which neutralise the spine after backbends and forward bends.
+9. **Inversions**.
+10. **Cool-down**, lying on the back.
+11. **Savasana**.
+
+Counterposes are enforced: a pose that needs one is always followed directly by it.
+
+| Pose | Followed by |
+|---|---|
+| Bow | Child's Pose or Crocodile |
+| Camel | Child's Pose |
+| Upward-Facing Dog | Child's Pose or Downward Dog |
+| Wheel | Knees to Chest |
+| Headstand | Child's Pose |
+| Shoulderstand | Fish, or Plough then Fish |
+| Plough | Fish |
+
+## Yin
+
+1. **Opening**: a gentle pose (Child's Pose, Butterfly, Reclining Butterfly), or Toe Squat followed by Ankle Stretch.
+2. **Hips and legs**: the main target area of Yin.
+3. **Backbend** (spinal extension): Sphinx, Seal, Saddle, Supported Bridge. Seal and Saddle are followed by Child's Pose.
+4. **Forward fold** (spinal flexion): Caterpillar, Dragonfly, Snail. Snail is followed by a supine pose.
+5. **Upper body**, mainly when you choose the shoulders focus.
+6. **Twist**.
+7. **Closing**: a passive supine pose.
+8. **Savasana**.
+
+Within a block, Yin poses move from standing to seated, kneeling, prone and finally supine, so you sink gradually towards the floor. The rest between poses is the rebound: lie still and notice the effects.
+
+## Length, focus and variety
+
+- **Number of poses** is exact. The first slots go to a skeleton of the most important blocks for the chosen focus, so even a four-pose practice is complete. The remaining slots are spread at random across the blocks, with diminishing returns so no block swells.
+- **Hold time scale** multiplies every pose's base hold. Hatha holds round to 5 seconds (minimum 10), Yin holds to 15 seconds (minimum 30). Bilateral poses are held for that time on each side.
+- **Focus** tilts both the block sizes and the choice of poses within a block: a pose whose main target matches the focus is six times as likely to be picked. *Gentle* also caps difficulty at beginner and avoids strength poses. *Surprise me* picks a focus at random.
+- **Variety**: poses from your last three practices are 8×, 3× and 1.5× less likely respectively. Starred poses are 1.8× more likely; blocked poses never appear.
+- **Swap** replaces a pose with a random one from the same block that works similar areas, preferring the same body position so you don't have to get up from the floor. A counterpose can only be swapped for another valid counterpose.
+
+## Changing the rules
+
+- Poses: `core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt` and `YinLibrary.kt`.
+- Block order, skeletons, weights and caps: `core/src/main/kotlin/sadhana/core/plan/Templates.kt`.
+- Run `./gradlew :core:test` to check every generated plan still respects the rules, and `./gradlew :core:samples` to print example practices.

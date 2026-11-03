@@ -1,0 +1,41 @@
+plugins {
+    kotlin("jvm")
+    kotlin("plugin.serialization")
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    testImplementation(kotlin("test"))
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging { events("failed"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+}
+
+// Renders a few minutes of each music preset to WAV files so they can be auditioned on a computer.
+tasks.register<JavaExec>("renderDemos") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("sadhana.core.audio.RenderDemosKt")
+    args = listOf(layout.buildDirectory.dir("demos").get().asFile.absolutePath)
+}
+
+// Prints a handful of generated practices for eyeballing.
+tasks.register<JavaExec>("samples") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("sadhana.core.SamplesKt")
+}
+
+// Writes the pose list (id, names, style) as JSON, for the image tooling.
+tasks.register<JavaExec>("exportPoses") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("sadhana.core.ExportPosesKt")
+    args = listOf(layout.buildDirectory.file("poses.json").get().asFile.absolutePath)
+}

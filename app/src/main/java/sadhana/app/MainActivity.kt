@@ -1,0 +1,84 @@
+package sadhana.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import sadhana.app.ui.AboutScreen
+import sadhana.core.run.Phase
+import sadhana.app.ui.HistoryScreen
+import sadhana.app.ui.HomeScreen
+import sadhana.app.ui.LibraryScreen
+import sadhana.app.ui.MainViewModel
+import sadhana.app.ui.PoseDetailScreen
+import sadhana.app.ui.PracticeScreen
+import sadhana.app.ui.PreviewScreen
+import sadhana.app.ui.SadhanaTheme
+import sadhana.app.ui.SettingsScreen
+import sadhana.app.ui.SummaryScreen
+
+class MainActivity : ComponentActivity() {
+    private val vm: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Light icons on our dark background.
+        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        setContent {
+            SadhanaTheme {
+                Surface(Modifier.fillMaxSize()) { App(vm) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun App(vm: MainViewModel) {
+    val nav = rememberNavController()
+    val running by vm.controller.state.collectAsState()
+    // Coming back to the app during a practice goes straight to it.
+    LaunchedEffect(Unit) {
+        if (vm.controller.state.value != null) nav.navigate("practice")
+    }
+    val back: () -> Unit = { nav.popBackStack() }
+    NavHost(nav, startDestination = "home") {
+        composable("home") {
+            HomeScreen(vm,
+                onCreate = { vm.createPlan(); nav.navigate("preview") },
+                onLibrary = { nav.navigate("library") },
+                onHistory = { nav.navigate("history") },
+                onSettings = { nav.navigate("settings") },
+                onResume = { nav.navigate("practice") },
+                running = running.let { it != null && it.phase != Phase.DONE })
+        }
+        composable("preview") {
+            PreviewScreen(vm, onBack = back, onPose = { nav.navigate("pose/$it") },
+                onBegin = { vm.begin(); nav.navigate("practice") { popUpTo("home") } })
+        }
+        composable("practice") {
+            PracticeScreen(vm, onFinished = { nav.navigate("summary") { popUpTo("home") } }, onLeave = { nav.popBackStack("home", false) })
+        }
+        composable("summary") { SummaryScreen(vm, onDone = { nav.popBackStack("home", false) }) }
+        composable("library") { LibraryScreen(vm, onBack = back, onPose = { nav.navigate("pose/$it") }) }
+        composable("pose/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            PoseDetailScreen(vm, entry.arguments?.getString("id") ?: "", onBack = back)
+        }
+        composable("history") { HistoryScreen(vm, onBack = back, onPose = { nav.navigate("pose/$it") }) }
+        composable("settings") { SettingsScreen(vm, onBack = back, onAbout = { nav.navigate("about") }) }
+        composable("about") { AboutScreen(onBack = back) }
+    }
+}

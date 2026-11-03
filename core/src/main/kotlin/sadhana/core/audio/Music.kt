@@ -1,0 +1,54 @@
+package sadhana.core.audio
+
+/** Endless generative music. Renders into a [Bus]; never repeats exactly. */
+interface Music {
+    /** MIDI note of the tonic, used to tune the chimes to the music. */
+    val root: Int
+    fun render(b: Bus, n: Int)
+}
+
+enum class MusicPreset(val label: String, val description: String) {
+    DRONE("Deep drone", "Slowly breathing low drones, drifting harmonies, distant bells and air"),
+    NIGHT("Night", "Soft pads, a slow four-chord cycle and scattered pentatonic bells"),
+    TANPURA("Tanpura", "The Indian drone instrument: four plucked strings with a buzzing shimmer"),
+    SHUFFLE("Shuffle", "A different one each session");
+
+    companion object {
+        val playable = listOf(DRONE, NIGHT, TANPURA)
+    }
+}
+
+/** Modes with a calm or mysterious colour, as semitone offsets. */
+internal val MODES = listOf(
+    intArrayOf(0, 2, 3, 5, 7, 9, 10), // Dorian
+    intArrayOf(0, 2, 3, 5, 7, 8, 10), // Aeolian
+    intArrayOf(0, 1, 3, 5, 7, 8, 10), // Phrygian
+    intArrayOf(0, 2, 4, 6, 7, 9, 11), // Lydian
+    intArrayOf(0, 2, 4, 5, 7, 9, 10), // Mixolydian
+)
+
+internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long): Music = when (preset) {
+    MusicPreset.DRONE -> DroneMusic(sr, seed)
+    MusicPreset.NIGHT -> NightMusic(sr, seed)
+    MusicPreset.TANPURA -> TanpuraMusic(sr, seed)
+    MusicPreset.SHUFFLE -> createMusic(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1)
+}
+
+/** A singing-bowl strike, used by the chimes and occasionally by the music. */
+internal fun bowl(sr: Int, hz: Double, strength: Float, rng: Rng, delay: Int = 0, pan: Float = 0f) = BellVoice(
+    sr, hz,
+    ratios = doubleArrayOf(1.0, 2.74, 5.18, 8.16),
+    amps = floatArrayOf(1f, 0.6f, 0.35f, 0.15f),
+    t60 = doubleArrayOf(9.0, 5.5, 3.2, 1.8),
+    beats = doubleArrayOf(0.9, 1.7, 2.6, 3.4),
+    level = 0.28f * strength, pan = pan, send = 0.35f, strike = 0.12f * strength, delaySamples = delay, rng = rng,
+)
+
+/** A small soft bell. */
+internal fun bell(sr: Int, hz: Double, level: Float, pan: Float, send: Float, rng: Rng, delay: Int = 0, decay: Double = 1.0) = BellVoice(
+    sr, hz,
+    ratios = doubleArrayOf(1.0, 2.76, 5.4),
+    amps = floatArrayOf(1f, 0.25f, 0.08f),
+    t60 = doubleArrayOf(2.8 * decay, 1.6 * decay, 0.9 * decay),
+    level = level, pan = pan, send = send, delaySamples = delay, rng = rng,
+)

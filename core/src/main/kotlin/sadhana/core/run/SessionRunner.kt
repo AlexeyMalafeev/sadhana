@@ -1,0 +1,297 @@
+package sadhana.core.run
+
+import sadhana.core.library.SunSalutation
+import sadhana.core.model.Asana
+import sadhana.core.model.Style
+import sadhana.core.plan.PlanItem
+import sadhana.core.plan.SessionPlan
+import sadhana.core.plan.Timing
+
+enum class Phase { PREPARE, HOLD, SWITCH, REST, SUN, SAVASANA, DONE }
+
+enum class Side { RIGHT, LEFT }
+
+enum class Chime {
+    /** A pose (or Savasana) begins. */
+    START,
+    /** A pose ends. */
+    END,
+    /** Change sides. */
+    SWITCH,
+    /** One soft tick per Sun Salutation movement, used when the voice is off. */
+    TICK,
+    /** Practice complete: three strikes. */
+    FINISH,
+}
+
+enum class SpokenNames { ENGLISH, SANSKRIT, BOTH }
+
+sealed interface Cue {
+    data class Sound(val chime: Chime) : Cue
+    data class Say(val text: String) : Cue
+}
+
+data class RunnerState(
+    val plan: SessionPlan,
+    val phase: Phase,
+    /** The item being held, or for PREPARE / REST the one coming next. */
+    val itemIndex: Int,
+    val side: Side?,
+    val remainingMs: Long,
+    val phaseMs: Long,
+    val paused: Boolean,
+    /** Index into [SunSalutation.round] and the round number (from 0), during SUN. */
+    val sunStep: Int = 0,
+    val sunRound: Int = 0,
+    val elapsedMs: Long = 0,
+    val totalRemainingMs: Long = 0,
+) {
+    val item: PlanItem? get() = plan.items.getOrNull(itemIndex)
+}
+
+/**
+ * The practice clock: a pure state machine driven by [advance], reporting chimes and speech
+ * through [onCue]. Not thread-safe; the caller serialises access.
+ */
+class SessionRunner(
+    plan: SessionPlan,
+    private val names: SpokenNames = SpokenNames.ENGLISH,
+    private val voiceOn: Boolean = true,
+    private val onCue: (Cue) -> Unit,
+) {
+    var plan: SessionPlan = plan
+        private set
+    private val p get() = plan.params
+
+    private var phase = Phase.PREPARE
+    private var index = 0
+    private var side: Side? = null
+    private var remaining = 0L
+    private var phaseLen = 0L
+    private var paused = false
+    private var sunStep = 0
+    private var sunRound = 0
+    private var elapsed = 0L
+
+    /** Items practised at least partly (indices into the plan). */
+    val completed = sortedSetOf<Int>()
+    var skipped = 0
+        private set
+
+    val state: RunnerState
+        get() = RunnerState(plan, phase, index, side, remaining, phaseLen, paused, sunStep, sunRound, elapsed, totalRemaining())
+
+    val isDone get() = phase == Phase.DONE
+
+    fun start() {
+        if (p.prepSec > 0) {
+            enter(Phase.PREPARE, p.prepSec)
+            say("Get ready. ${introFor(0)}")
+        } else {
+            beginItem(0)
+        }
+    }
+
+    fun advance(dtMs: Long) {
+        if (paused || phase == Phase.DONE) return
+        var dt = dtMs
+        while (dt > 0 && phase != Phase.DONE) {
+            val step = minOf(dt, remaining)
+            remaining -= step
+            elapsed += step
+            dt -= step
+            if (remaining <= 0) onPhaseEnd()
+        }
+    }
+
+    fun togglePause() {
+        if (phase != Phase.DONE) paused = !paused
+    }
+
+    fun skip() {
+        when (phase) {
+            Phase.PREPARE, Phase.REST -> beginItem(index)
+            Phase.HOLD, Phase.SWITCH, Phase.SUN -> {
+                if (side == Side.LEFT || phase == Phase.SWITCH) completed += index else skipped++
+                sound(Chime.END)
+                rest(index + 1)
+            }
+            Phase.SAVASANA -> finish()
+            Phase.DONE -> Unit
+        }
+    }
+
+    /** The item that "replace" acts on right now, or null when replacing makes no sense. */
+    fun replaceableIndex(): Int? = when (phase) {
+        Phase.PREPARE, Phase.REST, Phase.HOLD, Phase.SWITCH -> index.takeIf { plan.items.getOrNull(it) is PlanItem.Pose }
+        else -> null
+    }
+
+    /** Swap in a new plan where item [replaceableIndex] changed. Restarts that pose if it was being held. */
+    fun applyReplacement(newPlan: SessionPlan) {
+        plan = newPlan
+        val a = (plan.items[index] as PlanItem.Pose).asana
+        if (phase == Phase.HOLD || phase == Phase.SWITCH) {
+            side = if (a.sides) Side.RIGHT else null
+            enter(Phase.HOLD, (plan.items[index] as PlanItem.Pose).holdSec)
+            sound(Chime.START)
+            say(nameWithSide(a))
+        } else {
+            say("Instead: ${nameWithSide(a)}")
+        }
+    }
+
+    private fun onPhaseEnd() {
+        when (phase) {
+            Phase.PREPARE, Phase.REST -> beginItem(index)
+            Phase.HOLD -> {
+                val pose = plan.items[index] as PlanItem.Pose
+                if (side == Side.RIGHT) {
+                    sound(Chime.SWITCH)
+                    say("Switch sides")
+                    if (p.switchSec > 0) enter(Phase.SWITCH, p.switchSec) else holdLeft(pose)
+                } else {
+                    completed += index
+                    sound(Chime.END)
+                    rest(index + 1)
+                }
+            }
+            Phase.SWITCH -> {
+                holdLeft(plan.items[index] as PlanItem.Pose)
+                sound(Chime.START)
+            }
+            Phase.SUN -> {
+                val sun = plan.items[index] as PlanItem.Sun
+                sunStep++
+                if (sunStep == SunSalutation.round.size) { sunStep = 0; sunRound++ }
+                if (sunRound >= sun.rounds) {
+                    completed += index
+                    sound(Chime.END)
+                    rest(index + 1)
+                } else {
+                    enter(Phase.SUN, sun.stepSec)
+                    sunCue(sun)
+                }
+            }
+            Phase.SAVASANA -> finish()
+            Phase.DONE -> Unit
+        }
+    }
+
+    private fun holdLeft(pose: PlanItem.Pose) {
+        side = Side.LEFT
+        enter(Phase.HOLD, pose.holdSec)
+    }
+
+    private fun beginItem(i: Int) {
+        index = i
+        when (val item = plan.items.getOrNull(i)) {
+            null -> if (p.savasanaSec > 0) savasana() else finish()
+            is PlanItem.Pose -> {
+                val announced = phase == Phase.PREPARE || (phase == Phase.REST && p.restSec >= 4)
+                side = if (item.sides) Side.RIGHT else null
+                enter(Phase.HOLD, item.holdSec)
+                sound(Chime.START)
+                if (!announced) say(nameWithSide(item.asana))
+            }
+            is PlanItem.Sun -> {
+                side = null
+                sunStep = 0
+                sunRound = 0
+                enter(Phase.SUN, item.stepSec)
+                sound(Chime.START)
+                sunCue(item)
+            }
+        }
+    }
+
+    private fun rest(next: Int) {
+        index = next
+        side = null
+        val atEnd = next >= plan.items.size
+        if (atEnd && p.savasanaSec == 0) return finish()
+        if (p.restSec == 0) return beginItem(next)
+        enter(Phase.REST, p.restSec)
+        val word = if (p.style == Style.YIN) "Rebound" else "Rest"
+        say(if (atEnd) "$word. Then, savasana" else "$word. Next: ${introFor(next)}")
+    }
+
+    private fun savasana() {
+        side = null
+        enter(Phase.SAVASANA, p.savasanaSec)
+        sound(Chime.START)
+        say("Savasana. Lie down, close your eyes, and let the whole body relax")
+    }
+
+    private fun finish() {
+        phase = Phase.DONE
+        remaining = 0
+        phaseLen = 0
+        sound(Chime.FINISH)
+        say("Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste")
+    }
+
+    private fun sound(c: Chime) = onCue(Cue.Sound(c))
+
+    private fun say(text: String) {
+        if (voiceOn) onCue(Cue.Say(text))
+    }
+
+    private fun enter(ph: Phase, sec: Int) {
+        phase = ph
+        phaseLen = sec * 1000L
+        remaining = phaseLen
+    }
+
+    private fun sunCue(sun: PlanItem.Sun) {
+        val step = SunSalutation.round[sunStep]
+        if (voiceOn) {
+            val prefix = if (sunStep == 0 && sun.rounds > 1) "Round ${sunRound + 1}. " else ""
+            say(prefix + SunSalutation.spoken(step))
+        } else if (sunStep > 0 || sunRound > 0) {
+            sound(Chime.TICK)
+        }
+    }
+
+    private fun introFor(i: Int): String = when (val item = plan.items.getOrNull(i)) {
+        is PlanItem.Pose -> nameWithSide(item.asana, first = true)
+        is PlanItem.Sun -> "Sun salutation, ${item.rounds} ${if (item.rounds == 1) "round" else "rounds"}"
+        null -> "savasana"
+    }
+
+    private fun nameWithSide(a: Asana, first: Boolean = false): String {
+        val name = when (names) {
+            SpokenNames.ENGLISH -> a.spokenName
+            SpokenNames.SANSKRIT -> a.sanskrit?.let(::speakable) ?: a.spokenName
+            SpokenNames.BOTH -> a.sanskrit?.let { "${speakable(it)}, ${a.spokenName}" } ?: a.spokenName
+        }
+        return if (a.sides) "$name, right side${if (first) " first" else ""}" else name
+    }
+
+    private fun speakable(s: String) = s.replace(Regex("\\(.*?\\)"), "").replace('–', ' ').trim()
+
+    private fun totalRemaining(): Long {
+        val items = plan.items
+        val restMs = p.restSec * 1000L
+        val restsFrom = { i: Int -> maxOf(0, Timing.restCount(items.size, p) - i) * restMs }
+        val itemsFrom = { i: Int -> items.drop(i).sumOf { Timing.itemSec(it, p) * 1000L } }
+        val i = index
+        val ms = when (phase) {
+            Phase.PREPARE, Phase.REST -> remaining + itemsFrom(i) + restsFrom(i)
+            Phase.HOLD -> {
+                val pose = items[i] as PlanItem.Pose
+                val rightLeft = if (side == Side.RIGHT) (p.switchSec + pose.holdSec) * 1000L else 0L
+                remaining + rightLeft + itemsFrom(i + 1) + restsFrom(i)
+            }
+            Phase.SWITCH -> remaining + (items[i] as PlanItem.Pose).holdSec * 1000L + itemsFrom(i + 1) + restsFrom(i)
+            Phase.SUN -> {
+                val sun = items[i] as PlanItem.Sun
+                val stepsLeft = sun.steps - (sunRound * SunSalutation.round.size + sunStep) - 1
+                remaining + stepsLeft * sun.stepSec * 1000L + itemsFrom(i + 1) + restsFrom(i)
+            }
+            Phase.SAVASANA -> return remaining
+            Phase.DONE -> return 0
+        }
+        return ms + p.savasanaSec * 1000L
+    }
+}

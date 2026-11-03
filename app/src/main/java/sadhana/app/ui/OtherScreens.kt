@@ -1,0 +1,194 @@
+package sadhana.app.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.dp
+import sadhana.app.data.SessionRecord
+import sadhana.app.data.Store
+import sadhana.core.library.Library
+import sadhana.core.model.Asana
+import sadhana.core.model.Style
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+@Composable
+fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
+    val rec by vm.controller.lastRecord.collectAsState()
+    val r = rec
+    Screen("Namaste") { pad ->
+        Column(Modifier.padding(pad).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (r == null) { Button(onClick = onDone) { Text("Done") }; return@Column }
+            Text(if (r.finished) "Practice complete" else "Practice ended early", style = MaterialTheme.typography.headlineSmall)
+            Text("${r.style.label} · ${r.focus.label} · ${formatTime(r.durationSec)}", color = Palette.gold)
+            Text("${r.poseIds.size} poses${if (r.sunRounds > 0) " and ${r.sunRounds} Sun Salutation rounds" else ""}", color = Palette.textDim)
+            Spacer(Modifier.height(8.dp))
+            for (id in r.poseIds) Library[id]?.let { a ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PoseImage(a.id, Modifier.size(44.dp), corner = 10.dp)
+                    Text(a.english, modifier = Modifier.padding(start = 12.dp))
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Done") }
+        }
+    }
+}
+
+@Composable
+fun LibraryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Unit) {
+    var tab by rememberSaveable { mutableStateOf(0) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val prefs by vm.store.prefs.collectAsState()
+    val style = Style.entries[tab]
+    val poses = remember(tab, query) {
+        Library.forStyle(style).filter {
+            query.isBlank() || it.english.contains(query, true) || it.sanskrit?.contains(query, true) == true ||
+                it.targets.any { t -> t.label.contains(query, true) }
+        }.sortedBy { it.english }
+    }
+    Screen("Pose library", onBack = onBack) { pad ->
+        Column(Modifier.padding(pad)) {
+            TabRow(selectedTabIndex = tab, containerColor = Palette.bg) {
+                Style.entries.forEachIndexed { i, s -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(s.label) }) }
+            }
+            OutlinedTextField(query, { query = it }, placeholder = { Text("Search names or body areas") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp))
+            Text("Star a pose to see it more often; block it to never get it.", style = MaterialTheme.typography.bodySmall,
+                color = Palette.textDim, modifier = Modifier.padding(horizontal = 16.dp))
+            LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp)) {
+                items(poses, key = { it.id }) { a ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onPose(a.id) }.padding(vertical = 6.dp)) {
+                        PoseImage(a.id, Modifier.size(52.dp), corner = 12.dp)
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(a.english, style = MaterialTheme.typography.titleMedium,
+                                color = if (a.id in prefs.excluded) Palette.textDim else Palette.text)
+                            Text(listOfNotNull(a.sanskrit, levelLabel(a.level)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                        }
+                        PrefButtons(vm, a.id, prefs.favorites, prefs.excluded)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrefButtons(vm: MainViewModel, id: String, favorites: Set<String>, excluded: Set<String>) {
+    IconButton(onClick = { vm.store.toggleFavorite(id) }) {
+        if (id in favorites) Icon(Icons.Filled.Star, "Unstar", tint = Palette.gold) else Icon(Icons.Outlined.StarOutline, "Star", tint = Palette.textDim)
+    }
+    IconButton(onClick = { vm.store.toggleExcluded(id) }) {
+        if (id in excluded) Icon(Icons.Filled.Block, "Unblock", tint = Palette.danger) else Icon(Icons.Outlined.Block, "Block", tint = Palette.textDim)
+    }
+}
+
+fun levelLabel(level: Int) = when (level) { 1 -> "beginner"; 2 -> "intermediate"; else -> "advanced" }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
+    val a: Asana = Library[id] ?: return
+    val prefs by vm.store.prefs.collectAsState()
+    val context = LocalContext.current
+    val credit = remember(id) { PoseImages.credit(context, id) }
+    Screen(a.english, onBack = onBack, actions = { PrefButtons(vm, id, prefs.favorites, prefs.excluded) }) { pad ->
+        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PoseImage(id, Modifier.fillMaxWidth().aspectRatio(4f / 3f), corner = 20.dp, contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+            if (credit != null) {
+                Text("Photo: ${credit.author} · ${credit.license}${if (credit.note.isNotBlank()) " · ${credit.note}" else ""}",
+                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
+                    modifier = Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(credit.url))) })
+            }
+            a.sanskrit?.let { Text(it, style = MaterialTheme.typography.titleMedium, fontStyle = FontStyle.Italic, color = Palette.textDim) }
+            Text(listOf(a.style.label, levelLabel(a.level), if (a.sides) "both sides" else null,
+                "${secLabel(a.hold)}${if (a.sides) " per side" else ""} at ×1.0").filterNotNull().joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium, color = Palette.gold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (t in a.targets) AssistChip(onClick = {}, label = { Text(t.label) })
+            }
+            HowTo(a)
+            if (a.counter.isNotEmpty()) {
+                Text("Always followed by: " + a.counter.mapNotNull { Library[it]?.english }.joinToString(" or "),
+                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+            }
+        }
+    }
+}
+
+@Composable
+fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Unit) {
+    val history by vm.store.history.collectAsState()
+    var open by remember { mutableStateOf<Long?>(null) }
+    val fmt = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+    Screen("History", onBack = onBack) { pad ->
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = 24.dp)) {
+            item {
+                val week = history.filter { Store.dayOf(it.startedAt) > java.time.LocalDate.now().minusDays(7) }
+                Text("Streak: ${Store.streak(history)} days · this week: ${week.size} sessions, ${week.sumOf { it.durationSec } / 60} min",
+                    color = Palette.gold, modifier = Modifier.padding(vertical = 8.dp))
+                if (history.isEmpty()) Text("No practices yet.", color = Palette.textDim)
+            }
+            items(history, key = { it.startedAt }) { r ->
+                Column(Modifier.fillMaxWidth().clickable { open = if (open == r.startedAt) null else r.startedAt }.padding(vertical = 10.dp)) {
+                    Text("${fmt.format(Store.dayOf(r.startedAt))} · ${r.style.label} · ${r.focus.label}", style = MaterialTheme.typography.titleMedium)
+                    Text("${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}",
+                        style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                    if (open == r.startedAt) HistoryPoses(r, onPose)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryPoses(r: SessionRecord, onPose: (String) -> Unit) {
+    Column(Modifier.padding(top = 6.dp, start = 8.dp)) {
+        for (id in r.poseIds) Library[id]?.let { a ->
+            Text("•  ${a.english}", style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
+                modifier = Modifier.clickable { onPose(id) }.padding(vertical = 2.dp))
+        }
+    }
+}

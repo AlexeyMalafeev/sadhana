@@ -1,0 +1,67 @@
+package sadhana.core
+
+import sadhana.core.model.Focus
+import sadhana.core.model.Style
+import sadhana.core.plan.Generator
+import sadhana.core.plan.PlanItem
+import sadhana.core.plan.SessionParams
+import sadhana.core.run.Chime
+import sadhana.core.run.Cue
+import sadhana.core.run.Phase
+import sadhana.core.run.SessionRunner
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class RunnerTest {
+    private fun plan(sun: Int = 0, savasana: Int = 300, rest: Int = 15) = Generator(random = Random(7)).generate(
+        SessionParams(Style.HATHA, Focus.BALANCED, 8, 1.0, rest, savasana, sunRounds = sun))
+
+    @Test
+    fun fullRunTakesExactlyThePlannedTime() {
+        for (sun in listOf(0, 2)) for (sav in listOf(0, 300)) for (rest in listOf(0, 15)) {
+            val plan = plan(sun, sav, rest)
+            val cues = mutableListOf<Cue>()
+            val r = SessionRunner(plan) { cues += it }
+            r.start()
+            assertEquals(plan.totalSec * 1000L, r.state.totalRemainingMs, "estimate at start sun=$sun sav=$sav rest=$rest")
+            var t = 0L
+            while (!r.isDone && t < 4 * 3600_000) {
+                val before = r.state.totalRemainingMs
+                r.advance(250); t += 250
+                if (!r.isDone) assertEquals(before - 250, r.state.totalRemainingMs, "countdown at $t (${r.state.phase})")
+            }
+            assertTrue(r.isDone)
+            assertEquals(plan.totalSec * 1000L, t, "sun=$sun sav=$sav rest=$rest")
+            assertEquals(plan.items.size, r.completed.size)
+            assertEquals(Cue.Sound(Chime.FINISH), cues.filterIsInstance<Cue.Sound>().last())
+            val bilateral = plan.poses.count { it.sides }
+            assertEquals(bilateral, cues.count { it == Cue.Sound(Chime.SWITCH) })
+        }
+    }
+
+    @Test
+    fun skipMovesOnAndReplaceRestarts() {
+        val plan = plan()
+        val r = SessionRunner(plan) {}
+        r.start()
+        r.skip() // skip "get ready"
+        assertEquals(Phase.HOLD, r.state.phase)
+        assertEquals(0, r.state.itemIndex)
+        r.skip() // skip pose 0
+        assertEquals(Phase.REST, r.state.phase)
+        assertEquals(1, r.state.itemIndex)
+        val g = Generator(random = Random(1))
+        val idx = r.replaceableIndex()!!
+        r.applyReplacement(g.replace(r.plan, idx)!!)
+        assertEquals(Phase.REST, r.state.phase)
+        r.skip()
+        r.advance(3000)
+        r.applyReplacement(g.replace(r.plan, r.replaceableIndex()!!)!!)
+        assertEquals(Phase.HOLD, r.state.phase)
+        assertEquals((r.plan.items[1] as PlanItem.Pose).holdSec * 1000L, r.state.remainingMs)
+        r.togglePause(); r.advance(10_000)
+        assertEquals((r.plan.items[1] as PlanItem.Pose).holdSec * 1000L, r.state.remainingMs)
+    }
+}

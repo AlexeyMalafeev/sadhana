@@ -1,0 +1,116 @@
+package sadhana.app.ui
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import sadhana.core.model.Focus
+import sadhana.core.plan.PlanItem
+import sadhana.core.plan.Timing
+
+@Composable
+fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Unit, onBegin: () -> Unit) {
+    val plan by vm.draft.collectAsState()
+    val p = plan ?: return
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onBegin() }
+
+    Screen("Your practice", onBack = onBack, snackbar = snackbar, bottomBar = {
+        Row(Modifier.fillMaxWidth().background(Palette.bg).navigationBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = { vm.createPlan() }, modifier = Modifier.weight(1f).height(52.dp)) {
+                Icon(Icons.Outlined.Shuffle, null); Spacer(Modifier.width(8.dp)); Text("Shuffle all")
+            }
+            Button(onClick = {
+                if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) else onBegin()
+            }, modifier = Modifier.weight(1f).height(52.dp)) { Text("Begin") }
+        }
+    }) { pad ->
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 8.dp)) {
+            item {
+                val focus = if (p.params.focus == Focus.SURPRISE) "Surprise: ${p.focus.label}" else p.focus.label
+                Text("${p.params.style.label} · $focus", style = MaterialTheme.typography.titleMedium, color = Palette.gold)
+                Text("${p.poses.size} poses · ${formatMinutes(Timing.total(p))} including rests and savasana",
+                    style = MaterialTheme.typography.bodyMedium, color = Palette.textDim, modifier = Modifier.padding(bottom = 8.dp))
+            }
+            fun roleOf(item: PlanItem?) = (item as? PlanItem.Pose)?.role?.label ?: "Sun Salutation"
+            itemsIndexed(p.items) { i, item ->
+                val role = roleOf(item)
+                if (i == 0 || roleOf(p.items[i - 1]) != role) {
+                    Text(role.uppercase(), style = MaterialTheme.typography.labelSmall, color = Palette.lavender,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                }
+                when (item) {
+                    is PlanItem.Pose -> PoseRow(item, onClick = { onPose(item.asana.id) },
+                        onSwap = { if (!vm.swap(i)) scope.launch { snackbar.showSnackbar("No similar pose available") } },
+                        onRemove = { vm.remove(i) })
+                    is PlanItem.Sun -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
+                        Icon(Icons.Outlined.WbSunny, null, tint = Palette.gold, modifier = Modifier.size(56.dp).padding(12.dp))
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text("Sun Salutation", style = MaterialTheme.typography.titleMedium)
+                            Text("${item.rounds} ${if (item.rounds == 1) "round" else "rounds"} · ${formatTime(item.steps * item.stepSec)}",
+                                style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                        }
+                        IconButton(onClick = { vm.remove(i) }) { Icon(Icons.Outlined.Close, "Remove") }
+                    }
+                }
+            }
+            item {
+                if (p.params.savasanaSec > 0) {
+                    Text("SAVASANA", style = MaterialTheme.typography.labelSmall, color = Palette.lavender, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                    Text("Corpse pose · ${formatMinutes(p.params.savasanaSec)}", style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PoseRow(item: PlanItem.Pose, onClick: () -> Unit, onSwap: () -> Unit, onRemove: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp)) {
+        PoseImage(item.asana.id, Modifier.size(56.dp), corner = 12.dp)
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(item.asana.english, style = MaterialTheme.typography.titleMedium)
+            Text(listOfNotNull(item.asana.sanskrit, holdLabel(item)).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = Palette.textDim, fontStyle = FontStyle.Normal)
+        }
+        IconButton(onClick = onSwap) { Icon(Icons.Outlined.Shuffle, "Swap for a similar pose", tint = Palette.gold) }
+        IconButton(onClick = onRemove) { Icon(Icons.Outlined.Close, "Remove", tint = Palette.textDim) }
+    }
+}
