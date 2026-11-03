@@ -28,6 +28,11 @@ class AudioOutput {
     }
 
     private fun loop() {
+        // A practice without sound is still a practice: never let an audio failure crash the app.
+        try { play() } catch (e: Exception) { android.util.Log.e("Sadhana", "audio output failed", e) }
+    }
+
+    private fun play() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
         val frames = 1024
         val minBytes = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT)

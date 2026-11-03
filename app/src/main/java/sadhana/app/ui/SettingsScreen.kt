@@ -164,7 +164,9 @@ fun AboutScreen(onBack: () -> Unit) {
             Text("Image credits", style = MaterialTheme.typography.titleLarge)
             if (credits.isEmpty()) Text("No images bundled.", color = Palette.textDim)
             for ((id, c) in credits.toSortedMap()) {
-                val name = Library[id]?.english ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() }
+                val name = Library[id]?.english
+                    ?: sadhana.core.library.SunSalutation.round.firstOrNull { it.image == id }?.let { "${it.name} (Sun Salutation)" }
+                    ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() }
                 Text("$name — ${c.author}, ${c.license}${if (c.note.isNotBlank()) " (${c.note})" else ""}",
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
                     modifier = Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(c.url))) })

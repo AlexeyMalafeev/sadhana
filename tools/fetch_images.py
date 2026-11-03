@@ -27,8 +27,23 @@ def fetch(url, gap=1.0):
         except urllib.error.HTTPError as e:
             if e.code != 429:
                 raise
-            time.sleep(min(int(e.headers.get("Retry-After") or 30), 120))
+            wait = int(e.headers.get("Retry-After") or 30)
+            print(f"  throttled, waiting {wait} s", flush=True)
+            time.sleep(wait)
     raise RuntimeError("gave up on " + url)
+
+
+def trim(img, pad=12):
+    """Crop away near-white margins (some photos come with wide white borders)."""
+    gray = img.convert("L").point(lambda v: 255 if v < 235 else 0)
+    box = gray.getbbox()
+    if not box:
+        return img
+    l, t, r, b = box
+    w, h = img.size
+    if (r - l) * (b - t) > 0.92 * w * h:
+        return img
+    return img.crop((max(0, l - pad), max(0, t - pad), min(w, r + pad), min(h, b + pad)))
 
 
 def plain(s):
@@ -49,24 +64,28 @@ def main(selection_path, assets):
         for p in d["query"]["pages"]:
             if "imageinfo" in p:
                 info[norm.get(p["title"], p["title"])[5:]] = p["imageinfo"][0]
-    credits = {}
+    credits_path = Path(assets) / "credits.json"
+    credits = json.loads(credits_path.read_text()) if credits_path.exists() else {}
     for pid, v in sorted(sel.items()):
         ii = info.get(v["file"])
         if not ii:
             print("missing on Commons:", pid, v["file"])
             continue
         m = ii.get("extmetadata", {})
-        img = Image.open(io.BytesIO(fetch(ii["thumburl"], gap=0.5)))
-        img = ImageOps.exif_transpose(img).convert("RGB")
-        if v.get("mirror"):
-            img = ImageOps.mirror(img)
-        img.thumbnail((720, 720))
-        img.save(out / f"{pid}.jpg", quality=82, optimize=True, progressive=True)
+        target = out / f"{pid}.jpg"
+        if not target.exists():  # resumable: keep images from an earlier, interrupted run
+            img = Image.open(io.BytesIO(fetch(ii["thumburl"], gap=3.0)))
+            img = ImageOps.exif_transpose(img).convert("RGB")
+            if v.get("mirror"):
+                img = ImageOps.mirror(img)
+            img = trim(img)
+            img.thumbnail((720, 720))
+            img.save(target, quality=82, optimize=True, progressive=True)
         credits[pid] = {"file": v["file"], "author": plain(m.get("Artist", {}).get("value")),
                         "license": plain(m.get("LicenseShortName", {}).get("value")), "url": ii["descriptionurl"],
                         "note": v.get("note", "")}
-        print("ok", pid)
-    (Path(assets) / "credits.json").write_text(json.dumps(credits, ensure_ascii=False, indent=1))
+        credits_path.write_text(json.dumps(credits, ensure_ascii=False, indent=1))
+        print("ok", pid, flush=True)
 
 
 if __name__ == "__main__":
