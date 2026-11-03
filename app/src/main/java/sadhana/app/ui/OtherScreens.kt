@@ -63,7 +63,8 @@ fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
             if (r == null) { Button(onClick = onDone) { Text("Done") }; return@Column }
             Text(if (r.finished) "Practice complete" else "Practice ended early", style = MaterialTheme.typography.headlineSmall)
             Text("${r.style.label} · ${r.focus.label} · ${formatTime(r.durationSec)}", color = Palette.gold)
-            Text("${r.poseIds.size} poses${if (r.sunRounds > 0) " and ${r.sunRounds} Sun Salutation rounds" else ""}", color = Palette.textDim)
+            Text("${r.poseIds.size} poses" + when (r.sunRounds) { 0 -> ""; 1 -> " and 1 Sun Salutation round"; else -> " and ${r.sunRounds} Sun Salutation rounds" },
+                color = Palette.textDim)
             Spacer(Modifier.height(8.dp))
             for (id in r.poseIds) Library[id]?.let { a ->
                 Row(verticalAlignment = Alignment.CenterVertically) {

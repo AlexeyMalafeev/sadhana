@@ -99,7 +99,7 @@ val YIN_POSES: List<Asana> = listOf(
         description = "Sit with the legs straight and fold forward, letting the back round. Knees can bend, supported by a cushion.",
         cues = listOf("Sit on a cushion to tilt the pelvis.", "Don't reach for the feet; let gravity work.", "Bolster under the chest for support."),
         caution = "Keep it mild with disc problems or sciatica."),
-    yin("y_dangling", "Dangling", "Uttanasana", setOf(R.YIN_FORWARD), P.STANDING, listOf(T.HAMSTRINGS, T.LOWER_BACK, T.NECK),
+    yin("y_dangling", "Dangling", "Uttanasana", setOf(R.YIN_OPENING), P.STANDING, listOf(T.HAMSTRINGS, T.LOWER_BACK, T.NECK),
         level = 1, hold = 90, order = 0,
         description = "Stand with feet hip-width, knees bent, and hang forward, holding the elbows.",
         cues = listOf("Knees soft, belly resting on the thighs.", "Let the head hang heavy.", "Roll up very slowly."),
