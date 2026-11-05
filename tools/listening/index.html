@@ -1,0 +1,177 @@
+<title>Sadhana Listening Room</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Karla:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column like the app's Settings screen; a track list with a sticky player bar at the bottom. Dark only, matching the app. */
+:root {
+  --bg: #14121a; --surface: #1e1b26; --surface-high: #2a2634; --line: #3a3546;
+  --gold: #d9a55b; --gold-dim: #8c6b3e; --lavender: #8e7cc3;
+  --text: #ece6f0; --text-dim: #a9a1b5; --on-gold: #241a0c;
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --body: "Karla", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 40px 140px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--display); font-weight: 600; font-size: 2.6rem; line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+.lede { color: var(--text-dim); margin: 0; max-width: 60ch; }
+h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin: 36px 0 10px; font-weight: 700; }
+.group { background: var(--surface); border-radius: 20px; padding: 6px; display: flex; flex-direction: column; }
+.track { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 12px 12px;
+  border-radius: 14px; cursor: pointer; text-align: left; background: none; border: 0; color: inherit; font: inherit; width: 100%; }
+.track:hover { background: var(--surface-high); }
+.track:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.track.on { background: var(--surface-high); }
+.btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line); color: var(--text); }
+.track.on .btn { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+.meta { min-width: 0; }
+.name { font-size: 1.05rem; font-weight: 500; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tag { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lavender); font-weight: 700; }
+.desc { color: var(--text-dim); font-size: 0.9rem; }
+.len { color: var(--text-dim); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.layer { margin-top: 36px; display: flex; flex-direction: column; gap: 10px; }
+.layer p { margin: 0; color: var(--text-dim); font-size: 0.9rem; max-width: 60ch; }
+.seg { display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; width: 100%; max-width: 460px; }
+.seg button { flex: 1; padding: 10px 6px; background: none; border: 0; color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+.seg button + button { border-left: 1.5px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--surface-high); color: var(--gold); }
+.seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.note { margin-top: 36px; color: var(--text-dim); font-size: 0.88rem; max-width: 62ch; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line);
+  padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar-in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; }
+.now { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now span { color: var(--text-dim); font-weight: 400; }
+.time { color: var(--text-dim); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+#seek { grid-column: 1 / -1; width: 100%; accent-color: var(--gold); }
+@media (max-width: 480px) { h1 { font-size: 2.1rem; } .len { display: none; } }
+</style>
+
+<div class="wrap">
+  <h1>Sadhana Listening Room</h1>
+  <p class="lede">Every music preset and nature sound in the app, rendered on the computer exactly as the phone synthesises it. Each recording is one random take: in the app the key, mode, raga and details change with every practice.</p>
+
+  <h2>Music presets</h2>
+  <div class="group" id="music"></div>
+
+  <div class="layer">
+    <h2 style="margin:0">Nature sound under the music</h2>
+    <p>Pick one to hear it under whichever preset is playing, at the level the app uses. Or play a nature sound on its own below.</p>
+    <div class="seg" id="amb" role="group" aria-label="Nature sound under the music">
+      <button type="button" id="amb-off" data-a="" aria-pressed="true">Off</button>
+      <button type="button" id="amb-rain" data-a="rain" aria-pressed="false">Rain</button>
+      <button type="button" id="amb-stream" data-a="stream" aria-pressed="false">Stream</button>
+      <button type="button" id="amb-forest" data-a="forest" aria-pressed="false">Forest</button>
+    </div>
+  </div>
+
+  <h2>Nature sounds on their own</h2>
+  <div class="group" id="nature"></div>
+
+  <h2>Chimes</h2>
+  <div class="group" id="chimes"></div>
+
+  <p class="note">These are rendered at full music volume, before the app's volume slider (60% by default). A phone speaker loses most of what is below about 150 Hz, so the drones will sound thinner on the phone than on headphones.</p>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="now" id="now">Nothing playing <span>· choose a track</span></div>
+    <div class="time" id="time">0:00 / 0:00</div>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+  </div>
+</div>
+
+<audio id="main" preload="none"></audio>
+<audio id="under" preload="none" loop></audio>
+
+<script>
+const tracks = [
+  { g: "music", f: "music-drone", n: "Deep drone", d: "Slowly breathing low drones, drifting harmonies, distant bells and air", len: "3:00" },
+  { g: "music", f: "music-night", n: "Night", d: "Soft pads, a slow four-chord cycle and scattered pentatonic bells", len: "3:00" },
+  { g: "music", f: "music-tanpura", n: "Tanpura", d: "Four plucked strings with a buzzing shimmer", len: "3:00" },
+  { g: "music", f: "music-bowls", n: "Singing bowls", d: "Bowls struck softly and left to ring, now and then one sung around its rim", len: "3:00", isNew: true },
+  { g: "music", f: "music-shruti", n: "Shruti box", d: "A reed drone on Sa and Pa that breathes with the bellows", len: "3:00", isNew: true },
+  { g: "music", f: "music-bansuri", n: "Bansuri", d: "A bamboo flute playing slow phrases in a raga over a quiet tanpura", len: "3:00", isNew: true },
+  { g: "music", f: "music-choir", n: "Choir", d: "Wordless voices on aah and ooh holding slow, shifting chords", len: "3:00", isNew: true },
+  { g: "music", f: "music-kalimba", n: "Kalimba", d: "Slow repeating patterns on a thumb piano over a faint drone", len: "3:00", isNew: true },
+  { g: "music", f: "music-handpan", n: "Handpan", d: "Slow grooves on a steel handpan around its deep central note", len: "3:00", isNew: true },
+  { g: "nature", f: "ambience-rain", n: "Rain", d: "Steady rain: a soft hiss, drops on leaves, the odd plip into a puddle", len: "1:30", isNew: true },
+  { g: "nature", f: "ambience-stream", n: "Stream", d: "Water burbling over stones, with runs of small bubbles", len: "1:30", isNew: true },
+  { g: "nature", f: "ambience-forest", n: "Forest", d: "Leaves in a breeze and three birds calling now and then", len: "1:30", isNew: true },
+  { g: "chimes", f: "chimes", n: "Chime sequence", d: "Start bowl, switch bell, end bowl, two ticks, then the three-bowl finish", len: "0:34" },
+];
+// The app plays nature sounds under the music at the music's level (0.7 of full in these renders).
+const UNDER_LEVEL = 0.7;
+const main = document.getElementById("main");
+const under = document.getElementById("under");
+const seek = document.getElementById("seek");
+const nowEl = document.getElementById("now");
+const timeEl = document.getElementById("time");
+const play = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
+const pause = '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
+let current = null;
+let ambience = "";
+
+for (const t of tracks) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "track"; b.id = "t-" + t.f;
+  b.innerHTML = `<span class="btn">${play}</span><span class="meta"><span class="name">${t.n}${t.isNew ? '<span class="tag">New</span>' : ""}</span><span class="desc">${t.d}</span></span><span class="len">${t.len}</span>`;
+  b.addEventListener("click", () => toggle(t));
+  t.el = b;
+  document.getElementById(t.g).appendChild(b);
+}
+
+function fmt(s) { if (!isFinite(s)) return "0:00"; s = Math.floor(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+function render() {
+  for (const t of tracks) {
+    const on = t === current && !main.paused;
+    t.el.classList.toggle("on", on);
+    t.el.querySelector(".btn").innerHTML = on ? pause : play;
+    t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + t.n);
+  }
+  if (!current) return;
+  const extra = current.g === "music" && ambience ? ` <span>with ${ambience}</span>` : "";
+  nowEl.innerHTML = current.n + extra + (main.paused ? " <span>· paused</span>" : "");
+}
+
+function syncUnder() {
+  const want = current && current.g === "music" && ambience && !main.paused;
+  if (!want) { under.pause(); return; }
+  const src = "samples/ambience-" + ambience + ".mp4";
+  if (!under.src.endsWith(src)) { under.src = src; }
+  under.volume = UNDER_LEVEL;
+  under.play().catch(() => {});
+}
+
+function toggle(t) {
+  if (current === t) { main.paused ? main.play().catch(() => {}) : main.pause(); return; }
+  current = t;
+  main.src = "samples/" + t.f + ".mp4";
+  main.play().catch(() => {});
+  render();
+}
+
+main.addEventListener("play", () => { render(); syncUnder(); });
+main.addEventListener("pause", () => { render(); syncUnder(); });
+main.addEventListener("ended", () => { render(); syncUnder(); });
+main.addEventListener("timeupdate", () => {
+  timeEl.textContent = fmt(main.currentTime) + " / " + fmt(main.duration);
+  if (main.duration) seek.value = Math.round(main.currentTime / main.duration * 1000);
+});
+seek.addEventListener("input", () => { if (main.duration) main.currentTime = seek.value / 1000 * main.duration; });
+
+for (const b of document.querySelectorAll("#amb button")) {
+  b.addEventListener("click", () => {
+    ambience = b.dataset.a;
+    for (const o of document.querySelectorAll("#amb button")) o.setAttribute("aria-pressed", String(o === b));
+    syncUnder(); render();
+  });
+}
+</script>

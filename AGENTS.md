@@ -54,7 +54,11 @@ Run after every change to `core/`:
   `docs/audio.md`. Nobody on the dev side can listen: the user judges the
   sound. To send them samples, convert with
   `afconvert -f m4af -d aac -b 128000 in.wav out.m4a` and update
-  `docs/samples/`.
+  `docs/samples/`. The user listens on a private Artifact page,
+  `tools/listening/index.html`, published with each `docs/samples/*.m4a`
+  mapped to `samples/<name>.mp4` (Artifacts don't serve `.m4a`); republish
+  it to the same URL, https://claude.ai/artifact/5i15zNa4VNcZ39vNw9y4Kn,
+  when samples change.
 
 For anything in `app/` (screens, the session service, audio output, the
 voice), check it on the emulator:
@@ -92,7 +96,8 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   audio/Dsp.kt, Reverb.kt     oscillators, filter, envelopes, LFOs, RNG, Freeverb
   audio/Voices.kt             pad, bell and wind voices; the stereo bus
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
-        ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt   the eight music presets
+        ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt,
+        HandpanMusic.kt   the nine music presets
   audio/Ambience.kt           rain, stream and forest layers that play under any preset
   audio/Music.kt              the Music interface, presets, modes, bowl and bell recipes
   audio/Mixer.kt              music + chimes + reverb + limiter, thread-safe controls
@@ -128,7 +133,7 @@ looks unintended (each ⚠️ is also a `BACKLOG.md` item):
 - `practice_session.md` — the practice clock, what is spoken and chimed
   when, skip / swap / pause, the foreground service and notification,
   history.
-- `audio.md` — the synthesiser, the eight music presets, the ambience layers, chimes, mixing,
+- `audio.md` — the synthesiser, the nine music presets, the ambience layers, chimes, mixing,
   levels, how to add a preset.
 - `voice.md` — text-to-speech: voice choice, cues, ducking, tuning.
 - `ui.md` — screens, navigation, every setting with its range and default,

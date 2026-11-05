@@ -3,7 +3,7 @@
 Everything audible except speech is synthesised in real time by plain
 Kotlin code in `core/src/main/kotlin/sadhana/core/audio/`; there are no audio
 files in the app. `app/.../audio/AudioOutput.kt` streams it to the speaker.
-Described as implemented in v0.1.0, plus the five presets and the ambience
+Described as implemented in v0.1.0, plus the six presets and the ambience
 layers added since (unreleased).
 
 ## Signal path
@@ -62,7 +62,7 @@ chimes × chime volume ────────────────┘      
 Each is a `Music` class: `render(bus, n)` plus `root`, the MIDI note of its
 tonic. Every practice starts a new instance with a new random seed, so key,
 mode and details change each time. `MusicPreset.SHUFFLE` picks one of the
-eight at random per practice.
+nine at random per practice.
 
 ### Deep drone (`DroneMusic.kt`, the default)
 
@@ -200,6 +200,20 @@ The Indian drone instrument.
   left and right, as on the instrument.
 - A faint drone on the tonic below and the fourth below keeps it grounded.
 
+### Handpan (`HandpanMusic.kt`)
+
+- A central low ding on C3–E3 and eight tone fields in a minor scale, one
+  per practice: Kurd, Celtic minor or Integral.
+- 66–76 bpm in sixteenth notes, in two-bar grooves: the ding on the first
+  beat of each bar, the fields on about 60% of the eighth notes in a line of
+  small steps, and 30% of the time a quiet ghost note just before a beat.
+  A groove repeats four to eight times, changing a note 35% of the time,
+  before a new one; 8% of bars are ding alone. Timing jitter ±10 ms.
+- Each note: partials at 1, 2 and 3 × f (a handpan's tuned fundamental,
+  octave and compound fifth), each a beating pair 0.35–1.1 Hz apart,
+  ringing about 5 s (the ding 7.5 s, higher fields a little less), with a
+  soft hand thump. Fields alternate left and right around the ding.
+
 ## Ambience (`Ambience.kt`)
 
 A nature sound that plays under any preset (`Ambience`: Off, Rain, Stream,
@@ -255,6 +269,7 @@ the mid signal below 150 Hz / 150–1000 Hz / 1–3 kHz / above 3 kHz:
 | Bansuri | −11 dBFS | −28.5 dBFS | 4 / 66 / 19 / 11% |
 | Choir | −11.5 dBFS | −27.5 dBFS | 3 / 71 / 21 / 5% |
 | Kalimba | −14.5 dBFS | −29 dBFS | 21 / 66 / 11 / 3% |
+| Handpan | −12.5 dBFS | −28.5 dBFS | 12 / 78 / 8 / 2% |
 | Rain (ambience) | −21 dBFS | −36.5 dBFS | 2 / 18 / 29 / 51% |
 | Stream (ambience) | −20.5 dBFS | −36.5 dBFS | 0 / 24 / 45 / 31% |
 | Forest (ambience) | −22 dBFS | −40 dBFS | 0 / 6 / 25 / 69% |

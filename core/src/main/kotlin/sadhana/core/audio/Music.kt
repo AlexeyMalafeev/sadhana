@@ -16,10 +16,11 @@ enum class MusicPreset(val label: String, val description: String) {
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a quiet tanpura"),
     CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords"),
     KALIMBA("Kalimba", "Slow repeating patterns on a thumb piano over a faint drone"),
+    HANDPAN("Handpan", "Slow grooves on a steel handpan around its deep central note"),
     SHUFFLE("Shuffle", "A different one each session");
 
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, SHRUTI, BANSURI, CHOIR, KALIMBA)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, SHRUTI, BANSURI, CHOIR, KALIMBA, HANDPAN)
     }
 }
 
@@ -46,6 +47,7 @@ private fun createPreset(preset: MusicPreset, sr: Int, seed: Long): Music = when
     MusicPreset.BANSURI -> BansuriMusic(sr, seed)
     MusicPreset.CHOIR -> ChoirMusic(sr, seed)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)
+    MusicPreset.HANDPAN -> HandpanMusic(sr, seed)
     MusicPreset.SHUFFLE -> createPreset(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1)
 }
 

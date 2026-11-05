@@ -7,7 +7,7 @@ A personal, ad-free Android yoga app for short daily Hatha and Yin practices.
 - **Randomly generated but structured** practices that follow established sequencing (see [METHODOLOGY.md](METHODOLOGY.md)), and avoid the poses of your last three practices.
 - **Swap** any pose for a random similar one, **skip** poses, pause, end early; star or block poses in the library.
 - **Voice cues** through the phone's text-to-speech, preferring an Indian English voice.
-- **Singing-bowl chimes** and **live generative music** (eight presets, from a deep drone and a tanpura to singing bowls, a bansuri flute and a choir, with optional rain, stream or forest sounds underneath), synthesised on the phone; music can be turned off to play your own.
+- **Singing-bowl chimes** and **live generative music** (nine presets, from a deep drone and a tanpura to singing bowls, a bansuri flute, a choir and a handpan, with optional rain, stream or forest sounds underneath), synthesised on the phone; music can be turned off to play your own.
 - Keeps running with the screen off (foreground service with pause / skip in the notification).
 - History with streaks.
 
