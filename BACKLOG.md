@@ -95,17 +95,17 @@ None open.
 2. **No CI.** A GitHub Actions workflow running `./gradlew :core:test`
    (and `:app:assembleDebug`) on every push would catch broken rules
    without the emulator.
-3. **No tests for `app/`**: the controller, service, storage and screens
-   are only checked by hand on the emulator. A Robolectric test for
+3. **Few tests for `app/`**: only the backup format has unit tests; the
+   controller, service, storage and screens are only checked by hand on
+   the emulator. A Robolectric test for
    `Store` and `SessionController.record` would cover the riskiest parts
    (history and settings persistence).
 4. **Show the version** (`versionName`) on the About screen, so bug reports
    can say which build they came from.
 5. **Saved-data migrations** (`docs/ui.md`): settings and history have no
    version field. Add one before the first change that renames or
-   restructures a field. Worse, a history file that fails to decode loads
-   as empty and is overwritten by the next practice; keep a backup copy, or
-   refuse to write, when decoding fails.
+   restructures a field. (A history file that fails to decode is now moved
+   aside instead of overwritten, and the backup file has a version.)
 
 ## Ideas
 

@@ -56,14 +56,36 @@ class Store(context: Context) {
         sp.edit().putStringSet("excluded", p.excluded).putStringSet("favorites", p.favorites).apply()
     }
 
-    private fun loadHistory(): List<SessionRecord> = runCatching {
-        json.decodeFromString(ListSerializer(SessionRecord.serializer()), historyFile.readText())
-    }.getOrDefault(emptyList())
+    /** A file that fails to decode is moved aside, not overwritten by the next practice. */
+    private fun loadHistory(): List<SessionRecord> {
+        if (!historyFile.exists()) return emptyList()
+        return runCatching {
+            json.decodeFromString(ListSerializer(SessionRecord.serializer()), historyFile.readText())
+        }.getOrElse {
+            historyFile.renameTo(File(historyFile.parentFile, "history-unreadable-${System.currentTimeMillis()}.json"))
+            emptyList()
+        }
+    }
 
-    fun addSession(r: SessionRecord) {
-        val list = listOf(r) + _history.value
+    @Synchronized
+    private fun saveHistory(f: (List<SessionRecord>) -> List<SessionRecord>) {
+        val list = f(_history.value)
         _history.value = list
-        historyFile.writeText(json.encodeToString(ListSerializer(SessionRecord.serializer()), list))
+        // Written to a temporary file first, so a crash mid-write can't leave a truncated history.
+        val tmp = File(historyFile.parentFile, "history.json.tmp")
+        tmp.writeText(json.encodeToString(ListSerializer(SessionRecord.serializer()), list))
+        if (!tmp.renameTo(historyFile)) { historyFile.delete(); tmp.renameTo(historyFile) }
+    }
+
+    fun addSession(r: SessionRecord) = saveHistory { listOf(r) + it }
+
+    fun backup(appVersion: String): Backup = Backup.create(_settings.value, _prefs.value, _history.value, appVersion)
+
+    /** Settings, stars and blocks are replaced by the backup's; its practices are added to the history. */
+    fun restore(b: Backup) {
+        update { b.settings }
+        savePrefs(Preferences(excluded = b.excluded.toSet(), favorites = b.favorites.toSet() - b.excluded.toSet()))
+        saveHistory { Backup.mergeHistory(it, b.history.map { r -> r.toRecord() }) }
     }
 
     /** Pose ids of the latest sessions of [style], newest first, for the generator's variety penalty. */

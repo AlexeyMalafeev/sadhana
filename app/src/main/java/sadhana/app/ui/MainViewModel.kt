@@ -6,7 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import sadhana.app.SadhanaApp
 import sadhana.app.audio.AudioOutput
+import sadhana.app.data.Backup
 import sadhana.app.data.Settings
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
@@ -80,6 +84,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         controller.start(plan, generator)
     }
 
+    // ───── backup and restore ─────
+    private val appVersion: String = runCatching {
+        app.packageManager.getPackageInfo(app.packageName, 0).versionName
+    }.getOrNull() ?: "?"
+
+    /** Returns a message for the person. */
+    suspend fun exportBackup(uri: Uri): String = withContext(Dispatchers.IO) {
+        runCatching {
+            val b = store.backup(appVersion)
+            val out = getApplication<Application>().contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
+            out.use { it.write(Backup.encode(b).toByteArray()) }
+            "Backed up ${practices(b.history.size)}"
+        }.getOrElse { "Couldn't save the backup: ${it.message ?: it.javaClass.simpleName}" }
+    }
+
+    /** Reads a backup without applying it; the failure's message is fit to show. */
+    suspend fun readBackup(uri: Uri): Result<Backup> = withContext(Dispatchers.IO) {
+        runCatching {
+            val text = getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                ?: throw Backup.Invalid("Couldn't open the file.")
+            Backup.decode(text)
+        }.recoverCatching { throw if (it is Backup.Invalid) it else Backup.Invalid("Couldn't read the file.") }
+    }
+
+    /** Returns a message for the person. */
+    suspend fun restoreBackup(b: Backup): String = withContext(Dispatchers.IO) {
+        val before = store.history.value.size
+        store.restore(b)
+        val added = store.history.value.size - before
+        "Restored settings and stars; added ${practices(added)}"
+    }
+
     // ───── previews on the settings screen ─────
     private var previewAudio: AudioOutput? = null
     private var previewStop: Job? = null
@@ -125,6 +161,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         previewAudio?.stop()
         previewAudio = null
     }
+
+    private fun practices(n: Int) = if (n == 1) "1 practice" else "$n practices"
 
     override fun onCleared() { stopPreview() }
 }

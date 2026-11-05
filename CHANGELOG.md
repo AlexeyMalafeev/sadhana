@@ -6,6 +6,17 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- Back up and restore (Settings, at the bottom): saves your practice
+  history, settings, starred and blocked poses to a JSON file wherever you
+  choose, such as Downloads or Google Drive. Restoring replaces settings,
+  stars and blocks and adds the backup's practices to your history, skipping
+  any already there
+
+### Fixed
+- A damaged history file is kept aside instead of being overwritten by the
+  next practice, and history is saved in a way a crash can't half-write
+
 ## [v1.0.0] "Singing Bowls" — 2026-11-05
 
 ### Added

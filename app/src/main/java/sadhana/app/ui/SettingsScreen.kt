@@ -2,6 +2,8 @@ package sadhana.app.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,17 +26,25 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import sadhana.app.SadhanaApp
+import sadhana.app.data.Backup
+import java.time.LocalDate
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
 import sadhana.core.library.Library
@@ -47,8 +58,35 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit) {
     val voiceName by speaker.voiceName.collectAsState()
     val context = LocalContext.current
     DisposableEffect(Unit) { onDispose { vm.stopPreview() } }
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    var pending by remember { mutableStateOf<Backup?>(null) }
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch { snackbar.showSnackbar(vm.exportBackup(uri)) }
+    }
+    // Any type: cloud storage often doesn't label .json files as JSON. The content is checked instead.
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            vm.readBackup(uri).onSuccess { pending = it }.onFailure { snackbar.showSnackbar(it.message ?: "Couldn't read the file.") }
+        }
+    }
+    pending?.let { b ->
+        val n = b.history.size
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text("Restore this backup?") },
+            text = {
+                Text("Saved ${b.exportedAt.take(10)}: ${if (n == 1) "1 practice" else "$n practices"}, " +
+                    "${b.favorites.size} starred and ${b.excluded.size} blocked poses.\n\n" +
+                    "Your settings, stars and blocks will be replaced by the backup's. Its practices are added to your " +
+                    "history; practices already on this phone stay.")
+            },
+            confirmButton = { TextButton(onClick = { pending = null; scope.launch { snackbar.showSnackbar(vm.restoreBackup(b)) } }) { Text("Restore") } },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancel") } },
+        )
+    }
 
-    Screen("Settings", onBack = onBack) { pad ->
+    Screen("Settings", onBack = onBack, snackbar = snackbar) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Section("Voice") {
                 SwitchRow("Spoken cues", s.voiceOn, "Announces the next pose, sides and savasana") { v -> vm.updateSettings { it.copy(voiceOn = v) } }
@@ -146,6 +184,15 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit) {
             Section("Display") {
                 SwitchRow("Keep screen on during practice", s.keepScreenOn, "The practice also keeps running with the screen off") { v ->
                     vm.updateSettings { it.copy(keepScreenOn = v) }
+                }
+            }
+
+            Section("Backup") {
+                Text("Saves your practice history, settings, stars and blocks to a file you choose, for example in Downloads or Google Drive. " +
+                    "Restore it after reinstalling the app or on a new phone.", style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { exporter.launch("sadhana-backup-${LocalDate.now()}.json") }) { Text("Back up") }
+                    OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Restore") }
                 }
             }
 

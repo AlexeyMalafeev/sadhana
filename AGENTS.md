@@ -61,6 +61,9 @@ Run after every change to `core/`:
   it to the same URL, https://claude.ai/artifact/5i15zNa4VNcZ39vNw9y4Kn,
   when samples change.
 
+`./gradlew :app:testDebugUnitTest` checks the backup format and merge;
+run it after changing `app/.../data/`.
+
 For anything in `app/` (screens, the session service, audio output, the
 voice), check it on the emulator:
 
@@ -106,7 +109,8 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
 app/                          the Android app
   SadhanaApp.kt               application: owns Store and SessionController
   MainActivity.kt             edge-to-edge Compose host and navigation graph
-  data/                       Settings and SessionRecord models; Store (settings, preferences, history)
+  data/                       Settings and SessionRecord models; Store (settings, preferences, history); Backup (the backup file)
+  src/test/                   BackupTest (plain JVM, no Android)
   session/SessionController.kt  runs a practice: clock, audio, voice, history
   session/SessionService.kt   foreground service: notification, wake lock
   audio/AudioOutput.kt        AudioTrack thread rendering the Mixer

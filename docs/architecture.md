@@ -92,6 +92,7 @@ controller's lock.
 | Settings | SharedPreferences `sadhana`, key `settings` | JSON of `Settings` (`app/data/Models.kt`), decoded with `ignoreUnknownKeys` |
 | Starred and blocked poses | SharedPreferences `sadhana`, keys `favorites` and `excluded` | string sets of pose ids |
 | History | `filesDir/history.json` | JSON list of `SessionRecord`, newest first |
+| Backup | a file the person picks | settings, stars, blocks and history in one JSON file (`ui.md`, Backup) |
 | Photos and credits | `assets/images/<id>.jpg`, `assets/credits.json` | bundled in the APK |
 
 Nothing else is persisted: a practice in progress lives only in memory

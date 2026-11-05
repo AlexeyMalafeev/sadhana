@@ -128,6 +128,32 @@ current music volume, with the chosen nature sound underneath; changing the
 nature sound while a preview plays restarts it with the new one). Previews never play during a practice and stop when
 leaving the screen; a chime preview releases the audio after 12 s.
 
+### Backup
+
+"Back up" and "Restore" at the bottom of Settings use Android's file picker
+(no permissions; the person chooses Downloads, Google Drive or any other
+provider). The file, `sadhana-backup-YYYY-MM-DD.json`, is built by
+`app/.../data/Backup.kt`:
+
+- `format` (`"sadhana-backup"`), `version` (now 1), `exportedAt`,
+  `appVersion`;
+- `settings` (the `Settings` object), `favorites` and `excluded` (pose ids);
+- `history`: each `SessionRecord`'s fields plus `date` (local time,
+  `yyyy-MM-dd HH:mm`) and `poseNames` (English names). Those two are only
+  for reading the file; restoring uses `startedAt` and `poseIds`.
+
+Restore opens any file type, because cloud providers often don't label
+`.json` files as JSON, and checks the content instead: a file without the
+`format` marker, with a `version` above the app's, or that fails to decode
+(for example an enum value this version doesn't know) is refused with a
+message and changes nothing. Otherwise a dialog shows the backup's date and
+counts, and on confirming, settings, stars and blocks are **replaced** by the
+backup's, and its practices are **added** to the history; a practice whose
+start time is already on the phone is skipped, so restoring twice is
+harmless. Unknown fields are ignored, so a later version can add fields
+without bumping `version`; bump it only for a change older apps would
+misread.
+
 ## Storage
 
 - **Settings**: SharedPreferences file `sadhana`, key `settings`, a JSON
@@ -140,10 +166,15 @@ leaving the screen; a chime preview releases the audio after 12 s.
   `excluded`. Starring a pose unblocks it and vice versa.
 - **History**: `history.json` in the app's files directory, a JSON list of
   `SessionRecord` (`practice_session.md`), newest first, rewritten on every
-  new record. If the file fails to decode (for example after renaming a
-  `Style` or `Focus` value), it loads as empty and the next practice
-  overwrites it: the history is lost.
-- Neither has a version field yet (BACKLOG, Engineering 5).
+  new record, through a temporary file renamed over it, so a crash
+  mid-write can't truncate it. If the file fails to decode (for example
+  after renaming a `Style` or `Focus` value), it is renamed to
+  `history-unreadable-<time>.json` and the history starts empty, so the
+  next practice can't overwrite it. The app doesn't read that file again;
+  recovering it needs a debuggable build signed with the release key and
+  `run-as`.
+- Neither has a version field yet (BACKLOG, Engineering 5); the backup file
+  has one.
 
 To seed settings in the **debug** build for a quick test (see `AGENTS.md`),
 write the preferences file through `run-as`; for example a three-minute
