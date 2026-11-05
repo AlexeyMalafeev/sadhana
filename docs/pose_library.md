@@ -1,0 +1,133 @@
+# The pose library
+
+Every pose the app knows, as Kotlin data in
+`core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt` (73 poses) and
+`YinLibrary.kt` (33 poses). `Library` looks them up by id or style. The Sun
+Salutation sequence is separate (`SunSalutation.kt`, below). Described as
+implemented in v0.1.0.
+
+## The `Asana` fields
+
+| Field | Meaning |
+|---|---|
+| `id` | Permanent identifier, snake_case; Yin ids start with `y_`. History, stars, blocks and photo file names use it: never rename or reuse one. |
+| `english`, `sanskrit` | Display names. `sanskrit` is null for Yin poses with no traditional equivalent (Deer, Toe Squat, Banana...). For Yin poses it is the nearest yang pose's name. |
+| `style` | `HATHA` or `YIN`. A practice only ever uses poses of its own style, so a pose that exists in both (Child's Pose, Happy Baby, Legs Up the Wall) has two entries with different holds and texts. |
+| `roles` | The blocks of a practice the pose can fill (below). A pose can have several (Knees to Chest is both warm-up and cool-down). An empty set means the pose is never picked on its own and only appears as a counterpose (Crocodile). |
+| `position` | `STANDING`, `ALL_FOURS`, `KNEELING`, `PRONE`, `SEATED`, `SUPINE` or `INVERTED`. Used to order Yin blocks, to make Swap prefer poses you don't have to get up for, and to keep Gentle practices on the floor. |
+| `targets` | Body areas the pose works, **most important first**. The first target decides most of how strongly a focus pulls the pose in (see `generator.md`). |
+| `level` | 1 beginner, 2 intermediate, 3 advanced. Poses above the person's difficulty setting are never used. Hatha: 53 / 18 / 2 (Headstand and Wheel are the only advanced ones). Yin: 28 / 5. |
+| `sides` | True for poses held once per side, right first. 36 Hatha and 14 Yin poses. |
+| `hold` | Hold time **per side** in seconds at hold scale ×1.0. |
+| `order` | Position inside its block: lower comes first. Values only matter relative to other poses of the same block. |
+| `description` | One or two sentences on getting into the pose. |
+| `cues` | Two or three short alignment cues, shown under "How to". |
+| `caution` | Who should skip or modify it; shown in red. Optional. |
+| `counter` | If not empty, the pose must be followed directly by one of these ids (its counterpose). |
+| `dynamic` | Moved with the breath rather than held (Cat-Cow). Changes the label on the practice screen to "Move with the breath". |
+| `props` | Optional props ("a strap helps", "a wall"). |
+| `spoken` | What the voice says when the English name reads badly aloud ("Warrior two", "Downward facing dog"). |
+
+## Targets
+
+`HIPS` (outer hips), `GROIN` (inner thighs), `HIP_FLEXORS`, `HAMSTRINGS`,
+`QUADS`, `GLUTES`, `CALVES` (calves and ankles), `FEET`, `LOWER_BACK`,
+`UPPER_BACK`, `SPINE`, `SIDE_BODY`, `CHEST`, `SHOULDERS`, `ARMS` (arms and
+wrists), `CORE`, `LEGS` (leg strength), `BALANCE`, `NECK`. The library
+screen's search matches their labels, so "hamstrings" finds every pose that
+works them.
+
+## Roles (blocks)
+
+A practice runs through its style's roles in this order (`Role` declaration
+order). Counts are poses that can fill each role.
+
+| Hatha role | Poses | | Yin role | Poses |
+|---|---|---|---|---|
+| Warm-up | 12 | | Opening | 7 |
+| Standing | 16 | | Hips & legs | 12 |
+| Balance | 6 | | Backbend | 7 |
+| Core | 6 | | Forward fold | 6 |
+| Backbend | 9 | | Upper body | 4 |
+| Seated | 11 | | Twist | 4 |
+| Twist | 5 | | Closing | 5 |
+| Inversion | 5 | | | |
+| Cool-down | 8 | | | |
+
+## Hold time conventions
+
+- **Hatha**, at ×1.0: 20–30 s per side for standing, balancing and active
+  poses; 40–60 s for forward bends, hip openers and resting poses; 60 s for
+  Shoulderstand and Headstand; 90 s for Legs Up the Wall. Classical Hatha
+  holds (Iyengar, Sivananda) run from a few breaths to several minutes; these
+  sit at the short end to fit 10–20 minute practices.
+- **Yin**, at ×1.0: 3 minutes is the norm (Clark: 3–5 minutes, less for
+  beginners); 2–2.5 minutes per side for bilateral and intense poses (Dragon,
+  Frog, Seal, Saddle); 1 minute for the feet (Toe Squat, Ankle Stretch) and
+  Eagle Arms; 90 s for Squat, Dangling and Thread the Needle.
+- The hold scale multiplies these; the result is rounded to 5 s for Hatha
+  (minimum 10 s) and 15 s for Yin (minimum 30 s) (`Timing.holdFor`).
+
+## Order conventions
+
+`order` keeps transitions natural inside a block. Hatha relies on it alone;
+Yin blocks are first sorted by position (standing, seated, kneeling and all
+fours, prone, inverted, supine) and then by `order`, so the practice sinks
+gradually to the floor. Examples:
+
+- Hatha warm-up: 0 seated (Easy Pose, Seated Side Bend), 1 supine (Knees to
+  Chest, Reclining Hand-to-Big-Toe), 2 all fours and Child's Pose, 3 kneeling
+  (Puppy, Low Lunge, Half Split), 4 Downward Dog. The first warm-up pose of a
+  practice always has order ≤ 2 (`Templates.STARTER_ORDER`), so a practice
+  never opens with Downward Dog or a lunge.
+- Hatha standing: Mountain and side bends, Chair, the Warriors, Reverse
+  Warrior, Side Angle, Triangle, Pyramid, the revolved poses, wide-legged
+  folds, Goddess, Garland, and Standing Forward Bend last (13).
+- Hatha backbends: prone (Sphinx 0 … Bow 4), kneeling (Camel 6), supine
+  (Bridge 7, Fish 8, Wheel 9).
+
+## Counterposes
+
+A pose with a `counter` list is always followed directly by one of those
+poses; the generator never places it where its counterpose doesn't fit. The
+counterpose may itself need one (Shoulderstand → Plough → Fish). Counterposes
+count towards the number of poses and may repeat a pose used earlier
+(Child's Pose in the warm-up and again after Camel).
+
+| Pose | Followed by |
+|---|---|
+| Upward-Facing Dog | Child's Pose or Downward Dog |
+| Bow | Child's Pose or Crocodile |
+| Camel | Child's Pose |
+| Wheel | Knees to Chest |
+| Headstand | Child's Pose |
+| Shoulderstand | Fish, or Plough (then Fish) |
+| Plough | Fish |
+| Toe Squat (Yin) | Ankle Stretch |
+| Seal, Saddle (Yin) | Child's Pose |
+| Snail (Yin) | Supported Bridge, Supported Fish, Reclining Twist or Reclining Butterfly |
+
+## Sun Salutation
+
+`SunSalutation.round` is Satyananda's 12 positions twice: the right leg
+steps back in the first half and the left in the second. Each step has an
+English name, a Sanskrit name, its breath (inhale, exhale, or "hold the breath
+out" for Ashtanga Namaskara), a short cue and an image id (`sun_1` …
+`sun_7`; positions that repeat share an image). `SunSalutation.spoken(step)`
+gives the voice text, for example "Inhale. Raised arms". Sun Salutations are
+a single plan item, not poses: they don't count towards the number of poses.
+
+## Adding a pose
+
+1. Add an entry to the right library file. Pick a new id, the roles it can
+   fill, its position, its targets in order of importance, its level, sides,
+   hold and an `order` that places it sensibly among the poses of each of
+   its blocks.
+2. If it needs a counterpose, list it in `counter`, and check the
+   counterpose is allowed at every difficulty level the pose is.
+3. Run `./gradlew :core:test` (the library test checks ids and counterposes;
+   the generator tests check every plan still follows the rules) and
+   `./gradlew :core:samples` to see it in context.
+4. Add a photo if there is a good free one (`images.md`).
+5. Update the counts in this file and, if it changes a rule, in
+   `METHODOLOGY.md`.

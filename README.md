@@ -33,6 +33,10 @@ Requirements: JDK 17 and the Android SDK (platform 34). Paths are set in `gradle
 
 The release signing key is **not** in the repository. `app/build.gradle.kts` reads `~/.android/sadhana-signing.properties`, which points at `~/.android/sadhana-release.jks`. Back both files up: an APK signed with a different key cannot update the installed app, so you'd have to uninstall it and lose your history.
 
+## Developer docs
+
+`AGENTS.md` (how to build, test and release; conventions), `docs/` (one file per part of the app), `BACKLOG.md` (open work) and `CHANGELOG.md` (what shipped).
+
 ## Layout
 
 - `core/` — plain Kotlin, unit-tested: the pose library (`library/`), the practice generator (`plan/`), the practice clock (`run/`) and the audio synthesiser (`audio/`).

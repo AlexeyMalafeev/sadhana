@@ -1,0 +1,128 @@
+# Screens, settings and storage
+
+The Compose UI in `app/src/main/java/sadhana/app/ui/`, every setting with
+its range and default, and the on-device storage format. Described as
+implemented in v0.1.0.
+
+## Look
+
+A dark theme only (`Theme.kt`): near-black violet background `#14121A`,
+surfaces `#1E1B26` / `#2A2634`, gold accent `#D9A55B`, lavender `#8E7CC3`
+for secondary labels, soft red `#E08A7A` for cautions. Titles use the system
+serif font. Edge-to-edge with light status-bar icons. Portrait only. The
+launcher icon is a vector lotus on the background colour (adaptive, with a
+monochrome layer).
+
+Shared pieces (`Common.kt`, `Components.kt`): `Screen` (top bar with back
+button, optional bottom bar and snackbar), `Section` (gold caption over a
+rounded card), `StepSlider` (label, value, integer-stepped slider without tick
+dots), `SwitchRow`, `PoseImage` (loads `assets/images/<id>.jpg` off the main
+thread with a 24-image cache; a meditation icon when there is no photo), and
+the formatting helpers.
+
+## Navigation
+
+One activity, one `NavHost` (`MainActivity.kt`):
+
+| Route | Screen | Reached from |
+|---|---|---|
+| `home` | style, focus, length, "Create practice" | start |
+| `preview` | the generated practice: swap, remove, shuffle all, Begin | Create practice |
+| `practice` | the running practice | Begin; also opened automatically when the app is reopened during a practice |
+| `summary` | "Namaste": duration, poses done | the end of a practice |
+| `library` | all poses by style, with search, star and block | home's book icon |
+| `pose/{id}` | one pose: photo and credit, names, level, targets, how-to, counterposes | preview, library, history |
+| `history` | past practices, streak, this week | home's clock icon |
+| `settings` | everything below | home's gear icon |
+| `about` | how practices are built, sources, music, photo credits | settings |
+
+Beginning a practice and finishing it both reset the back stack to `home`.
+Back on the practice screen asks whether to end the practice.
+
+## Home
+
+- The line under the title: "Welcome…" on first use, then "N days in a row
+  · last practice today/yesterday/N days ago" (the streak only from 2 days).
+- A card "A practice is in progress — tap to return" while one runs.
+- **Style**: Hatha / Yin, with a one-line description.
+- **Focus**: chips for the style's foci. None is selected when the app
+  opens, by design: the user picks one for every practice, and "Create
+  practice" reads "Choose a focus" until they do. Switching style clears a
+  focus that doesn't exist for the new style.
+- **Length**: the sliders in the table below, for the selected style.
+- "About N min": `Timing.estimate` (`generator.md`).
+
+## Practice screen
+
+Top: end (✕), "Pose k of n" (or "Sun Salutation", "Savasana"), time left,
+and a thin progress bar. Then the photo (letterboxed, never cropped; a moon
+drawing during savasana) with a gold "NEXT" tag during get-ready and rests;
+the phase line in lavender ("RIGHT SIDE", "REST · NEXT", "INHALE · ROUND
+2"…); the English and Sanskrit names (during Sun Salutations, the step's
+Sanskrit name and cue); a countdown ring (gold while holding, lavender while
+resting); Swap, a large Pause/Play, Skip; then the music toggle and "How
+to", which expands the description, cues, props and caution. The screen
+stays on if Settings › Display says so.
+
+## Settings
+
+Stored in `Settings` (`app/.../data/Models.kt`). Length settings are kept
+separately for Hatha (`hatha`) and Yin (`yin`).
+
+| Setting | Field | Range | Default |
+|---|---|---|---|
+| Style | `style` | Hatha, Yin | Hatha |
+| Poses | `poseCount` | Hatha 4–24, Yin 2–10 | Hatha 12, Yin 5 |
+| Hold time | `holdScale` | ×0.5–×2.0, steps of 0.1 | Hatha ×1.0, Yin ×0.8 |
+| Rest between poses | `restSec` | 0–60 s, steps of 5 | Hatha 15 s, Yin 30 s |
+| Savasana | `savasanaSec` | 0–15 min | 5 min |
+| Sun Salutations (Hatha) | `sunRounds` | 0 (off)–6 rounds | off |
+| Spoken cues | `voiceOn` | on/off | on |
+| Pose names | `spokenNames` | English, Sanskrit, Both | English |
+| Speaking speed | `speechRate` | ×0.6–×1.2 | ×0.9 |
+| Singing-bowl chimes | `chimesOn` | on/off | on |
+| Chime volume | `chimeVolume` | 10–100% | 80% |
+| Music during practice | `musicOn` | on/off | on |
+| Music preset | `musicPreset` | Deep drone, Night, Tanpura, Shuffle | Deep drone |
+| Music volume | `musicVolume` | 10–100% | 60% |
+| Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |
+| Changing sides | `switchSec` | 0–15 s | 5 s |
+| Sun Salutation pace | `sunStepSec` | 2–8 s per movement | 4 s |
+| Hardest poses to include | `maxLevel` | Beginner, Intermediate, Advanced | Intermediate |
+| Keep screen on during practice | `keepScreenOn` | on/off | on |
+
+Settings also has "Test voice", "Phone voice settings", three chime preview
+buttons and a play/stop preview for each music preset (2 s fade-in, at the
+current music volume). Previews never play during a practice and stop when
+leaving the screen; a chime preview releases the audio after 12 s.
+
+## Storage
+
+- **Settings**: SharedPreferences file `sadhana`, key `settings`, a JSON
+  string. Unknown keys are ignored and missing keys take their defaults, so
+  adding a field with a default is safe, and renaming a field resets just
+  that setting. Renaming an enum value (`Style`, `Focus`, `MusicPreset`,
+  `SpokenNames`) is worse: the whole object fails to decode and every
+  setting returns to its default.
+- **Stars and blocks**: the same file, string sets `favorites` and
+  `excluded`. Starring a pose unblocks it and vice versa.
+- **History**: `history.json` in the app's files directory, a JSON list of
+  `SessionRecord` (`practice_session.md`), newest first, rewritten on every
+  new record. If the file fails to decode (for example after renaming a
+  `Style` or `Focus` value), it loads as empty and the next practice
+  overwrites it: the history is lost.
+- Neither has a version field yet (BACKLOG, Engineering 5).
+
+To seed settings in the **debug** build for a quick test (see `AGENTS.md`),
+write the preferences file through `run-as`; for example a three-minute
+practice:
+
+```bash
+P=io.github.alexeymalafeev.sadhana.debug
+JSON='{"style":"HATHA","hatha":{"poseCount":4,"holdScale":0.5,"restSec":5,"savasanaSec":20},"prepSec":0,"switchSec":2}'
+printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="settings">%s</string></map>\n' \
+  "$(printf '%s' "$JSON" | sed 's/"/\&quot;/g')" > /tmp/sadhana.xml
+adb shell am force-stop $P
+adb push /tmp/sadhana.xml /data/local/tmp/sadhana.xml
+adb shell "run-as $P sh -c 'mkdir -p shared_prefs && cp /data/local/tmp/sadhana.xml shared_prefs/sadhana.xml'"
+```

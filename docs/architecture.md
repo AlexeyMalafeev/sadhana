@@ -1,0 +1,96 @@
+# Architecture
+
+How the app is put together: the two modules, the threads, how a practice
+flows from the home screen to the history, and what is stored where.
+Described as implemented in v0.1.0.
+
+## Two modules
+
+| Module | What | Depends on |
+|---|---|---|
+| `core` | Plain Kotlin on the JVM. The pose library, the practice generator, the practice clock (`SessionRunner`) and the whole synthesiser (`Mixer` and the music presets). No Android classes. | kotlinx-serialization |
+| `app` | The Android app: Compose screens, the session controller and foreground service, `AudioTrack` output, text-to-speech, storage. | `core`, AndroidX, Compose, Material 3 |
+
+The split exists so that everything with rules or numbers in it can be
+tested with ordinary JVM unit tests, and so that the music can be rendered to
+WAV files on a Mac (`./gradlew :core:renderDemos`). The app module is thin
+glue: it owns no logic that the tests should cover, apart from storage and
+the session lifecycle.
+
+## Objects that live for the whole process
+
+`SadhanaApp` (the `Application`) creates two objects at start-up and keeps
+them for the life of the process:
+
+- `Store` (`app/data/Store.kt`): settings, pose preferences (stars and
+  blocks) and history, each exposed as a `StateFlow` and written to disk on
+  every change.
+- `SessionController` (`app/session/SessionController.kt`): runs at most
+  one practice at a time. It owns the `Speaker` (text-to-speech), which is
+  created at start-up because the TTS engine takes a moment to initialise.
+
+`MainViewModel` (`app/ui/MainViewModel.kt`) sits between the screens and
+these two. It holds the state that belongs to one visit to the app: the
+chosen focus (deliberately not saved, so the person picks it each time), the
+draft practice shown in the preview, the `Generator` that made it (Swap
+reuses it), and the music and chime previews of the settings screen.
+
+## A practice from start to finish
+
+1. **Home** (`HomeScreen`): style, focus and length are edited straight into
+   `Store.settings`. "Create practice" calls `MainViewModel.createPlan()`.
+2. **Generate**: a new `Generator` is built with the current stars and
+   blocks, the pose ids of the last three practices and a fresh random seed,
+   and produces a `SessionPlan` from the `SessionParams` (see
+   `generator.md`).
+3. **Preview** (`PreviewScreen`): swaps call `Generator.replace`, removals
+   edit the plan's item list, "Shuffle all" generates again. "Begin" asks
+   for the notification permission on Android 13+ and then calls
+   `SessionController.start(plan, generator)`.
+4. **Run**: the controller creates an `AudioOutput` (its own `Mixer`),
+   starts the music, creates a `SessionRunner` for the plan and starts the
+   foreground `SessionService`. A coroutine ticks the runner every 100 ms
+   with the real elapsed time and publishes `RunnerState` on a `StateFlow`.
+   The runner's cues go to the mixer (chimes) and the speaker (speech). See
+   `practice_session.md`.
+5. **Practice screen** (`PracticeScreen`) renders the state; its buttons call
+   `togglePause()`, `skip()`, `replace()`, `setMusicOn()` and `stop()` on the
+   controller. The notification's buttons reach the same methods through the
+   service.
+6. **End**: when the runner reaches `DONE`, or the person ends early, the
+   controller writes a `SessionRecord` to history and the UI moves to the
+   summary. After a natural end, the bowls ring out, the music fades and
+   the audio stops about 13 s later; then the service stops.
+
+## Threads
+
+| Thread | Runs | Talks to others through |
+|---|---|---|
+| Main | Compose UI, the view model, `Store` writes, `SessionController.start/stop` | `StateFlow`s |
+| Ticker (a coroutine on `Dispatchers.Default`) | `SessionRunner.advance` every 100 ms, publishes state | `synchronized(lock)` around the runner; UI calls take the same lock |
+| `sadhana-audio` | `Mixer.render` in 1024-frame chunks into a blocking `AudioTrack.write` | `Mixer` setters are `@Volatile` fields or commands posted to a lock-free queue that the audio thread drains at the start of each chunk |
+| TTS engine callbacks | utterance start and end | set `Mixer.ducked` (volatile) and request or abandon audio focus |
+| Service | the notification, rebuilt when the visible text changes | collects the controller's state flow |
+
+The runner itself is not thread-safe; every access goes through the
+controller's lock.
+
+## What is stored where
+
+| Data | Where | Format |
+|---|---|---|
+| Settings | SharedPreferences `sadhana`, key `settings` | JSON of `Settings` (`app/data/Models.kt`), decoded with `ignoreUnknownKeys` |
+| Starred and blocked poses | SharedPreferences `sadhana`, keys `favorites` and `excluded` | string sets of pose ids |
+| History | `filesDir/history.json` | JSON list of `SessionRecord`, newest first |
+| Photos and credits | `assets/images/<id>.jpg`, `assets/credits.json` | bundled in the APK |
+
+Nothing else is persisted: a practice in progress lives only in memory
+(⚠️ BACKLOG, Needs a decision 5). The app has no network permission and
+sends nothing anywhere.
+
+## Build variants
+
+The debug build has the application id suffix `.debug`, so it installs next
+to the release build and has its own settings and history. The release build
+is minified with R8 (`app/proguard-rules.pro` keeps the serializers) and
+signed with the key described in `AGENTS.md`.

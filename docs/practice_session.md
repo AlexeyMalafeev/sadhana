@@ -1,0 +1,141 @@
+# The practice session
+
+What happens between "Begin" and the summary: the practice clock, what is
+chimed and spoken when, skip, swap and pause, the foreground service, and
+what goes into history. Described as implemented in v0.1.0; ⚠️ marks
+behaviour that looks unintended (each one is also in `BACKLOG.md`).
+
+## The pieces
+
+- `SessionRunner` (`core/.../run/SessionRunner.kt`): the clock, a pure state
+  machine. It knows nothing about time passing; `advance(ms)` moves it on.
+  It reports what should be heard as `Cue`s: `Sound(chime)` or `Say(text)`.
+  Fully unit-tested (`RunnerTest`).
+- `SessionController` (`app/.../session/SessionController.kt`): owns one
+  runner, an `AudioOutput` with its `Mixer`, and the `Speaker`. Ticks the
+  runner, routes cues, publishes state, records history.
+- `SessionService` (`app/.../session/SessionService.kt`): the foreground
+  service that keeps the process alive with the screen off, shows the
+  notification and holds a wake lock.
+- `PracticeScreen` (`app/.../ui/PracticeScreen.kt`): renders the state.
+
+## Phases
+
+| Phase | Lasts | What it is |
+|---|---|---|
+| `PREPARE` | get-ready time (Settings › Timing, 10 s by default) | before the first item; skipped entirely if set to 0 |
+| `HOLD` | the pose's hold | a pose, on its right side, its left side, or once |
+| `SWITCH` | side-change time (5 s by default) | between the right and left side of a bilateral pose; skipped if 0 |
+| `SUN` | the pace (4 s by default) | one Sun Salutation movement; 24 per round |
+| `REST` | rest time | after each item; called "Rebound" in Yin |
+| `SAVASANA` | savasana time | after the last rest; skipped if 0 |
+| `DONE` | — | the practice is over |
+
+Rests follow every item, including the last one when there is a savasana.
+With rest set to 0 the next item starts straight away.
+
+## What you hear, and when
+
+Chimes are described in `audio.md`, the voice in `voice.md`. Spoken text
+uses the pose's English name, its Sanskrit name or both (Settings › Voice;
+parenthesised notes and dashes are stripped from Sanskrit names), with ",
+right side" for bilateral poses (", right side first" when announcing).
+
+| Moment | Chime | Voice |
+|---|---|---|
+| Practice starts (with get-ready) | — | "Get ready. *first item*" |
+| A pose starts | start (one bowl) | the pose name, only if it wasn't just announced (no get-ready, or a rest shorter than 4 s) |
+| Right side ends | switch (small bright bell) | "Switch sides" |
+| Left side starts (after a switch phase) | start | — |
+| A pose ends | end (a softer, lower bowl) | — |
+| A rest starts | — | "Rest. Next: *name*" or, in Yin, "Rebound. Next: …"; before savasana, "Rest. Then, savasana" |
+| Sun Salutation starts | start | first movement, e.g. "Round 1. Exhale. Prayer pose" (the round number only with 2+ rounds) |
+| Each Sun Salutation movement | tick, only when the voice is off | "Inhale. Raised arms", "Eight-point salute. Hold the breath out" |
+| Sun Salutation ends | end | — |
+| Savasana starts | start | "Savasana. Lie down, close your eyes, and let the whole body relax" |
+| Practice ends | finish (three bowls, 2.8 s apart) | "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste" |
+
+The finish chime plays even with chimes turned off, so the end of savasana is
+always audible. The voice, name and speed settings are fixed when the
+practice starts.
+
+## Controls
+
+- **Pause** stops the clock. Music and any speech in progress carry on.
+  Paused time isn't counted in the practice's duration.
+- **Skip**:
+  - during get-ready or a rest: start the next item now;
+  - during a pose (either side), a side switch or a Sun Salutation: end
+    chime, then the rest before the next item. A bilateral pose counts as
+    done if its right side was finished (skipping during the left side or
+    the switch); a one-sided pose or a Sun Salutation skipped part-way
+    counts as not done;
+  - during savasana: finish.
+- **Swap** works during get-ready, rests, holds and side switches, never
+  during Sun Salutations or savasana. It asks the generator for a
+  replacement (`generator.md`):
+  - during get-ready or a rest it replaces the *upcoming* pose and says
+    "Instead: *name*"; the rest's timer carries on;
+  - during a hold or switch it replaces the *current* pose and restarts it
+    from the right side, with a start chime and its name.
+  If nothing fits, nothing happens.
+- **Music** (the note icon) turns this practice's music off or on without
+  changing the setting. It fades over about a second.
+- **End** (the ✕, or Back) asks for confirmation, then stops and records the
+  practice as ended early.
+
+The notification offers Pause/Resume, Skip and End; they call the same
+methods.
+
+## Timing accuracy
+
+The controller ticks every 100 ms with the measured elapsed time
+(`SystemClock.elapsedRealtime`), so a slow tick doesn't stretch the
+practice: the runner consumes the real interval, crossing as many phase
+boundaries as it covers. `RunnerState.totalRemainingMs` is computed from the
+plan; the tests check that it falls by exactly the elapsed time at every tick
+and that a full practice lasts exactly `Timing.total`.
+
+## Running with the screen off
+
+`SessionService` starts in the foreground as a media-playback service as
+soon as the practice begins, and holds a partial wake lock (released when
+the service stops, or after 3 hours at the latest). Its notification channel
+"Practice" is low importance and silent. The notification shows what
+`describe()` gives (title: the pose, "Rest", "Switch sides"…; text: the side
+or what's next) and counts down with the system chronometer, so it only
+needs rebuilding when the text, the pause state or the 5-second bucket of
+the remaining time changes. Android 13+ needs the notification permission,
+asked on "Begin"; refusing it hides the notification but doesn't stop the
+practice.
+
+The practice screen also keeps the screen on by default (Settings ›
+Display).
+
+⚠️ BACKLOG, Needs a decision 5: the practice lives only in memory. If Android
+kills the process anyway, it is lost and nothing is recorded.
+
+## The end
+
+After a natural end (`DONE`) the controller records the practice, the UI
+moves to the summary, and the audio keeps running: 4 s for the bowls to ring,
+then an 8-second music fade, then the audio, the service and the wake lock
+stop (about 13 s in all). Ending early stops everything at once.
+
+## History
+
+`SessionController.record` writes one `SessionRecord` per practice, once:
+
+| Field | Value |
+|---|---|
+| `startedAt` | wall-clock time of "Begin" |
+| `style`, `focus` | the focus actually used (Surprise me resolved) |
+| `durationSec` | time the clock ran, pauses excluded |
+| `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
+| `finished` | false if ended early |
+| `sunRounds` | ⚠️ the rounds planned, even if they were skipped (BACKLOG, Confirmed bugs 3) |
+
+A practice is saved only if at least one pose was done or the clock ran for
+a minute. History feeds the generator's variety penalty (the last three
+records), the streak (consecutive days with a practice, ending today or
+yesterday) and the History screen.

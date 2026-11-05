@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to Sadhana are documented here. Format loosely follows
+[Keep a Changelog](https://keepachangelog.com/); versions follow
+[semantic versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Developer documentation: `AGENTS.md`, `BACKLOG.md`, this changelog, and
+  `docs/` with one file per part of the app (architecture, pose library,
+  generator, practice session, audio, voice, screens and settings, photos)
+
+## [v0.1.0] — 2026-11-03
+
+The first version.
+
+### Added
+- **Hatha or Yin**, chosen for each practice, with a **focus** picked every
+  time: full body, hips, spine and back, hamstrings and forward folds,
+  shoulders and chest, legs and strength (Hatha), balance and core (Hatha),
+  gentle and restorative, or surprise me
+- **Length controls**: number of poses (Hatha 4–24, Yin 2–10), one
+  hold-time scale for every pose (×0.5–×2.0), rest between poses (0–60 s),
+  savasana (0–15 min, 5 by default) and optional Sun Salutations (0–6
+  rounds, off by default). Hatha and Yin remember their own settings
+- **Structured random practices** following Iyengar, Satyananda, Stephens,
+  Grilley and Clark (`METHODOLOGY.md`): blocks in a fixed arc, counterposes
+  always in place, right side first, a gentle first pose. Poses from the last
+  three practices are much less likely to return
+- A pose library of 106 poses (73 Hatha, 33 Yin) with descriptions, cues,
+  cautions, props and target areas; star a pose to see it more often, block
+  it to never see it; a difficulty limit (beginner, intermediate, advanced)
+- **Preview** before starting: swap any pose for a random similar one,
+  remove poses, or shuffle the whole practice
+- **The practice screen**: photo, names, a countdown ring, time left, swap,
+  pause, skip, "how to" notes, a music on/off button
+- **Spoken cues** through the phone's text-to-speech, preferring an Indian
+  English voice: the next pose and its first side, "switch sides", Sun
+  Salutation breathing, savasana. Pose names in English, Sanskrit or both
+- **Singing-bowl chimes** tuned to the music: pose start, pose end, side
+  change, and three strikes at the end
+- **Generative music** synthesised live on the phone: Deep drone, Night and
+  Tanpura, or shuffle; it never repeats exactly and ducks while the voice
+  speaks
+- Keeps running with the screen off: a foreground service with pause, skip
+  and end in the notification
+- History with a day streak and this week's total
+- Photos from Wikimedia Commons for 85 poses, every Sun Salutation step and
+  savasana, credited on the About screen
