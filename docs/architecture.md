@@ -101,6 +101,8 @@ sends nothing anywhere.
 ## Build variants
 
 The debug build has the application id suffix `.debug`, so it installs next
-to the release build and has its own settings and history. The release build
+to the release build and has its own settings and history. It is labelled
+"Sadhana Debug" (`app/src/debug/res/values/strings.xml`) so the two can't be
+confused on a phone: they don't share data, and the release can't update it. The release build
 is minified with R8 (`app/proguard-rules.pro` keeps the serializers) and
 signed with the key described in `AGENTS.md`.

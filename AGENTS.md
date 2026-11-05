@@ -16,7 +16,8 @@ private; the APK is delivered through GitHub Releases.
   `~/Library/Android/sdk`. Both are machine-specific (BACKLOG, Engineering 1).
 - `./gradlew :app:assembleDebug` builds `app/build/outputs/apk/debug/app-debug.apk`
   (application id `io.github.alexeymalafeev.sadhana.debug`, so it installs
-  next to the release build).
+  next to the release build, labelled "Sadhana Debug"). Never hand it to the
+  user as an update: it is a separate app with its own, empty history.
 - `./gradlew :app:assembleRelease` builds the minified, signed release APK
   (id `io.github.alexeymalafeev.sadhana`). The signing key is **not** in the
   repository: `app/build.gradle.kts` reads
