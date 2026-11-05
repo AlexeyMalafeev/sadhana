@@ -3,8 +3,7 @@
 Everything audible except speech is synthesised in real time by plain
 Kotlin code in `core/src/main/kotlin/sadhana/core/audio/`; there are no audio
 files in the app. `app/.../audio/AudioOutput.kt` streams it to the speaker.
-Described as implemented in v0.1.0, plus the presets and the ambience
-layers added since (unreleased).
+Described as implemented in v1.0.0.
 
 ## Signal path
 

@@ -6,24 +6,32 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.0.0] "Singing Bowls" — 2026-11-05
+
 ### Added
-- Ten new music presets: Singing bowls (bowls struck and left to ring,
-  sometimes one sung around its rim) and Singing bowls and pad (the same
-  over a soft pad), Shruti box (a reed drone breathing with
-  the bellows) and Shruti box and bells (with sparse bell melodies above), Bansuri (a bamboo flute playing slow raga phrases over a quiet
-  tanpura), Choir (wordless voices on shifting vowels holding slow chords) and Choir, uplifting (the same in a major key, with
-  hymn-like chords),
-  Kalimba (a thumb piano played freely, at irregular times), Handpan (slow
-  grooves around the deep central note) and Handpan grooves (a fuller groove
-  played eight times with small changes, then a new one). Shuffle now picks
-  from all fourteen
 - The Sadhana Listening Room (the headphones icon on the home screen):
   every music preset played live and endlessly outside a practice, with a
   nature sound, its own volume, and a timer that fades out and stops after
   15 minutes to an hour. It keeps playing with the screen off, with a
   notification to stop it
-- Nature sounds under the music: Rain, Stream, Forest or Wind (Settings ›
-  Music), heard in the previews too
+- Ten new music presets, for practices and the Listening Room:
+  - Singing bowls: bowls struck softly and left to ring, now and then one
+    sung around its rim
+  - Singing bowls and pad: the same bowls over a soft, slowly shifting pad
+  - Shruti box: a reed drone on Sa and Pa that breathes with the bellows
+  - Shruti box and bells: the same drone with sparse bell melodies above
+  - Bansuri: a bamboo flute playing slow raga phrases over a quiet tanpura
+  - Choir: wordless voices on shifting vowels holding slow chords
+  - Choir, uplifting: the same voices in a major key, with hymn-like chords
+  - Kalimba: a thumb piano played freely, at irregular times, over a drone
+    that moves now and then
+  - Handpan: slow grooves around the deep central note
+  - Handpan grooves: a fuller groove played eight times with small changes,
+    then a new one
+
+  Shuffle now picks from all fourteen
+- Nature sounds under the music: Rain, Stream (a creek), Forest or Wind
+  (Settings › Music), heard in the previews too
 - Developer documentation: `AGENTS.md`, `BACKLOG.md`, this changelog, and
   `docs/` with one file per part of the app (architecture, pose library,
   generator, practice session, audio, voice, screens and settings, photos)
