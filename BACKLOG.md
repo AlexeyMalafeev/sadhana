@@ -15,19 +15,18 @@ The ⚠️ marks in `docs/*.md` point at the same items.
    should feel like a continuation rather than a second logo. The toggle goes
    in Settings › Display and is stored in `Settings` (a new field with a
    default is safe, see `docs/ui.md`).
-2. **Photos for the 21 poses that have none.** Hatha: Seated Side Bend, Knees
-   to Chest, Thread the Needle, Half Split, Standing Crescent Moon, High
-   Lunge, Raised Legs, Easy Pose Forward Fold, Marichi's Twist, Dolphin, Eye
-   of the Needle. Yin: Toe Squat, Deer, Frog, Reclining Swan, Half Saddle,
-   Thread the Needle, Eagle Arms, Banana, Cat Pulling Its Tail, Twisted
-   Roots. The Commons searches for most of these were refused while
-   Wikimedia was rate-limiting (`docs/images.md`), so they were never
-   properly searched: re-run them slowly first. Other options: Openverse
-   (searches CC-licensed images across sites), photos the user takes of
-   themselves (most consistent, no licence questions), or drawn
-   illustrations. Several photos in use show a variation rather than the
-   exact pose (noted in `credits.json`); those are candidates for
-   replacement too.
+2. **Photos for the 15 poses that have none.** Hatha: Seated Side Bend,
+   Thread the Needle, Half Split, Easy Pose Forward Fold, Dolphin, Eye of
+   the Needle. Yin: Toe Squat, Deer, Frog, Reclining Swan, Half Saddle,
+   Thread the Needle, Banana, Cat Pulling Its Tail, Twisted Roots. Commons
+   and Openverse have been searched properly now and have nothing usable
+   for these (`docs/images.md`, "How they were chosen"). Remaining options:
+   photos the user takes of themselves (most consistent, no licence
+   questions; the credit goes in `credits.json` by hand), drawn
+   illustrations, or a photo of a near relative with a note (for example a
+   full split for Half Split). Several photos in use show a variation
+   rather than the exact pose (noted in `credits.json`); those are
+   candidates for replacement too.
 3. **A "bowel health" focus.** Traditional sources do have a digestive
    group: Satyananda's *Asana Pranayama Mudra Bandha* describes the
    Pawanmuktasana part 2 series ("digestive/abdominal group": leg lock,

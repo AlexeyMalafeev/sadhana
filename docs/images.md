@@ -5,21 +5,21 @@ add or replace one. Described as implemented in v0.1.0.
 
 ## What is bundled
 
-`app/src/main/assets/images/` holds 93 JPEGs (about 3.7 MB): 85 poses, the
+`app/src/main/assets/images/` holds 99 JPEGs (about 4.2 MB): 91 poses, the
 seven distinct Sun Salutation positions (`sun_1` … `sun_7`) and `savasana`.
 Each is at most 720 px on its long side, quality 82, with near-white margins
 trimmed. File names are pose ids, so a pose shows a photo simply when
-`<id>.jpg` exists; the 21 poses without one show a placeholder icon (list in
+`<id>.jpg` exists; the 15 poses without one show a placeholder icon (list in
 BACKLOG, Features 2).
 
 `app/src/main/assets/credits.json` maps each image id to the Commons file
 name, author, licence, source page and an optional note. The pose screen
 shows the credit under the photo (tapping it opens the source page); the
-About screen lists them all. Seven credits carry a note because the photo
+About screen lists them all. Eight credits carry a note because the photo
 shows a variation rather than the exact pose: Half Pigeon (the Yin Swan
 photo), Side Plank (top leg lifted), Dragon (arms raised), Legs Up the Wall
 in both styles (no wall), Supported Bridge (no block), Supported Fish (no
-support).
+support), High Lunge (hands on the floor).
 
 ## Sources and licences
 
@@ -28,10 +28,12 @@ All from Wikimedia Commons:
 | Licence | Photos |
 |---|---|
 | CC BY-SA 3.0 | 52 |
-| CC BY 3.0 | 15 |
-| CC BY-SA 4.0 | 12 |
+| CC BY 3.0 | 16 |
+| CC BY-SA 4.0 | 14 |
 | CC BY 2.0 | 10 |
-| CC BY-SA 2.0, CC BY 4.0, CC0, public domain | 1 each |
+| CC BY 4.0 | 3 |
+| CC0 | 2 |
+| CC BY-SA 2.0, public domain | 1 each |
 
 CC BY and BY-SA require credit to the author and a link to the licence or
 source, which the About and pose screens provide. BY-SA's share-alike
@@ -66,6 +68,18 @@ The rest are individual photos; their styles vary.
    near-white margins, resizes to 720 px and writes the JPEG and its credit.
    It is resumable: images already present are kept and their credits
    refreshed. It needs Pillow (`pip install pillow` in a virtualenv).
+
+A second round (November 2026) searched Commons by English and Sanskrit
+name for each of the 21 poses then missing, listed the per-asana categories
+that could hold them and the uploads of the three series authors, and tried
+Openverse. It added six photos (Knees to Chest, Standing Crescent Moon, High
+Lunge, Raised Legs, Marichi's Twist, Yin Eagle Arms). For the other 15,
+Commons has nothing usable: Half Split only as full splits, Frog only as
+Bhekasana (a different, prone pose), Half Saddle only as full Supta Virasana,
+and no hits at all for most Yin names (Banana, Cat Pulling Its Tail, Twisted
+Roots, Toe Squat, Deer). Openverse returned almost nothing for these
+queries and timed out on many. Those poses need another source (BACKLOG,
+Features 2).
 
 Wikipedia's list has an odd image here and there (Setu Bandha's is a
 historical manuscript drawing), so don't take its images on trust.

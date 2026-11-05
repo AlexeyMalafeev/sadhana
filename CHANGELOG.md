@@ -10,6 +10,9 @@ All notable changes to Sadhana are documented here. Format loosely follows
 - Developer documentation: `AGENTS.md`, `BACKLOG.md`, this changelog, and
   `docs/` with one file per part of the app (architecture, pose library,
   generator, practice session, audio, voice, screens and settings, photos)
+- Photos for six more poses: Knees to Chest, Standing Crescent Moon, High
+  Lunge, Raised Legs, Marichi's Twist and Yin Eagle Arms (15 poses still
+  have none)
 
 ### Fixed
 - Swap in a Gentle practice could bring in an intermediate or advanced pose;
