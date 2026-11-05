@@ -5,43 +5,45 @@ add or replace one. Described as implemented in v0.1.0.
 
 ## What is bundled
 
-`app/src/main/assets/images/` holds 111 JPEGs (about 4.6 MB): 103 poses, the
+`app/src/main/assets/images/` holds 114 JPEGs (about 4.7 MB): all 106 poses, the
 seven distinct Sun Salutation positions (`sun_1` … `sun_7`) and `savasana`.
-Most are photos from Wikimedia Commons; 12 are AI-generated (below).
+Most are photos from Wikimedia Commons; 15 are AI-generated (below).
 Each is at most 720 px on its long side, quality 82, with near-white margins
 trimmed. File names are pose ids, so a pose shows a photo simply when
-`<id>.jpg` exists; the 3 poses without one show a placeholder icon (list in
-BACKLOG, Features 2).
+`<id>.jpg` exists; a pose added without one shows a placeholder icon.
 
 `app/src/main/assets/credits.json` maps each image id to the Commons file
 name, author, licence, source page and an optional note. The pose screen
 shows the credit under the photo ("Image: author · licence · note"; tapping
 it opens the source page); the About screen lists them all. A credit with an
-empty licence or source page leaves that part out and isn't tappable. Eight credits carry a note because the photo
-shows a variation rather than the exact pose: Half Pigeon (the Yin Swan
+empty licence or source page leaves that part out and isn't tappable.
+
+Nine credits carry a note because the image shows a variation rather than
+the exact pose: Half Pigeon (the Yin Swan
 photo), Side Plank (top leg lifted), Dragon (arms raised), Legs Up the Wall
 in both styles (no wall), Supported Bridge (no block), Supported Fish (no
-support), High Lunge (hands on the floor).
+support), High Lunge (hands on the floor), Cat Pulling Its Tail (the
+other hand also holds the top leg).
 
 ## AI-generated images
 
-Twelve poses that Commons has no usable photo of have images the user
+Fifteen poses that Commons has no usable photo of have images the user
 generated with Codex's built-in `image_gen` tool (the underlying model isn't
 exposed), in a consistent studio style: a plain warm off-white background,
 a grey mat, one adult woman in a fitted top and charcoal leggings, a
-different model per pose. They came as `yoga-realistic-set-v3.zip`; each
-credit's `file` names the PNG in it, `author` is "Generated with Codex
+different model per pose. They came as `yoga-realistic-set-v3.zip` and
+`yoga-three-images-v2.zip`; each credit's `file` names the PNG in them, `author` is "Generated with Codex
 (image_gen)", and `license` and `url` are empty.
 
 | Image | Used for |
 |---|---|
 | `thread_needle` | Thread the Needle, Hatha and Yin |
 | `eye_of_needle` | Eye of the Needle (Hatha) and Reclining Swan (Yin) |
-| one each | Half Split, Easy Pose Forward Fold, Dolphin, Toe Squat, Deer, Half Saddle, Banana, Twisted Roots |
+| one each | Seated Side Bend, Half Split, Easy Pose Forward Fold, Dolphin, Toe Squat, Deer, Frog, Half Saddle, Banana, Cat Pulling Its Tail, Twisted Roots |
 
 Each was checked against the pose description before use: limb count,
-which leg crosses which, where the hands and feet are. Two from the set were
-rejected: Frog (the shins pointed out to the sides instead of back, and the
+which leg crosses which, where the hands and feet are. Two from the first
+set were rejected and regenerated: Frog (the shins pointed out to the sides instead of back, and the
 weight was on the hands) and Cat Pulling Its Tail (a hand with no visible
 arm holding the bottom foot, and the near hand holding the wrong foot).
 Generated images get these details wrong often, so check every new one the

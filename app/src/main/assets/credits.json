@@ -775,5 +775,26 @@
   "license": "",
   "url": "",
   "note": ""
+ },
+ "seated_side_bend": {
+  "file": "yoga-three-images-v2/seated-side-bend-photorealistic.png",
+  "author": "Generated with Codex (image_gen)",
+  "license": "",
+  "url": "",
+  "note": ""
+ },
+ "y_frog": {
+  "file": "yoga-three-images-v2/y_frog.png",
+  "author": "Generated with Codex (image_gen)",
+  "license": "",
+  "url": "",
+  "note": ""
+ },
+ "y_cat_tail": {
+  "file": "yoga-three-images-v2/y_cat_tail.png",
+  "author": "Generated with Codex (image_gen)",
+  "license": "",
+  "url": "",
+  "note": "The other hand also holds the top leg straight, a fuller variation."
  }
 }

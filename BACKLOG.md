@@ -15,14 +15,12 @@ The ⚠️ marks in `docs/*.md` point at the same items.
    should feel like a continuation rather than a second logo. The toggle goes
    in Settings › Display and is stored in `Settings` (a new field with a
    default is safe, see `docs/ui.md`).
-2. **Images for the 3 poses that have none**: Seated Side Bend (Hatha),
-   Frog and Cat Pulling Its Tail (Yin). Commons and Openverse have nothing
-   usable. Frog and Cat Pulling Its Tail were generated once with Codex's
-   `image_gen` and rejected for wrong anatomy (`docs/images.md`, "AI-generated
-   images"); Seated Side Bend wasn't in that set. Regenerate them in the same
-   style, or photograph them. Several images in use show a variation rather
-   than the exact pose (noted in `credits.json`); those are candidates for
-   replacement too.
+2. **Replace the images that show a variation.** Every pose has an image
+   now, but nine show a variation rather than the exact pose (the notes in
+   `credits.json`, listed in `docs/images.md`). Two generated images,
+   Twisted Roots and Eye of the Needle, are close recreations of reference
+   photos of unknown origin; regenerate them from the description alone if
+   the app is ever shared beyond personal use.
 3. **A "bowel health" focus.** Traditional sources do have a digestive
    group: Satyananda's *Asana Pranayama Mudra Bandha* describes the
    Pawanmuktasana part 2 series ("digestive/abdominal group": leg lock,

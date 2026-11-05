@@ -10,12 +10,13 @@ All notable changes to Sadhana are documented here. Format loosely follows
 - Developer documentation: `AGENTS.md`, `BACKLOG.md`, this changelog, and
   `docs/` with one file per part of the app (architecture, pose library,
   generator, practice session, audio, voice, screens and settings, photos)
-- Images for 18 poses that had none: six photos from Wikimedia Commons
-  (Knees to Chest, Standing Crescent Moon, High Lunge, Raised Legs, Marichi's
-  Twist, Yin Eagle Arms) and twelve AI-generated images (Thread the Needle
-  and Eye of the Needle in both styles, Half Split, Easy Pose Forward Fold,
-  Dolphin, Toe Squat, Deer, Half Saddle, Banana, Twisted Roots). Three poses
-  still have none
+- Images for the 21 poses that had none, so every pose now has one: six
+  photos from Wikimedia Commons (Knees to Chest, Standing Crescent Moon,
+  High Lunge, Raised Legs, Marichi's Twist, Yin Eagle Arms) and fifteen
+  AI-generated images (Thread the Needle and Eye of the Needle in both
+  styles, Seated Side Bend, Half Split, Easy Pose Forward Fold, Dolphin, Toe
+  Squat, Deer, Frog, Half Saddle, Banana, Cat Pulling Its Tail, Twisted
+  Roots)
 
 ### Changed
 - The credit under a pose image now reads "Image:" rather than "Photo:",
