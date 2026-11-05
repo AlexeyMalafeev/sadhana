@@ -6,8 +6,14 @@ package sadhana.core.audio
  * every 5–7 s, so the drone swells and eases but never stops; a little air hiss rides on each
  * push. Every minute or so the upper reed is closed or opened, and now and then Pa gives way
  * to Ma for a while.
+ *
+ * With [bells], a soft mallet bell plays sparse melodies an octave and more above: phrases of
+ * two to five notes a second or two apart, separated by long rests, walking a pentatonic
+ * scale that fits the drone and coming to rest on Sa or Pa. While the Ma reed sounds, Ga
+ * becomes Ma so the bells never rub against it. The bells have their own randomness, so the
+ * drone plays exactly as it would without them.
  */
-class ShrutiMusic(private val sr: Int, seed: Long) : Music {
+class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
 
@@ -33,6 +39,60 @@ class ShrutiMusic(private val sr: Int, seed: Long) : Music {
     private var onMa = false
 
     private fun sec(s: Double) = (s * sr).toLong()
+
+    // The bell melody (only with [bells]).
+    private val bellRng = Rng(seed xor 0x6A09E667F3BCC909L)
+    private val bellScale = bellRng.pick(listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 2, 5, 7, 9), intArrayOf(0, 2, 5, 7, 10)))
+    /** From Pa below the bells' Sa (two octaves above the drone's) to Pa above. */
+    private val bellPitches = (root + 19..root + 31).filter { Math.floorMod(it - root, 12) in bellScale }.toIntArray()
+    private val bellHome = bellPitches.indexOf(root + 24)
+    private var bellPos = bellHome
+    private val noteAt = LongArray(5)
+    private val noteMidi = IntArray(5)
+    private var noteCount = 0
+    private var noteIdx = 0
+    private var nextPhrase = sec(bellRng.range(8.0, 14.0))
+    private val bellVoices = mutableListOf<Voice>()
+
+    private fun composePhrase(start: Long) {
+        noteCount = 2 + bellRng.int(4)
+        var at = start
+        for (k in 0 until noteCount) {
+            if (k > 0) {
+                bellPos = (bellPos + bellRng.pick(listOf(-2, -1, -1, 1, 1, 2))).coerceIn(0, bellPitches.size - 1)
+                at += sec(bellRng.range(1.0, 2.6))
+            }
+            noteAt[k] = at
+            noteMidi[k] = bellPitches[bellPos]
+        }
+        // Come to rest on Sa or Pa, whichever is nearer.
+        var best = bellHome
+        for (i in bellPitches.indices) {
+            val pc = Math.floorMod(bellPitches[i] - root, 12)
+            if ((pc == 0 || pc == 7) && kotlin.math.abs(i - bellPos) < kotlin.math.abs(best - bellPos)) best = i
+        }
+        bellPos = best
+        noteMidi[noteCount - 1] = bellPitches[best]
+        noteIdx = 0
+        nextPhrase = at + sec(bellRng.range(7.0, 15.0))
+    }
+
+    private fun renderBells(b: Bus, n: Int) {
+        val end = t + n
+        if (noteIdx >= noteCount && nextPhrase < end) composePhrase(maxOf(nextPhrase, t))
+        while (noteIdx < noteCount && noteAt[noteIdx] < end) {
+            var m = noteMidi[noteIdx]
+            if (onMa && Math.floorMod(m - root, 12) == 4) m += 1
+            val vel = if (noteIdx == noteCount - 1) 0.9f else bellRng.range(0.6, 0.85).toFloat()
+            bellVoices += BellVoice(sr, midiToHz(m.toDouble()),
+                ratios = doubleArrayOf(1.0, 2.0, 3.98), amps = floatArrayOf(1f, 0.12f, 0.22f),
+                t60 = doubleArrayOf(4.5, 2.5, 1.2), beats = doubleArrayOf(0.5, 0.8, 1.3),
+                level = 0.14f * vel, pan = bellRng.range(-0.4, 0.4).toFloat(), send = 0.6f, strike = 0.015f * vel,
+                delaySamples = (noteAt[noteIdx] - t).toInt().coerceAtLeast(0), rng = bellRng)
+            noteIdx++
+        }
+        bellVoices.renderAll(b, n)
+    }
 
     override fun render(b: Bus, n: Int) {
         val s = n.toDouble() / sr
@@ -61,6 +121,7 @@ class ShrutiMusic(private val sr: Int, seed: Long) : Music {
 
         sa.render(b, n); lowSa.render(b, n); pa.render(b, n); upper?.render(b, n)
         fading.renderAll(b, n)
+        if (bells) renderBells(b, n)
 
         air.set(2400.0, 0.8, sr)
         val airGain = 0.006f * bellows * bellows

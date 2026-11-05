@@ -97,7 +97,7 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   audio/Voices.kt             pad, bell and wind voices; the stereo bus
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
         ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt,
-        HandpanMusic.kt   the nine music presets
+        HandpanMusic.kt   the music presets (eleven, two of them variants)
   audio/Ambience.kt           rain, stream and forest layers that play under any preset
   audio/Music.kt              the Music interface, presets, modes, bowl and bell recipes
   audio/Mixer.kt              music + chimes + reverb + limiter, thread-safe controls
@@ -133,7 +133,7 @@ looks unintended (each ⚠️ is also a `BACKLOG.md` item):
 - `practice_session.md` — the practice clock, what is spoken and chimed
   when, skip / swap / pause, the foreground service and notification,
   history.
-- `audio.md` — the synthesiser, the nine music presets, the ambience layers, chimes, mixing,
+- `audio.md` — the synthesiser, the music presets, the ambience layers, chimes, mixing,
   levels, how to add a preset.
 - `voice.md` — text-to-speech: voice choice, cues, ducking, tuning.
 - `ui.md` — screens, navigation, every setting with its range and default,

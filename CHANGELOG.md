@@ -7,12 +7,13 @@ All notable changes to Sadhana are documented here. Format loosely follows
 ## [Unreleased]
 
 ### Added
-- Six new music presets: Singing bowls (bowls struck and left to ring,
-  sometimes one sung around its rim), Shruti box (a reed drone breathing with
-  the bellows), Bansuri (a bamboo flute playing slow raga phrases over a quiet
+- Eight new music presets: Singing bowls (bowls struck and left to ring,
+  sometimes one sung around its rim) and Singing bowls and pad (the same
+  over a soft pad), Shruti box (a reed drone breathing with
+  the bellows) and Shruti box and bells (with sparse bell melodies above), Bansuri (a bamboo flute playing slow raga phrases over a quiet
   tanpura), Choir (wordless voices on shifting vowels holding slow chords),
   Kalimba (slow repeating thumb-piano patterns) and Handpan (slow grooves
-  around the deep central note). Shuffle now picks from all nine
+  around the deep central note). Shuffle now picks from all eleven
 - Nature sounds under the music: Rain, Stream, Forest or Wind (Settings ›
   Music), heard in the previews too
 - Developer documentation: `AGENTS.md`, `BACKLOG.md`, this changelog, and

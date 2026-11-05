@@ -3,7 +3,7 @@
 Everything audible except speech is synthesised in real time by plain
 Kotlin code in `core/src/main/kotlin/sadhana/core/audio/`; there are no audio
 files in the app. `app/.../audio/AudioOutput.kt` streams it to the speaker.
-Described as implemented in v0.1.0, plus the six presets and the ambience
+Described as implemented in v0.1.0, plus the presets and the ambience
 layers added since (unreleased).
 
 ## Signal path
@@ -62,7 +62,7 @@ chimes × chime volume ────────────────┘      
 Each is a `Music` class: `render(bus, n)` plus `root`, the MIDI note of its
 tonic. Every practice starts a new instance with a new random seed, so key,
 mode and details change each time. `MusicPreset.SHUFFLE` picks one of the
-nine at random per practice.
+eleven at random per practice.
 
 ### Deep drone (`DroneMusic.kt`, the default)
 
@@ -158,6 +158,15 @@ repetitive, so the variety comes from what a real performance has.
   over 12 s.
 - The sparsest preset: about 8% of two-second stretches are near-silent
   while the bowls ring out.
+- **Singing bowls and pad** (`BOWLS_PAD`, `pad = true`): the same bowls over
+  a soft pad, for when the silences feel empty. A low root (triangle and
+  sine, an octave below the lowest bowl) and three voices on the bowls'
+  pitch classes (root, second, fifth, sixth) across two octaves, each two
+  triangles ±6 cents and a sine through a low-pass at 950 ± 250 Hz (41 s
+  LFO), never within three semitones of each other. One voice moves every
+  14–24 s (9–13 s attack, 12 s release). The pad has its own random
+  generator, so for the same seed the bowls play exactly as in the plain
+  variant. No near-silent stretches.
 
 ### Shruti box (`ShrutiMusic.kt`)
 
@@ -169,6 +178,15 @@ repetitive, so the variety comes from what a real performance has.
   a faint air hiss (band-pass at 2.4 kHz) rides on each push.
 - Every 50–100 s the upper Sa reed closes or opens (8 s fades). Every few
   minutes Pa gives way to Ma for 40–70 s, as a player switching reeds would.
+- **Shruti box and bells** (`SHRUTI_BELLS`, `bells = true`): the same drone
+  with a soft mallet bell (partials 1, 2 and 3.98 × f, slowly beating,
+  ringing 4.5 s) playing sparse melodies from Pa to Pa around the Sa two
+  octaves above the drone's. Phrases of two to five notes 1–2.6 s apart,
+  walking by steps of up to a third in a pentatonic scale picked per
+  practice (Sa Re Ga Pa Dha, Sa Re Ma Pa Dha or Sa Re Ma Pa komal Ni),
+  ending on Sa or Pa, then 7–15 s of rest; the first starts after 8–14 s.
+  While the Ma reed sounds, Ga is played as Ma. The bells have their own
+  random generator, so the drone is the same as in the plain variant.
 
 ### Bansuri (`BansuriMusic.kt`)
 
@@ -295,7 +313,9 @@ the mid signal below 150 Hz / 150–1000 Hz / 1–3 kHz / above 3 kHz:
 | Night | −14 dBFS | −26.5 dBFS | 32 / 56 / 9 / 3% |
 | Tanpura | −10 dBFS | −28.5 dBFS | 3 / 32 / 37 / 27% |
 | Singing bowls | −10.5 dBFS | −30.5 dBFS | 10 / 80 / 8 / 2% |
+| Singing bowls and pad | −10 dBFS | −28.5 dBFS | 13 / 76 / 9 / 2% |
 | Shruti box | −14.5 dBFS | −27.5 dBFS | 17 / 67 / 11 / 4% |
+| Shruti box and bells | −14 dBFS | −27 dBFS | 16 / 67 / 13 / 4% |
 | Bansuri | −11.5 dBFS | −28.5 dBFS | 4 / 67 / 18 / 10% |
 | Choir | −11.5 dBFS | −27.5 dBFS | 3 / 71 / 21 / 5% |
 | Kalimba | −14.5 dBFS | −29 dBFS | 21 / 66 / 11 / 3% |

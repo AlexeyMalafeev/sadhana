@@ -4,8 +4,12 @@ package sadhana.core.audio
  * A singing-bowl soundscape: five bowls tuned to a pentatonic set, struck softly at long
  * intervals and left to ring, sometimes two in close succession. Every minute or two one bowl
  * is "sung" by rubbing its rim: a sustained, slowly beating tone that swells and fades.
+ *
+ * With [pad], a soft warm pad fills the space between strikes: a low root and three voices
+ * on the bowls' notes, one of them moving every 14–24 s. The pad has its own randomness, so
+ * the bowls play exactly as they would without it.
  */
-class BowlsMusic(private val sr: Int, seed: Long) : Music {
+class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = false) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52, 53))
 
@@ -18,6 +22,41 @@ class BowlsMusic(private val sr: Int, seed: Long) : Music {
     private var nextSong = sec(rng.range(40.0, 70.0))
 
     private fun sec(s: Double) = (s * sr).toLong()
+
+    // The pad (only with [pad]).
+    private val padRng = Rng(seed xor 0x2545F4914F6CDD1DL)
+    private val padNotes = (root..root + 24).filter { Math.floorMod(it - root, 12) in intArrayOf(0, 2, 7, 9) }
+    private val padVoices = arrayOfNulls<PadVoice>(3)
+    private val padFading = mutableListOf<PadVoice>()
+    private val padLfo = Lfo(41.0, padRng.d())
+    private var nextPadMove = sec(14.0)
+    private val ground = if (pad) PadVoice(sr, midiToHz(root - 12.0), listOf(OscSpec(Wave.TRIANGLE, 1.0, 0.7f), OscSpec(Wave.SINE, 1.0, 0.6f)),
+        level = 0.06f, pan = 0f, send = 0.5f, cutoff = 500.0, attackSec = 12.0, rng = padRng) else null
+
+    init { if (pad) for (i in padVoices.indices) padVoices[i] = padVoice(attack = 8.0 + i * 4.0) }
+
+    private fun padVoice(attack: Double): PadVoice {
+        val taken = padVoices.filterNotNull().map { it.tag }
+        val options = padNotes.filter { m -> taken.none { kotlin.math.abs(it - m) < 3 } }
+        val m = if (options.isEmpty()) root + 7 else options[padRng.int(options.size)]
+        val specs = listOf(OscSpec(Wave.TRIANGLE, cents(-6.0), 0.5f), OscSpec(Wave.TRIANGLE, cents(6.0), 0.5f), OscSpec(Wave.SINE, 1.0, 0.4f))
+        return PadVoice(sr, midiToHz(m.toDouble()), specs, level = 0.045f, pan = padRng.range(-0.6, 0.6).toFloat(),
+            send = 0.65f, cutoff = 1000.0, attackSec = attack, rng = padRng).also { it.tag = m }
+    }
+
+    private fun renderPad(b: Bus, n: Int) {
+        if (t >= nextPadMove) {
+            val i = padRng.int(padVoices.size)
+            padVoices[i]?.let { it.release(12.0); padFading += it }
+            padVoices[i] = null
+            padVoices[i] = padVoice(attack = padRng.range(9.0, 13.0))
+            nextPadMove = t + sec(padRng.range(14.0, 24.0))
+        }
+        val cut = 950.0 + 250.0 * padLfo.step(n.toDouble() / sr)
+        for (v in padVoices) { v?.cutoff = cut; v?.render(b, n) }
+        ground?.render(b, n)
+        padFading.renderAll(b, n)
+    }
 
     /** Bigger bowls ring longer; [k] is the bowl's index, low to high. */
     private fun strike(k: Int, strength: Float, delay: Int) {
@@ -61,6 +100,7 @@ class BowlsMusic(private val sr: Int, seed: Long) : Music {
             sing(rng.int(3))
             nextSong = t + sec(rng.range(70.0, 130.0))
         }
+        if (pad) renderPad(b, n)
         voices.renderAll(b, n)
         t = end
     }

@@ -10,9 +10,11 @@ interface Music {
 enum class MusicPreset(val label: String, val description: String) {
     DRONE("Deep drone", "Slowly breathing low drones, drifting harmonies, distant bells and air"),
     NIGHT("Night", "Soft pads, a slow four-chord cycle and scattered pentatonic bells"),
-    TANPURA("Tanpura", "The Indian drone instrument: four plucked strings with a buzzing shimmer"),
+    TANPURA("Tanpura", "Two tanpuras drifting in and out of step, with now and then a harp sweep"),
     BOWLS("Singing bowls", "Bowls struck softly and left to ring, now and then one sung around its rim"),
+    BOWLS_PAD("Singing bowls and pad", "The same bowls over a soft, slowly shifting pad"),
     SHRUTI("Shruti box", "A reed drone on Sa and Pa that breathes with the bellows"),
+    SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above"),
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a quiet tanpura"),
     CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords"),
     KALIMBA("Kalimba", "Slow repeating patterns on a thumb piano over a faint drone"),
@@ -20,7 +22,7 @@ enum class MusicPreset(val label: String, val description: String) {
     SHUFFLE("Shuffle", "A different one each session");
 
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, SHRUTI, BANSURI, CHOIR, KALIMBA, HANDPAN)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, KALIMBA, HANDPAN)
     }
 }
 
@@ -43,7 +45,9 @@ private fun createPreset(preset: MusicPreset, sr: Int, seed: Long): Music = when
     MusicPreset.NIGHT -> NightMusic(sr, seed)
     MusicPreset.TANPURA -> TanpuraMusic(sr, seed)
     MusicPreset.BOWLS -> BowlsMusic(sr, seed)
+    MusicPreset.BOWLS_PAD -> BowlsMusic(sr, seed, pad = true)
     MusicPreset.SHRUTI -> ShrutiMusic(sr, seed)
+    MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true)
     MusicPreset.BANSURI -> BansuriMusic(sr, seed)
     MusicPreset.CHOIR -> ChoirMusic(sr, seed)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)
