@@ -6,92 +6,80 @@ import kotlin.math.pow
 import kotlin.math.tanh
 
 /**
- * Two tanpuras, as on a concert stage: four strings each, tuned Pa (or Ma, or Ni), Sa, Sa,
- * low Sa, plucked in endless cycles. Each string is a Karplus-Strong waveguide; the "jawari"
- * buzz of the curved bridge is approximated by a soft saturator feeding a resonant band that
- * sweeps upward after each pluck.
+ * Tanpura strings that wander: the instrument's buzzing, ringing tone, but instead of the
+ * traditional four-note cycle (which repeats and draws attention), each pluck picks a note of
+ * a pentatonic raga scale by a slow random walk, at irregular times. There is no cycle, no
+ * fixed gap and no pattern to latch onto: gaps of one to four seconds, the odd quick pair, the
+ * odd longer rest. The walk leans back towards Sa and often comes to rest on Sa or Pa; a low
+ * Sa is plucked now and then to ground it, and a faint reed drone keeps the sound continuous.
+ * About once a minute a swarmandal (a small harp) is swept across the scale.
  *
- * A single tanpura repeats the same four notes, so the variety comes from what a real
- * performance has: the second, higher tanpura cycles at its own slightly different speed, so
- * the two drift in and out of step and the combined pattern keeps changing, and it comes and
- * goes; each player's tempo wanders slowly; every pluck differs a little in strength,
- * brightness and buzz; every few minutes the first string is retuned; and now and then a
- * swarmandal (a small harp) is swept across the scale. A faint reed drone underneath keeps the
- * sound continuous. As accompaniment (Bansuri) it keeps its tuning and leaves out the harp,
- * so it never clashes with the raga.
+ * Each string is a Karplus-Strong waveguide; the "jawari" buzz of the curved bridge is
+ * approximated by a soft saturator feeding a resonant band that sweeps upward after each pluck.
+ *
+ * As Bansuri's accompaniment ([solo] false) it plucks only Pa, Sa and upper Sa, still at
+ * irregular times, and leaves out the harp, so it never competes with the flute.
  */
 class TanpuraMusic(
     private val sr: Int, seed: Long, fixedRoot: Int? = null, private val level: Float = 1f,
-    /** False for accompaniment: no retuning, no harp. */
     private val solo: Boolean = true,
 ) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { fixedRoot ?: it }
-    /** The first string, in semitones below Sa: 5 (Pa), 7 (Ma) or 1 (Ni). */
-    private var firstBelow = if (rng.chance(0.75)) 5 else 7
 
-    private val lower = Player(root, gain = 1f, pan = 0f, spread = 0.35f, cycleSec = rng.range(4.7, 5.2), startSec = 0.3)
-    private val upper = Player(root + 12, gain = 0f, pan = 0.1f, spread = 0.55f, cycleSec = rng.range(4.3, 4.6), startSec = rng.range(1.5, 3.0))
-    private var upperTarget = 0f
-    private var nextUpperChange = sec(rng.range(25.0, 50.0))
-    private var nextRetune = sec(rng.range(150.0, 240.0))
+    private val scale = if (solo) rng.pick(listOf(
+        intArrayOf(0, 2, 4, 7, 9),   // Bhupali
+        intArrayOf(0, 2, 5, 7, 9),   // Durga
+        intArrayOf(0, 2, 5, 7, 10),  // Madhmad Sarang
+        intArrayOf(0, 3, 5, 7, 10),  // Dhani
+    )) else intArrayOf(0, 7)
+    /** From Pa below Sa to Pa above the upper Sa. */
+    private val pitches = (root - 5..root + 19).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
+    private val home = pitches.indexOf(root)
+    private val strings = Array(pitches.size) { k ->
+        TanpuraString(sr, midiToHz(pitches[k].toDouble()), pan = -0.45f + 0.9f * k / (pitches.size - 1), rng = Rng(rng.nextLong()))
+    }
+    private val lowSa = TanpuraString(sr, midiToHz(root - 12.0), pan = 0f, rng = Rng(rng.nextLong()))
+    private val steps = intArrayOf(-2, -1, -1, 1, 1, 2, 0)
+    private var pos = home
+    private var nextPluck = sec(0.4)
+    private var nextLow = sec(rng.range(2.0, 5.0))
 
     private val droneSa = PadVoice(sr, midiToHz(root - 12.0), listOf(OscSpec(Wave.SAW, 1.0, 0.5f), OscSpec(Wave.SAW, cents(5.0), 0.5f)),
         level = 0.025f * level, pan = 0f, send = 0.4f, cutoff = 500.0, attackSec = 15.0, rng = rng)
-    private var droneFirst = firstDrone(20.0)
-    private val droneFading = mutableListOf<PadVoice>()
-
-    private fun firstDrone(attack: Double) = PadVoice(sr, midiToHz(root - firstBelow.toDouble()), listOf(OscSpec(Wave.SAW, 1.0, 0.5f)),
-        level = 0.012f * level, pan = 0.2f, send = 0.4f, cutoff = 600.0, attackSec = attack, rng = rng)
+    private val dronePa = PadVoice(sr, midiToHz(root - 5.0), listOf(OscSpec(Wave.SAW, 1.0, 0.5f)),
+        level = 0.012f * level, pan = 0.2f, send = 0.4f, cutoff = 600.0, attackSec = 20.0, rng = rng)
     private val strokes = mutableListOf<Voice>()
     private var nextStroke = sec(rng.range(30.0, 60.0))
     private var t = 0L
 
     private fun sec(s: Double) = (s * sr).toLong()
 
-    /** One tanpura: its four strings, its own cycle and tempo drift. */
-    private inner class Player(private val sa: Int, var gain: Float, pan: Float, private val spread: Float, cycleSec: Double, startSec: Double) {
-        private val pans = floatArrayOf(pan - spread, pan - spread / 3, pan + spread / 3, pan + spread)
-        val strings = arrayOf(string(sa - firstBelow, 0), string(sa, 1), string(sa, 2), string(sa - 12, 3))
-        /** Strings retired by a retuning, left to ring out. */
-        val ringing = mutableListOf<TanpuraString>()
-        private val baseCycle = cycleSec
-        private val drift = Lfo(rng.range(80.0, 150.0), rng.d())
-        private var cycleStart = sec(startSec)
-        private var cycleLen = cycle(0.0)
-        private var next = 0
-        private var nextAt = cycleStart
-
-        private fun string(m: Int, k: Int) = TanpuraString(sr, midiToHz(m.toDouble()), pans[k], Rng(rng.nextLong()))
-
-        /** One cycle of four plucks; the gap after the fourth is a little longer. Tempo wanders ±6%. */
-        private fun cycle(sec: Double) = ((baseCycle * (1.0 + 0.06 * drift.step(sec)) + rng.range(-0.1, 0.1)) * sr).toLong()
-
-        fun retune() {
-            ringing += strings[0]
-            strings[0] = string(sa - firstBelow, 0)
-        }
-
-        fun render(b: Bus, n: Int, end: Long) {
-            while (nextAt < end) {
-                // The first string is plucked a touch harder; the rest vary freely.
-                val vel = (if (next == 0) rng.range(0.8, 1.0) else rng.range(0.6, 0.95)).toFloat()
-                strings[next].pluck(vel, rng.range(0.35, 0.65).toFloat(), rng.range(0.18, 0.4).toFloat(),
-                    delay = (nextAt - t).toInt().coerceAtLeast(0))
-                next++
-                if (next == 4) { next = 0; cycleStart += cycleLen; cycleLen = cycle(cycleLen.toDouble() / sr) }
-                nextAt = cycleStart + cycleLen * next * 10 / 46 + (rng.range(-0.04, 0.04) * sr).toLong()
+    /** The next note: a small step, pulled home when far, and now and then straight to Sa or Pa. */
+    private fun step() {
+        pos = when {
+            !solo -> rng.int(pitches.size)
+            rng.chance(0.15) -> if (rng.chance(0.6)) home else pitches.indexOf(root + 7).takeIf { it >= 0 } ?: home
+            else -> {
+                val pull = if (pos - home > 4) -1 else if (home - pos > 2) 1 else 0
+                (pos + steps[rng.int(steps.size)] + pull).coerceIn(0, pitches.size - 1)
             }
-            val g = gain * level
-            for (s in strings) s.render(b, n, g)
-            for (s in ringing) s.render(b, n, g)
-            if (ringing.isNotEmpty() && ringing[0].silentFor > sec(1.0)) ringing.removeAt(0)
         }
+    }
+
+    /** Irregular gaps: mostly 1–2.6 s, sometimes longer, now and then a quick pair or a rest. */
+    private fun gap(): Double {
+        val r = rng.d()
+        return when {
+            r < 0.12 -> rng.range(0.3, 0.6)
+            r < 0.65 -> rng.range(1.0, 2.6)
+            r < 0.92 -> rng.range(2.6, 4.2)
+            else -> rng.range(5.0, 9.0)
+        } * (if (solo) 1.0 else 1.4)
     }
 
     /** A swarmandal stroke: a quick glissando across the scale, up or down. */
     private fun stroke() {
-        val scale = when (firstBelow) { 7 -> intArrayOf(0, 2, 5, 7, 9); 1 -> intArrayOf(0, 2, 4, 7, 11); else -> intArrayOf(0, 2, 4, 7, 9) }
         val notes = (root + 12..root + 31).filter { Math.floorMod(it - root, 12) in scale }
         val up = rng.chance(0.6)
         val count = minOf(notes.size, 6 + rng.int(6))
@@ -107,26 +95,25 @@ class TanpuraMusic(
         }
     }
 
+    private fun pluck(s: TanpuraString, vel: Double, at: Long) =
+        s.pluck(vel.toFloat(), rng.range(0.35, 0.65).toFloat(), rng.range(0.18, 0.4).toFloat(), delay = (at - t).toInt().coerceAtLeast(0))
+
     override fun render(b: Bus, n: Int) {
         val end = t + n
-        if (t >= nextUpperChange) {
-            // The second tanpura joins, plays a while, sometimes softly, then rests.
-            upperTarget = if (upperTarget > 0f && rng.chance(0.5)) 0f else rng.pick(listOf(0.35f, 0.5f, 0.6f))
-            nextUpperChange = t + sec(if (upperTarget == 0f) rng.range(30.0, 60.0) else rng.range(50.0, 110.0))
+        while (nextPluck < end) {
+            pluck(strings[pos], rng.range(0.6, 1.0), nextPluck)
+            step()
+            nextPluck += sec(gap())
         }
-        upper.gain += (upperTarget - upper.gain) * (n.toFloat() / (6f * sr))
-        if (solo && t >= nextRetune) {
-            firstBelow = when (firstBelow) { 5 -> if (rng.chance(0.7)) 7 else 1; else -> 5 }
-            lower.retune(); upper.retune()
-            droneFirst.release(8.0); droneFading += droneFirst; droneFirst = firstDrone(10.0)
-            nextRetune = t + sec(if (firstBelow == 5) rng.range(180.0, 300.0) else rng.range(70.0, 130.0))
+        while (nextLow < end) {
+            pluck(lowSa, rng.range(0.7, 0.95), nextLow)
+            nextLow += sec(rng.range(5.0, 14.0))
         }
         if (solo && t >= nextStroke) { stroke(); nextStroke = t + sec(rng.range(45.0, 100.0)) }
 
-        lower.render(b, n, end)
-        upper.render(b, n, end)
-        droneSa.render(b, n); droneFirst.render(b, n)
-        droneFading.renderAll(b, n)
+        for (s in strings) s.render(b, n, level * 1.35f)
+        lowSa.render(b, n, level * 1.35f)
+        droneSa.render(b, n); dronePa.render(b, n)
         strokes.renderAll(b, n)
         t = end
     }
@@ -187,6 +174,7 @@ private class TanpuraString(private val sr: Int, hz: Double, pan: Float, private
     }
 
     fun render(b: Bus, n: Int, level: Float) {
+        if (silentFor > 0 && pendingPluck < 0) { sincePluck += n; return }
         val secSince = sincePluck.toDouble() / sr
         val centre = 900.0 + 2300.0 * (1.0 - exp(-secSince / 1.4))
         jiva.set(centre, 2.0, sr)

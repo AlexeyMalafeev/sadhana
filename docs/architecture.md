@@ -19,7 +19,7 @@ the session lifecycle.
 
 ## Objects that live for the whole process
 
-`SadhanaApp` (the `Application`) creates two objects at start-up and keeps
+`SadhanaApp` (the `Application`) creates three objects at start-up and keeps
 them for the life of the process:
 
 - `Store` (`app/data/Store.kt`): settings, pose preferences (stars and
@@ -28,9 +28,18 @@ them for the life of the process:
 - `SessionController` (`app/session/SessionController.kt`): runs at most
   one practice at a time. It owns the `Speaker` (text-to-speech), which is
   created at start-up because the TTS engine takes a moment to initialise.
+- `ListeningPlayer` (`app/listen/ListeningPlayer.kt`): the Listening Room,
+  which plays a music preset outside a practice. It opens its own
+  `AudioOutput` when playback starts and releases it after the fade-out
+  when it stops; `ListeningService` (a second foreground media-playback
+  service with its own notification and wake lock) keeps it running with
+  the screen off and stops itself when the player stops. Only one thing
+  uses the speaker at a time: beginning a practice or a Settings preview
+  stops the Listening Room at once, and the room's play button is disabled
+  during a practice.
 
 `MainViewModel` (`app/ui/MainViewModel.kt`) sits between the screens and
-these two. It holds the state that belongs to one visit to the app: the
+these. It holds the state that belongs to one visit to the app: the
 chosen focus (deliberately not saved, so the person picks it each time), the
 draft practice shown in the preview, the `Generator` that made it (Swap
 reuses it), and the music and chime previews of the settings screen.
@@ -71,6 +80,7 @@ reuses it), and the music and chime previews of the settings screen.
 | `sadhana-audio` | `Mixer.render` in 1024-frame chunks into a blocking `AudioTrack.write` | `Mixer` setters are `@Volatile` fields or commands posted to a lock-free queue that the audio thread drains at the start of each chunk |
 | TTS engine callbacks | utterance start and end | set `Mixer.ducked` (volatile) and request or abandon audio focus |
 | Service | the notification, rebuilt when the visible text changes | collects the controller's state flow |
+| Listening Room | `ListeningPlayer` on the main thread (its timer is a coroutine there); its own `sadhana-audio` thread while playing; `ListeningService` | the player's state flow; `Mixer` commands as above |
 
 The runner itself is not thread-safe; every access goes through the
 controller's lock.

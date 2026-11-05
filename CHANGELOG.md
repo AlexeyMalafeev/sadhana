@@ -7,13 +7,21 @@ All notable changes to Sadhana are documented here. Format loosely follows
 ## [Unreleased]
 
 ### Added
-- Eight new music presets: Singing bowls (bowls struck and left to ring,
+- Ten new music presets: Singing bowls (bowls struck and left to ring,
   sometimes one sung around its rim) and Singing bowls and pad (the same
   over a soft pad), Shruti box (a reed drone breathing with
   the bellows) and Shruti box and bells (with sparse bell melodies above), Bansuri (a bamboo flute playing slow raga phrases over a quiet
-  tanpura), Choir (wordless voices on shifting vowels holding slow chords),
-  Kalimba (slow repeating thumb-piano patterns) and Handpan (slow grooves
-  around the deep central note). Shuffle now picks from all eleven
+  tanpura), Choir (wordless voices on shifting vowels holding slow chords) and Choir, uplifting (the same in a major key, with
+  hymn-like chords),
+  Kalimba (a thumb piano played freely, at irregular times), Handpan (slow
+  grooves around the deep central note) and Handpan grooves (a fuller groove
+  played eight times with small changes, then a new one). Shuffle now picks
+  from all fourteen
+- The Sadhana Listening Room (the headphones icon on the home screen):
+  every music preset played live and endlessly outside a practice, with a
+  nature sound, its own volume, and a timer that fades out and stops after
+  15 minutes to an hour. It keeps playing with the screen off, with a
+  notification to stop it
 - Nature sounds under the music: Rain, Stream, Forest or Wind (Settings ›
   Music), heard in the previews too
 - Developer documentation: `AGENTS.md`, `BACKLOG.md`, this changelog, and
@@ -28,10 +36,10 @@ All notable changes to Sadhana are documented here. Format loosely follows
   Roots)
 
 ### Changed
-- Tanpura is less repetitive: a second, higher tanpura drifts in and out of
-  step with the first and comes and goes, the tempo wanders, every pluck
-  varies, the first string is retuned every few minutes, and a swarmandal
-  (small harp) is swept across the scale now and then
+- Tanpura no longer repeats its four-note cycle: the strings wander slowly
+  around a raga scale at irregular times, a low Sa grounds it now and then,
+  and a swarmandal (small harp) is swept across the scale about once a
+  minute
 - The credit under a pose image now reads "Image:" rather than "Photo:",
   and a credit without a source page is no longer tappable
 

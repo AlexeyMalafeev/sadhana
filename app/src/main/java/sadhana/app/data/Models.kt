@@ -34,6 +34,11 @@ data class Settings(
     val musicPreset: MusicPreset = MusicPreset.DRONE,
     val musicVolume: Float = 0.6f,
     val ambience: Ambience = Ambience.NONE,
+    // The Listening Room's last choices.
+    val listenPreset: MusicPreset = MusicPreset.BOWLS_PAD,
+    val listenAmbience: Ambience = Ambience.NONE,
+    val listenVolume: Float = 0.7f,
+    val listenTimerMin: Int = 0,
     val keepScreenOn: Boolean = true,
 ) {
     fun forStyle(s: Style) = if (s == Style.HATHA) hatha else yin

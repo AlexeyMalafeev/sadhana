@@ -10,19 +10,21 @@ interface Music {
 enum class MusicPreset(val label: String, val description: String) {
     DRONE("Deep drone", "Slowly breathing low drones, drifting harmonies, distant bells and air"),
     NIGHT("Night", "Soft pads, a slow four-chord cycle and scattered pentatonic bells"),
-    TANPURA("Tanpura", "Two tanpuras drifting in and out of step, with now and then a harp sweep"),
+    TANPURA("Tanpura", "Buzzing tanpura strings wandering slowly around a raga scale, with now and then a harp sweep"),
     BOWLS("Singing bowls", "Bowls struck softly and left to ring, now and then one sung around its rim"),
     BOWLS_PAD("Singing bowls and pad", "The same bowls over a soft, slowly shifting pad"),
     SHRUTI("Shruti box", "A reed drone on Sa and Pa that breathes with the bellows"),
     SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above"),
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a quiet tanpura"),
     CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords"),
-    KALIMBA("Kalimba", "Slow repeating patterns on a thumb piano over a faint drone"),
+    CHOIR_UPLIFTING("Choir, uplifting", "The same voices in a major key, moving through bright, hymn-like chords"),
+    KALIMBA("Kalimba", "A thumb piano played freely, notes and little runs at irregular times, over a faint drone"),
     HANDPAN("Handpan", "Slow grooves on a steel handpan around its deep central note"),
+    HANDPAN_GROOVES("Handpan grooves", "A fuller groove played eight times with small changes, then a new one"),
     SHUFFLE("Shuffle", "A different one each session");
 
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, KALIMBA, HANDPAN)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES)
     }
 }
 
@@ -35,12 +37,7 @@ internal val MODES = listOf(
     intArrayOf(0, 2, 4, 5, 7, 9, 10), // Mixolydian
 )
 
-internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, ambience: Ambience = Ambience.NONE): Music {
-    val music = createPreset(preset, sr, seed)
-    return createAmbience(ambience, sr, seed xor 0x5DEECE66DL)?.let { Layered(music, it) } ?: music
-}
-
-private fun createPreset(preset: MusicPreset, sr: Int, seed: Long): Music = when (preset) {
+internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long): Music = when (preset) {
     MusicPreset.DRONE -> DroneMusic(sr, seed)
     MusicPreset.NIGHT -> NightMusic(sr, seed)
     MusicPreset.TANPURA -> TanpuraMusic(sr, seed)
@@ -50,9 +47,11 @@ private fun createPreset(preset: MusicPreset, sr: Int, seed: Long): Music = when
     MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true)
     MusicPreset.BANSURI -> BansuriMusic(sr, seed)
     MusicPreset.CHOIR -> ChoirMusic(sr, seed)
+    MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)
     MusicPreset.HANDPAN -> HandpanMusic(sr, seed)
-    MusicPreset.SHUFFLE -> createPreset(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1)
+    MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = true)
+    MusicPreset.SHUFFLE -> createMusic(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1)
 }
 
 /** A singing-bowl strike, used by the chimes and occasionally by the music. */

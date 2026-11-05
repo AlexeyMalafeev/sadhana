@@ -62,7 +62,7 @@ chimes × chime volume ────────────────┘      
 Each is a `Music` class: `render(bus, n)` plus `root`, the MIDI note of its
 tonic. Every practice starts a new instance with a new random seed, so key,
 mode and details change each time. `MusicPreset.SHUFFLE` picks one of the
-eleven at random per practice.
+fourteen at random per practice.
 
 ### Deep drone (`DroneMusic.kt`, the default)
 
@@ -107,41 +107,39 @@ After the "Night" theme of the user's Everlasting Summer text RPG
 
 ### Tanpura (`TanpuraMusic.kt`)
 
-The Indian drone instrument, played as a pair, as on a concert stage. A
-single tanpura repeats the same four notes, which the user found too
-repetitive, so the variety comes from what a real performance has.
+The buzzing, ringing strings of the Indian drone instrument, without its
+traditional four-note cycle. The user found the cycle distracting even with
+two tanpuras drifting in and out of step, so the strings now wander.
 
-- Sa on C3–E3; the first string starts on Pa (a fourth below Sa) three
-  times out of four, Ma (a fifth below) otherwise. Strings: first, Sa, Sa,
-  low Sa.
-- Each tanpura plucks its four strings in an endless cycle, about a second
-  apart with a slightly longer gap after the fourth, ±40 ms timing jitter.
-  The first string is plucked at 0.8–1.0 velocity, the others at 0.6–0.95;
-  each pluck also varies in brightness (the excitation's low-pass) and in
-  how much jawari buzz it has (18–40%).
-- The lower tanpura cycles every 4.7–5.2 s, the second, an octave higher
-  and spread wider, every 4.3–4.6 s, so the two drift in and out of step
-  and the combined pattern keeps changing. Each one's tempo also wanders
-  ±6% over 80–150 s. The second tanpura joins after 25–50 s at 35–60% level
-  (6 s fades), plays 50–110 s, and half the time rests for 30–60 s.
-- Every 150–240 s the first string is retuned on both tanpuras (the old
-  string rings out): from Pa to Ma (70%) or Ni, a semitone below Sa (30%),
-  and back to Pa after 70–130 s.
+- Sa on C3–E3 and a pentatonic scale picked per practice: Bhupali (Sa Re Ga
+  Pa Dha), Durga (Sa Re Ma Pa Dha), Madhmad Sarang (Sa Re Ma Pa komal Ni)
+  or Dhani (Sa komal Ga Ma Pa komal Ni). One string per scale note from Pa
+  below Sa to Pa above the upper Sa, spread left (low) to right (high).
+- Each pluck picks the next note by a random walk: steps of up to two scale
+  notes (sometimes the same note again), pulled back towards Sa when it
+  strays, and 15% of the time straight to Sa or Pa.
+- No cycle: gaps are 1–2.6 s about half the time, 2.6–4.2 s a quarter of
+  the time, a quick 0.3–0.6 s pair 12% of the time and a 5–9 s rest 8% of
+  the time. Velocity 0.6–1.0; each pluck also varies in brightness (the
+  excitation's low-pass) and in how much jawari buzz it has (18–40%).
+- A low Sa string is plucked every 5–14 s to ground it.
 - Every 45–100 s (first after 30–60 s) a swarmandal stroke: a quick
-  glissando of six to eleven harp notes up (60%) or down across a
-  pentatonic scale that fits the first string, 45–80 ms apart, sweeping
-  across the stereo field, mostly in the reverb.
+  glissando of six to eleven harp notes up (60%) or down across the same
+  scale, 45–80 ms apart, sweeping across the stereo field, mostly in the
+  reverb.
 - Each string is a Karplus-Strong waveguide (a delay line with a gentle
   low-pass and an allpass for exact tuning), ringing for about 11 s and
   re-plucked while still ringing, excited with soft noise shaped by a
-  pluck-position comb (into a preallocated buffer).
+  pluck-position comb (into a preallocated buffer). A string that has rung
+  out is skipped until it is plucked again.
 - The *jawari* buzz of the curved bridge is approximated by a soft
   saturator feeding a band-pass that sweeps from 900 Hz up to 3200 Hz after
   each pluck, mixed in at the pluck's buzz amount, then a 4.5 kHz low-pass.
-- A faint reed drone (saws on low Sa and on the first string's note, fading
-  in over 15–20 s, following its retuning) keeps the sound continuous.
-- As Bansuri's accompaniment (`solo = false`) the first string is never
-  retuned and there is no harp, so nothing clashes with the raga.
+- A faint reed drone (saws on low Sa and on Pa below Sa, fading in over
+  15–20 s) keeps the sound continuous.
+- As Bansuri's accompaniment (`solo = false`) the strings are only Sa and
+  Pa, the gaps are 40% longer and there is no harp, so it never competes
+  with the flute.
 
 ### Singing bowls (`BowlsMusic.kt`)
 
@@ -221,21 +219,36 @@ repetitive, so the variety comes from what a real performance has.
   V or VI, returning home about half the time. The upper parts move to the
   nearest tone of the new chord, each at its own moment within 3 s (4–5 s
   attack, 5 s release); parts whose note is still in the chord hold it.
+- **Choir, uplifting** (`CHOIR_UPLIFTING`, `uplifting = true`): majestic
+  rather than wistful. A major key (Ionian or Lydian) on C3–F3, chords that
+  move the way hymns do (I to IV, V, vi or ii; IV to I, V or ii; V home to
+  I, or to vi; vi to IV, ii or V; ii to V), the soprano opened up to two
+  and a half octaves above the root, the vowel "aah" 55% of the time and
+  "oh" 35%, and a new chord every 12–18 s. Parts are 20% quieter, because
+  the brighter vowels carry more.
 
 ### Kalimba (`KalimbaMusic.kt`)
 
 - Tines in a pentatonic scale (major, minor or suspended) over two octaves
-  above a tonic on G3–C4, at 62–70 bpm in eighth notes.
-- A two-bar pattern: an anchor low note on the downbeat, another at the
-  half, and a loose line on about half of the remaining off-beat steps.
-  It repeats three to six times, changing one step 40% of the time, before
-  a new one; 30% of new patterns begin with a bar of rest. Timing jitter
-  ±12 ms; downbeats are a little louder.
+  above a tonic on G3–C4.
+- Played freely, with no beat and no pattern (the user found the earlier
+  repeating two-bar patterns, with low notes always on the downbeat, too
+  predictable). Each gesture of the thumbs is one of: a single note (42%),
+  a quick pair 0.12–0.28 s apart (20%), a run of three to five neighbouring
+  tines up or down, 0.1–0.2 s apart (14%), two notes together a third
+  apart (12%), or one of the three lowest tines (12%). Then a pause: 0.7–2.5
+  s 60% of the time, 2.5–4.5 s 30%, a 5–9 s rest 10%.
+- The melody wanders by steps of up to two tines and drifts back to the
+  middle of the range when it strays.
 - Each tine: a sine with a weak octave and a fast-decaying partial at 5.93×
   (the tine's second mode), ringing 1.6–3.2 s (shorter higher up), with a
   tiny pluck click. Low tines sit in the middle and higher ones alternate
   left and right, as on the instrument.
-- A faint drone on the tonic below and the fourth below keeps it grounded.
+- A faint drone keeps it grounded: a low note an octave below and a
+  quieter one a fifth above it (or an octave, when the fifth is not in the
+  scale). After 40–70 s, and then every 50–100 s, it moves to another note
+  of the scale for 30–60 s and comes home, crossfading over 9 s; its
+  low-pass breathes at 650 ± 200 Hz over 20–32 s in between.
 
 ### Handpan (`HandpanMusic.kt`)
 
@@ -250,27 +263,39 @@ repetitive, so the variety comes from what a real performance has.
   octave and compound fifth), each a beating pair 0.35–1.1 Hz apart,
   ringing about 5 s (the ding 7.5 s, higher fields a little less), with a
   soft hand thump. Fields alternate left and right around the ding.
+- **Handpan grooves** (`HANDPAN_GROOVES`, `grooves = true`): patterned. A
+  fuller two-bar groove (the ding on each bar, fields on 78% of the eighth
+  notes, two or three sixteenth pickups leading into the next note, ghost
+  notes before the beats on one fixed field) is played eight times. Each
+  time round, 60% of the time, it carries one small change that is undone
+  the next time (a note moved to its neighbour, a note left out, or an
+  extra ghost note); then a new groove takes over. No bars of ding alone.
 
 ## Ambience (`Ambience.kt`)
 
 A nature sound that plays under any preset (`Ambience`: Off, Rain, Stream,
-Forest, Wind; setting `ambience`). `createMusic` wraps the preset and the
-ambience in one `Music` (`Layered`), so the ambience shares the music's
-fade, volume, on/off toggle and ducking, crossfades with it, and stops when
-the music is turned off. The chimes follow the preset's key.
+Forest, Wind; setting `ambience`). The `Mixer` keeps it as a layer of its
+own, beside the preset: `startMusic(preset, fadeSec, ambience)` sets both,
+leaving the nature sound undisturbed if it is unchanged, and
+`setAmbience(a)` crossfades just the nature sound over about 4 s, so
+switching it never restarts the music in a new key. It shares the music's
+volume, on/off toggle, ducking and fade-out.
 
 - **Rain**: a broad hiss (noise between about 400 Hz and 4.5 kHz, separate
   noise left and right), a soft low body, both swelling ±25% over 45–75 s;
   drops ticking at about 35 per second (1.8–5.5 kHz sines decaying in
   4–12 ms) and about one plip a second into a puddle (0.9–1.6 kHz, rising).
-- **Stream**: mostly bubbles, which is what running water is: about 170 a
-  second, short sines at 500–3200 Hz (smaller ones higher, shorter and
-  quieter) decaying in 4–20 ms and rising 15–45% in pitch as they collapse.
-  Their rate surges between 0.35× and 1.7× every 80–400 ms as the water
-  tumbles. About two larger bubbles a second gurgle at 180–480 Hz, and a
-  faint sparkle (noise at 2.5–7 kHz in random 4–15 ms flecks) sits on top.
-  No steady noise bed: the first version had one, a band-pass wash, and
-  sounded like wind.
+- **Stream**: a creek, in two layers. The rush: wide noise between about
+  200 Hz and 2 kHz (separate left and right) whose loudness flickers
+  between 55% and 100% every 20–60 ms, which is what water has and wind
+  lacks, on a slow swell of the flow (35–60 s). The babble: six fixed spots
+  in the stream, each with its own pitch (spread from 250 to 1300 Hz,
+  drifting slowly within −15% / +18%), its own place in the stereo field
+  and loudness, letting out rounded bubbles (within ±0.2 octave of the
+  spot's pitch, decaying in 30–70 ms, rising only 4–12%) in runs of up to
+  five, 40–120 ms apart, then a 0.2–1 s pause. Earlier versions sounded
+  like wind (a jumping band-pass wash alone) and then like water boiling in
+  a pan (about 170 short, high bubbles a second, scattered at random).
 - **Forest**: leaves rustling (noise between 1.4 and 5.5 kHz in slow
   gusts), a little low wind (the wind voice), and birds. Three birds are
   made up per practice, each with its own call of two to six chirps (a
@@ -311,22 +336,24 @@ the mid signal below 150 Hz / 150–1000 Hz / 1–3 kHz / above 3 kHz:
 |---|---|---|---|
 | Deep drone | −13 dBFS | −26.5 dBFS | 17 / 69 / 11 / 3% |
 | Night | −14 dBFS | −26.5 dBFS | 32 / 56 / 9 / 3% |
-| Tanpura | −10 dBFS | −28.5 dBFS | 3 / 32 / 37 / 27% |
+| Tanpura | −6 dBFS | −28.5 dBFS | 4 / 31 / 38 / 27% |
 | Singing bowls | −10.5 dBFS | −30.5 dBFS | 10 / 80 / 8 / 2% |
 | Singing bowls and pad | −10 dBFS | −28.5 dBFS | 13 / 76 / 9 / 2% |
 | Shruti box | −14.5 dBFS | −27.5 dBFS | 17 / 67 / 11 / 4% |
 | Shruti box and bells | −14 dBFS | −27 dBFS | 16 / 67 / 13 / 4% |
-| Bansuri | −11.5 dBFS | −28.5 dBFS | 4 / 67 / 18 / 10% |
+| Bansuri | −11.5 dBFS | −29 dBFS | 5 / 69 / 17 / 9% |
 | Choir | −11.5 dBFS | −27.5 dBFS | 3 / 71 / 21 / 5% |
-| Kalimba | −14.5 dBFS | −29 dBFS | 21 / 66 / 11 / 3% |
+| Choir, uplifting | −13 dBFS | −27 dBFS | 1 / 60 / 32 / 8% |
+| Kalimba | −10 dBFS | −30 dBFS | 6 / 75 / 15 / 4% |
 | Handpan | −12.5 dBFS | −28.5 dBFS | 12 / 78 / 8 / 2% |
+| Handpan grooves | −12 dBFS | −27.5 dBFS | 9 / 78 / 11 / 2% |
 | Rain (ambience) | −21 dBFS | −36.5 dBFS | 2 / 18 / 29 / 51% |
-| Stream (ambience) | −15.5 dBFS | −37.5 dBFS | 9 / 59 / 22 / 10% |
+| Stream (ambience) | −19 dBFS | −36.5 dBFS | 3 / 42 / 33 / 22% |
 | Wind (ambience) | −20.5 dBFS | −38 dBFS | 19 / 60 / 16 / 5% |
 | Forest (ambience) | −22 dBFS | −40 dBFS | 0 / 6 / 25 / 69% |
 | Chimes (sequence, music off) | −12 dBFS | −32 dBFS | 4 / 76 / 15 / 5% |
 
-No NaNs, no sample-to-sample jumps over 0.2 (clicks; the largest is 0.11,
+No NaNs, no sample-to-sample jumps over 0.2 (clicks; the largest is 0.15,
 in the tanpura). The ambiences sit 8–12 dB below the presets, so they stay
 underneath. The bowls are the sparsest preset and have near-silent
 stretches between strikes; every other preset is continuous. On a Mac the JVM renders 160–260× faster than real time;

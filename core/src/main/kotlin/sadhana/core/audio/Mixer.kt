@@ -35,17 +35,40 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     private var limit = 1f
     private var musicRoot = 50
 
+    // The nature sound: its own layer, so either can change without restarting the other.
+    private var ambienceKind = Ambience.NONE
+    private var ambience: Voice? = null
+    private var ambienceOut: Voice? = null
+    private var ambienceGain = 0f
+    private var ambienceOutGain = 0f
+    /** Follows [fadeTarget] like the music, but is not reset when the preset changes. */
+    private var ambienceMaster = 0f
+
     /**
      * Starts [preset] with [ambience] under it, crossfading from whatever played before, fading
-     * in over [fadeSec]. The ambience is part of the music: same volume, toggle and ducking.
+     * in over [fadeSec]. The ambience shares the music's volume, toggle, ducking and fade-out;
+     * if it is already playing it carries on undisturbed.
      */
     fun startMusic(preset: MusicPreset, fadeSec: Double = 8.0, ambience: Ambience = Ambience.NONE) = post {
         outgoing = music
         outgoingGain = musicGain
-        music = createMusic(preset, sr, rng.nextLong(), ambience).also { musicRoot = it.root }
+        music = createMusic(preset, sr, rng.nextLong()).also { musicRoot = it.root }
         musicGain = 0f
         fadeTarget = 1f
         fadeRate = rate(fadeSec)
+        changeAmbience(ambience)
+    }
+
+    /** Crossfades to another nature sound (or none) over about 4 s, leaving the music alone. */
+    fun setAmbience(a: Ambience) = post { changeAmbience(a) }
+
+    private fun changeAmbience(a: Ambience) {
+        if (a == ambienceKind) return
+        ambienceKind = a
+        ambienceOut = ambience
+        ambienceOutGain = ambienceGain
+        ambience = createAmbience(a, sr, rng.nextLong())
+        ambienceGain = 0f
     }
 
     fun stopMusic(fadeSec: Double = 6.0) = post { fadeTarget = 0f; fadeRate = rate(fadeSec) }
@@ -85,6 +108,12 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
         if (currentLevel > 1e-4f || audible > 0f) {
             music?.let { if (musicGain > 1e-4f) addScaled(it, musicGain * currentLevel, n) }
             outgoing?.let { if (outgoingGain > 1e-4f) addScaled(it, outgoingGain * currentLevel, n) else outgoing = null }
+            val ar = rate(4.0)
+            ambienceMaster = approach(ambienceMaster, fadeTarget, fadeRate)
+            ambienceGain = approach(ambienceGain, 1f, ar)
+            ambienceOutGain = approach(ambienceOutGain, 0f, ar)
+            ambience?.let { if (ambienceMaster > 1e-4f) addVoice(it, ambienceGain * ambienceMaster * currentLevel, n) }
+            ambienceOut?.let { if (ambienceOutGain > 1e-4f) addVoice(it, ambienceOutGain * ambienceMaster * currentLevel, n) else ambienceOut = null }
         }
         chimes.renderAll(chimeBus, n)
         val cv = chimeVolume
@@ -109,6 +138,15 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     private fun addScaled(m: Music, g: Float, n: Int) {
         musicBus.clear(n)
         m.render(musicBus, n)
+        for (i in 0 until n) {
+            mixL[i] += musicBus.l[i] * g; mixR[i] += musicBus.r[i] * g
+            sendL[i] += musicBus.sl[i] * g; sendR[i] += musicBus.sr[i] * g
+        }
+    }
+
+    private fun addVoice(v: Voice, g: Float, n: Int) {
+        musicBus.clear(n)
+        v.render(musicBus, n)
         for (i in 0 until n) {
             mixL[i] += musicBus.l[i] * g; mixR[i] += musicBus.r[i] * g
             sendL[i] += musicBus.sl[i] * g; sendR[i] += musicBus.sr[i] * g

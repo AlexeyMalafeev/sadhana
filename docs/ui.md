@@ -35,6 +35,7 @@ One activity, one `NavHost` (`MainActivity.kt`):
 | `history` | past practices, streak, this week | home's clock icon |
 | `settings` | everything below | home's gear icon |
 | `about` | how practices are built, sources, music, photo credits | settings |
+| `listen` | the Listening Room: any music preset played live | home's headphones icon, the home card while it plays, its notification |
 
 Beginning a practice and finishing it both reset the back stack to `home`.
 Back on the practice screen asks whether to end the practice.
@@ -44,6 +45,8 @@ Back on the practice screen asks whether to end the practice.
 - The line under the title: "Welcome…" on first use, then "N days in a row
   · last practice today/yesterday/N days ago" (the streak only from 2 days).
 - A card "A practice is in progress — tap to return" while one runs.
+- A card "Listening Room: <preset> is playing — tap to open" while the
+  Listening Room plays.
 - **Style**: Hatha / Yin, with a one-line description.
 - **Focus**: chips for the style's foci. None is selected when the app
   opens, by design: the user picks one for every practice, and "Create
@@ -51,6 +54,33 @@ Back on the practice screen asks whether to end the practice.
   focus that doesn't exist for the new style.
 - **Length**: the sliders in the table below, for the selected style.
 - "About N min": `Timing.estimate` (`generator.md`).
+
+## Listening Room
+
+Titled "Sadhana Listening Room". Plays any music preset live and endlessly,
+as during a practice (a new instance, so a new key, each time one starts),
+with no practice running.
+
+- A now-playing card: the preset's name and description, "Playing · m:ss"
+  (and "· stops in m:ss" with a timer), and a large Play / Stop button.
+  During a practice it reads "Unavailable during a practice" and the
+  controls that start music are disabled.
+- **Nature sounds**: Off, Rain, Stream, Forest, Wind. Changing it while
+  playing crossfades only the nature sound (about 4 s); the music carries on.
+- **Stop after**: Off, 15, 30, 45 min, 1 h. Setting it while playing
+  restarts the count; the music fades out over the last 30 s, then stops.
+- **Volume**: 10–100%, separate from the practice's music volume.
+- **Music**: every playable preset (Shuffle is left out); tapping one starts
+  it, or crossfades to it over 5 s if something is playing. The playing one
+  is marked in gold.
+- Stopping fades out over 3 s, then releases the audio. The first Play asks
+  for notification permission on Android 13+, since the notification's
+  Stop button is how to stop it with the screen off.
+- Its notification: the preset's name, "Listening Room · with rain, stops at
+  21:30" as applicable, and Stop; tapping it opens the screen.
+- The last preset, nature sound, timer and volume are remembered
+  (`listenPreset`, default Singing bowls and pad; `listenAmbience`, Off;
+  `listenTimerMin`, 0; `listenVolume`, 70%). They are not shown in Settings.
 
 ## Practice screen
 
@@ -83,7 +113,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Music during practice | `musicOn` | on/off | on |
-| Music preset | `musicPreset` | Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Kalimba, Handpan, Shuffle | Deep drone |
+| Music preset | `musicPreset` | Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves, Shuffle | Deep drone |
 | Nature sounds under the music | `ambience` | Off, Rain, Stream, Forest, Wind | Off |
 | Music volume | `musicVolume` | 10–100% | 60% |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |

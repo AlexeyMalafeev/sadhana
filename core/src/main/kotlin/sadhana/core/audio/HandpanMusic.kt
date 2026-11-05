@@ -7,8 +7,14 @@ package sadhana.core.audio
  * four to eight times, shifting a note now and then, before a new one; sometimes a bar of ding
  * alone lets it breathe. Each note rings with the instrument's tuned partials: the fundamental,
  * its octave and the compound fifth above.
+ *
+ * [grooves] plays it as patterns instead: a fuller two-bar groove (fields on most eighth notes,
+ * a couple of sixteenth pickups, ghost notes on a fixed field) is played eight times, each
+ * time with at most one small change that is undone the next time round (a note moved to its
+ * neighbour, a note left out, an extra ghost note), then a new groove takes over. No bars of
+ * ding alone.
  */
-class HandpanMusic(private val sr: Int, seed: Long) : Music {
+class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean = false) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
     private val fields = rng.pick(listOf(
@@ -26,6 +32,40 @@ class HandpanMusic(private val sr: Int, seed: Long) : Music {
     private var nextStep = (0.8 * sr).toLong()
     private var t = 0L
     private val notes = mutableListOf<Voice>()
+
+    // Groove mode: the groove as composed, and this time round's copy with its small change.
+    private val play = IntArray(32) { NONE }
+    private var ghostField = 0
+
+    private fun newGroove() {
+        pattern.fill(NONE)
+        pattern[0] = DING; pattern[16] = DING
+        var k = 1 + rng.int(3)
+        for (s in 2 until 32 step 2) {
+            if (s == 16 || !rng.chance(0.78)) continue
+            k = (k + rng.pick(listOf(-2, -1, 1, 1, 2, -1, 3))).let { if (it < 0) 1 else if (it >= fields.size) fields.size - 3 else it }
+            pattern[s] = k
+        }
+        // Two or three sixteenth pickups, leading into the next note.
+        repeat(2 + rng.int(2)) {
+            val s = 1 + 2 * rng.int(16)
+            if (pattern[(s + 1) % 32] >= 0) pattern[s] = (pattern[(s + 1) % 32] + 1).coerceAtMost(fields.size - 1)
+        }
+        ghostField = rng.int(4)
+        for (s in listOf(7, 15, 23, 31)) if (pattern[s] == NONE && rng.chance(0.5)) pattern[s] = GHOST
+        repeatsLeft = 7
+    }
+
+    private fun varyGroove() {
+        pattern.copyInto(play)
+        if (!rng.chance(0.6)) return
+        val s = 2 * (1 + rng.int(15))
+        when (rng.int(3)) {
+            0 -> if (play[s] >= 0) play[s] = (play[s] + if (rng.chance(0.5)) 1 else -1).coerceIn(0, fields.size - 1)
+            1 -> if (play[s] >= 0) play[s] = NONE
+            else -> { val g = s - 1; if (play[g] == NONE) play[g] = GHOST }
+        }
+    }
 
     private fun newPattern() {
         pattern.fill(NONE)
@@ -61,15 +101,20 @@ class HandpanMusic(private val sr: Int, seed: Long) : Music {
         while (nextStep < end) {
             val offset = (nextStep - t).toInt().coerceAtLeast(0)
             if (step == 0) {
-                if (repeatsLeft == 0) newPattern() else { repeatsLeft--; if (rng.chance(0.35)) mutate() }
-                dingOnly = rng.chance(0.08)
+                if (grooves) {
+                    if (repeatsLeft == 0) newGroove() else repeatsLeft--
+                    varyGroove()
+                } else {
+                    if (repeatsLeft == 0) newPattern() else { repeatsLeft--; if (rng.chance(0.35)) mutate() }
+                    dingOnly = rng.chance(0.08)
+                }
             }
-            val p = pattern[step]
+            val p = if (grooves) play[step] else pattern[step]
             val delay = (offset + (rng.range(-0.01, 0.01) * sr).toInt()).coerceAtLeast(0)
             when {
                 p == DING -> hit(root, 0.85f + rng.range(0.0, 0.15).toFloat(), 0f, 1.5, offset)
                 dingOnly -> {}
-                p == GHOST -> hit(fields[rng.int(4)], 0.25f, rng.bipolar() * 0.4f, 0.6, delay)
+                p == GHOST -> hit(fields[if (grooves) ghostField else rng.int(4)], 0.25f, rng.bipolar() * 0.4f, 0.6, delay)
                 p >= 0 -> {
                     // Tone fields sit in a zigzag around the ding, so neighbours land on opposite sides.
                     val side = if (p % 2 == 0) -1f else 1f

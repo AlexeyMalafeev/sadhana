@@ -1,5 +1,6 @@
 package sadhana.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -23,6 +25,7 @@ import sadhana.core.run.Phase
 import sadhana.app.ui.HistoryScreen
 import sadhana.app.ui.HomeScreen
 import sadhana.app.ui.LibraryScreen
+import sadhana.app.ui.ListeningScreen
 import sadhana.app.ui.MainViewModel
 import sadhana.app.ui.PoseDetailScreen
 import sadhana.app.ui.PracticeScreen
@@ -33,27 +36,43 @@ import sadhana.app.ui.SummaryScreen
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
+    /** A screen the notification asked to open. */
+    private val openRequest = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        openRequest.value = intent?.getStringExtra(EXTRA_OPEN)
         // Light icons on our dark background.
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             SadhanaTheme {
-                Surface(Modifier.fillMaxSize()) { App(vm) }
+                Surface(Modifier.fillMaxSize()) { App(vm, openRequest.value) { openRequest.value = null } }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN)?.let { openRequest.value = it }
+    }
+
+    companion object {
+        const val EXTRA_OPEN = "open"
     }
 }
 
 @Composable
-private fun App(vm: MainViewModel) {
+private fun App(vm: MainViewModel, openRequest: String?, onOpened: () -> Unit) {
     val nav = rememberNavController()
     val running by vm.controller.state.collectAsState()
     // Coming back to the app during a practice goes straight to it.
     LaunchedEffect(Unit) {
         if (vm.controller.state.value != null) nav.navigate("practice")
     }
+    LaunchedEffect(openRequest) {
+        if (openRequest == "listen") { nav.navigate("listen") { launchSingleTop = true }; onOpened() }
+    }
+    val listening by vm.listening.state.collectAsState()
     val back: () -> Unit = { nav.popBackStack() }
     NavHost(nav, startDestination = "home") {
         composable("home") {
@@ -62,6 +81,8 @@ private fun App(vm: MainViewModel) {
                 onLibrary = { nav.navigate("library") },
                 onHistory = { nav.navigate("history") },
                 onSettings = { nav.navigate("settings") },
+                onListen = { nav.navigate("listen") },
+                listening = listening?.preset?.label,
                 onResume = { nav.navigate("practice") },
                 running = running.let { it != null && it.phase != Phase.DONE })
         }
@@ -80,5 +101,6 @@ private fun App(vm: MainViewModel) {
         composable("history") { HistoryScreen(vm, onBack = back, onPose = { nav.navigate("pose/$it") }) }
         composable("settings") { SettingsScreen(vm, onBack = back, onAbout = { nav.navigate("about") }) }
         composable("about") { AboutScreen(onBack = back) }
+        composable("listen") { ListeningScreen(vm, onBack = back) }
     }
 }

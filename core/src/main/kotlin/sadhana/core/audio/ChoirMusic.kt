@@ -6,11 +6,18 @@ package sadhana.core.audio
  * and a right section, each shaped by three formant filters that drift on their own between
  * "aah", "oh" and "ooh". A new chord comes every 14–22 s; the parts move to the nearest chord
  * tone, one after another, so the harmony shifts rather than jumps.
+ *
+ * [uplifting] makes it majestic rather than wistful: a major key (Ionian or Lydian) a little
+ * higher, chords that move the way hymns do (I, IV, V, vi and ii, with V leading home), the
+ * soprano opened up higher, mostly the bright "aah" vowel, and a new chord every 12–18 s.
  */
-class ChoirMusic(private val sr: Int, seed: Long) : Music {
+class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean = false) : Music {
     private val rng = Rng(seed)
-    override val root: Int = rng.pick(listOf(45, 46, 47, 48, 50))
-    private val mode = rng.pick(MODES)
+    override val root: Int = rng.pick(if (uplifting) listOf(48, 49, 50, 51, 53) else listOf(45, 46, 47, 48, 50))
+    private val mode = if (uplifting) rng.pick(listOf(intArrayOf(0, 2, 4, 5, 7, 9, 11), intArrayOf(0, 2, 4, 6, 7, 9, 11))) else rng.pick(MODES)
+
+    /** A vowel: any of the three, or mostly "aah" when [uplifting]. */
+    private fun pickVowel(): Int = if (!uplifting) rng.int(3) else rng.d().let { if (it < 0.55) 0 else if (it < 0.9) 1 else 2 }
 
     /** Formant centres (Hz) and gains for each vowel: aah, oh, ooh. */
     private val vowelHz = arrayOf(doubleArrayOf(730.0, 1090.0, 2440.0), doubleArrayOf(570.0, 840.0, 2410.0), doubleArrayOf(300.0, 870.0, 2240.0))
@@ -22,14 +29,14 @@ class ChoirMusic(private val sr: Int, seed: Long) : Music {
         val filters = Array(3) { Svf() }
         val hz = vowelHz[0].copyOf()
         val gain = vowelGain[0].copyOf()
-        var vowel = rng.int(3)
+        var vowel = pickVowel()
         var nextVowel = sec(rng.range(8.0, 18.0))
         val gl: Float
         val gr: Float
         init { panGains(pan).let { gl = it.first; gr = it.second } }
 
         fun render(b: Bus, n: Int) {
-            if (t >= nextVowel) { vowel = rng.int(3); nextVowel = t + sec(rng.range(10.0, 22.0)) }
+            if (t >= nextVowel) { vowel = pickVowel(); nextVowel = t + sec(rng.range(10.0, 22.0)) }
             for (k in 0 until 3) {
                 hz[k] += (vowelHz[vowel][k] - hz[k]) * 0.004
                 gain[k] += (vowelGain[vowel][k] - gain[k]) * 0.004f
@@ -50,8 +57,8 @@ class ChoirMusic(private val sr: Int, seed: Long) : Music {
     private val sections = arrayOf(Section(-0.5f), Section(0.5f))
     /** Ranges, as semitones above the root, and levels of the four parts. */
     private val lows = intArrayOf(0, 7, 12, 17)
-    private val highs = intArrayOf(12, 19, 24, 29)
-    private val partLevel = floatArrayOf(0.1f, 0.07f, 0.063f, 0.056f)
+    private val highs = if (uplifting) intArrayOf(12, 19, 26, 31) else intArrayOf(12, 19, 24, 29)
+    private val partLevel = floatArrayOf(0.1f, 0.07f, 0.063f, 0.056f).also { if (uplifting) for (i in it.indices) it[i] *= 0.8f }
     private val current = IntArray(4) { -1 }
     private val singing = Array(4) { mutableListOf<PadVoice>() }
     private val fading = mutableListOf<PadVoice>()
@@ -79,7 +86,13 @@ class ChoirMusic(private val sr: Int, seed: Long) : Music {
     }
 
     private fun nextChord() {
-        chordDegree = when (chordDegree) {
+        chordDegree = if (uplifting) when (chordDegree) {
+            0 -> rng.pick(listOf(3, 3, 4, 5, 1))   // I goes to IV, V, vi or ii
+            3 -> rng.pick(listOf(0, 0, 4, 1))      // IV to I, V or ii
+            4 -> rng.pick(listOf(0, 0, 0, 5))      // V leads home, or to vi
+            5 -> rng.pick(listOf(3, 3, 1, 4))      // vi to IV, ii or V
+            else -> 4                              // ii to V
+        } else when (chordDegree) {
             0 -> rng.pick(listOf(3, 4, 5, 2, 3))
             else -> if (rng.chance(0.55)) 0 else rng.pick(listOf(3, 4, 5, 1))
         }
@@ -99,7 +112,7 @@ class ChoirMusic(private val sr: Int, seed: Long) : Music {
     }
 
     override fun render(b: Bus, n: Int) {
-        if (t >= nextChord) { nextChord(); nextChord = t + sec(rng.range(14.0, 22.0)) }
+        if (t >= nextChord) { nextChord(); nextChord = t + sec(if (uplifting) rng.range(12.0, 18.0) else rng.range(14.0, 22.0)) }
         for (part in 0 until 4) if (t >= pendingAt[part]) { startNote(part, pendingNote[part]); pendingAt[part] = Long.MAX_VALUE }
 
         for (part in 0 until 4) for (v in singing[part]) v.render(sections[v.tag].bus, n)

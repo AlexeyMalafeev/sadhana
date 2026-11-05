@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
@@ -44,12 +45,14 @@ import java.time.temporal.ChronoUnit
 fun HomeScreen(
     vm: MainViewModel, onCreate: () -> Unit, onLibrary: () -> Unit, onHistory: () -> Unit,
     onSettings: () -> Unit, onResume: () -> Unit, running: Boolean,
+    onListen: () -> Unit, listening: String?,
 ) {
     val s by vm.store.settings.collectAsState()
     val history by vm.store.history.collectAsState()
     val st = s.forStyle(s.style)
 
     Screen("Sadhana", actions = {
+        IconButton(onClick = onListen) { Icon(Icons.Outlined.Headphones, "Listening Room") }
         IconButton(onClick = onLibrary) { Icon(Icons.AutoMirrored.Outlined.MenuBook, "Pose library") }
         IconButton(onClick = onHistory) { Icon(Icons.Outlined.History, "History") }
         IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, "Settings") }
@@ -61,6 +64,11 @@ fun HomeScreen(
             if (running) {
                 Card(onClick = onResume, colors = CardDefaults.cardColors(containerColor = Palette.secondaryContainer())) {
                     Text("A practice is in progress — tap to return", modifier = Modifier.padding(16.dp))
+                }
+            }
+            if (listening != null) {
+                Card(onClick = onListen, colors = CardDefaults.cardColors(containerColor = Palette.secondaryContainer())) {
+                    Text("Listening Room: $listening is playing — tap to open", modifier = Modifier.padding(16.dp))
                 }
             }
             Text(streakLine(history), style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,

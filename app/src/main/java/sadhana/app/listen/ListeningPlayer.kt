@@ -1,0 +1,115 @@
+package sadhana.app.listen
+
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import sadhana.app.audio.AudioOutput
+import sadhana.app.data.Store
+import sadhana.core.audio.Ambience
+import sadhana.core.audio.MusicPreset
+
+/**
+ * The Listening Room: plays a music preset live, endlessly, outside a practice, with an
+ * optional nature sound and a timer that fades out and stops. Owned by the application, so it
+ * outlives the screen; [ListeningService] keeps it running with the screen off.
+ */
+class ListeningPlayer(private val context: Context, private val store: Store) {
+    data class State(
+        val preset: MusicPreset,
+        val ambience: Ambience,
+        val startedAt: Long,
+        /** When the timer stops the music, or null without a timer. */
+        val endsAt: Long?,
+    )
+
+    private val _state = MutableStateFlow<State?>(null)
+    /** Null when nothing is playing. */
+    val state: StateFlow<State?> = _state.asStateFlow()
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var audio: AudioOutput? = null
+    private var release: Job? = null
+    private var timer: Job? = null
+
+    /** Starts [preset], or crossfades to it if something is already playing. */
+    fun play(preset: MusicPreset) {
+        val s = store.settings.value
+        release?.cancel(); release = null
+        val wasPlaying = _state.value != null
+        val out = audio ?: AudioOutput().also { audio = it; it.start() }
+        out.mixer.musicVolume = s.listenVolume
+        out.mixer.startMusic(preset, fadeSec = if (wasPlaying) 5.0 else 3.0, ambience = s.listenAmbience)
+        store.update { it.copy(listenPreset = preset) }
+        _state.value = State(preset, s.listenAmbience, _state.value?.startedAt ?: System.currentTimeMillis(), null)
+        if (!wasPlaying) {
+            ContextCompat.startForegroundService(context, Intent(context, ListeningService::class.java))
+            scheduleTimer(s.listenTimerMin)
+        } else _state.value = _state.value?.copy(endsAt = timerEnd)
+    }
+
+    /** Fades out over [fadeSec] and releases the audio. */
+    fun stop(fadeSec: Double = 3.0) {
+        if (_state.value == null) return
+        timer?.cancel(); timer = null; timerEnd = null
+        _state.value = null
+        val out = audio ?: return
+        out.mixer.stopMusic(fadeSec)
+        release?.cancel()
+        release = scope.launch {
+            delay((fadeSec * 1000).toLong() + 300)
+            out.stop()
+            if (audio === out) audio = null
+        }
+    }
+
+    /** Stops at once, for when a practice or a preview needs the speaker. */
+    fun stopNow() {
+        timer?.cancel(); timer = null; timerEnd = null
+        release?.cancel(); release = null
+        _state.value = null
+        audio?.stop(); audio = null
+    }
+
+    fun setAmbience(a: Ambience) {
+        store.update { it.copy(listenAmbience = a) }
+        audio?.mixer?.setAmbience(a)
+        _state.value = _state.value?.copy(ambience = a)
+    }
+
+    fun setVolume(v: Float) {
+        store.update { it.copy(listenVolume = v) }
+        audio?.mixer?.musicVolume = v
+    }
+
+    /** Minutes until the music fades out and stops; 0 for no timer. Restarts the count. */
+    fun setTimer(minutes: Int) {
+        store.update { it.copy(listenTimerMin = minutes) }
+        if (_state.value != null) scheduleTimer(minutes)
+    }
+
+    private var timerEnd: Long? = null
+
+    private fun scheduleTimer(minutes: Int) {
+        timer?.cancel(); timer = null; timerEnd = null
+        if (minutes > 0) {
+            val end = System.currentTimeMillis() + minutes * 60_000L
+            timerEnd = end
+            // The last half minute is a slow fade, so the music never stops abruptly.
+            timer = scope.launch { delay(end - System.currentTimeMillis() - FADE_MS); stop(fadeSec = FADE_MS / 1000.0) }
+        }
+        _state.value = _state.value?.copy(endsAt = timerEnd)
+    }
+
+    companion object {
+        const val FADE_MS = 30_000L
+    }
+}

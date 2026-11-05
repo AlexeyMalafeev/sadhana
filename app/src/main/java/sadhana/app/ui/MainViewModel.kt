@@ -29,6 +29,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val sa = app as SadhanaApp
     val store = sa.store
     val controller = sa.controller
+    val listening = sa.listening
 
     /** Chosen fresh every time the app opens: the person picks the focus for each practice. */
     var focus by mutableStateOf<Focus?>(null)
@@ -75,6 +76,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun begin() {
         val plan = _draft.value ?: return
+        listening.stopNow()
         controller.start(plan, generator)
     }
 
@@ -86,6 +88,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun previewOutput(): AudioOutput? {
         if (controller.state.value != null) return null // never during a practice
+        listening.stopNow()
         return previewAudio ?: AudioOutput().also { previewAudio = it; it.mixer.musicEnabled = false; it.start() }
     }
 
@@ -102,7 +105,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Plays the new ambience under the preset being previewed, if any. */
     fun setAmbience(a: Ambience) {
         store.update { it.copy(ambience = a) }
-        previewing?.let { previewMusic(it) }
+        if (previewing != null) previewAudio?.mixer?.setAmbience(a)
     }
 
     fun previewChime(c: Chime = Chime.START) {

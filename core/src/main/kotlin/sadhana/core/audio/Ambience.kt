@@ -16,12 +16,6 @@ internal fun createAmbience(a: Ambience, sr: Int, seed: Long): Voice? = when (a)
     Ambience.WIND -> WindAmbience(sr, seed)
 }
 
-/** A preset with an ambience under it; the chimes follow the preset's key. */
-internal class Layered(private val music: Music, private val ambience: Voice) : Music {
-    override val root get() = music.root
-    override fun render(b: Bus, n: Int) { music.render(b, n); ambience.render(b, n) }
-}
-
 /** Exponential gaps between random events: [perSec] on average. */
 private fun gap(rng: Rng, sr: Int, perSec: Double): Int = (-ln(1.0 - rng.d() * 0.999) / maxOf(perSec, 0.1) * sr).toInt() + 1
 
@@ -118,67 +112,71 @@ private class RainVoice(private val sr: Int, seed: Long) : Voice() {
 }
 
 /**
- * A small stream over stones. Running water is mostly bubbles: tiny resonating air pockets,
- * each a short sine that rises in pitch as it collapses, by the hundred per second. Their rate
- * surges and eases every fraction of a second as the water tumbles, a few larger bubbles
- * gurgle lower down, and a faint splashy sparkle (high noise in quick random flecks) sits on
- * top. There is no steady noise bed, which is what would make it sound like wind.
+ * A creek. Two layers, after how running water actually sounds:
+ * - the rush: wide noise in the low and middle range (about 200 Hz to 2 kHz, more low than
+ *   high) whose loudness flickers many times a second, which is what water has and wind
+ *   lacks, on a slow swell of the flow;
+ * - the babble: six fixed spots in the stream (water over a stone, a little eddy), each with
+ *   its own pitch between 250 and 1300 Hz and its own place in the stereo field, letting out
+ *   short rounded "bloops" in irregular runs and pauses. Each spot's pitch drifts slowly, and
+ *   its bubbles stay within a few semitones of it and rise only a little, so they gurgle
+ *   rather than fizz.
+ * The first version (dense, short, high bubbles everywhere) sounded like water boiling in a
+ * pan; the one before it (a jumping band-pass wash alone) sounded like wind.
  */
 private class StreamVoice(private val sr: Int, seed: Long) : Voice() {
     private val rng = Rng(seed)
-    private val bubbles = Blips(48, sr)
-    private val sparkle = Svf()
-    private val sparkleLow = Svf()
-    private var fleck = 0f
-    private var fleckTarget = 0f
-    private var nextFleck = 0
-    private var nextBubble = 1
-    private var nextGurgle = sr / 2
-    private var surge = 1.0
-    private var nextSurge = 0
-    private val flow = Lfo(rng.range(30.0, 50.0), rng.d())
+    private val rushHiL = Svf(); private val rushLoL = Svf()
+    private val rushHiR = Svf(); private val rushLoR = Svf()
+    private var flicker = 1f
+    private var flickerTarget = 1f
+    private var nextFlicker = 0
+    private val flow = Lfo(rng.range(35.0, 60.0), rng.d())
+    private val bubbles = Blips(32, sr)
+
+    private val spots = 6
+    private val spotHz = DoubleArray(spots) { 250.0 * Math.pow(1300.0 / 250.0, (it + rng.d()) / spots) }
+    private val spotHome = spotHz.copyOf()
+    private val spotPan = FloatArray(spots) { -0.8f + 1.6f * rng.f() }
+    private val spotLevel = FloatArray(spots) { rng.range(0.6, 1.0).toFloat() }
+    private val spotNext = IntArray(spots) { (rng.range(0.0, 1.0) * sr).toInt() }
+    private val spotRun = IntArray(spots)
     override val done = false
 
     init {
-        sparkle.set(7000.0, 0.6, sr)
-        sparkleLow.set(2500.0, 0.6, sr)
-    }
-
-    /** One bubble: rises by 15–45% over its life, smaller ones higher, shorter and quieter. */
-    private fun bubble(lowHz: Double, highHz: Double, minSec: Double, maxSec: Double, level: Float) {
-        val x = rng.d()
-        val hz = lowHz * Math.pow(highHz / lowHz, x * x)
-        val life = maxSec - (maxSec - minSec) * x
-        val rise = Math.pow(1.0 + rng.range(0.15, 0.45), 1.0 / life)
-        bubbles.start(hz, level * (1.2f - x.toFloat()), life, rise, rng.bipolar() * 0.85f)
+        rushHiL.set(2000.0, 0.6, sr); rushHiR.set(1800.0, 0.6, sr)
+        rushLoL.set(200.0, 0.6, sr); rushLoR.set(220.0, 0.6, sr)
     }
 
     override fun render(b: Bus, n: Int) {
-        val f = 0.85 + 0.15 * flow.step(n.toDouble() / sr)
-        nextSurge -= n
-        if (nextSurge <= 0) {
-            surge = rng.range(0.35, 1.7)
-            nextSurge = (rng.range(0.08, 0.4) * sr).toInt()
+        val f = (0.85 + 0.15 * flow.step(n.toDouble() / sr)).toFloat()
+        // Each spot's pitch wanders slowly around its home.
+        for (k in 0 until spots) {
+            spotHz[k] = (spotHz[k] * (1.0 + rng.range(-0.004, 0.004))).coerceIn(spotHome[k] * 0.85, spotHome[k] * 1.18)
         }
-        val rate = 170.0 * f * surge
         for (i in 0 until n) {
-            if (--nextBubble <= 0) {
-                bubble(500.0, 3200.0, 0.004, 0.02, 0.07f)
-                nextBubble = gap(rng, sr, rate)
+            if (--nextFlicker <= 0) {
+                flickerTarget = 0.55f + 0.45f * rng.f()
+                nextFlicker = (rng.range(0.02, 0.06) * sr).toInt()
             }
-            if (--nextGurgle <= 0) {
-                bubble(180.0, 480.0, 0.035, 0.08, 0.11f)
-                nextGurgle = gap(rng, sr, 1.8 * surge)
+            flicker += (flickerTarget - flicker) * 0.004f
+            val nl = rng.bipolar(); val nr = rng.bipolar()
+            val g = 0.12f * f * flicker
+            val l = (rushHiL.process(nl) - rushLoL.process(nl)) * g
+            val r = (rushHiR.process(nr) - rushLoR.process(nr)) * g
+            b.l[i] += l; b.r[i] += r
+            b.sl[i] += l * 0.25f; b.sr[i] += r * 0.25f
+
+            for (k in 0 until spots) {
+                if (--spotNext[k] > 0) continue
+                val hz = spotHz[k] * Math.pow(2.0, rng.range(-0.2, 0.2))
+                val life = rng.range(0.03, 0.07)
+                bubbles.start(hz, (0.035 + 0.035 * rng.d()).toFloat() * spotLevel[k] * f, life,
+                    Math.pow(1.0 + rng.range(0.04, 0.12), 1.0 / life), spotPan[k])
+                // A run of a few bubbles in quick succession, then a pause.
+                if (spotRun[k] > 0) { spotRun[k]--; spotNext[k] = (rng.range(0.04, 0.12) * sr).toInt() }
+                else { spotRun[k] = rng.int(6); spotNext[k] = (rng.range(0.2, 1.0) * sr).toInt() }
             }
-            if (--nextFleck <= 0) {
-                fleckTarget = rng.f().let { it * it * it }
-                nextFleck = (rng.range(0.004, 0.015) * sr).toInt()
-            }
-            fleck += (fleckTarget - fleck) * 0.02f
-            val x = rng.bipolar()
-            val sp = (sparkle.process(x) - sparkleLow.process(x)) * fleck * 0.03f
-            b.l[i] += sp; b.r[i] += sp * 0.8f
-            b.sl[i] += sp * 0.2f; b.sr[i] += sp * 0.2f
             bubbles.add(b, i, 0.3f)
         }
     }
