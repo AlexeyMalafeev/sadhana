@@ -84,7 +84,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Music during practice | `musicOn` | on/off | on |
 | Music preset | `musicPreset` | Deep drone, Night, Tanpura, Singing bowls, Shruti box, Bansuri, Choir, Kalimba, Handpan, Shuffle | Deep drone |
-| Nature sounds under the music | `ambience` | Off, Rain, Stream, Forest | Off |
+| Nature sounds under the music | `ambience` | Off, Rain, Stream, Forest, Wind | Off |
 | Music volume | `musicVolume` | 10–100% | 60% |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |
 | Changing sides | `switchSec` | 0–15 s | 5 s |

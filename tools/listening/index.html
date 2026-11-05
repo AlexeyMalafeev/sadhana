@@ -35,7 +35,7 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 .len { color: var(--text-dim); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
 .layer { margin-top: 36px; display: flex; flex-direction: column; gap: 10px; }
 .layer p { margin: 0; color: var(--text-dim); font-size: 0.9rem; max-width: 60ch; }
-.seg { display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; width: 100%; max-width: 460px; }
+.seg { display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; width: 100%; max-width: 540px; }
 .seg button { flex: 1; padding: 10px 6px; background: none; border: 0; color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
 .seg button + button { border-left: 1.5px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--surface-high); color: var(--gold); }
@@ -67,6 +67,7 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
       <button type="button" id="amb-rain" data-a="rain" aria-pressed="false">Rain</button>
       <button type="button" id="amb-stream" data-a="stream" aria-pressed="false">Stream</button>
       <button type="button" id="amb-forest" data-a="forest" aria-pressed="false">Forest</button>
+      <button type="button" id="amb-wind" data-a="wind" aria-pressed="false">Wind</button>
     </div>
   </div>
 
@@ -94,7 +95,7 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 const tracks = [
   { g: "music", f: "music-drone", n: "Deep drone", d: "Slowly breathing low drones, drifting harmonies, distant bells and air", len: "3:00" },
   { g: "music", f: "music-night", n: "Night", d: "Soft pads, a slow four-chord cycle and scattered pentatonic bells", len: "3:00" },
-  { g: "music", f: "music-tanpura", n: "Tanpura", d: "Four plucked strings with a buzzing shimmer", len: "3:00" },
+  { g: "music", f: "music-tanpura", n: "Tanpura", d: "Two tanpuras drifting in and out of step, with now and then a harp sweep (the string retuning comes after about 2.5–4 minutes, so this take may not reach it)", len: "3:00", tag: "Reworked" },
   { g: "music", f: "music-bowls", n: "Singing bowls", d: "Bowls struck softly and left to ring, now and then one sung around its rim", len: "3:00", isNew: true },
   { g: "music", f: "music-shruti", n: "Shruti box", d: "A reed drone on Sa and Pa that breathes with the bellows", len: "3:00", isNew: true },
   { g: "music", f: "music-bansuri", n: "Bansuri", d: "A bamboo flute playing slow phrases in a raga over a quiet tanpura", len: "3:00", isNew: true },
@@ -102,8 +103,9 @@ const tracks = [
   { g: "music", f: "music-kalimba", n: "Kalimba", d: "Slow repeating patterns on a thumb piano over a faint drone", len: "3:00", isNew: true },
   { g: "music", f: "music-handpan", n: "Handpan", d: "Slow grooves on a steel handpan around its deep central note", len: "3:00", isNew: true },
   { g: "nature", f: "ambience-rain", n: "Rain", d: "Steady rain: a soft hiss, drops on leaves, the odd plip into a puddle", len: "1:30", isNew: true },
-  { g: "nature", f: "ambience-stream", n: "Stream", d: "Water burbling over stones, with runs of small bubbles", len: "1:30", isNew: true },
+  { g: "nature", f: "ambience-stream", n: "Stream", d: "Water over stones: hundreds of tiny bubbles, a few deeper gurgles, a little splash", len: "1:30", tag: "Reworked" },
   { g: "nature", f: "ambience-forest", n: "Forest", d: "Leaves in a breeze and three birds calling now and then", len: "1:30", isNew: true },
+  { g: "nature", f: "ambience-wind", n: "Wind", d: "Calm wind across open ground, rising and easing in slow, irregular gusts", len: "1:30", isNew: true },
   { g: "chimes", f: "chimes", n: "Chime sequence", d: "Start bowl, switch bell, end bowl, two ticks, then the three-bowl finish", len: "0:34" },
 ];
 // The app plays nature sounds under the music at the music's level (0.7 of full in these renders).
@@ -121,7 +123,7 @@ let ambience = "";
 for (const t of tracks) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "track"; b.id = "t-" + t.f;
-  b.innerHTML = `<span class="btn">${play}</span><span class="meta"><span class="name">${t.n}${t.isNew ? '<span class="tag">New</span>' : ""}</span><span class="desc">${t.d}</span></span><span class="len">${t.len}</span>`;
+  b.innerHTML = `<span class="btn">${play}</span><span class="meta"><span class="name">${t.n}${t.tag ? `<span class="tag">${t.tag}</span>` : t.isNew ? '<span class="tag">New</span>' : ""}</span><span class="desc">${t.d}</span></span><span class="len">${t.len}</span>`;
   b.addEventListener("click", () => toggle(t));
   t.el = b;
   document.getElementById(t.g).appendChild(b);

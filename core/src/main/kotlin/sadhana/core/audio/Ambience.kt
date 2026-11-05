@@ -5,7 +5,7 @@ import kotlin.math.ln
 
 /** A nature sound that can play under any music preset. */
 enum class Ambience(val label: String) {
-    NONE("Off"), RAIN("Rain"), STREAM("Stream"), FOREST("Forest");
+    NONE("Off"), RAIN("Rain"), STREAM("Stream"), FOREST("Forest"), WIND("Wind");
 }
 
 internal fun createAmbience(a: Ambience, sr: Int, seed: Long): Voice? = when (a) {
@@ -13,6 +13,7 @@ internal fun createAmbience(a: Ambience, sr: Int, seed: Long): Voice? = when (a)
     Ambience.RAIN -> RainVoice(sr, seed)
     Ambience.STREAM -> StreamVoice(sr, seed)
     Ambience.FOREST -> ForestVoice(sr, seed)
+    Ambience.WIND -> WindAmbience(sr, seed)
 }
 
 /** A preset with an ambience under it; the chimes follow the preset's key. */
@@ -117,48 +118,116 @@ private class RainVoice(private val sr: Int, seed: Long) : Voice() {
 }
 
 /**
- * A small stream over stones: a burbling wash (noise through band-passes whose centres jump
- * every few tens of milliseconds and glide between) and bubbles, short rising sines arriving
- * in little clusters.
+ * A small stream over stones. Running water is mostly bubbles: tiny resonating air pockets,
+ * each a short sine that rises in pitch as it collapses, by the hundred per second. Their rate
+ * surges and eases every fraction of a second as the water tumbles, a few larger bubbles
+ * gurgle lower down, and a faint splashy sparkle (high noise in quick random flecks) sits on
+ * top. There is no steady noise bed, which is what would make it sound like wind.
  */
 private class StreamVoice(private val sr: Int, seed: Long) : Voice() {
     private val rng = Rng(seed)
-    private val washL = Svf(); private val washR = Svf()
-    private val hiss = Svf()
-    private var centreL = 800.0; private var targetL = 800.0
-    private var centreR = 900.0; private var targetR = 900.0
-    private var nextJump = 0
-    private val bubbles = Blips(16, sr)
+    private val bubbles = Blips(48, sr)
+    private val sparkle = Svf()
+    private val sparkleLow = Svf()
+    private var fleck = 0f
+    private var fleckTarget = 0f
+    private var nextFleck = 0
     private var nextBubble = 1
-    private var cluster = 0
+    private var nextGurgle = sr / 2
+    private var surge = 1.0
+    private var nextSurge = 0
     private val flow = Lfo(rng.range(30.0, 50.0), rng.d())
     override val done = false
 
+    init {
+        sparkle.set(7000.0, 0.6, sr)
+        sparkleLow.set(2500.0, 0.6, sr)
+    }
+
+    /** One bubble: rises by 15–45% over its life, smaller ones higher, shorter and quieter. */
+    private fun bubble(lowHz: Double, highHz: Double, minSec: Double, maxSec: Double, level: Float) {
+        val x = rng.d()
+        val hz = lowHz * Math.pow(highHz / lowHz, x * x)
+        val life = maxSec - (maxSec - minSec) * x
+        val rise = Math.pow(1.0 + rng.range(0.15, 0.45), 1.0 / life)
+        bubbles.start(hz, level * (1.2f - x.toFloat()), life, rise, rng.bipolar() * 0.85f)
+    }
+
     override fun render(b: Bus, n: Int) {
-        nextJump -= n
-        if (nextJump <= 0) {
-            targetL = rng.range(450.0, 1600.0); targetR = rng.range(450.0, 1600.0)
-            nextJump = (rng.range(0.02, 0.07) * sr).toInt()
+        val f = 0.85 + 0.15 * flow.step(n.toDouble() / sr)
+        nextSurge -= n
+        if (nextSurge <= 0) {
+            surge = rng.range(0.35, 1.7)
+            nextSurge = (rng.range(0.08, 0.4) * sr).toInt()
         }
-        centreL += (targetL - centreL) * 0.35; centreR += (targetR - centreR) * 0.35
-        washL.set(centreL, 2.5, sr); washR.set(centreR, 2.5, sr)
-        hiss.set(3000.0, 0.5, sr)
-        val f = (0.8 + 0.2 * flow.step(n.toDouble() / sr)).toFloat()
+        val rate = 170.0 * f * surge
         for (i in 0 until n) {
-            washL.process(rng.bipolar()); washR.process(rng.bipolar())
-            val h = hiss.process(rng.bipolar()) * 0.012f
-            val l = washL.band * 0.07f * f + h
-            val r = washR.band * 0.07f * f + h
-            b.l[i] += l; b.r[i] += r
-            b.sl[i] += l * 0.25f; b.sr[i] += r * 0.25f
             if (--nextBubble <= 0) {
-                bubbles.start(rng.range(350.0, 1400.0), (0.015 + 0.025 * rng.d()).toFloat() * f, rng.range(0.012, 0.045),
-                    rng.range(4.0, 20.0), rng.bipolar() * 0.8f)
-                // Bubbles come in runs: a few quick ones, then a pause.
-                if (cluster > 0) { cluster--; nextBubble = gap(rng, sr, 40.0) }
-                else { cluster = rng.int(5); nextBubble = gap(rng, sr, 4.0) }
+                bubble(500.0, 3200.0, 0.004, 0.02, 0.07f)
+                nextBubble = gap(rng, sr, rate)
             }
+            if (--nextGurgle <= 0) {
+                bubble(180.0, 480.0, 0.035, 0.08, 0.11f)
+                nextGurgle = gap(rng, sr, 1.8 * surge)
+            }
+            if (--nextFleck <= 0) {
+                fleckTarget = rng.f().let { it * it * it }
+                nextFleck = (rng.range(0.004, 0.015) * sr).toInt()
+            }
+            fleck += (fleckTarget - fleck) * 0.02f
+            val x = rng.bipolar()
+            val sp = (sparkle.process(x) - sparkleLow.process(x)) * fleck * 0.03f
+            b.l[i] += sp; b.r[i] += sp * 0.8f
+            b.sl[i] += sp * 0.2f; b.sr[i] += sp * 0.2f
             bubbles.add(b, i, 0.3f)
+        }
+    }
+}
+
+/**
+ * Calm wind across open ground: a soft, wide rush of noise whose loudness and brightness rise
+ * and fall with irregular gusts (a new gust strength every 4–10 s, approached over a few
+ * seconds), and a faint hollow tone that rises in pitch as a gust strengthens, as wind does
+ * around a corner. Nothing changes faster than a second or two.
+ */
+private class WindAmbience(private val sr: Int, seed: Long) : Voice() {
+    private val rng = Rng(seed)
+    private val bodyL = Svf(); private val bodyR = Svf()
+    private val howl = Svf()
+    private var gust = 0.4
+    private var gustTarget = 0.4
+    private var nextGust = 0
+    private val sway = Lfo(rng.range(50.0, 80.0), rng.d())
+    private val slow = Lfo(rng.range(90.0, 140.0), rng.d())
+    private var gain = 0f
+    private var howlGain = 0f
+    override val done = false
+
+    override fun render(b: Bus, n: Int) {
+        val sec = n.toDouble() / sr
+        nextGust -= n
+        if (nextGust <= 0) {
+            // Mostly moderate, now and then a stronger gust or a lull.
+            gustTarget = rng.d().let { 0.15 + 0.85 * it * it }
+            nextGust = (rng.range(4.0, 10.0) * sr).toInt()
+        }
+        gust += (gustTarget - gust) * (sec / 3.0)
+        val g = (gust * (0.85 + 0.15 * slow.step(sec))).coerceIn(0.05, 1.0)
+        bodyL.set(260.0 + 900.0 * g, 0.6, sr); bodyR.set(240.0 + 850.0 * g, 0.6, sr)
+        howl.set(300.0 + 450.0 * g, 5.0, sr)
+        val target = (0.07 + 0.16 * g).toFloat()
+        val howlTarget = (0.04 * g * g).toFloat()
+        val p = (0.35 * sway.step(sec)).toFloat()
+        val (pl, pr) = panGains(p)
+        for (i in 0 until n) {
+            gain += (target - gain) * 0.0002f
+            howlGain += (howlTarget - howlGain) * 0.0002f
+            val l = bodyL.process(rng.bipolar()) * gain
+            val r = bodyR.process(rng.bipolar()) * gain
+            howl.process(rng.bipolar())
+            val h = howl.band * howlGain
+            b.l[i] += l + h * pl; b.r[i] += r + h * pr
+            b.sl[i] += (l + h) * 0.35f; b.sr[i] += (r + h) * 0.35f
         }
     }
 }

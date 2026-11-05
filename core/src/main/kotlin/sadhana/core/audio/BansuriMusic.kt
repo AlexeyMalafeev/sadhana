@@ -9,7 +9,7 @@ package sadhana.core.audio
 class BansuriMusic(private val sr: Int, seed: Long) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
-    private val tanpura = TanpuraMusic(sr, rng.nextLong(), fixedRoot = root, level = 0.55f)
+    private val tanpura = TanpuraMusic(sr, rng.nextLong(), fixedRoot = root, level = 0.55f, solo = false)
 
     /** Scale as semitones above Sa, and the notes a phrase may rest on. */
     private class Raga(val scale: IntArray, val rests: IntArray)

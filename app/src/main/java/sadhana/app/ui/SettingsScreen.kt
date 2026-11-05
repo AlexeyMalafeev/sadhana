@@ -112,7 +112,9 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit) {
                 Text("Nature sounds under the music", style = MaterialTheme.typography.bodyLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     Ambience.entries.forEachIndexed { i, a ->
-                        SegmentedButton(s.ambience == a, { vm.setAmbience(a) }, SegmentedButtonDefaults.itemShape(i, Ambience.entries.size)) { Text(a.label) }
+                        SegmentedButton(s.ambience == a, { vm.setAmbience(a) }, SegmentedButtonDefaults.itemShape(i, Ambience.entries.size), icon = {}) {
+                            Text(a.label, maxLines = 1)
+                        }
                     }
                 }
                 Text("Play a preview above to hear them together.", style = MaterialTheme.typography.bodySmall, color = Palette.textDim)

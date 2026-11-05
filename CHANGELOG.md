@@ -10,11 +10,11 @@ All notable changes to Sadhana are documented here. Format loosely follows
 - Six new music presets: Singing bowls (bowls struck and left to ring,
   sometimes one sung around its rim), Shruti box (a reed drone breathing with
   the bellows), Bansuri (a bamboo flute playing slow raga phrases over a quiet
-  tanpura), Choir (wordless voices on shifting vowels holding slow chords) and
+  tanpura), Choir (wordless voices on shifting vowels holding slow chords),
   Kalimba (slow repeating thumb-piano patterns) and Handpan (slow grooves
   around the deep central note). Shuffle now picks from all nine
-- Nature sounds under the music: Rain, Stream or Forest (Settings › Music),
-  heard in the previews too
+- Nature sounds under the music: Rain, Stream, Forest or Wind (Settings ›
+  Music), heard in the previews too
 - Developer documentation: `AGENTS.md`, `BACKLOG.md`, this changelog, and
   `docs/` with one file per part of the app (architecture, pose library,
   generator, practice session, audio, voice, screens and settings, photos)
@@ -27,6 +27,10 @@ All notable changes to Sadhana are documented here. Format loosely follows
   Roots)
 
 ### Changed
+- Tanpura is less repetitive: a second, higher tanpura drifts in and out of
+  step with the first and comes and goes, the tempo wanders, every pluck
+  varies, the first string is retuned every few minutes, and a swarmandal
+  (small harp) is swept across the scale now and then
 - The credit under a pose image now reads "Image:" rather than "Photo:",
   and a credit without a source page is no longer tappable
 
