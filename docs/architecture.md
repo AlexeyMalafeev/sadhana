@@ -2,7 +2,7 @@
 
 How the app is put together: the two modules, the threads, how a practice
 flows from the home screen to the history, and what is stored where.
-Described as implemented in v1.0.0.
+Described as implemented in v1.1.0.
 
 ## Two modules
 

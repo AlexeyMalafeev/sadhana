@@ -2,7 +2,7 @@
 
 The Compose UI in `app/src/main/java/sadhana/app/ui/`, every setting with
 its range and default, and the on-device storage format. Described as
-implemented in v1.0.0.
+implemented in v1.1.0.
 
 ## Look
 

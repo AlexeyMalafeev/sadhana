@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.1.0] — 2026-11-05
+
 ### Added
 - Back up and restore (Settings, at the bottom): saves your practice
   history, settings, starred and blocked poses to a JSON file wherever you
