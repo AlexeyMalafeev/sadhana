@@ -83,7 +83,8 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Music during practice | `musicOn` | on/off | on |
-| Music preset | `musicPreset` | Deep drone, Night, Tanpura, Shuffle | Deep drone |
+| Music preset | `musicPreset` | Deep drone, Night, Tanpura, Singing bowls, Shruti box, Bansuri, Choir, Kalimba, Shuffle | Deep drone |
+| Nature sounds under the music | `ambience` | Off, Rain, Stream, Forest | Off |
 | Music volume | `musicVolume` | 10–100% | 60% |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |
 | Changing sides | `switchSec` | 0–15 s | 5 s |
@@ -93,7 +94,8 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 
 Settings also has "Test voice", "Phone voice settings", three chime preview
 buttons and a play/stop preview for each music preset (2 s fade-in, at the
-current music volume). Previews never play during a practice and stop when
+current music volume, with the chosen nature sound underneath; changing the
+nature sound while a preview plays restarts it with the new one). Previews never play during a practice and stop when
 leaving the screen; a chime preview releases the audio after 12 s.
 
 ## Storage
@@ -101,7 +103,7 @@ leaving the screen; a chime preview releases the audio after 12 s.
 - **Settings**: SharedPreferences file `sadhana`, key `settings`, a JSON
   string. Unknown keys are ignored and missing keys take their defaults, so
   adding a field with a default is safe, and renaming a field resets just
-  that setting. Renaming an enum value (`Style`, `Focus`, `MusicPreset`,
+  that setting. Renaming an enum value (`Style`, `Focus`, `MusicPreset`, `Ambience`,
   `SpokenNames`) is worse: the whole object fails to decode and every
   setting returns to its default.
 - **Stars and blocks**: the same file, string sets `favorites` and

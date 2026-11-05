@@ -1,0 +1,149 @@
+package sadhana.core.audio
+
+/**
+ * A bansuri, the bamboo flute, playing slow unmetered phrases in a raga-like scale over a
+ * quiet tanpura. Phrases of three to seven notes wander by small steps, sometimes gliding
+ * between notes (meend), and come to rest on Sa, Pa or the raga's resting tone; long silences
+ * separate them, as in an alap.
+ */
+class BansuriMusic(private val sr: Int, seed: Long) : Music {
+    private val rng = Rng(seed)
+    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
+    private val tanpura = TanpuraMusic(sr, rng.nextLong(), fixedRoot = root, level = 0.55f)
+
+    /** Scale as semitones above Sa, and the notes a phrase may rest on. */
+    private class Raga(val scale: IntArray, val rests: IntArray)
+
+    private val raga = rng.pick(listOf(
+        Raga(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 4, 7)),               // Bhupali
+        Raga(intArrayOf(0, 2, 5, 7, 9), intArrayOf(0, 5, 7)),               // Durga
+        Raga(intArrayOf(0, 3, 5, 8, 10), intArrayOf(0, 5)),                 // Malkauns
+        Raga(intArrayOf(0, 2, 4, 6, 7, 9, 11), intArrayOf(0, 4, 7, 11)),    // Yaman
+        Raga(intArrayOf(0, 1, 3, 5, 7, 8, 10), intArrayOf(0, 5, 7)),        // Bhairavi
+        Raga(intArrayOf(0, 2, 4, 5, 7, 9, 10), intArrayOf(0, 4, 7)),        // Khamaj
+    ))
+
+    /** Playable notes from Pa below the flute's Sa to Pa an octave and a half above. */
+    private val sa = root + 12
+    private val pitches = (sa - 5..sa + 19).filter { Math.floorMod(it - sa, 12) in raga.scale }.toIntArray()
+    private val saIndex = pitches.indexOf(sa)
+    private val restIndices = pitches.indices.filter { Math.floorMod(pitches[it] - sa, 12) in raga.rests }.toIntArray()
+    private val durations = doubleArrayOf(0.6, 0.9, 1.2, 1.6, 2.2)
+    private val steps = intArrayOf(-2, -1, -1, 1, 1, 2, 0, -3, 3)
+
+    // The current phrase.
+    private val phraseNote = IntArray(8)
+    private val phraseDur = LongArray(8)
+    private val phraseGlide = BooleanArray(8)
+    private var phraseLen = 0
+    private var phrasePos = 0
+    private var position = saIndex
+    private var nextEvent = sec(rng.range(10.0, 16.0))
+
+    // The flute itself.
+    private val env = Env(sr)
+    private var phase = 0f
+    private var hz = midiToHz(sa.toDouble())
+    private var targetHz = hz
+    private var glide = 0.0
+    private var vibPhase = 0f
+    private var vibDepth = 0f
+    private var vibTarget = 0f
+    private var chiff = 0f
+    private val noise = Rng(rng.nextLong())
+    private val breath = Svf()
+    private val tone = Svf()
+    private val level = 0.11f
+    private val gl: Float
+    private val gr: Float
+    private val send = 0.55f
+
+    private var t = 0L
+
+    init { panGains(0.1f).let { gl = it.first; gr = it.second } }
+
+    private fun sec(s: Double) = (s * sr).toLong()
+
+    private fun composePhrase() {
+        phraseLen = 3 + rng.int(5)
+        var p = position
+        for (k in 0 until phraseLen) {
+            if (k > 0) {
+                val step = steps[rng.int(steps.size)]
+                // Lean back towards Sa when the line strays far.
+                val pull = if (p - saIndex > 5) -1 else if (saIndex - p > 3) 1 else 0
+                p = (p + step + pull).coerceIn(0, pitches.size - 1)
+            }
+            phraseNote[k] = pitches[p]
+            phraseDur[k] = sec(durations[rng.int(durations.size)])
+            phraseGlide[k] = k > 0 && rng.chance(0.35)
+        }
+        // End on the nearest resting tone, held.
+        val last = phraseLen - 1
+        var restIdx = saIndex
+        for (r in restIndices) if (kotlin.math.abs(r - p) < kotlin.math.abs(restIdx - p)) restIdx = r
+        phraseNote[last] = pitches[restIdx]
+        phraseDur[last] = sec(rng.range(2.5, 5.0))
+        position = restIdx
+        phrasePos = 0
+    }
+
+    private fun playNote(k: Int) {
+        targetHz = midiToHz(phraseNote[k].toDouble())
+        if (k == 0) {
+            // A breathy onset with a small scoop up into the note.
+            hz = targetHz * cents(-60.0)
+            glide = 1.0 - Math.exp(-1.0 / (0.08 * sr))
+            env.attack(0.18)
+            chiff = 0.5f
+            vibDepth = 0f
+        } else {
+            glide = 1.0 - Math.exp(-1.0 / ((if (phraseGlide[k]) 0.22 else 0.025) * sr))
+            if (!phraseGlide[k]) chiff = 0.2f
+            vibDepth *= 0.3f
+        }
+        // Vibrato only on the longer notes, as players do.
+        vibTarget = if (phraseDur[k] > sec(1.1)) rng.range(0.004, 0.008).toFloat() else 0.0015f
+    }
+
+    override fun render(b: Bus, n: Int) {
+        tanpura.render(b, n)
+        breath.set(hz * 2.0, 1.2, sr)
+        tone.set(3200.0, 0.7, sr)
+        val vibInc = 5.2f / sr
+        val vibRate = 1f / (0.9f * sr)
+        val chiffDecay = 1f - 1f / (0.05f * sr)
+        for (i in 0 until n) {
+            val now = t + i
+            if (now >= nextEvent) {
+                if (phrasePos == 0 && phraseLen == 0) composePhrase()
+                if (phrasePos < phraseLen) {
+                    playNote(phrasePos)
+                    nextEvent = now + phraseDur[phrasePos]
+                    phrasePos++
+                } else {
+                    env.release(1.0)
+                    phraseLen = 0; phrasePos = 0
+                    nextEvent = now + sec(rng.range(5.0, 14.0))
+                }
+            }
+            hz += (targetHz - hz) * glide
+            vibDepth += (vibTarget - vibDepth) * vibRate
+            vibPhase += vibInc
+            if (vibPhase >= 1f) vibPhase -= 1f
+            val f = hz * (1f + SineTable.at(vibPhase) * vibDepth)
+            phase += (f / sr).toFloat()
+            if (phase >= 1f) phase -= 1f
+            val p2 = (phase * 2f).let { it - it.toInt() }
+            val p3 = (phase * 3f).let { it - it.toInt() }
+            val body = SineTable.at(phase) + 0.2f * SineTable.at(p2) + 0.07f * SineTable.at(p3)
+            breath.process(noise.bipolar())
+            val air = breath.band * (0.14f + chiff)
+            chiff *= chiffDecay
+            val y = tone.process(body + air) * env.next() * level
+            b.l[i] += y * gl; b.r[i] += y * gr
+            b.sl[i] += y * send * gl; b.sr[i] += y * send * gr
+        }
+        t += n
+    }
+}

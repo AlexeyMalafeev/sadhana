@@ -1,0 +1,111 @@
+package sadhana.core.audio
+
+/**
+ * A wordless choir: four parts (bass, tenor, alto, soprano) holding slow chords in the current
+ * mode, each note sung by a small ensemble of detuned saws. The ensemble is split into a left
+ * and a right section, each shaped by three formant filters that drift on their own between
+ * "aah", "oh" and "ooh". A new chord comes every 14–22 s; the parts move to the nearest chord
+ * tone, one after another, so the harmony shifts rather than jumps.
+ */
+class ChoirMusic(private val sr: Int, seed: Long) : Music {
+    private val rng = Rng(seed)
+    override val root: Int = rng.pick(listOf(45, 46, 47, 48, 50))
+    private val mode = rng.pick(MODES)
+
+    /** Formant centres (Hz) and gains for each vowel: aah, oh, ooh. */
+    private val vowelHz = arrayOf(doubleArrayOf(730.0, 1090.0, 2440.0), doubleArrayOf(570.0, 840.0, 2410.0), doubleArrayOf(300.0, 870.0, 2240.0))
+    private val vowelGain = arrayOf(floatArrayOf(1f, 0.5f, 0.22f), floatArrayOf(1f, 0.42f, 0.14f), floatArrayOf(1f, 0.3f, 0.08f))
+    private val formantQ = doubleArrayOf(8.0, 11.0, 18.0)
+
+    private inner class Section(pan: Float) {
+        val bus = Bus(Mixer.BLOCK)
+        val filters = Array(3) { Svf() }
+        val hz = vowelHz[0].copyOf()
+        val gain = vowelGain[0].copyOf()
+        var vowel = rng.int(3)
+        var nextVowel = sec(rng.range(8.0, 18.0))
+        val gl: Float
+        val gr: Float
+        init { panGains(pan).let { gl = it.first; gr = it.second } }
+
+        fun render(b: Bus, n: Int) {
+            if (t >= nextVowel) { vowel = rng.int(3); nextVowel = t + sec(rng.range(10.0, 22.0)) }
+            for (k in 0 until 3) {
+                hz[k] += (vowelHz[vowel][k] - hz[k]) * 0.004
+                gain[k] += (vowelGain[vowel][k] - gain[k]) * 0.004f
+                filters[k].set(hz[k], formantQ[k], sr)
+            }
+            val g0 = gain[0] / formantQ[0].toFloat(); val g1 = gain[1] / formantQ[1].toFloat(); val g2 = gain[2] / formantQ[2].toFloat()
+            for (i in 0 until n) {
+                val x = bus.l[i]
+                filters[0].process(x); filters[1].process(x); filters[2].process(x)
+                val y = (filters[0].band * g0 + filters[1].band * g1 + filters[2].band * g2) * 4f + x * 0.05f
+                b.l[i] += y * gl; b.r[i] += y * gr
+                b.sl[i] += y * 0.6f * gl; b.sr[i] += y * 0.6f * gr
+            }
+            bus.clear(n)
+        }
+    }
+
+    private val sections = arrayOf(Section(-0.5f), Section(0.5f))
+    /** Ranges, as semitones above the root, and levels of the four parts. */
+    private val lows = intArrayOf(0, 7, 12, 17)
+    private val highs = intArrayOf(12, 19, 24, 29)
+    private val partLevel = floatArrayOf(0.1f, 0.07f, 0.063f, 0.056f)
+    private val current = IntArray(4) { -1 }
+    private val singing = Array(4) { mutableListOf<PadVoice>() }
+    private val fading = mutableListOf<PadVoice>()
+    private val pendingAt = LongArray(4) { Long.MAX_VALUE }
+    private val pendingNote = IntArray(4)
+
+    private var chordDegree = 0
+    private var t = 0L
+    private var nextChord = 0L
+
+    private fun sec(s: Double) = (s * sr).toLong()
+    private fun degree(d: Int): Int = mode[Math.floorMod(d, 7)] + 12 * Math.floorDiv(d, 7)
+
+    private fun startNote(part: Int, midi: Int) {
+        for (v in singing[part]) { v.release(5.0); fading += v }
+        singing[part].clear()
+        val hz = midiToHz(midi.toDouble())
+        for (s in sections.indices) {
+            val d = if (s == 0) -1.0 else 1.0
+            val specs = listOf(OscSpec(Wave.SAW, cents(-11.0 * d), 0.35f), OscSpec(Wave.SAW, cents(4.0 * d), 0.35f), OscSpec(Wave.SAW, cents(13.0 * d), 0.3f))
+            singing[part] += PadVoice(sr, hz, specs, level = partLevel[part], pan = -1f, send = 0f, cutoff = 4500.0,
+                attackSec = rng.range(3.5, 5.0), rng = rng).also { it.tag = s }
+        }
+        current[part] = midi
+    }
+
+    private fun nextChord() {
+        chordDegree = when (chordDegree) {
+            0 -> rng.pick(listOf(3, 4, 5, 2, 3))
+            else -> if (rng.chance(0.55)) 0 else rng.pick(listOf(3, 4, 5, 1))
+        }
+        val tones = intArrayOf(degree(chordDegree), degree(chordDegree + 2), degree(chordDegree + 4))
+        for (part in 0 until 4) {
+            val candidates = (lows[part]..highs[part]).filter { iv -> tones.any { Math.floorMod(iv - it, 12) == 0 } }
+                .map { root + it }
+            // The bass sings the chord's root; the others move as little as they can.
+            val target = if (part == 0) root + Math.floorMod(tones[0], 12).let { if (it > 7) it - 12 else it }
+            else if (current[part] < 0) rng.pick(candidates)
+            else candidates.minByOrNull { kotlin.math.abs(it - current[part]) + rng.f() }!!
+            if (target != current[part]) {
+                pendingNote[part] = target
+                pendingAt[part] = t + sec(if (current[part] < 0) part * 1.5 else rng.range(0.0, 3.0))
+            }
+        }
+    }
+
+    override fun render(b: Bus, n: Int) {
+        if (t >= nextChord) { nextChord(); nextChord = t + sec(rng.range(14.0, 22.0)) }
+        for (part in 0 until 4) if (t >= pendingAt[part]) { startNote(part, pendingNote[part]); pendingAt[part] = Long.MAX_VALUE }
+
+        for (part in 0 until 4) for (v in singing[part]) v.render(sections[v.tag].bus, n)
+        for (v in fading) v.render(sections[v.tag].bus, n)
+        fading.removeAll { it.done }
+        for (s in sections) s.render(b, n)
+        t += n
+    }
+}

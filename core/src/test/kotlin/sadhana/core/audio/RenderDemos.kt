@@ -7,15 +7,23 @@ import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.sqrt
 
-/** Renders each music preset and the chimes to 16-bit WAV files, printing levels. */
+/**
+ * Renders each music preset, each ambience and the chimes to 16-bit WAV files, printing levels,
+ * the largest sample-to-sample jump (clicks), how the energy splits across bands, and how much
+ * of the render is near-silent.
+ */
 fun main(args: Array<String>) {
     val dir = File(args.firstOrNull() ?: "build/demos").apply { mkdirs() }
     val sr = 44100
     val minutes = (System.getenv("DEMO_MINUTES") ?: "3").toDouble()
+    println("%-22s %6s %6s %5s %5s  %s  %6s  %s".format("render", "peak", "rms", "jump", "quiet", "<150 / <1k / <3k / >3k Hz", "speed", "NaN"))
     for (preset in MusicPreset.playable) {
         val mixer = Mixer(sr, seed = 42)
         mixer.startMusic(preset, fadeSec = 3.0)
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "music-${preset.name.lowercase()}.wav"), sr)
+    }
+    for (a in Ambience.entries.filter { it != Ambience.NONE }) {
+        renderAmbience(a, minOf(minutes, 1.5) * 60, File(dir, "ambience-${a.name.lowercase()}.wav"), sr)
     }
     val mixer = Mixer(sr, seed = 7)
     mixer.musicEnabled = false
@@ -23,46 +31,98 @@ fun main(args: Array<String>) {
     renderScripted(mixer, 34.0, script, File(dir, "chimes.wav"), sr)
 }
 
+/** An ambience on its own, through the same reverb as the music (no limiter). */
+private fun renderAmbience(a: Ambience, seconds: Double, file: File, sr: Int) {
+    val voice = createAmbience(a, sr, 42)!!
+    val reverb = Reverb(sr)
+    val bus = Bus(Mixer.BLOCK)
+    val outL = FloatArray(Mixer.BLOCK)
+    val outR = FloatArray(Mixer.BLOCK)
+    val frames = (seconds * sr).toInt()
+    val out = FloatArray(frames * 2)
+    var pos = 0
+    val started = System.nanoTime()
+    while (pos < frames) {
+        val n = minOf(Mixer.BLOCK, frames - pos)
+        bus.clear(n)
+        voice.render(bus, n)
+        for (i in 0 until n) { outL[i] = bus.l[i]; outR[i] = bus.r[i] }
+        reverb.process(bus.sl, bus.sr, outL, outR, n, wet = 1f)
+        for (i in 0 until n) { out[(pos + i) * 2] = outL[i]; out[(pos + i) * 2 + 1] = outR[i] }
+        pos += n
+    }
+    finish(file, out, sr, seconds / ((System.nanoTime() - started) / 1e9))
+}
+
 private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Double, Chime>>, file: File, sr: Int) {
     val frames = (seconds * sr).toInt()
-    val pcm = ShortArray(frames * 2)
+    val out = FloatArray(frames * 2)
     val buf = FloatArray(1024 * 2)
-    var peak = 0f
-    var sum = 0.0
     var pos = 0
-    var nans = 0
     val pending = script.toMutableList()
     val started = System.nanoTime()
     while (pos < frames) {
         while (pending.isNotEmpty() && pending.first().first * sr <= pos) mixer.chime(pending.removeAt(0).second)
         val n = minOf(1024, frames - pos)
         mixer.render(buf, n)
-        for (i in 0 until n * 2) {
-            val x = buf[i]
-            if (x.isNaN()) nans++
-            peak = maxOf(peak, abs(x)); sum += x * x
-            pcm[pos * 2 + i] = (x.coerceIn(-1f, 1f) * 32767).toInt().toShort()
-        }
+        System.arraycopy(buf, 0, out, pos * 2, n * 2)
         pos += n
     }
-    val cpu = (System.nanoTime() - started) / 1e9
-    val rms = sqrt(sum / (frames * 2))
-    println("%-22s peak %6.1f dBFS  rms %6.1f dBFS  NaN %d  render %.1fx realtime".format(
-        file.name, 20 * log10(peak + 1e-9), 20 * log10(rms + 1e-9), nans, seconds / cpu))
-    writeWav(file, pcm, sr)
+    finish(file, out, sr, seconds / ((System.nanoTime() - started) / 1e9))
 }
 
-private fun writeWav(file: File, pcm: ShortArray, sr: Int) {
+private fun db(x: Double) = 20 * log10(x + 1e-9)
+
+/** Prints the analysis line for [x] (interleaved stereo) and writes it to [file]. */
+private fun finish(file: File, x: FloatArray, sr: Int, speed: Double) {
+    var peak = 0f; var sum = 0.0; var nans = 0; var jump = 0f
+    for (i in x.indices) {
+        val v = x[i]
+        if (v.isNaN()) nans++
+        peak = maxOf(peak, abs(v)); sum += v * v
+        if (i >= 2) jump = maxOf(jump, abs(v - x[i - 2]))
+    }
+    // Band split of the mid signal by cascaded low-passes.
+    val cuts = doubleArrayOf(150.0, 1000.0, 3000.0)
+    val filters = Array(cuts.size) { Svf().apply { set(cuts[it], 0.7, sr) } }
+    val bandE = DoubleArray(cuts.size + 1)
+    for (f in 0 until x.size / 2) {
+        val m = (x[f * 2] + x[f * 2 + 1]) * 0.5f
+        val lows = DoubleArray(cuts.size) { filters[it].process(m).toDouble() }
+        bandE[0] += lows[0] * lows[0]
+        for (k in 1 until cuts.size) { val d = lows[k] - lows[k - 1]; bandE[k] += d * d }
+        val hi = m - lows[cuts.size - 1]; bandE[cuts.size] += hi * hi
+    }
+    val totalE = bandE.sum().coerceAtLeast(1e-12)
+    // Share of one-second windows more than 30 dB below the overall RMS.
+    val rms = sqrt(sum / x.size)
+    var quiet = 0; var windows = 0
+    val win = sr * 2
+    for (w in 0 until x.size / win) {
+        var s = 0.0
+        for (i in w * win until (w + 1) * win) s += x[i] * x[i]
+        windows++
+        if (db(sqrt(s / win)) < db(rms) - 30) quiet++
+    }
+    println("%-22s %6.1f %6.1f %5.2f %4.0f%%  %s  %5.0fx  %d".format(file.name, db(peak.toDouble()), db(rms), jump,
+        100.0 * quiet / windows.coerceAtLeast(1), bandE.joinToString(" / ") { "%3.0f%%".format(100 * it / totalE) }, speed, nans))
+    writeWav(file, x, sr)
+}
+
+private fun writeWav(file: File, x: FloatArray, sr: Int) {
     RandomAccessFile(file, "rw").use { f ->
         f.setLength(0)
-        val data = pcm.size * 2
+        val data = x.size * 2
         fun i32(v: Int) { f.write(v and 0xff); f.write(v shr 8 and 0xff); f.write(v shr 16 and 0xff); f.write(v shr 24 and 0xff) }
         fun i16(v: Int) { f.write(v and 0xff); f.write(v shr 8 and 0xff) }
         f.writeBytes("RIFF"); i32(36 + data); f.writeBytes("WAVE")
         f.writeBytes("fmt "); i32(16); i16(1); i16(2); i32(sr); i32(sr * 4); i16(4); i16(16)
         f.writeBytes("data"); i32(data)
         val bytes = ByteArray(data)
-        for (i in pcm.indices) { bytes[i * 2] = (pcm[i].toInt() and 0xff).toByte(); bytes[i * 2 + 1] = (pcm[i].toInt() shr 8).toByte() }
+        for (i in x.indices) {
+            val s = (x[i].coerceIn(-1f, 1f) * 32767).toInt()
+            bytes[i * 2] = (s and 0xff).toByte(); bytes[i * 2 + 1] = (s shr 8).toByte()
+        }
         f.write(bytes)
     }
 }

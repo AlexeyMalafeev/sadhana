@@ -18,7 +18,6 @@ import sadhana.app.audio.AudioOutput
 import sadhana.app.data.SessionRecord
 import sadhana.app.data.Store
 import sadhana.app.voice.Speaker
-import sadhana.core.audio.MusicPreset
 import sadhana.core.plan.Generator
 import sadhana.core.plan.PlanItem
 import sadhana.core.plan.SessionPlan
@@ -65,7 +64,7 @@ class SessionController(private val context: Context, private val store: Store, 
             musicVolume = s.musicVolume
             chimeVolume = s.chimeVolume
             musicEnabled = s.musicOn
-            startMusic(if (s.musicPreset == MusicPreset.SHUFFLE) MusicPreset.SHUFFLE else s.musicPreset)
+            startMusic(s.musicPreset, ambience = s.ambience)
         }
         out.start()
         _musicOn.value = s.musicOn

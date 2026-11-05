@@ -35,15 +35,12 @@ The ⚠️ marks in `docs/*.md` point at the same items.
    gentle prone backbends, and a caution that the practice is for an empty
    stomach. Describe it as traditional; make no medical claims. Decide the
    label ("Bowel health", "Digestion") and whether it exists for Yin too.
-4. **More music options.** Candidates, each a new `Music` class
-   (`docs/audio.md`): a singing-bowl soundscape (bowls struck and left to
-   ring, at long intervals); a shruti box or harmonium drone; a breathy
-   bansuri-like flute playing slow phrases in a raga-like scale over a
-   drone; a choir pad on "aah/ooh" vowels; a rain, stream or forest
-   ambience layer that can play under any preset; slow kalimba or handpan
-   patterns. Possible controls: a fixed key instead of a random one, a
-   sparse/dense setting, a default preset per style. Needs the user's pick
-   of which to build first.
+4. **Music controls.** The five new presets and the ambience layers are
+   built (`docs/audio.md`) but untested by ear: tune them from the user's
+   feedback on `docs/samples/`. Possible controls still open: a fixed key
+   instead of a random one, a sparse/dense setting, a default preset per
+   style, a separate volume for the nature sounds (now tied to the music
+   volume), and a handpan preset (the kalimba was built instead).
 5. **A softer voice.** The current voice is the highest-quality installed
    Indian English voice at pitch 0.95 and the chosen speed (`docs/voice.md`),
    and the user finds it harsh. Options, cheapest first: let the user pick

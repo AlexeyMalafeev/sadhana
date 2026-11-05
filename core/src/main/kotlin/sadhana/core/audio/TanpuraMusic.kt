@@ -11,19 +11,19 @@ import kotlin.math.tanh
  * approximated by a soft saturator feeding a resonant band that sweeps upward after each pluck.
  * A faint reed drone underneath keeps the sound continuous.
  */
-class TanpuraMusic(private val sr: Int, seed: Long) : Music {
+class TanpuraMusic(private val sr: Int, seed: Long, fixedRoot: Int? = null, level: Float = 1f) : Music {
     private val rng = Rng(seed)
-    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
+    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { fixedRoot ?: it }
     private val first = if (rng.chance(0.75)) root - 5 else root - 7
 
     private val strings = listOf(first, root, root, root - 12).mapIndexed { k, m ->
-        TanpuraString(sr, midiToHz(m.toDouble()), pan = listOf(-0.35f, -0.1f, 0.15f, 0.35f)[k], Rng(rng.nextLong()))
+        TanpuraString(sr, midiToHz(m.toDouble()), pan = listOf(-0.35f, -0.1f, 0.15f, 0.35f)[k], Rng(rng.nextLong()), level)
     }
     private val drone = listOf(
         PadVoice(sr, midiToHz(root - 12.0), listOf(OscSpec(Wave.SAW, 1.0, 0.5f), OscSpec(Wave.SAW, cents(5.0), 0.5f)),
-            level = 0.025f, pan = 0f, send = 0.4f, cutoff = 500.0, attackSec = 15.0, rng = rng),
+            level = 0.025f * level, pan = 0f, send = 0.4f, cutoff = 500.0, attackSec = 15.0, rng = rng),
         PadVoice(sr, midiToHz(first - 12.0 + 12), listOf(OscSpec(Wave.SAW, 1.0, 0.5f)),
-            level = 0.012f, pan = 0.2f, send = 0.4f, cutoff = 600.0, attackSec = 20.0, rng = rng),
+            level = 0.012f * level, pan = 0.2f, send = 0.4f, cutoff = 600.0, attackSec = 20.0, rng = rng),
     )
     private var cycleStart = (0.3 * sr).toLong()
     private var cycleLen = cycle()
@@ -48,7 +48,7 @@ class TanpuraMusic(private val sr: Int, seed: Long) : Music {
     }
 }
 
-private class TanpuraString(private val sr: Int, hz: Double, pan: Float, private val rng: Rng) {
+private class TanpuraString(private val sr: Int, hz: Double, pan: Float, private val rng: Rng, private val level: Float) {
     private val damping = 0.3f
     private val len: Int
     private val apCoef: Float
@@ -107,7 +107,7 @@ private class TanpuraString(private val sr: Int, hz: Double, pan: Float, private
 
             val buzz = tanh(out * 2.5f) * 0.5f
             jiva.process(buzz)
-            val y = tone.process(out + jiva.band * 0.3f) * 0.9f
+            val y = tone.process(out + jiva.band * 0.3f) * 0.9f * level
             b.l[i] += y * gl; b.r[i] += y * gr
             b.sl[i] += y * 0.45f * gl; b.sr[i] += y * 0.45f * gr
         }

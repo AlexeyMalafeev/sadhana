@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import sadhana.app.SadhanaApp
+import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
 import sadhana.core.library.Library
 import sadhana.core.run.Chime
@@ -108,6 +109,13 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit) {
                         }
                     }
                 }
+                Text("Nature sounds under the music", style = MaterialTheme.typography.bodyLarge)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    Ambience.entries.forEachIndexed { i, a ->
+                        SegmentedButton(s.ambience == a, { vm.setAmbience(a) }, SegmentedButtonDefaults.itemShape(i, Ambience.entries.size)) { Text(a.label) }
+                    }
+                }
+                Text("Play a preview above to hear them together.", style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                 StepSlider("Music volume", (s.musicVolume * 10).toInt(), 1..10, valueText = "${(s.musicVolume * 100).toInt()}%") { v ->
                     vm.updateSettings { it.copy(musicVolume = v / 10f) }
                     vm.setPreviewVolume(v / 10f)

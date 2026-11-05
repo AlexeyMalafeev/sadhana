@@ -1,6 +1,7 @@
 package sadhana.app.data
 
 import kotlinx.serialization.Serializable
+import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
@@ -32,6 +33,7 @@ data class Settings(
     val musicOn: Boolean = true,
     val musicPreset: MusicPreset = MusicPreset.DRONE,
     val musicVolume: Float = 0.6f,
+    val ambience: Ambience = Ambience.NONE,
     val keepScreenOn: Boolean = true,
 ) {
     fun forStyle(s: Style) = if (s == Style.HATHA) hatha else yin

@@ -46,8 +46,10 @@ Run after every change to `core/`:
   them after any change to the library or the templates: the tests catch
   broken rules, not awkward practices.
 - `./gradlew :core:renderDemos` renders three minutes of each music preset
-  and a chime sequence to WAV in `core/build/demos/` (`DEMO_MINUTES=2` for
-  shorter), printing peak and RMS levels, NaN count and render speed. Run it
+  , 90 s of each ambience and a chime sequence to WAV in `core/build/demos/`
+  (`DEMO_MINUTES=2` for shorter), printing peak and RMS levels, the largest
+  sample-to-sample jump (clicks), the energy per frequency band, the share
+  of near-silent stretches, render speed and NaN count. Run it
   after any change in `core/.../audio/` and compare the levels with
   `docs/audio.md`. Nobody on the dev side can listen: the user judges the
   sound. To send them samples, convert with
@@ -89,7 +91,9 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   run/SessionRunner.kt        the practice clock: phases, skip, swap, pause, chime and speech cues
   audio/Dsp.kt, Reverb.kt     oscillators, filter, envelopes, LFOs, RNG, Freeverb
   audio/Voices.kt             pad, bell and wind voices; the stereo bus
-  audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt   the three music presets
+  audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
+        ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt   the eight music presets
+  audio/Ambience.kt           rain, stream and forest layers that play under any preset
   audio/Music.kt              the Music interface, presets, modes, bowl and bell recipes
   audio/Mixer.kt              music + chimes + reverb + limiter, thread-safe controls
   src/test/                   GeneratorTest, RunnerTest, Samples, RenderDemos, ExportPoses
@@ -124,7 +128,7 @@ looks unintended (each ⚠️ is also a `BACKLOG.md` item):
 - `practice_session.md` — the practice clock, what is spoken and chimed
   when, skip / swap / pause, the foreground service and notification,
   history.
-- `audio.md` — the synthesiser, the three music presets, chimes, mixing,
+- `audio.md` — the synthesiser, the eight music presets, the ambience layers, chimes, mixing,
   levels, how to add a preset.
 - `voice.md` — text-to-speech: voice choice, cues, ducking, tuning.
 - `ui.md` — screens, navigation, every setting with its range and default,
@@ -157,7 +161,7 @@ looks unintended (each ⚠️ is also a `BACKLOG.md` item):
   refer to them. Never rename or reuse an id; Yin ids start with `y_`.
 - **Saved data.** Settings are JSON decoded with `ignoreUnknownKeys`, so
   adding a field with a default is safe. Renaming a field, or renaming an
-  enum value (`Style`, `Focus`, `MusicPreset`, `SpokenNames`), breaks saved
+  enum value (`Style`, `Focus`, `MusicPreset`, `Ambience`, `SpokenNames`), breaks saved
   settings and history: there is no migration step.
 - **Writing.** British spelling (centre, practise as a verb, synthesise).
   Pose descriptions are one or two sentences on getting into the pose;

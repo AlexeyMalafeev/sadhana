@@ -11,10 +11,15 @@ enum class MusicPreset(val label: String, val description: String) {
     DRONE("Deep drone", "Slowly breathing low drones, drifting harmonies, distant bells and air"),
     NIGHT("Night", "Soft pads, a slow four-chord cycle and scattered pentatonic bells"),
     TANPURA("Tanpura", "The Indian drone instrument: four plucked strings with a buzzing shimmer"),
+    BOWLS("Singing bowls", "Bowls struck softly and left to ring, now and then one sung around its rim"),
+    SHRUTI("Shruti box", "A reed drone on Sa and Pa that breathes with the bellows"),
+    BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a quiet tanpura"),
+    CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords"),
+    KALIMBA("Kalimba", "Slow repeating patterns on a thumb piano over a faint drone"),
     SHUFFLE("Shuffle", "A different one each session");
 
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, SHRUTI, BANSURI, CHOIR, KALIMBA)
     }
 }
 
@@ -27,11 +32,21 @@ internal val MODES = listOf(
     intArrayOf(0, 2, 4, 5, 7, 9, 10), // Mixolydian
 )
 
-internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long): Music = when (preset) {
+internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, ambience: Ambience = Ambience.NONE): Music {
+    val music = createPreset(preset, sr, seed)
+    return createAmbience(ambience, sr, seed xor 0x5DEECE66DL)?.let { Layered(music, it) } ?: music
+}
+
+private fun createPreset(preset: MusicPreset, sr: Int, seed: Long): Music = when (preset) {
     MusicPreset.DRONE -> DroneMusic(sr, seed)
     MusicPreset.NIGHT -> NightMusic(sr, seed)
     MusicPreset.TANPURA -> TanpuraMusic(sr, seed)
-    MusicPreset.SHUFFLE -> createMusic(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1)
+    MusicPreset.BOWLS -> BowlsMusic(sr, seed)
+    MusicPreset.SHRUTI -> ShrutiMusic(sr, seed)
+    MusicPreset.BANSURI -> BansuriMusic(sr, seed)
+    MusicPreset.CHOIR -> ChoirMusic(sr, seed)
+    MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)
+    MusicPreset.SHUFFLE -> createPreset(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1)
 }
 
 /** A singing-bowl strike, used by the chimes and occasionally by the music. */

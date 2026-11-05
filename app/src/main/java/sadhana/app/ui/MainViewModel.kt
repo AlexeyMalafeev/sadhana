@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import sadhana.app.SadhanaApp
 import sadhana.app.audio.AudioOutput
 import sadhana.app.data.Settings
+import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
 import sadhana.core.run.Chime
 import sadhana.core.model.Focus
@@ -95,7 +96,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (preset == null) { stopPreview(); return }
         out.mixer.musicVolume = store.settings.value.musicVolume
         out.mixer.musicEnabled = true
-        out.mixer.startMusic(preset, fadeSec = 2.0)
+        out.mixer.startMusic(preset, fadeSec = 2.0, ambience = store.settings.value.ambience)
+    }
+
+    /** Plays the new ambience under the preset being previewed, if any. */
+    fun setAmbience(a: Ambience) {
+        store.update { it.copy(ambience = a) }
+        previewing?.let { previewMusic(it) }
     }
 
     fun previewChime(c: Chime = Chime.START) {

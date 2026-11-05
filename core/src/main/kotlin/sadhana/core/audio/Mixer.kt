@@ -35,11 +35,14 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     private var limit = 1f
     private var musicRoot = 50
 
-    /** Starts [preset], crossfading from whatever played before, fading in over [fadeSec]. */
-    fun startMusic(preset: MusicPreset, fadeSec: Double = 8.0) = post {
+    /**
+     * Starts [preset] with [ambience] under it, crossfading from whatever played before, fading
+     * in over [fadeSec]. The ambience is part of the music: same volume, toggle and ducking.
+     */
+    fun startMusic(preset: MusicPreset, fadeSec: Double = 8.0, ambience: Ambience = Ambience.NONE) = post {
         outgoing = music
         outgoingGain = musicGain
-        music = createMusic(preset, sr, rng.nextLong()).also { musicRoot = it.root }
+        music = createMusic(preset, sr, rng.nextLong(), ambience).also { musicRoot = it.root }
         musicGain = 0f
         fadeTarget = 1f
         fadeRate = rate(fadeSec)
