@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import sadhana.core.model.Style
 import sadhana.core.plan.Preferences
 import java.io.File
 import java.time.Instant
@@ -65,8 +66,9 @@ class Store(context: Context) {
         historyFile.writeText(json.encodeToString(ListSerializer(SessionRecord.serializer()), list))
     }
 
-    /** Pose ids of the latest sessions, newest first, for the generator's variety penalty. */
-    fun recentPoseSets(n: Int = 3): List<Set<String>> = _history.value.take(n).map { it.poseIds.toSet() }
+    /** Pose ids of the latest sessions of [style], newest first, for the generator's variety penalty. */
+    fun recentPoseSets(style: Style, n: Int = 3): List<Set<String>> =
+        _history.value.filter { it.style == style }.take(n).map { it.poseIds.toSet() }
 
     companion object {
         fun dayOf(epochMs: Long): LocalDate = Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()).toLocalDate()

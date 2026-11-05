@@ -162,8 +162,7 @@ class SessionController(private val context: Context, private val store: Store, 
         val plan = r.plan
         val ids = r.completed.mapNotNull { (plan.items.getOrNull(it) as? PlanItem.Pose)?.asana?.id }
         val elapsed = (r.state.elapsedMs / 1000).toInt()
-        val rec = SessionRecord(startedAt, plan.params.style, plan.focus, elapsed, ids, finished,
-            sunRounds = plan.items.filterIsInstance<PlanItem.Sun>().sumOf { it.rounds })
+        val rec = SessionRecord(startedAt, plan.params.style, plan.focus, elapsed, ids, finished, sunRounds = r.sunRoundsDone)
         _lastRecord.value = rec
         if (ids.isNotEmpty() || elapsed >= 60) store.addSession(rec)
     }

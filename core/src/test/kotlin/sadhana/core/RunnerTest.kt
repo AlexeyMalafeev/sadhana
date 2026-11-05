@@ -1,5 +1,6 @@
 package sadhana.core
 
+import sadhana.core.library.SunSalutation
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Generator
@@ -35,10 +36,24 @@ class RunnerTest {
             assertTrue(r.isDone)
             assertEquals(plan.totalSec * 1000L, t, "sun=$sun sav=$sav rest=$rest")
             assertEquals(plan.items.size, r.completed.size)
+            assertEquals(sun, r.sunRoundsDone)
             assertEquals(Cue.Sound(Chime.FINISH), cues.filterIsInstance<Cue.Sound>().last())
             val bilateral = plan.poses.count { it.sides }
             assertEquals(bilateral, cues.count { it == Cue.Sound(Chime.SWITCH) })
         }
+    }
+
+    @Test
+    fun skippedSunSalutationRoundsAreNotCounted() {
+        val plan = plan(sun = 3)
+        val r = SessionRunner(plan) {}
+        r.start()
+        while (r.state.phase != Phase.SUN) r.skip()
+        val sun = plan.items[r.state.itemIndex] as PlanItem.Sun
+        r.advance(SunSalutation.round.size * sun.stepSec * 1000L + 500) // one full round and a bit
+        r.skip()
+        assertEquals(1, r.sunRoundsDone)
+        assertTrue(r.state.itemIndex !in r.completed)
     }
 
     @Test

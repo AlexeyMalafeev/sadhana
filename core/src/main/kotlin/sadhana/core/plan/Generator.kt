@@ -13,8 +13,8 @@ import kotlin.random.Random
 /**
  * Builds random but structured practices.
  *
- * @param recent pose ids of the most recent sessions of any style, newest first. Poses done
- *   recently are much less likely to be picked again, which is where day-to-day variety comes from.
+ * @param recent pose ids of the most recent sessions of the style being generated, newest first.
+ *   Poses done recently are much less likely to be picked again, which is where day-to-day variety comes from.
  */
 class Generator(
     private val prefs: Preferences = Preferences(),
@@ -27,7 +27,7 @@ class Generator(
     fun generate(params: SessionParams): SessionPlan {
         startedRoles.clear()
         val focus = resolveFocus(params)
-        val p = if (focus == Focus.GENTLE) params.copy(maxLevel = 1) else params
+        val p = effective(params, focus)
         val roles = Templates.order(p.style)
         val counts = allocate(p, focus, roles)
 
@@ -60,7 +60,7 @@ class Generator(
     /** A random pose that can stand in for item [index], or null if nothing fits. */
     fun replace(plan: SessionPlan, index: Int): SessionPlan? {
         val item = plan.items.getOrNull(index) as? PlanItem.Pose ?: return null
-        val p = plan.params
+        val p = effective(plan.params, plan.focus)
         val old = item.asana
         val prev = (plan.items.getOrNull(index - 1) as? PlanItem.Pose)?.asana
         val next = (plan.items.getOrNull(index + 1) as? PlanItem.Pose)?.asana
@@ -95,6 +95,9 @@ class Generator(
         if (p.focus != Focus.SURPRISE) return p.focus
         return Focus.forStyle(p.style).filter { it != Focus.SURPRISE }.random(random)
     }
+
+    /** Gentle practices stay at beginner level, whatever the difficulty setting. */
+    private fun effective(p: SessionParams, focus: Focus) = if (focus == Focus.GENTLE) p.copy(maxLevel = minOf(p.maxLevel, 1)) else p
 
     private fun allowed(a: Asana, p: SessionParams) = a.level <= p.maxLevel && a.id !in prefs.excluded
 

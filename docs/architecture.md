@@ -40,8 +40,8 @@ reuses it), and the music and chime previews of the settings screen.
 1. **Home** (`HomeScreen`): style, focus and length are edited straight into
    `Store.settings`. "Create practice" calls `MainViewModel.createPlan()`.
 2. **Generate**: a new `Generator` is built with the current stars and
-   blocks, the pose ids of the last three practices and a fresh random seed,
-   and produces a `SessionPlan` from the `SessionParams` (see
+   blocks, the pose ids of the last three practices of that style and a fresh
+   random seed, and produces a `SessionPlan` from the `SessionParams` (see
    `generator.md`).
 3. **Preview** (`PreviewScreen`): swaps call `Generator.replace`, removals
    edit the plan's item list, "Shuffle all" generates again. "Begin" asks

@@ -14,8 +14,8 @@ savasana, Sun Salutation rounds and pace, side-switch time, get-ready time,
 maximum difficulty. The generator itself is built with:
 
 - `Preferences`: starred (`favorites`) and blocked (`excluded`) pose ids;
-- `recent`: the pose ids of the last three practices, newest first
-  (`Store.recentPoseSets`);
+- `recent`: the pose ids of the last three practices of the same style,
+  newest first (`Store.recentPoseSets`);
 - a `Random` (seeded in tests, fresh for every practice in the app).
 
 The output is a `SessionPlan`: the params, the **resolved** focus (Surprise
@@ -28,8 +28,8 @@ me replaced by a concrete one) and a list of `PlanItem`s, each either a
 ### 1. Resolve the focus
 
 Surprise me picks uniformly among the style's other foci (Full body
-included). **Gentle** also caps difficulty at beginner for this practice
-(⚠️ BACKLOG, Confirmed bugs 1: Swap doesn't see that cap).
+included). **Gentle** also caps difficulty at beginner for this practice;
+Swap applies the same cap.
 
 ### 2. Allocate slots to blocks (`allocate`)
 
@@ -72,8 +72,8 @@ Blocks are filled in practice order. For each block, poses are drawn one
   - starred: ×1.8;
   - recency: ×0.12 if the pose was in the last practice, ×0.35 if in the
     one before, ×0.65 if in the one before that (multiplied if it was in
-    several). ⚠️ BACKLOG, Confirmed bugs 2: these are the last three
-    practices of either style.
+    several). Only practices of the same style count, since Hatha and Yin
+    share no poses.
 - **The first warm-up pose** of a Hatha practice is drawn only from poses
   with `order` ≤ 2 (seated, supine, all fours, Child's Pose), if any are
   allowed.
@@ -135,8 +135,8 @@ For the pose at index *i*:
   equally likely. If there are none (Camel has only Child's Pose), nothing
   happens and the preview says "No similar pose available".
 - **Otherwise**, candidates are poses of the same style that aren't already
-  in the practice, are allowed (⚠️ the user's difficulty limit, not Gentle's
-  cap), can be picked on their own, and either need no counterpose or are
+  in the practice, are allowed (the difficulty limit, beginner in a Gentle
+  practice), can be picked on their own, and either need no counterpose or are
   followed by one of theirs already. Poses of the same block come first; if
   there are none, poses sharing at least two targets with the old one.
   Weights: (1 + shared targets) × 2 if in the same body position × starred

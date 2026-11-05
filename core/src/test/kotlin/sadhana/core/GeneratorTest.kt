@@ -33,7 +33,7 @@ class GeneratorTest {
                 val next = poses.getOrNull(i + 1) ?: fail("${pose.asana.id} is last but needs a counterpose")
                 assertTrue(next.asana.id in pose.asana.counter, "${pose.asana.id} followed by ${next.asana.id}")
             }
-            assertTrue(pose.asana.level <= level || plan.focus == Focus.GENTLE, "level of ${pose.asana.id}")
+            assertTrue(pose.asana.level <= (if (plan.focus == Focus.GENTLE) 1 else level), "level of ${pose.asana.id}")
             assertEquals(plan.params.style, pose.asana.style)
         }
         // No duplicates, apart from counterposes such as Child's Pose.
@@ -109,6 +109,19 @@ class GeneratorTest {
                 assertEquals(plan.items.size, swapped.items.size)
                 checkPlan(swapped, 12, 2, swapped = true)
                 assertTrue((swapped.items[i] as PlanItem.Pose).asana.id != (plan.items[i] as PlanItem.Pose).asana.id)
+            }
+        }
+    }
+
+    @Test
+    fun swapInGentlePracticeStaysAtBeginnerLevel() {
+        for (style in Style.entries) repeat(40) { seed ->
+            val g = Generator(random = Random(seed))
+            val plan = g.generate(params(style, Focus.GENTLE, if (style == Style.YIN) 6 else 12, level = 3))
+            for (i in plan.items.indices) repeat(5) {
+                val swapped = g.replace(plan, i) ?: return@repeat
+                val a = (swapped.items[i] as PlanItem.Pose).asana
+                assertTrue(a.level <= 1, "swap brought ${a.id} (level ${a.level}) into a Gentle practice")
             }
         }
     }

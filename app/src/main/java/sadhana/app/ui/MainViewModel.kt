@@ -53,8 +53,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun createPlan() {
-        generator = Generator(store.prefs.value, store.recentPoseSets(), Random(System.nanoTime()))
-        _draft.value = generator.generate(params())
+        val p = params()
+        generator = Generator(store.prefs.value, store.recentPoseSets(p.style), Random(System.nanoTime()))
+        _draft.value = generator.generate(p)
     }
 
     /** Returns false when no similar pose is available. */

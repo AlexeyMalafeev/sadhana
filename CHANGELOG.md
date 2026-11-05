@@ -11,6 +11,15 @@ All notable changes to Sadhana are documented here. Format loosely follows
   `docs/` with one file per part of the app (architecture, pose library,
   generator, practice session, audio, voice, screens and settings, photos)
 
+### Fixed
+- Swap in a Gentle practice could bring in an intermediate or advanced pose;
+  it now keeps to beginner poses like the rest of the practice
+- The variety penalty counted the last three practices of either style, so
+  after a few Yin days a Hatha practice got no variety at all; it now counts
+  the last three of the same style
+- History and the summary counted planned Sun Salutation rounds even when
+  they were skipped; they now count only the rounds finished
+
 ## [v0.1.0] — 2026-11-03
 
 The first version.

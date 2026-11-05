@@ -133,9 +133,9 @@ stop (about 13 s in all). Ending early stops everything at once.
 | `durationSec` | time the clock ran, pauses excluded |
 | `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
 | `finished` | false if ended early |
-| `sunRounds` | ⚠️ the rounds planned, even if they were skipped (BACKLOG, Confirmed bugs 3) |
+| `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
 
 A practice is saved only if at least one pose was done or the clock ran for
 a minute. History feeds the generator's variety penalty (the last three
-records), the streak (consecutive days with a practice, ending today or
-yesterday) and the History screen.
+records of the style being generated), the streak (consecutive days with a
+practice, ending today or yesterday) and the History screen.

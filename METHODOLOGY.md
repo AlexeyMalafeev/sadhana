@@ -60,7 +60,7 @@ Within a block, Yin poses move from standing to seated, kneeling, prone and fina
 - **Number of poses** is exact. The first slots go to a skeleton of the most important blocks for the chosen focus, so even a four-pose practice is complete. The remaining slots are spread at random across the blocks, with diminishing returns so no block swells.
 - **Hold time scale** multiplies every pose's base hold. Hatha holds round to 5 seconds (minimum 10), Yin holds to 15 seconds (minimum 30). Bilateral poses are held for that time on each side.
 - **Focus** tilts both the block sizes and the choice of poses within a block: a pose whose main target matches the focus is six times as likely to be picked. *Gentle* also caps difficulty at beginner and avoids strength poses. *Surprise me* picks a focus at random.
-- **Variety**: poses from your last three practices are 8×, 3× and 1.5× less likely respectively. Starred poses are 1.8× more likely; blocked poses never appear.
+- **Variety**: poses from your last three practices of the same style are 8×, 3× and 1.5× less likely respectively. Starred poses are 1.8× more likely; blocked poses never appear.
 - **Swap** replaces a pose with a random one from the same block that works similar areas, preferring the same body position so you don't have to get up from the floor. A counterpose can only be swapped for another valid counterpose.
 
 ## Changing the rules

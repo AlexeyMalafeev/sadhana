@@ -67,22 +67,7 @@ The ⚠️ marks in `docs/*.md` point at the same items.
 
 ### Confirmed bugs
 
-1. **Swap ignores the beginner limit of the Gentle focus**
-   (`docs/generator.md`). `Generator.generate` caps difficulty at 1 for
-   Gentle, but the plan keeps the user's own `maxLevel`, and
-   `Generator.replace` reads that one. So in a Gentle practice, Swap can
-   bring in an intermediate pose. Fix: store the effective parameters in
-   the plan, or apply the cap in `replace` too.
-2. **The variety penalty counts the last three practices of either style**
-   (`docs/generator.md`). `Store.recentPoseSets` returns the last three
-   sessions regardless of style, and Hatha and Yin pose ids never overlap.
-   After three Yin days, the next Hatha practice gets no penalty at all,
-   and alternating styles halves the effect. Fix: take the last three
-   sessions of the style being generated.
-3. **History overstates Sun Salutations** (`docs/practice_session.md`):
-   `SessionRecord.sunRounds` is the number of rounds planned, so a skipped
-   Sun Salutation still shows as "and 3 Sun Salutation rounds" on the
-   summary. Record the rounds actually completed.
+None open.
 
 ### Unverified / needs a decision
 

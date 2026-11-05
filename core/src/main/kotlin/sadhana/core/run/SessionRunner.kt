@@ -77,6 +77,9 @@ class SessionRunner(
     val completed = sortedSetOf<Int>()
     var skipped = 0
         private set
+    /** Sun Salutation rounds actually finished; a skipped round doesn't count. */
+    var sunRoundsDone = 0
+        private set
 
     val state: RunnerState
         get() = RunnerState(plan, phase, index, side, remaining, phaseLen, paused, sunStep, sunRound, elapsed, totalRemaining())
@@ -163,7 +166,7 @@ class SessionRunner(
             Phase.SUN -> {
                 val sun = plan.items[index] as PlanItem.Sun
                 sunStep++
-                if (sunStep == SunSalutation.round.size) { sunStep = 0; sunRound++ }
+                if (sunStep == SunSalutation.round.size) { sunStep = 0; sunRound++; sunRoundsDone++ }
                 if (sunRound >= sun.rounds) {
                     completed += index
                     sound(Chime.END)
