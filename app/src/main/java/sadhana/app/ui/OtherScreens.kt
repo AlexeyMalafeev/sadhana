@@ -139,9 +139,11 @@ fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PoseImage(id, Modifier.fillMaxWidth().aspectRatio(4f / 3f), corner = 20.dp, contentScale = androidx.compose.ui.layout.ContentScale.Fit)
             if (credit != null) {
-                Text("Photo: ${credit.author} · ${credit.license}${if (credit.note.isNotBlank()) " · ${credit.note}" else ""}",
+                // Generated images have no licence or source page; the credit is then plain text.
+                Text("Image: " + listOf(credit.author, credit.license, credit.note).filter { it.isNotBlank() }.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
-                    modifier = Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(credit.url))) })
+                    modifier = if (credit.url.isBlank()) Modifier
+                    else Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(credit.url))) })
             }
             a.sanskrit?.let { Text(it, style = MaterialTheme.typography.titleMedium, fontStyle = FontStyle.Italic, color = Palette.textDim) }
             Text(listOf(a.style.label, levelLabel(a.level), if (a.sides) "both sides" else null,

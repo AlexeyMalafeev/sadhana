@@ -167,9 +167,10 @@ fun AboutScreen(onBack: () -> Unit) {
                 val name = Library[id]?.english
                     ?: sadhana.core.library.SunSalutation.round.firstOrNull { it.image == id }?.let { "${it.name} (Sun Salutation)" }
                     ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() }
-                Text("$name — ${c.author}, ${c.license}${if (c.note.isNotBlank()) " (${c.note})" else ""}",
+                Text("$name — ${c.author}${if (c.license.isNotBlank()) ", ${c.license}" else ""}${if (c.note.isNotBlank()) " (${c.note})" else ""}",
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
-                    modifier = Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(c.url))) })
+                    modifier = if (c.url.isBlank()) Modifier
+                    else Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(c.url))) })
             }
         }
     }
