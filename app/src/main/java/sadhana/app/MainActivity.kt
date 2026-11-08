@@ -1,12 +1,16 @@
 package sadhana.app
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -33,15 +37,24 @@ import sadhana.app.ui.PreviewScreen
 import sadhana.app.ui.SadhanaTheme
 import sadhana.app.ui.SettingsScreen
 import sadhana.app.ui.SummaryScreen
+import sadhana.app.ui.musicLabel
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
     /** A screen the notification asked to open. */
     private val openRequest = mutableStateOf<String?>(null)
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         openRequest.value = intent?.getStringExtra(EXTRA_OPEN)
+        val app = application as SadhanaApp
+        if (savedInstanceState == null && app.controller.state.value == null && app.store.settings.value.musicOnOpen) {
+            app.listening.autoStart()
+            // The notification's Stop button is how to stop the music with the screen off.
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         // Light icons on our dark background.
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
@@ -82,7 +95,7 @@ private fun App(vm: MainViewModel, openRequest: String?, onOpened: () -> Unit) {
                 onHistory = { nav.navigate("history") },
                 onSettings = { nav.navigate("settings") },
                 onListen = { nav.navigate("listen") },
-                listening = listening?.preset?.label,
+                listening = listening?.let { musicLabel(it.preset, it.ambience) },
                 onResume = { nav.navigate("practice") },
                 running = running.let { it != null && it.phase != Phase.DONE })
         }
@@ -91,7 +104,8 @@ private fun App(vm: MainViewModel, openRequest: String?, onOpened: () -> Unit) {
                 onBegin = { vm.begin(); nav.navigate("practice") { popUpTo("home") } })
         }
         composable("practice") {
-            PracticeScreen(vm, onFinished = { nav.navigate("summary") { popUpTo("home") } }, onLeave = { nav.popBackStack("home", false) })
+            PracticeScreen(vm, onFinished = { nav.navigate("summary") { popUpTo("home") } }, onLeave = { nav.popBackStack("home", false) },
+                onMusic = { nav.navigate("listen") { launchSingleTop = true } })
         }
         composable("summary") { SummaryScreen(vm, onDone = { nav.popBackStack("home", false) }) }
         composable("library") { LibraryScreen(vm, onBack = back, onPose = { nav.navigate("pose/$it") }) }
@@ -99,7 +113,7 @@ private fun App(vm: MainViewModel, openRequest: String?, onOpened: () -> Unit) {
             PoseDetailScreen(vm, entry.arguments?.getString("id") ?: "", onBack = back)
         }
         composable("history") { HistoryScreen(vm, onBack = back, onPose = { nav.navigate("pose/$it") }) }
-        composable("settings") { SettingsScreen(vm, onBack = back, onAbout = { nav.navigate("about") }) }
+        composable("settings") { SettingsScreen(vm, onBack = back, onAbout = { nav.navigate("about") }, onListen = { nav.navigate("listen") }) }
         composable("about") { AboutScreen(onBack = back) }
         composable("listen") { ListeningScreen(vm, onBack = back) }
     }

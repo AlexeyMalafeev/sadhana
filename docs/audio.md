@@ -61,9 +61,11 @@ chimes × chime volume ────────────────┘      
 Each is a `Music` class: `render(bus, n)` plus `root`, the MIDI note of its
 tonic. Every practice starts a new instance with a new random seed, so key,
 mode and details change each time. `MusicPreset.SHUFFLE` picks one of the
-fourteen at random per practice.
+playable presets at random each time the music starts (`resolveMusic` in
+`app/listen/ListeningPlayer.kt`, avoiding the one playing); Shuffle is the
+default choice. A practice begun while music plays keeps that preset.
 
-### Deep drone (`DroneMusic.kt`, the default)
+### Deep drone (`DroneMusic.kt`)
 
 - **Key and mode**: tonic D2, E2, F2, G2 or A2 (73–110 Hz); mode Dorian,
   Aeolian, Phrygian, Lydian or Mixolydian.
@@ -273,7 +275,7 @@ two tanpuras drifting in and out of step, so the strings now wander.
 ## Ambience (`Ambience.kt`)
 
 A nature sound that plays under any preset (`Ambience`: Off, Rain, Stream,
-Forest, Wind; setting `ambience`). The `Mixer` keeps it as a layer of its
+Forest, Wind; setting `nature`). The `Mixer` keeps it as a layer of its
 own, beside the preset: `startMusic(preset, fadeSec, ambience)` sets both,
 leaving the nature sound undisturbed if it is unchanged, and
 `setAmbience(a)` crossfades just the nature sound over about 4 s, so
@@ -369,7 +371,7 @@ the dev side can judge the sound.
    sample time inside `render`, keep voices in lists and drop finished ones
    with `renderAll`, keep allocation out of per-sample loops.
 2. Add it to `MusicPreset` (label and one-line description, shown in
-   Settings), to `MusicPreset.playable` and to `createMusic`.
+   the Listening Room), to `MusicPreset.playable` and to `createMusic`.
 3. Render it (`RenderDemos` picks it up through `playable`), check the
    levels, jumps and energy split against the table above, and convert a sample for the
    user (`AGENTS.md`).

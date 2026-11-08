@@ -15,14 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -45,14 +43,12 @@ import kotlinx.coroutines.launch
 import sadhana.app.SadhanaApp
 import sadhana.app.data.Backup
 import java.time.LocalDate
-import sadhana.core.audio.Ambience
-import sadhana.core.audio.MusicPreset
 import sadhana.core.library.Library
 import sadhana.core.run.Chime
 import sadhana.core.run.SpokenNames
 
 @Composable
-fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit) {
+fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, onListen: () -> Unit) {
     val s by vm.store.settings.collectAsState()
     val speaker = vm.controller.speaker
     val voiceName by speaker.voiceName.collectAsState()
@@ -131,36 +127,19 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit) {
             }
 
             Section("Music") {
-                SwitchRow("Music during practice", s.musicOn, "You can also toggle it during a practice; turn it off to play your own music") { v ->
-                    vm.updateSettings { it.copy(musicOn = v) }
-                }
-                for (p in MusicPreset.entries) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()
-                        .clickable { vm.updateSettings { it.copy(musicPreset = p) } }) {
-                        RadioButton(s.musicPreset == p, { vm.updateSettings { it.copy(musicPreset = p) } })
-                        Column(Modifier.weight(1f)) {
-                            Text(p.label, style = MaterialTheme.typography.bodyLarge)
-                            Text(p.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
-                        }
-                        if (p != MusicPreset.SHUFFLE) IconButton(onClick = { vm.previewMusic(if (vm.previewing == p) null else p) }) {
-                            Icon(if (vm.previewing == p) Icons.Filled.Stop else Icons.Filled.PlayArrow, "Preview ${p.label}")
-                        }
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onListen).padding(vertical = 8.dp)) {
+                    Icon(Icons.Outlined.Headphones, null, tint = Palette.gold)
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                        Text("Listening Room", style = MaterialTheme.typography.bodyLarge, color = Palette.gold)
+                        Text(musicLabel(s.music, s.nature) + " · ${(s.musicVolume * 100).toInt()}%" +
+                            (if (!s.musicOn) " · off during practice" else ""),
+                            style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                     }
+                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.textDim)
                 }
-                Text("Nature sounds under the music", style = MaterialTheme.typography.bodyLarge)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    Ambience.entries.forEachIndexed { i, a ->
-                        SegmentedButton(s.ambience == a, { vm.setAmbience(a) }, SegmentedButtonDefaults.itemShape(i, Ambience.entries.size), icon = {}) {
-                            Text(a.label, maxLines = 1)
-                        }
-                    }
-                }
-                Text("Play a preview above to hear them together.", style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
-                StepSlider("Music volume", (s.musicVolume * 10).toInt(), 1..10, valueText = "${(s.musicVolume * 100).toInt()}%") { v ->
-                    vm.updateSettings { it.copy(musicVolume = v / 10f) }
-                    vm.setPreviewVolume(v / 10f)
-                }
-                Text("All music is synthesised live on the phone and never repeats exactly.", style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                Text("Choose the music, nature sounds and volume there, for the app's start and for practices.",
+                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
             }
 
             Section("Timing") {

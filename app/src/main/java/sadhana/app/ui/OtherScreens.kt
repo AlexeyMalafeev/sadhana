@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +54,7 @@ import sadhana.core.library.Library
 import sadhana.core.model.Asana
 import sadhana.core.model.Style
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.time.format.FormatStyle
 
 @Composable
@@ -174,15 +177,30 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                     color = Palette.gold, modifier = Modifier.padding(vertical = 8.dp))
                 if (history.isEmpty()) Text("No practices yet.", color = Palette.textDim)
             }
-            items(history, key = { it.startedAt }) { r ->
+            itemsIndexed(history, key = { _, r -> r.startedAt }) { i, r ->
                 Column(Modifier.fillMaxWidth().clickable { open = if (open == r.startedAt) null else r.startedAt }.padding(vertical = 10.dp)) {
                     Text("${fmt.format(Store.dayOf(r.startedAt))} · ${r.style.label} · ${r.focus.label}", style = MaterialTheme.typography.titleMedium)
                     Text("${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}",
                         style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                     if (open == r.startedAt) HistoryPoses(r, onPose)
                 }
+                // A break in the streak: days without practice between this one and the one before it.
+                history.getOrNull(i + 1)?.let { older ->
+                    val off = ChronoUnit.DAYS.between(Store.dayOf(older.startedAt), Store.dayOf(r.startedAt)) - 1
+                    if (off >= 1) StreakBreak(off)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun StreakBreak(daysOff: Long) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        HorizontalDivider(Modifier.weight(1f), color = Palette.surfaceHigh)
+        Text(if (daysOff == 1L) "1 day off" else "$daysOff days off", style = MaterialTheme.typography.labelMedium,
+            color = Palette.lavender, modifier = Modifier.padding(horizontal = 12.dp))
+        HorizontalDivider(Modifier.weight(1f), color = Palette.surfaceHigh)
     }
 }
 

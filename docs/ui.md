@@ -2,7 +2,7 @@
 
 The Compose UI in `app/src/main/java/sadhana/app/ui/`, every setting with
 its range and default, and the on-device storage format. Described as
-implemented in v1.1.0.
+implemented in v1.2.0.
 
 ## Look
 
@@ -32,10 +32,10 @@ One activity, one `NavHost` (`MainActivity.kt`):
 | `summary` | "Namaste": duration, poses done | the end of a practice |
 | `library` | all poses by style, with search, star and block | home's book icon |
 | `pose/{id}` | one pose: photo and credit, names, level, targets, how-to, counterposes | preview, library, history |
-| `history` | past practices, streak, this week | home's clock icon |
+| `history` | past practices, streak, this week, days off between them | home's clock icon |
 | `settings` | everything below | home's gear icon |
 | `about` | how practices are built, sources, music, photo credits | settings |
-| `listen` | the Listening Room: any music preset played live | home's headphones icon, the home card while it plays, its notification |
+| `listen` | the Listening Room: choose and play the music | home's headphones icon, home's now-playing line, Settings › Music, the practice screen's music line, its notification |
 
 Beginning a practice and finishing it both reset the back stack to `home`.
 Back on the practice screen asks whether to end the practice.
@@ -45,8 +45,9 @@ Back on the practice screen asks whether to end the practice.
 - The line under the title: "Welcome…" on first use, then "N days in a row
   · last practice today/yesterday/N days ago" (the streak only from 2 days).
 - A card "A practice is in progress — tap to return" while one runs.
-- A card "Listening Room: <preset> is playing — tap to open" while the
-  Listening Room plays.
+- A quiet gold line under that one, "Choir · rain" with an equaliser
+  icon, while music plays outside a practice; tapping it opens the
+  Listening Room.
 - **Style**: Hatha / Yin, with a one-line description.
 - **Focus**: chips for the style's foci. None is selected when the app
   opens, by design: the user picks one for every practice, and "Create
@@ -57,30 +58,39 @@ Back on the practice screen asks whether to end the practice.
 
 ## Listening Room
 
-Titled "Sadhana Listening Room". Plays any music preset live and endlessly,
-as during a practice (a new instance, so a new key, each time one starts),
-with no practice running.
+Titled "Sadhana Listening Room". The one place to choose the music: the
+choice plays when the app opens, here, and in practices. Each time a preset
+starts it is a new instance, so a new key.
 
-- A now-playing card: the preset's name and description, "Playing · m:ss"
-  (and "· stops in m:ss" with a timer), and a large Play / Stop button.
-  During a practice it reads "Unavailable during a practice" and the
-  controls that start music are disabled.
+- **Music on opening.** A fresh start of the app (not returning to it while
+  it still runs in the background) plays the chosen music, unless a
+  practice is running, something already plays, or "When the app opens" is
+  off. On Android 13+ it asks once for notification permission, since the
+  notification's Stop button is how to stop the music with the screen off.
+  The music keeps playing when the app goes to the background, until Stop,
+  the timer, or a practice begins.
+- A now-playing card: the preset's name and description (a lavender
+  "SHUFFLE" above it when Shuffle chose it), "Playing · m:ss" (and "· stops
+  in m:ss" with a timer), and a large Play / Stop button.
 - **Nature sounds**: Off, Rain, Stream, Forest, Wind. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
+- **Volume**: 10–100%, the same volume as in practices.
+- **Music**: Shuffle first, then every playable preset. The chosen one's
+  name is gold; the one sounding has an equaliser icon. Tapping one saves it
+  and starts it, or crossfades to it over 5 s if something is playing.
+  Tapping Shuffle again moves on to another preset.
 - **Stop after**: Off, 15, 30, 45 min, 1 h. Setting it while playing
   restarts the count; the music fades out over the last 30 s, then stops.
-- **Volume**: 10–100%, separate from the practice's music volume.
-- **Music**: every playable preset (Shuffle is left out); tapping one starts
-  it, or crossfades to it over 5 s if something is playing. The playing one
-  is marked in gold.
-- Stopping fades out over 3 s, then releases the audio. The first Play asks
-  for notification permission on Android 13+, since the notification's
-  Stop button is how to stop it with the screen off.
+- **When to play**: "When the app opens" and "During practice" switches.
+- **During a practice**, opened from the practice screen: the card shows
+  the practice's music, "Playing in your practice" or "Muted in your
+  practice", and Play / Stop mutes or unmutes it; the timer is hidden; every
+  other control changes the practice's music at once and saves the choice.
+  The screen stays on if Settings › Display says so. Back returns to the
+  practice.
+- Stopping fades out over 3 s, then releases the audio.
 - Its notification: the preset's name, "Listening Room · with rain, stops at
   21:30" as applicable, and Stop; tapping it opens the screen.
-- The last preset, nature sound, timer and volume are remembered
-  (`listenPreset`, default Singing bowls and pad; `listenAmbience`, Off;
-  `listenTimerMin`, 0; `listenVolume`, 70%). They are not shown in Settings.
 
 ## Practice screen
 
@@ -91,7 +101,10 @@ the phase line in lavender ("RIGHT SIDE", "REST · NEXT", "INHALE · ROUND
 2"…); the English and Sanskrit names (during Sun Salutations, the step's
 Sanskrit name and cue); a countdown ring (gold while holding, lavender while
 resting); Swap, a large Pause/Play, Skip; then the music toggle and "How
-to", which expands the description, cues, props and caution. The screen
+to", which expands the description, cues, props and caution. Between
+them, a dim line naming what plays ("Choir · rain", or "Music off") with a
+small sliders icon; tapping it opens the Listening Room
+(`practice_session.md`). The screen
 stays on if Settings › Display says so.
 
 ## Settings
@@ -112,21 +125,29 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Speaking speed | `speechRate` | ×0.6–×1.2 | ×0.9 |
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
-| Music during practice | `musicOn` | on/off | on |
-| Music preset | `musicPreset` | Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves, Shuffle | Deep drone |
-| Nature sounds under the music | `ambience` | Off, Rain, Stream, Forest, Wind | Off |
-| Music volume | `musicVolume` | 10–100% | 60% |
+| Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves | Shuffle |
+| Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind | Off |
+| Music volume (Listening Room) | `musicVolume` | 10–100% | 60% |
+| Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |
+| Music during practice (Listening Room) | `musicOn` | on/off | on |
+| Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |
 | Changing sides | `switchSec` | 0–15 s | 5 s |
 | Sun Salutation pace | `sunStepSec` | 2–8 s per movement | 4 s |
 | Hardest poses to include | `maxLevel` | Beginner, Intermediate, Advanced | Intermediate |
 | Keep screen on during practice | `keepScreenOn` | on/off | on |
 
-Settings also has "Test voice", "Phone voice settings", three chime preview
-buttons and a play/stop preview for each music preset (2 s fade-in, at the
-current music volume, with the chosen nature sound underneath; changing the
-nature sound while a preview plays restarts it with the new one). Previews never play during a practice and stop when
-leaving the screen; a chime preview releases the audio after 12 s.
+Settings › Music is a single "Listening Room" row showing the current
+choice ("Shuffle · 60%", "· off during practice" when that switch is off);
+it opens the Listening Room, and Back returns to Settings. Up to v1.1.0 the
+music was chosen in Settings and the Listening Room had its own preset,
+nature sound and volume (`musicPreset`, `ambience`, `listenPreset`,
+`listenAmbience`, `listenVolume`); v1.2.0 replaced them with `music` and
+`nature`, so everyone starts again from Shuffle without nature sounds.
+
+Settings also has "Test voice", "Phone voice settings" and three chime
+preview buttons. Chime previews never play during a practice, play over any
+Listening Room music, and release their audio 12 s after the last one.
 
 ### Backup
 

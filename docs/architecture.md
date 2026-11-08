@@ -28,21 +28,28 @@ them for the life of the process:
 - `SessionController` (`app/session/SessionController.kt`): runs at most
   one practice at a time. It owns the `Speaker` (text-to-speech), which is
   created at start-up because the TTS engine takes a moment to initialise.
-- `ListeningPlayer` (`app/listen/ListeningPlayer.kt`): the Listening Room,
-  which plays a music preset outside a practice. It opens its own
-  `AudioOutput` when playback starts and releases it after the fade-out
-  when it stops; `ListeningService` (a second foreground media-playback
-  service with its own notification and wake lock) keeps it running with
-  the screen off and stops itself when the player stops. Only one thing
-  uses the speaker at a time: beginning a practice or a Settings preview
-  stops the Listening Room at once, and the room's play button is disabled
-  during a practice.
+- `ListeningPlayer` (`app/listen/ListeningPlayer.kt`): plays the chosen
+  music outside a practice: when the app opens (`MainActivity` calls
+  `autoStart()` on a fresh start, unless a practice runs or the setting is
+  off) and in the Listening Room. It opens its own `AudioOutput` when
+  playback starts and releases it after the fade-out when it stops;
+  `ListeningService` (a second foreground media-playback service with its
+  own notification and wake lock) keeps it running with the screen off and
+  stops itself when the player stops. Beginning a practice hands the music
+  over: the practice starts the preset that was playing (a new instance, so
+  a new key) while the player fades out over 4 s, the two `AudioOutput`s
+  overlapping briefly. During a practice the Listening Room changes the
+  practice's music through `SessionController.setMusic`, `setNature` and
+  `setMusicVolume`; `MainViewModel.chooseMusic`, `setNature` and
+  `setMusicVolume` save the choice and route it to whichever is playing.
+  `resolveMusic` (same file) turns Shuffle into a preset.
 
 `MainViewModel` (`app/ui/MainViewModel.kt`) sits between the screens and
 these. It holds the state that belongs to one visit to the app: the
 chosen focus (deliberately not saved, so the person picks it each time), the
 draft practice shown in the preview, the `Generator` that made it (Swap
-reuses it), and the music and chime previews of the settings screen.
+reuses it), and the chime previews of the settings screen, which play on
+their own `AudioOutput` over any Listening Room music.
 
 ## A practice from start to finish
 

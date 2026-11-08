@@ -1,5 +1,6 @@
 package sadhana.app.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
@@ -32,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import sadhana.app.data.Store
 import sadhana.core.model.Focus
@@ -66,13 +70,17 @@ fun HomeScreen(
                     Text("A practice is in progress — tap to return", modifier = Modifier.padding(16.dp))
                 }
             }
-            if (listening != null) {
-                Card(onClick = onListen, colors = CardDefaults.cardColors(containerColor = Palette.secondaryContainer())) {
-                    Text("Listening Room: $listening is playing — tap to open", modifier = Modifier.padding(16.dp))
-                }
-            }
             Text(streakLine(history), style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
                 modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+            // Music plays from the start now, so a quiet line rather than a card.
+            if (listening != null) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onListen).padding(start = 4.dp, top = 2.dp, bottom = 6.dp)) {
+                    Icon(Icons.Filled.GraphicEq, null, tint = Palette.goldDim, modifier = Modifier.size(18.dp))
+                    Text(listening, style = MaterialTheme.typography.bodyMedium, color = Palette.goldDim, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+                }
+            }
 
             Section("Style") {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

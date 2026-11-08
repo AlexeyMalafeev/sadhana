@@ -30,14 +30,14 @@ data class Settings(
     val speechRate: Float = 0.9f,
     val chimesOn: Boolean = true,
     val chimeVolume: Float = 0.8f,
-    val musicOn: Boolean = true,
-    val musicPreset: MusicPreset = MusicPreset.DRONE,
+    // One music choice, set in the Listening Room, for the app's start, the room and practices.
+    // New names in v1.2.0 (the old musicPreset, ambience and listen* fields are ignored), so
+    // everyone starts from Shuffle without nature sounds.
+    val music: MusicPreset = MusicPreset.SHUFFLE,
+    val nature: Ambience = Ambience.NONE,
     val musicVolume: Float = 0.6f,
-    val ambience: Ambience = Ambience.NONE,
-    // The Listening Room's last choices.
-    val listenPreset: MusicPreset = MusicPreset.BOWLS_PAD,
-    val listenAmbience: Ambience = Ambience.NONE,
-    val listenVolume: Float = 0.7f,
+    val musicOnOpen: Boolean = true,
+    val musicOn: Boolean = true,
     val listenTimerMin: Int = 0,
     val keepScreenOn: Boolean = true,
 ) {

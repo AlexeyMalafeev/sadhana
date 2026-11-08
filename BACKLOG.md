@@ -53,6 +53,16 @@ The ⚠️ marks in `docs/*.md` point at the same items.
    that aren't known in advance (swaps). Try the first three before the
    last.
 
+6. **Spoken instructions (optional).** Read a pose's "How to" text (the
+   description, then the cues) aloud during the practice, as a setting under
+   Voice, off by default. Open questions: when to speak it (during
+   get-ready or the rest before the pose, or at the start of the hold), what
+   to do when the text is longer than the rest (shorten to the description,
+   or carry on into the hold), whether to skip it for poses done in the last
+   few practices, and how it fits with the chime and the name already
+   spoken. Ducking already lowers the music while the voice speaks
+   (`docs/voice.md`).
+
 ## Bugs / known issues
 
 ### Confirmed bugs

@@ -80,8 +80,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun begin() {
         val plan = _draft.value ?: return
-        listening.stopNow()
-        controller.start(plan, generator)
+        // The music playing now carries on into the practice: the room fades out as the practice fades in.
+        val playing = listening.state.value?.preset
+        listening.stop(fadeSec = 4.0)
+        controller.start(plan, generator, playing)
+    }
+
+    // ───── music: the Listening Room changes the practice's music while one runs ─────
+    private val inPractice get() = controller.state.value != null
+
+    fun chooseMusic(p: MusicPreset) {
+        store.update { it.copy(music = p) }
+        if (inPractice) controller.setMusic(p) else listening.play(p)
+    }
+
+    fun setNature(a: Ambience) {
+        store.update { it.copy(nature = a) }
+        listening.setAmbience(a)
+        controller.setNature(a)
+    }
+
+    fun setMusicVolume(v: Float) {
+        store.update { it.copy(musicVolume = v) }
+        listening.setVolume(v)
+        controller.setMusicVolume(v)
     }
 
     // ───── backup and restore ─────
@@ -116,48 +138,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         "Restored settings and stars; added ${practices(added)}"
     }
 
-    // ───── previews on the settings screen ─────
+    // ───── chime previews on the settings screen ─────
     private var previewAudio: AudioOutput? = null
     private var previewStop: Job? = null
-    var previewing by mutableStateOf<MusicPreset?>(null)
-        private set
 
-    private fun previewOutput(): AudioOutput? {
-        if (controller.state.value != null) return null // never during a practice
-        listening.stopNow()
-        return previewAudio ?: AudioOutput().also { previewAudio = it; it.mixer.musicEnabled = false; it.start() }
-    }
-
-    fun previewMusic(preset: MusicPreset?) {
-        val out = previewOutput() ?: return
-        previewing = preset
-        previewStop?.cancel()
-        if (preset == null) { stopPreview(); return }
-        out.mixer.musicVolume = store.settings.value.musicVolume
-        out.mixer.musicEnabled = true
-        out.mixer.startMusic(preset, fadeSec = 2.0, ambience = store.settings.value.ambience)
-    }
-
-    /** Plays the new ambience under the preset being previewed, if any. */
-    fun setAmbience(a: Ambience) {
-        store.update { it.copy(ambience = a) }
-        if (previewing != null) previewAudio?.mixer?.setAmbience(a)
-    }
-
+    /** Plays over any Listening Room music; never during a practice. Releases the audio after 12 s. */
     fun previewChime(c: Chime = Chime.START) {
-        val out = previewOutput() ?: return
+        if (controller.state.value != null) return
+        val out = previewAudio ?: AudioOutput().also { previewAudio = it; it.mixer.musicEnabled = false; it.start() }
         out.mixer.chimeVolume = store.settings.value.chimeVolume
         out.mixer.chime(c)
-        if (previewing == null) {
-            previewStop?.cancel()
-            previewStop = viewModelScope.launch { delay(12_000); if (previewing == null) stopPreview() }
-        }
+        previewStop?.cancel()
+        previewStop = viewModelScope.launch { delay(12_000); stopPreview() }
     }
 
-    fun setPreviewVolume(music: Float? = null) { music?.let { previewAudio?.mixer?.musicVolume = it } }
-
     fun stopPreview() {
-        previewing = null
+        previewStop?.cancel()
         previewAudio?.stop()
         previewAudio = null
     }

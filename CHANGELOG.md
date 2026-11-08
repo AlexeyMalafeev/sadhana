@@ -6,6 +6,28 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- Music plays when the app opens: Shuffle without nature sounds at first,
+  then whatever you last chose in the Listening Room. A switch there turns
+  it off
+- The practice screen shows what is playing ("Choir · rain", beside the
+  music button); tapping it opens the Listening Room, where the music,
+  nature sound and volume change for the running practice. Back returns to
+  the practice
+- History marks breaks in practice: a thin "2 days off" line between two
+  practices with days off between them
+
+### Changed
+- The music is chosen in one place, the Listening Room, for the app's start,
+  the room and practices; Settings › Music is now a link to it. The room and
+  practices share one volume, and the room offers Shuffle. Your earlier
+  preset and nature sound are not carried over: everyone starts from
+  Shuffle without nature sounds
+- A practice begun while music plays keeps that preset, fading over from
+  the Listening Room instead of stopping it
+- Chime previews in Settings play over the Listening Room music instead of
+  stopping it
+
 ## [v1.1.0] — 2026-11-05
 
 ### Added

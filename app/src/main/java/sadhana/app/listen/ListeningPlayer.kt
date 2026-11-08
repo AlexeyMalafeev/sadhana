@@ -24,7 +24,10 @@ import sadhana.core.audio.MusicPreset
  */
 class ListeningPlayer(private val context: Context, private val store: Store) {
     data class State(
+        /** What is actually playing. */
         val preset: MusicPreset,
+        /** What was chosen: [preset], or Shuffle. */
+        val choice: MusicPreset,
         val ambience: Ambience,
         val startedAt: Long,
         /** When the timer stops the music, or null without a timer. */
@@ -40,20 +43,29 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     private var release: Job? = null
     private var timer: Job? = null
 
-    /** Starts [preset], or crossfades to it if something is already playing. */
-    fun play(preset: MusicPreset) {
+    /**
+     * Starts [choice] (Shuffle picks a preset), or crossfades to it if something is already
+     * playing, with the saved nature sound and volume. Choosing Shuffle again moves on to another preset.
+     */
+    fun play(choice: MusicPreset) {
         val s = store.settings.value
         release?.cancel(); release = null
-        val wasPlaying = _state.value != null
+        val cur = _state.value
+        val preset = resolveMusic(choice, avoid = cur?.preset)
         val out = audio ?: AudioOutput().also { audio = it; it.start() }
-        out.mixer.musicVolume = s.listenVolume
-        out.mixer.startMusic(preset, fadeSec = if (wasPlaying) 5.0 else 3.0, ambience = s.listenAmbience)
-        store.update { it.copy(listenPreset = preset) }
-        _state.value = State(preset, s.listenAmbience, _state.value?.startedAt ?: System.currentTimeMillis(), null)
-        if (!wasPlaying) {
+        out.mixer.musicVolume = s.musicVolume
+        out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = s.nature)
+        _state.value = State(preset, choice, s.nature, cur?.startedAt ?: System.currentTimeMillis(), null)
+        if (cur == null) {
             ContextCompat.startForegroundService(context, Intent(context, ListeningService::class.java))
             scheduleTimer(s.listenTimerMin)
         } else _state.value = _state.value?.copy(endsAt = timerEnd)
+    }
+
+    /** Plays the saved music when the app opens, if that is switched on and nothing else plays. */
+    fun autoStart() {
+        val s = store.settings.value
+        if (s.musicOnOpen && _state.value == null) play(s.music)
     }
 
     /** Fades out over [fadeSec] and releases the audio. */
@@ -80,15 +92,11 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     }
 
     fun setAmbience(a: Ambience) {
-        store.update { it.copy(listenAmbience = a) }
         audio?.mixer?.setAmbience(a)
         _state.value = _state.value?.copy(ambience = a)
     }
 
-    fun setVolume(v: Float) {
-        store.update { it.copy(listenVolume = v) }
-        audio?.mixer?.musicVolume = v
-    }
+    fun setVolume(v: Float) { audio?.mixer?.musicVolume = v }
 
     /** Minutes until the music fades out and stops; 0 for no timer. Restarts the count. */
     fun setTimer(minutes: Int) {
@@ -113,3 +121,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
         const val FADE_MS = 30_000L
     }
 }
+
+/** [choice] itself, or for Shuffle a random preset other than [avoid]. */
+fun resolveMusic(choice: MusicPreset, avoid: MusicPreset? = null): MusicPreset =
+    if (choice != MusicPreset.SHUFFLE) choice else MusicPreset.playable.filter { it != avoid }.random()

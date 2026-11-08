@@ -81,6 +81,12 @@ practice starts.
   If nothing fits, nothing happens.
 - **Music** (the note icon) turns this practice's music off or on without
   changing the setting. It fades over about a second.
+- **What plays** (the dim line beside the note icon, "Choir · rain", or
+  "Music off") opens the Listening Room. Choices made there apply to the
+  running practice at once (a new preset crossfades over 5 s and turns the
+  music on; a nature sound crossfades over about 4 s; the volume changes
+  straight away) and are saved for next time. Back returns to the practice,
+  which kept running meanwhile.
 - **End** (the ✕, or Back) asks for confirmation, then stops and records the
   practice as ended early.
 
@@ -136,6 +142,8 @@ stop (about 13 s in all). Ending early stops everything at once.
 | `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
 
 A practice is saved only if at least one pose was done or the clock ran for
-a minute. History feeds the generator's variety penalty (the last three
+a minute. The History screen draws a thin divider labelled "N days off"
+between two practices with at least one day without practice between them;
+practices on consecutive days (or the same day) have none. History feeds the generator's variety penalty (the last three
 records of the style being generated), the streak (consecutive days with a
 practice, ending today or yesterday) and the History screen.

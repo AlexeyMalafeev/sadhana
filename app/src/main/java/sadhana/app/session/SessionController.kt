@@ -17,7 +17,10 @@ import kotlinx.coroutines.launch
 import sadhana.app.audio.AudioOutput
 import sadhana.app.data.SessionRecord
 import sadhana.app.data.Store
+import sadhana.app.listen.resolveMusic
 import sadhana.app.voice.Speaker
+import sadhana.core.audio.Ambience
+import sadhana.core.audio.MusicPreset
 import sadhana.core.plan.Generator
 import sadhana.core.plan.PlanItem
 import sadhana.core.plan.SessionPlan
@@ -47,6 +50,11 @@ class SessionController(private val context: Context, private val store: Store, 
     private val _musicOn = MutableStateFlow(true)
     val musicOn: StateFlow<Boolean> = _musicOn.asStateFlow()
 
+    data class Music(val preset: MusicPreset, val choice: MusicPreset, val ambience: Ambience)
+    private val _music = MutableStateFlow<Music?>(null)
+    /** What the practice plays; null when no practice runs. */
+    val music: StateFlow<Music?> = _music.asStateFlow()
+
     /** The record of the session that just ended, for the summary screen. */
     private val _lastRecord = MutableStateFlow<SessionRecord?>(null)
     val lastRecord: StateFlow<SessionRecord?> = _lastRecord.asStateFlow()
@@ -55,19 +63,22 @@ class SessionController(private val context: Context, private val store: Store, 
         speaker.onSpeaking = { audio?.mixer?.ducked = it }
     }
 
-    fun start(plan: SessionPlan, gen: Generator) {
+    /** [preset]: the Listening Room's music, carried on into the practice; otherwise the saved choice. */
+    fun start(plan: SessionPlan, gen: Generator, preset: MusicPreset? = null) {
         stopNow(save = false)
         val s = store.settings.value
         speaker.setRate(s.speechRate)
+        val music = preset ?: resolveMusic(s.music)
         val out = AudioOutput().also { audio = it }
         out.mixer.apply {
             musicVolume = s.musicVolume
             chimeVolume = s.chimeVolume
             musicEnabled = s.musicOn
-            startMusic(s.musicPreset, ambience = s.ambience)
+            startMusic(music, ambience = s.nature)
         }
         out.start()
         _musicOn.value = s.musicOn
+        _music.value = Music(music, s.music, s.nature)
         generator = gen
         startedAt = System.currentTimeMillis()
         recorded = false
@@ -123,6 +134,22 @@ class SessionController(private val context: Context, private val store: Store, 
         audio?.mixer?.musicEnabled = on
     }
 
+    /** Crossfades to [choice] (Shuffle picks another preset) and turns the music on. */
+    fun setMusic(choice: MusicPreset) {
+        val cur = _music.value ?: return
+        val p = resolveMusic(choice, avoid = cur.preset)
+        audio?.mixer?.startMusic(p, fadeSec = 5.0, ambience = cur.ambience)
+        _music.value = cur.copy(preset = p, choice = choice)
+        setMusicOn(true)
+    }
+
+    fun setNature(a: Ambience) {
+        audio?.mixer?.setAmbience(a)
+        _music.value = _music.value?.copy(ambience = a)
+    }
+
+    fun setMusicVolume(v: Float) { audio?.mixer?.musicVolume = v }
+
     /** Ends the session early from the UI. */
     fun stop() = stopNow(save = true)
 
@@ -150,6 +177,7 @@ class SessionController(private val context: Context, private val store: Store, 
         audio?.stop()
         audio = null
         synchronized(lock) { runner = null }
+        _music.value = null
         _state.value = null
         context.stopService(Intent(context, SessionService::class.java))
     }

@@ -16,7 +16,7 @@ class BackupTest {
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)
 
     @Test fun roundTrip() {
-        val settings = Settings(musicPreset = MusicPreset.BOWLS, sunRounds = 3)
+        val settings = Settings(music = MusicPreset.BOWLS, sunRounds = 3)
         val prefs = Preferences(excluded = setOf("headstand"), favorites = setOf("triangle"))
         val history = listOf(rec(2_000_000_000_000), rec(1_900_000_000_000, listOf("y_butterfly", "no_such_pose")))
         val text = Backup.encode(Backup.create(settings, prefs, history, "1.1.0", now = 2_000_000_100_000, zone = zone))

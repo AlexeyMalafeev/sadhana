@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +33,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -40,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -48,22 +51,43 @@ import sadhana.core.audio.MusicPreset
 
 private val TIMERS = listOf(0 to "Off", 15 to "15 min", 30 to "30 min", 45 to "45 min", 60 to "1 h")
 
-/** Every music preset played live, endlessly, outside a practice. */
+/**
+ * Every music preset played live, endlessly, and the one place to choose the music: what is
+ * chosen here plays when the app opens and in practices. During a practice it changes the
+ * practice's music instead.
+ */
 @Composable
 fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
     val s by vm.store.settings.collectAsState()
-    val playing by vm.listening.state.collectAsState()
+    val room by vm.listening.state.collectAsState()
     val practice by vm.controller.state.collectAsState()
-    val blocked = practice != null
+    val practiceMusic by vm.controller.music.collectAsState()
+    val practiceMusicOn by vm.controller.musicOn.collectAsState()
+    val inPractice = practice != null && practiceMusic != null
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(playing != null) { while (playing != null) { now = System.currentTimeMillis(); delay(1000) } }
+    LaunchedEffect(room != null) { while (room != null) { now = System.currentTimeMillis(); delay(1000) } }
+    val view = LocalView.current
+    DisposableEffect(inPractice, s.keepScreenOn) {
+        view.keepScreenOn = inPractice && s.keepScreenOn
+        onDispose { view.keepScreenOn = false }
+    }
     // The notification is what lets the music be stopped with the screen off, so ask once.
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    val play = { p: MusicPreset ->
-        if (playing == null && Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        vm.listening.play(p)
+    val choose = { p: MusicPreset ->
+        if (!inPractice && room == null && Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        vm.chooseMusic(p)
     }
-    val current = playing?.preset ?: s.listenPreset
+    // What plays now, if anything.
+    val playing: MusicPreset? = if (inPractice) practiceMusic?.preset?.takeIf { practiceMusicOn } else room?.preset
+    val shown = (if (inPractice) practiceMusic?.preset else room?.preset) ?: s.music
+    val status = when {
+        inPractice -> if (practiceMusicOn) "Playing in your practice" else "Muted in your practice"
+        room == null -> "Tap play, or choose music below"
+        else -> {
+            val elapsed = "Playing · " + clock((now - room!!.startedAt) / 1000)
+            room!!.endsAt?.let { "$elapsed · stops in ${clock(((it - now) / 1000).coerceAtLeast(0))}" } ?: elapsed
+        }
+    }
 
     Screen("Sadhana Listening Room", onBack = onBack) { pad ->
         LazyColumn(
@@ -75,15 +99,22 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(current.label, style = MaterialTheme.typography.headlineSmall)
-                            Text(current.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                            if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
+                                Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
+                            Text(shown.label, style = MaterialTheme.typography.headlineSmall)
+                            Text(shown.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                             Spacer(Modifier.padding(top = 6.dp))
-                            Text(statusLine(playing, now, blocked), style = MaterialTheme.typography.bodyMedium, color = Palette.gold)
+                            Text(status, style = MaterialTheme.typography.bodyMedium, color = Palette.gold)
                         }
                         Spacer(Modifier.width(12.dp))
                         FilledIconButton(
-                            onClick = { if (playing != null) vm.listening.stop() else play(current) },
-                            enabled = !blocked,
+                            onClick = {
+                                when {
+                                    inPractice -> vm.controller.setMusicOn(!practiceMusicOn)
+                                    room != null -> vm.listening.stop()
+                                    else -> choose(s.music)
+                                }
+                            },
                             modifier = Modifier.size(64.dp),
                             colors = IconButtonDefaults.filledIconButtonColors(containerColor = Palette.gold, contentColor = Palette.bg),
                         ) {
@@ -97,13 +128,40 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Section("Nature sounds") {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         Ambience.entries.forEachIndexed { i, a ->
-                            SegmentedButton(s.listenAmbience == a, { vm.listening.setAmbience(a) },
+                            SegmentedButton(s.nature == a, { vm.setNature(a) },
                                 SegmentedButtonDefaults.itemShape(i, Ambience.entries.size), icon = {}) { Text(a.label, maxLines = 1) }
                         }
                     }
                 }
             }
             item {
+                Section("Volume") {
+                    StepSlider("Volume", (s.musicVolume * 10).toInt(), 1..10, valueText = "${(s.musicVolume * 100).toInt()}%") { v ->
+                        vm.setMusicVolume(v / 10f)
+                    }
+                }
+            }
+            item {
+                Text("MUSIC", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
+                    modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
+            }
+            items(MusicPreset.entries.sortedBy { it != MusicPreset.SHUFFLE }) { p ->
+                val chosen = s.music == p
+                val sounding = playing == p
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().clickable { if (!(chosen && sounding)) choose(p) }.padding(vertical = 10.dp, horizontal = 4.dp)) {
+                    Icon(when { sounding -> Icons.Filled.GraphicEq; p == MusicPreset.SHUFFLE -> Icons.Filled.Shuffle; else -> Icons.Filled.PlayArrow }, null,
+                        tint = if (chosen || sounding) Palette.gold else Palette.textDim, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(p.label, style = MaterialTheme.typography.bodyLarge, color = if (chosen) Palette.gold else Palette.text)
+                        Text(if (p == MusicPreset.SHUFFLE) "A different preset each time the music starts; tap again for another"
+                            else p.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            if (!inPractice) item {
                 Section("Stop after") {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         TIMERS.forEachIndexed { i, (min, label) ->
@@ -115,27 +173,10 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }
             item {
-                Section("Volume") {
-                    StepSlider("Volume", (s.listenVolume * 10).toInt(), 1..10, valueText = "${(s.listenVolume * 100).toInt()}%") { v ->
-                        vm.listening.setVolume(v / 10f)
-                    }
-                }
-            }
-            item {
-                Text("MUSIC", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
-                    modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
-            }
-            items(MusicPreset.playable) { p ->
-                val on = playing?.preset == p
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = !blocked) { if (!on) play(p) }.padding(vertical = 10.dp, horizontal = 4.dp)) {
-                    Icon(if (on) Icons.Filled.GraphicEq else Icons.Filled.PlayArrow, null,
-                        tint = if (on) Palette.gold else Palette.textDim, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(p.label, style = MaterialTheme.typography.bodyLarge, color = if (on) Palette.gold else Palette.text)
-                        Text(p.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Section("When to play") {
+                    SwitchRow("When the app opens", s.musicOnOpen, "Starts the music chosen here") { v -> vm.updateSettings { it.copy(musicOnOpen = v) } }
+                    SwitchRow("During practice", s.musicOn, "Mute it any time in a practice; turn it off to play your own music") { v ->
+                        vm.updateSettings { it.copy(musicOn = v) }
                     }
                 }
             }
@@ -147,13 +188,8 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
 }
 
-private fun statusLine(st: sadhana.app.listen.ListeningPlayer.State?, now: Long, blocked: Boolean): String = when {
-    blocked -> "Unavailable during a practice"
-    st == null -> "Tap play, or choose music below"
-    else -> {
-        val elapsed = "Playing · " + clock((now - st.startedAt) / 1000)
-        st.endsAt?.let { "$elapsed · stops in ${clock(((it - now) / 1000).coerceAtLeast(0))}" } ?: elapsed
-    }
-}
-
 private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
+
+/** "Choir · rain", for the practice screen and Settings. */
+fun musicLabel(preset: MusicPreset, nature: Ambience): String =
+    if (nature == Ambience.NONE) preset.label else "${preset.label} · ${nature.label.lowercase()}"

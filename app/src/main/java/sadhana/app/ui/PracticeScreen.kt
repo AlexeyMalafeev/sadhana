@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.MusicOff
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import sadhana.core.library.SunSalutation
 import sadhana.core.model.Asana
@@ -67,10 +69,11 @@ import sadhana.core.run.RunnerState
 import sadhana.core.run.Side
 
 @Composable
-fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Unit) {
+fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Unit, onMusic: () -> Unit) {
     val state by vm.controller.state.collectAsState()
     val settings by vm.store.settings.collectAsState()
     val musicOn by vm.controller.musicOn.collectAsState()
+    val music by vm.controller.music.collectAsState()
     var confirmEnd by remember { mutableStateOf(false) }
     var showHow by rememberSaveable { mutableStateOf(false) }
 
@@ -161,9 +164,16 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
                 Icon(Icons.Outlined.SkipNext, "Skip", modifier = Modifier.size(32.dp))
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = { vm.controller.setMusicOn(!musicOn) }) {
                 Icon(if (musicOn) Icons.Outlined.MusicNote else Icons.Outlined.MusicOff, if (musicOn) "Turn music off" else "Turn music on", tint = Palette.textDim)
+            }
+            // What plays, quietly; tapping it opens the Listening Room to change it.
+            TextButton(onClick = onMusic, modifier = Modifier.weight(1f)) {
+                Text(music?.let { if (musicOn) musicLabel(it.preset, it.ambience) else "Music off" } ?: "Music",
+                    color = Palette.textDim, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false))
+                Icon(Icons.Outlined.Tune, "Change the music", tint = Palette.textDim, modifier = Modifier.padding(start = 6.dp).size(18.dp))
             }
             val asana = currentAsana(st)
             if (asana != null) {
