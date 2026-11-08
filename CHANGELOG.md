@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.2.0] — 2026-11-09
+
 ### Added
 - Music plays when the app opens: Shuffle without nature sounds at first,
   then whatever you last chose in the Listening Room. A switch there turns
