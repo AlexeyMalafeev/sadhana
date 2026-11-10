@@ -102,6 +102,26 @@ won or lost after a few weeks is retired and the losing code deleted, so
 the number of combinations to render and maintain stays small. New presets,
 layers and nature sounds are additions and need no switch.
 
+**Order of work** (the numbers are the items below, which stay ranked by
+effect). One at a time, since they all touch the same synthesiser and
+Listening Room files; a new session each, except the two pairs.
+
+1. Item 9, even loudness: small, measurable, no switch; later comparisons
+   are then at matched volume.
+2. Item 5, keep what you loved: most useful while experimenting, and it
+   builds on the seed handling of `Mixer.setOptions`.
+3. Item 6, the reverb: everything passes through it, so settle it before
+   judging new sounds.
+4. Items 1 and 4 together, following the practice and slow change: both
+   need the same "energy" input on each preset, driven by the practice
+   clock in a practice and by a slow wave in the Listening Room.
+5. Items 2 and 10 together, melodies with memory (Bansuri first) and raga
+   by time of day: both rework how the raga presets choose notes. The
+   longest by-ear work.
+6. Item 8, new presets and nature sounds: independent, can move earlier.
+7. Item 7, layers: last, because it restructures every ground and voice;
+   cheaper once the voices have settled and some switches are retired.
+
 1. **Music that follows the practice.** Today the only link is the chimes'
    tuning. Give `Music` an "energy" input (0–1) set by the practice clock:
    sparse at the start, fuller through the standing poses, thinner on the
@@ -136,8 +156,19 @@ layers and nature sounds are additions and need no switch.
    slightly modulated delay lines, a stereo input and a room size per
    preset.
 7. **Mix-and-match layers.** Bansuri already runs a tanpura inside it.
-   Split presets into a ground (drone, shruti, tanpura) and a voice (flute,
-   kalimba, bells, bowls) in one shared key, chosen separately.
+   Design agreed with the user (2026-11-10): one new entry in the Music
+   list, "Custom mix", beside Shuffle and the fixed presets, which all stay
+   as they are. Choosing it shows two pickers: **Ground** (None, Deep
+   drone, Shruti box, Tanpura) and **Voice** (None, Bansuri flute, Kalimba,
+   Soft bells, Singing bowls), played together in one shared key and scale;
+   nature sounds stay a separate third choice. About a dozen pairs, some
+   nine of them new. Night, Choir and Handpan are whole pieces and stay
+   presets only. Shuffle keeps to the fixed presets unless a switch,
+   "Shuffle also tries new combinations", is on (off by default). The
+   work: every ground and voice must accept a key and scale handed to it
+   (only `TanpuraMusic` does, through `fixedRoot`), and the pairs will
+   need level balancing by ear. Open: saved, named mixes instead of a
+   single Custom mix slot.
 8. **New presets and nature sounds.** Overlapping loops after Brian Eno's
    *Music for Airports* (a few short phrases on loops of unequal length);
    a santoor (the Karplus-Strong string fits); a deep gong for the end of
