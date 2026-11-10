@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.3.0] — 2026-11-10
+
 ### Added
 - Music lab, a new section at the bottom of the Listening Room: experiments
   with the sound that you can switch on and off, each beside the original.
