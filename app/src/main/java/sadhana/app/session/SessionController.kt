@@ -20,6 +20,7 @@ import sadhana.app.data.Store
 import sadhana.app.listen.resolveMusic
 import sadhana.app.voice.Speaker
 import sadhana.core.audio.Ambience
+import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
 import sadhana.core.plan.Generator
 import sadhana.core.plan.PlanItem
@@ -74,7 +75,7 @@ class SessionController(private val context: Context, private val store: Store, 
             musicVolume = s.musicVolume
             chimeVolume = s.chimeVolume
             musicEnabled = s.musicOn
-            startMusic(music, ambience = s.nature)
+            startMusic(music, ambience = s.nature, options = s.musicOptions())
         }
         out.start()
         _musicOn.value = s.musicOn
@@ -138,7 +139,7 @@ class SessionController(private val context: Context, private val store: Store, 
     fun setMusic(choice: MusicPreset) {
         val cur = _music.value ?: return
         val p = resolveMusic(choice, avoid = cur.preset)
-        audio?.mixer?.startMusic(p, fadeSec = 5.0, ambience = cur.ambience)
+        audio?.mixer?.startMusic(p, fadeSec = 5.0, ambience = cur.ambience, options = store.settings.value.musicOptions())
         _music.value = cur.copy(preset = p, choice = choice)
         setMusicOn(true)
     }
@@ -149,6 +150,9 @@ class SessionController(private val context: Context, private val store: Store, 
     }
 
     fun setMusicVolume(v: Float) { audio?.mixer?.musicVolume = v }
+
+    /** A Music lab switch changed: the practice's music starts again under the new options. */
+    fun setMusicOptions(o: MusicOptions) { audio?.mixer?.setOptions(o) }
 
     /** Ends the session early from the UI. */
     fun stop() = stopNow(save = true)

@@ -99,13 +99,14 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   run/SessionRunner.kt        the practice clock: phases, skip, swap, pause, chime and speech cues
   audio/Dsp.kt, Reverb.kt     oscillators, filter, envelopes, LFOs, RNG, Freeverb
   audio/Voices.kt             pad, bell and wind voices; the stereo bus
+  audio/Tuning.kt             equal or pure tuning; MusicOptions (the Music lab's switches)
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
         ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt,
         HandpanMusic.kt   the music presets (fourteen, four of them variants)
   audio/Ambience.kt           rain, stream and forest layers that play under any preset
   audio/Music.kt              the Music interface, presets, modes, bowl and bell recipes
   audio/Mixer.kt              music + chimes + reverb + limiter, thread-safe controls
-  src/test/                   GeneratorTest, RunnerTest, Samples, RenderDemos, ExportPoses
+  src/test/                   GeneratorTest, RunnerTest, TuningTest, Samples, RenderDemos, ExportPoses
 app/                          the Android app
   SadhanaApp.kt               application: owns Store and SessionController
   MainActivity.kt             edge-to-edge Compose host and navigation graph

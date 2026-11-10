@@ -22,6 +22,12 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0)
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "music-${preset.name.lowercase()}.wav"), sr)
     }
+    // The same seeds with pure tuning (the Music lab switch), for the presets it changes.
+    for (preset in MusicPreset.pureTunable) {
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(pureTuning = true))
+        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "music-${preset.name.lowercase()}-pure.wav"), sr)
+    }
     for (a in Ambience.entries.filter { it != Ambience.NONE }) {
         renderAmbience(a, minOf(minutes, 1.5) * 60, File(dir, "ambience-${a.name.lowercase()}.wav"), sr)
     }

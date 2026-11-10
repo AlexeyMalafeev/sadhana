@@ -13,11 +13,12 @@ package sadhana.core.audio
  * becomes Ma so the bells never rub against it. The bells have their own randomness, so the
  * drone plays exactly as it would without them.
  */
-class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false) : Music {
+class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
+    private val tuning = Tuning(root, pure)
 
-    private fun reed(midi: Int, level: Float, pan: Float, attack: Double) = PadVoice(sr, midiToHz(midi.toDouble()),
+    private fun reed(midi: Int, level: Float, pan: Float, attack: Double) = PadVoice(sr, tuning.hz(midi),
         listOf(OscSpec(Wave.SAW, 1.0, 0.5f), OscSpec(Wave.SAW, cents(rng.range(3.0, 6.0)), 0.5f), OscSpec(Wave.TRIANGLE, 2.0, 0.15f)),
         level = level, pan = pan, send = 0.35f, cutoff = 1600.0, q = 0.9, attackSec = attack, rng = rng)
 
@@ -84,7 +85,7 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
             var m = noteMidi[noteIdx]
             if (onMa && Math.floorMod(m - root, 12) == 4) m += 1
             val vel = if (noteIdx == noteCount - 1) 0.9f else bellRng.range(0.6, 0.85).toFloat()
-            bellVoices += BellVoice(sr, midiToHz(m.toDouble()),
+            bellVoices += BellVoice(sr, tuning.hz(m),
                 ratios = doubleArrayOf(1.0, 2.0, 3.98), amps = floatArrayOf(1f, 0.12f, 0.22f),
                 t60 = doubleArrayOf(4.5, 2.5, 1.2), beats = doubleArrayOf(0.5, 0.8, 1.3),
                 level = 0.14f * vel, pan = bellRng.range(-0.4, 0.4).toFloat(), send = 0.6f, strike = 0.015f * vel,

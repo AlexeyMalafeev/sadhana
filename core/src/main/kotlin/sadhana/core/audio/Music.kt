@@ -25,6 +25,8 @@ enum class MusicPreset(val label: String, val description: String) {
 
     companion object {
         val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES)
+        /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
+        val pureTunable = listOf(DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING)
     }
 }
 
@@ -37,21 +39,21 @@ internal val MODES = listOf(
     intArrayOf(0, 2, 4, 5, 7, 9, 10), // Mixolydian
 )
 
-internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long): Music = when (preset) {
-    MusicPreset.DRONE -> DroneMusic(sr, seed)
+internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions = MusicOptions()): Music = when (preset) {
+    MusicPreset.DRONE -> DroneMusic(sr, seed, o.pureTuning)
     MusicPreset.NIGHT -> NightMusic(sr, seed)
-    MusicPreset.TANPURA -> TanpuraMusic(sr, seed)
-    MusicPreset.BOWLS -> BowlsMusic(sr, seed)
-    MusicPreset.BOWLS_PAD -> BowlsMusic(sr, seed, pad = true)
-    MusicPreset.SHRUTI -> ShrutiMusic(sr, seed)
-    MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true)
-    MusicPreset.BANSURI -> BansuriMusic(sr, seed)
-    MusicPreset.CHOIR -> ChoirMusic(sr, seed)
-    MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true)
+    MusicPreset.TANPURA -> TanpuraMusic(sr, seed, pure = o.pureTuning)
+    MusicPreset.BOWLS -> BowlsMusic(sr, seed, pure = o.pureTuning)
+    MusicPreset.BOWLS_PAD -> BowlsMusic(sr, seed, pad = true, pure = o.pureTuning)
+    MusicPreset.SHRUTI -> ShrutiMusic(sr, seed, pure = o.pureTuning)
+    MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning)
+    MusicPreset.BANSURI -> BansuriMusic(sr, seed, o.pureTuning)
+    MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)
+    MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true, pure = o.pureTuning)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)
     MusicPreset.HANDPAN -> HandpanMusic(sr, seed)
     MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = true)
-    MusicPreset.SHUFFLE -> createMusic(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1)
+    MusicPreset.SHUFFLE -> createMusic(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1, o)
 }
 
 /** A singing-bowl strike, used by the chimes and occasionally by the music. */

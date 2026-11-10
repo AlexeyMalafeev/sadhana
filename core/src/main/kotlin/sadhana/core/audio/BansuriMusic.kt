@@ -6,10 +6,11 @@ package sadhana.core.audio
  * between notes (meend), and come to rest on Sa, Pa or the raga's resting tone; long silences
  * separate them, as in an alap.
  */
-class BansuriMusic(private val sr: Int, seed: Long) : Music {
+class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
-    private val tanpura = TanpuraMusic(sr, rng.nextLong(), fixedRoot = root, level = 0.55f, solo = false)
+    private val tanpura = TanpuraMusic(sr, rng.nextLong(), fixedRoot = root, level = 0.55f, solo = false, pure = pure)
+    private val tuning = Tuning(root, pure)
 
     /** Scale as semitones above Sa, and the notes a phrase may rest on. */
     private class Raga(val scale: IntArray, val rests: IntArray)
@@ -89,7 +90,7 @@ class BansuriMusic(private val sr: Int, seed: Long) : Music {
     }
 
     private fun playNote(k: Int) {
-        targetHz = midiToHz(phraseNote[k].toDouble())
+        targetHz = tuning.hz(phraseNote[k])
         if (k == 0) {
             // A breathy onset with a small scoop up into the note.
             hz = targetHz * cents(-60.0)

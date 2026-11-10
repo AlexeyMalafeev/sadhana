@@ -9,9 +9,11 @@ package sadhana.core.audio
  * on the bowls' notes, one of them moving every 14–24 s. The pad has its own randomness, so
  * the bowls play exactly as they would without it.
  */
-class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = false) : Music {
+class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = false, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52, 53))
+    /** With pure tuning the bowls are a chain of pure fifths (root, fifth, second, sixth), so any two still blend. */
+    private val tuning = Tuning(root, pure, sixth = 27.0 / 16)
 
     /** Root, second, fifth, sixth and octave: no semitones, so any two bowls blend. */
     private val notes = intArrayOf(0, 2, 7, 9, 12).map { root + it }
@@ -40,7 +42,7 @@ class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = fal
         val options = padNotes.filter { m -> taken.none { kotlin.math.abs(it - m) < 3 } }
         val m = if (options.isEmpty()) root + 7 else options[padRng.int(options.size)]
         val specs = listOf(OscSpec(Wave.TRIANGLE, cents(-6.0), 0.5f), OscSpec(Wave.TRIANGLE, cents(6.0), 0.5f), OscSpec(Wave.SINE, 1.0, 0.4f))
-        return PadVoice(sr, midiToHz(m.toDouble()), specs, level = 0.045f, pan = padRng.range(-0.6, 0.6).toFloat(),
+        return PadVoice(sr, tuning.hz(m), specs, level = 0.045f, pan = padRng.range(-0.6, 0.6).toFloat(),
             send = 0.65f, cutoff = 1000.0, attackSec = attack, rng = padRng).also { it.tag = m }
     }
 
@@ -60,7 +62,7 @@ class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = fal
 
     /** Bigger bowls ring longer; [k] is the bowl's index, low to high. */
     private fun strike(k: Int, strength: Float, delay: Int) {
-        val hz = midiToHz(notes[k].toDouble())
+        val hz = tuning.hz(notes[k])
         val ring = 1.6 - k * 0.12
         voices += BellVoice(sr, hz,
             ratios = doubleArrayOf(1.0, 2.74, 5.18, 8.16),
@@ -73,7 +75,7 @@ class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = fal
 
     /** A rubbed bowl: the fundamental and the second partial, each a beating pair, swelling slowly. */
     private fun sing(k: Int) {
-        val hz = midiToHz(notes[k].toDouble())
+        val hz = tuning.hz(notes[k])
         val hold = sec(rng.range(12.0, 22.0)).toInt()
         val pan = (k - 2) * 0.3f
         for ((ratio, gain) in listOf(1.0 to 1f, 2.74 to 0.45f)) {

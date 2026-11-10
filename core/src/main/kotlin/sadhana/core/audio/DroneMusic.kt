@@ -5,10 +5,12 @@ package sadhana.core.audio
  * pad voices drifting between chord tones of the current mode, faint high shimmer, sparse bells
  * and wind. Every couple of minutes the ground moves to a neighbouring degree and back.
  */
-class DroneMusic(private val sr: Int, seed: Long) : Music {
+class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(38, 40, 41, 43, 45))
     private val mode = rng.pick(MODES)
+    /** Chords are tuned against the ground they stand on, the ground against the tonic. */
+    private val tuning = Tuning(root, pure)
 
     private var groundDegree = 0
     private val ground = mutableListOf<PadVoice>()
@@ -41,11 +43,11 @@ class DroneMusic(private val sr: Int, seed: Long) : Music {
         val base = root + degree(groundDegree)
         val saws = listOf(OscSpec(Wave.SAW, cents(-6.0), 0.4f), OscSpec(Wave.SAW, 1.0, 0.4f), OscSpec(Wave.SAW, cents(7.0), 0.4f))
         // Phone speakers barely reproduce the fundamentals, so the filter lets enough harmonics through.
-        ground += PadVoice(sr, midiToHz(base.toDouble()), saws + OscSpec(Wave.SINE, 0.5, 0.25f),
+        ground += PadVoice(sr, tuning.hz(base), saws + OscSpec(Wave.SINE, 0.5, 0.25f),
             level = 0.12f, pan = -0.1f, send = 0.35f, cutoff = 650.0, attackSec = attack, rng = rng)
-        ground += PadVoice(sr, midiToHz(base + 7.0), saws, level = 0.08f, pan = 0.25f, send = 0.4f, cutoff = 650.0, attackSec = attack * 1.3, rng = rng)
-        ground += PadVoice(sr, midiToHz(base + 12.0), saws, level = 0.07f, pan = -0.3f, send = 0.5f, cutoff = 650.0, attackSec = attack * 1.6, rng = rng)
-        ground += PadVoice(sr, midiToHz(base + 19.0), listOf(OscSpec(Wave.TRIANGLE, 1.0, 1f)), level = 0.03f, pan = 0.4f, send = 0.6f,
+        ground += PadVoice(sr, tuning.hz(base + 7, base), saws, level = 0.08f, pan = 0.25f, send = 0.4f, cutoff = 650.0, attackSec = attack * 1.3, rng = rng)
+        ground += PadVoice(sr, tuning.hz(base + 12, base), saws, level = 0.07f, pan = -0.3f, send = 0.5f, cutoff = 650.0, attackSec = attack * 1.6, rng = rng)
+        ground += PadVoice(sr, tuning.hz(base + 19, base), listOf(OscSpec(Wave.TRIANGLE, 1.0, 1f)), level = 0.03f, pan = 0.4f, send = 0.6f,
             cutoff = 2000.0, attackSec = attack * 2.0, rng = rng)
     }
 
@@ -60,7 +62,7 @@ class DroneMusic(private val sr: Int, seed: Long) : Music {
 
     private fun padVoice(midi: Int, attack: Double): PadVoice {
         val specs = listOf(OscSpec(Wave.TRIANGLE, cents(-8.0), 0.6f), OscSpec(Wave.SAW, cents(8.0), 0.25f), OscSpec(Wave.SINE, 1.0, 0.5f))
-        return PadVoice(sr, midiToHz(midi.toDouble()), specs, level = 0.075f, pan = rng.range(-0.7, 0.7).toFloat(),
+        return PadVoice(sr, tuning.hz(midi, root + degree(groundDegree)), specs, level = 0.075f, pan = rng.range(-0.7, 0.7).toFloat(),
             send = 0.6f, cutoff = 1100.0, attackSec = attack, rng = rng).also { it.tag = midi }
     }
 
@@ -84,7 +86,7 @@ class DroneMusic(private val sr: Int, seed: Long) : Music {
         if (t >= nextShimmer) {
             if (shimmer.size < 3) {
                 val m = root + 36 + degree(groundDegree + rng.pick(listOf(0, 2, 4, 7)))
-                shimmer += PadVoice(sr, midiToHz(m.toDouble()), listOf(OscSpec(Wave.SINE, 1.0, 1f)), level = 0.012f,
+                shimmer += PadVoice(sr, tuning.hz(m, root + degree(groundDegree)), listOf(OscSpec(Wave.SINE, 1.0, 1f)), level = 0.012f,
                     pan = rng.range(-0.9, 0.9).toFloat(), send = 0.85f, cutoff = 8000.0, attackSec = 14.0,
                     holdSamples = sec(rng.range(10.0, 30.0)).toInt(), autoReleaseSec = 14.0, rng = rng)
             }
@@ -92,8 +94,8 @@ class DroneMusic(private val sr: Int, seed: Long) : Music {
         }
         if (t >= nextBell) {
             val pent = listOf(0, 1, 2, 4, 5).map { root + 36 + degree(it) } + (root + 48)
-            bells += bell(sr, midiToHz(rng.pick(pent).toDouble()), 0.05f, rng.range(-0.7, 0.7).toFloat(), 0.75f, rng)
-            if (rng.chance(0.35)) bells += bell(sr, midiToHz(rng.pick(pent).toDouble()), 0.035f, rng.range(-0.7, 0.7).toFloat(), 0.75f, rng,
+            bells += bell(sr, tuning.hz(rng.pick(pent)), 0.05f, rng.range(-0.7, 0.7).toFloat(), 0.75f, rng)
+            if (rng.chance(0.35)) bells += bell(sr, tuning.hz(rng.pick(pent)), 0.035f, rng.range(-0.7, 0.7).toFloat(), 0.75f, rng,
                 delay = sec(rng.range(0.5, 1.4)).toInt())
             nextBell = t + sec(rng.range(10.0, 32.0))
         }

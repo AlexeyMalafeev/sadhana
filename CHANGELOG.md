@@ -6,6 +6,16 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- Music lab, a new section at the bottom of the Listening Room: experiments
+  with the sound that you can switch on and off, each beside the original.
+  Flipping a switch starts the music again in the same key, so the switch
+  is the only difference you hear
+- The first experiment, Pure tuning: notes tuned to the drone by simple
+  ratios, as in Indian music, instead of the piano's even steps, for Deep
+  drone, Tanpura, Bansuri, Shruti box, Choir and Singing bowls. Off by
+  default; nothing changes until you switch it on
+
 ## [v1.2.0] — 2026-11-09
 
 ### Added

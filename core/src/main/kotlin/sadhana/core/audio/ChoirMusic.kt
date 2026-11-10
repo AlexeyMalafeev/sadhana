@@ -11,10 +11,13 @@ package sadhana.core.audio
  * higher, chords that move the way hymns do (I, IV, V, vi and ii, with V leading home), the
  * soprano opened up higher, mostly the bright "aah" vowel, and a new chord every 12–18 s.
  */
-class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean = false) : Music {
+class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean = false, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(if (uplifting) listOf(48, 49, 50, 51, 53) else listOf(45, 46, 47, 48, 50))
     private val mode = if (uplifting) rng.pick(listOf(intArrayOf(0, 2, 4, 5, 7, 9, 11), intArrayOf(0, 2, 4, 6, 7, 9, 11))) else rng.pick(MODES)
+
+    /** Each chord is tuned against its own root, the root against the tonic. */
+    private val tuning = Tuning(root, pure)
 
     /** A vowel: any of the three, or mostly "aah" when [uplifting]. */
     private fun pickVowel(): Int = if (!uplifting) rng.int(3) else rng.d().let { if (it < 0.55) 0 else if (it < 0.9) 1 else 2 }
@@ -75,7 +78,7 @@ class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean
     private fun startNote(part: Int, midi: Int) {
         for (v in singing[part]) { v.release(5.0); fading += v }
         singing[part].clear()
-        val hz = midiToHz(midi.toDouble())
+        val hz = tuning.hz(midi, root + degree(chordDegree))
         for (s in sections.indices) {
             val d = if (s == 0) -1.0 else 1.0
             val specs = listOf(OscSpec(Wave.SAW, cents(-11.0 * d), 0.35f), OscSpec(Wave.SAW, cents(4.0 * d), 0.35f), OscSpec(Wave.SAW, cents(13.0 * d), 0.3f))

@@ -161,6 +161,15 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                 }
             }
+            item {
+                Section("Music lab") {
+                    SwitchRow("Pure tuning", s.pureTuning,
+                        "Notes tuned to the drone by simple ratios, as in Indian music, instead of the piano's even steps. " +
+                            "For Deep drone, Tanpura, Bansuri, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
+                    Text("Experiments beside the original sound. Switching one starts the music again in the same key, so the switch is the only difference.",
+                        style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(top = 6.dp))
+                }
+            }
             if (!inPractice) item {
                 Section("Stop after") {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

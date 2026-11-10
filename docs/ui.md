@@ -79,6 +79,11 @@ starts it is a new instance, so a new key.
   name is gold; the one sounding has an equaliser icon. Tapping one saves it
   and starts it, or crossfades to it over 5 s if something is playing.
   Tapping Shuffle again moves on to another preset.
+- **Music lab**: experiments that sit beside the original sound, each a
+  switch that is off by default. Flipping one saves it and, if music plays
+  (here or in a practice), starts the same preset again in the same key
+  with a short crossfade, so the switch is the only difference
+  (`audio.md`). So far: **Pure tuning**.
 - **Stop after**: Off, 15, 30, 45 min, 1 h. Setting it while playing
   restarts the count; the music fades out over the last 30 s, then stops.
 - **When to play**: "When the app opens" and "During practice" switches.
@@ -131,6 +136,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
 | Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
+| Pure tuning (Listening Room › Music lab) | `pureTuning` | on/off | off |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |
 | Changing sides | `switchSec` | 0–15 s | 5 s |
 | Sun Salutation pace | `sunStepSec` | 2–8 s per movement | 4 s |

@@ -34,7 +34,7 @@ chimes × chime volume ────────────────┘      
   `startMusic`, `stopMusic` and `chime` post commands to a lock-free queue
   that the audio thread drains before each chunk.
 
-## Building blocks (`Dsp.kt`, `Voices.kt`, `Reverb.kt`)
+## Building blocks (`Dsp.kt`, `Voices.kt`, `Reverb.kt`, `Tuning.kt`)
 
 - `Osc`: sine (table lookup), triangle and polyBLEP band-limited saw.
 - `Svf`: Zavalishin's state-variable filter (low-pass output, band-pass in
@@ -55,6 +55,48 @@ chimes × chime volume ────────────────┘      
   loudness and pan drift on slow LFOs (29–53 s).
 - `Reverb`: Freeverb (eight damped combs and four allpasses per channel),
   room size 0.9, damping 0.35: a long soft tail.
+
+## Tuning and the Music lab (`Tuning.kt`)
+
+`MusicOptions` carries the Music lab's switches into `createMusic`:
+choices that change how a preset sounds without changing what it plays.
+For one seed a preset picks the same key, scale and notes at the same times
+under any options (the options never touch the random generator), which is
+what makes a fair comparison possible. `Mixer.setOptions` starts the
+current preset again from its beginning with the same seed under new
+options, crossfading from the old instance (3 s in, 4 s out);
+`startMusic` takes the options for a new preset.
+
+So far there is one switch, **pure tuning** (`pureTuning`, off by default).
+Off, every note is equal-tempered (`midiToHz`), exactly as before the
+switch existed. On, the presets in `MusicPreset.pureTunable` take their
+frequencies from `Tuning`: five-limit just intonation against the tonic,
+by semitone 1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 9/5, 15/8.
+The tonic and its octaves don't move, so the chimes are unaffected; the
+other notes move by up to 18 cents (the major third 14 cents down, the
+major sixth 16 down, the minor seventh 18 up). The aim is to stop thirds
+and sixths beating slowly against a drone.
+
+- **Tanpura, Bansuri, Shruti box** (strings, harp, flute, reeds, bells):
+  every note against Sa.
+- **Deep drone**: the ground note against the tonic; the ground's fifth,
+  octave and twelfth, the pads and the shimmer against the ground they were
+  started on, so each chord is pure over its own bass. Pads still sounding
+  from before a ground change keep their tuning until replaced. The bells
+  are tuned against the tonic.
+- **Choir**: each chord's root against the tonic, each part's note against
+  the chord's root when it starts. A part that holds a common tone into the
+  next chord keeps its pitch, which can leave it a comma (22 cents) from
+  where the new chord would put it; the sections' own detuning (up to ±13
+  cents) is of that order. Expect the effect to be subtle here.
+- **Singing bowls**: a chain of pure fifths (root, fifth, second, sixth:
+  1, 3/2, 9/8, 27/16) rather than 5/3 for the sixth, so any two bowls still
+  blend; a 5/3 sixth would sit a narrow, beating fifth above the second.
+  The bowls' own partials are inharmonic, so expect little change.
+- **Night, Kalimba, Handpan** ignore the switch (tested: identical output).
+
+Each switch is meant to be judged over weeks and then retired, with the
+losing code deleted (BACKLOG, Music).
 
 ## The presets
 
@@ -354,6 +396,11 @@ the mid signal below 150 Hz / 150–1000 Hz / 1–3 kHz / above 3 kHz:
 | Forest (ambience) | −22 dBFS | −40 dBFS | 0 / 6 / 25 / 69% |
 | Chimes (sequence, music off) | −12 dBFS | −32 dBFS | 4 / 76 / 15 / 5% |
 
+`renderDemos` also renders the pure-tunable presets with pure tuning
+(`music-<name>-pure.wav`, same seeds): RMS within 0.5 dB and peak within
+1 dB of the equal-tempered render, the same energy split within a few
+points, the same largest jump.
+
 No NaNs, no sample-to-sample jumps over 0.2 (clicks; the largest is 0.15,
 in the tanpura). The ambiences sit 8–12 dB below the presets, so they stay
 underneath. The bowls are the sparsest preset and have near-silent
@@ -372,6 +419,9 @@ the dev side can judge the sound.
    with `renderAll`, keep allocation out of per-sample loops.
 2. Add it to `MusicPreset` (label and one-line description, shown in
    the Listening Room), to `MusicPreset.playable` and to `createMusic`.
+   If it sits on a drone or holds chords, take its frequencies from a
+   `Tuning` and add it to `MusicPreset.pureTunable`; keep `MusicOptions`
+   away from its random generator.
 3. Render it (`RenderDemos` picks it up through `playable`), check the
    levels, jumps and energy split against the table above, and convert a sample for the
    user (`AGENTS.md`).

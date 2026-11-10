@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import sadhana.app.audio.AudioOutput
 import sadhana.app.data.Store
 import sadhana.core.audio.Ambience
+import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
 
 /**
@@ -54,7 +55,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
         val preset = resolveMusic(choice, avoid = cur?.preset)
         val out = audio ?: AudioOutput().also { audio = it; it.start() }
         out.mixer.musicVolume = s.musicVolume
-        out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = s.nature)
+        out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = s.nature, options = s.musicOptions())
         _state.value = State(preset, choice, s.nature, cur?.startedAt ?: System.currentTimeMillis(), null)
         if (cur == null) {
             ContextCompat.startForegroundService(context, Intent(context, ListeningService::class.java))
@@ -97,6 +98,9 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     }
 
     fun setVolume(v: Float) { audio?.mixer?.musicVolume = v }
+
+    /** A Music lab switch changed: the same music starts again under the new options. */
+    fun setOptions(o: MusicOptions) { if (_state.value != null) audio?.mixer?.setOptions(o) }
 
     /** Minutes until the music fades out and stops; 0 for no timer. Restarts the count. */
     fun setTimer(minutes: Int) {

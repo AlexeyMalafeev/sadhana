@@ -115,11 +115,13 @@ layers and nature sounds are additions and need no switch.
    For Bansuri: the shape of an alap (begin low around Sa, widen the range
    over minutes, reach the upper Sa as a peak, descend) and each raga's
    ascending and descending rules instead of a plain scale.
-3. **Pure tuning (just intonation) for the drone presets.** Everything
-   goes through `midiToHz`, equal temperament, where a major third is 14
-   cents sharp of 5:4 and beats against the drone. A ratio table per scale
-   degree for Tanpura, Bansuri, Shruti box, Deep drone, Choir and the
-   bowls. The smallest change here; a good first one.
+3. **Pure tuning: awaiting the user's verdict.** Built as the first Music
+   lab switch (`docs/audio.md`, Tuning), off by default, unheard by anyone
+   so far. Once the user has lived with it: make it the default and delete
+   the equal-tempered path for those presets, or delete the switch. Open
+   choices to revisit with their feedback: the minor seventh (9/5 now;
+   16/9 is the alternative), the bowls' sixth (27/16), and whether Choir
+   and the bowls gain anything.
 4. **Slow change inside a preset.** Each preset is statistically the same
    at minute 20 as at minute 2 (the longest cycle is Deep drone's ground
    moving every two to three minutes). Add density waves over 5–10 minutes,

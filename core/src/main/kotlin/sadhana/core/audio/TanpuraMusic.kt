@@ -22,10 +22,11 @@ import kotlin.math.tanh
  */
 class TanpuraMusic(
     private val sr: Int, seed: Long, fixedRoot: Int? = null, private val level: Float = 1f,
-    private val solo: Boolean = true,
+    private val solo: Boolean = true, pure: Boolean = false,
 ) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { fixedRoot ?: it }
+    private val tuning = Tuning(root, pure)
 
     private val scale = if (solo) rng.pick(listOf(
         intArrayOf(0, 2, 4, 7, 9),   // Bhupali
@@ -37,7 +38,7 @@ class TanpuraMusic(
     private val pitches = (root - 5..root + 19).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
     private val home = pitches.indexOf(root)
     private val strings = Array(pitches.size) { k ->
-        TanpuraString(sr, midiToHz(pitches[k].toDouble()), pan = -0.45f + 0.9f * k / (pitches.size - 1), rng = Rng(rng.nextLong()))
+        TanpuraString(sr, tuning.hz(pitches[k]), pan = -0.45f + 0.9f * k / (pitches.size - 1), rng = Rng(rng.nextLong()))
     }
     private val lowSa = TanpuraString(sr, midiToHz(root - 12.0), pan = 0f, rng = Rng(rng.nextLong()))
     private val steps = intArrayOf(-2, -1, -1, 1, 1, 2, 0)
@@ -47,7 +48,7 @@ class TanpuraMusic(
 
     private val droneSa = PadVoice(sr, midiToHz(root - 12.0), listOf(OscSpec(Wave.SAW, 1.0, 0.5f), OscSpec(Wave.SAW, cents(5.0), 0.5f)),
         level = 0.025f * level, pan = 0f, send = 0.4f, cutoff = 500.0, attackSec = 15.0, rng = rng)
-    private val dronePa = PadVoice(sr, midiToHz(root - 5.0), listOf(OscSpec(Wave.SAW, 1.0, 0.5f)),
+    private val dronePa = PadVoice(sr, tuning.hz(root - 5), listOf(OscSpec(Wave.SAW, 1.0, 0.5f)),
         level = 0.012f * level, pan = 0.2f, send = 0.4f, cutoff = 600.0, attackSec = 20.0, rng = rng)
     private val strokes = mutableListOf<Voice>()
     private var nextStroke = sec(rng.range(30.0, 60.0))
@@ -88,7 +89,7 @@ class TanpuraMusic(
         for (k in 0 until count) {
             val m = notes[if (up) startIdx + k else startIdx - k]
             val p = (k.toFloat() / count - 0.5f) * (if (up) 1.2f else -1.2f)
-            strokes += BellVoice(sr, midiToHz(m.toDouble()),
+            strokes += BellVoice(sr, tuning.hz(m),
                 ratios = doubleArrayOf(1.0, 2.0, 3.0, 4.01), amps = floatArrayOf(1f, 0.45f, 0.25f, 0.12f),
                 t60 = doubleArrayOf(3.5, 2.2, 1.3, 0.8), level = 0.028f * level * (1f - 0.3f * k / count),
                 pan = p, send = 0.7f, strike = 0.01f, delaySamples = (k * gap * sr).toInt(), rng = rng)

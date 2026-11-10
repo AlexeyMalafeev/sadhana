@@ -1,0 +1,35 @@
+package sadhana.core.audio
+
+import kotlin.math.pow
+
+/**
+ * Choices that change how a preset sounds without changing what it plays (the Music lab).
+ * For one seed, a preset plays the same notes at the same times under any options.
+ */
+data class MusicOptions(val pureTuning: Boolean = false)
+
+/** Five-limit just intonation: the ratio of each semitone above the tonic. */
+private val PURE = doubleArrayOf(1.0, 16.0 / 15, 9.0 / 8, 6.0 / 5, 5.0 / 4, 4.0 / 3, 45.0 / 32, 3.0 / 2, 8.0 / 5, 5.0 / 3, 9.0 / 5, 15.0 / 8)
+
+/**
+ * Turns notes into frequencies: equal temperament, or with [pure] the simple ratios of just
+ * intonation against the tonic [root], which stop the slow beating of thirds and sixths
+ * against a drone. The tonic and its octaves are the same either way.
+ *
+ * [sixth] replaces 5/3 where the major sixth should be a pure fifth above the second (27/16)
+ * rather than a pure third above the fourth.
+ */
+class Tuning(private val root: Int, private val pure: Boolean, private val sixth: Double = 5.0 / 3) {
+    fun hz(midi: Int): Double = if (pure) ratio(midi - root) * midiToHz(root.toDouble()) else midiToHz(midi.toDouble())
+
+    /**
+     * [midi] tuned against [bass] (itself tuned against the tonic), for chords built on another
+     * degree: every chord is pure over its own bass note.
+     */
+    fun hz(midi: Int, bass: Int): Double = if (pure) ratio(midi - bass) * hz(bass) else midiToHz(midi.toDouble())
+
+    private fun ratio(semitones: Int): Double {
+        val pc = Math.floorMod(semitones, 12)
+        return (if (pc == 9) sixth else PURE[pc]) * 2.0.pow(Math.floorDiv(semitones, 12))
+    }
+}

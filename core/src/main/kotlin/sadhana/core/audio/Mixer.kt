@@ -34,6 +34,8 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     private val reverb = Reverb(sr, roomSize = 0.9f, damp = 0.35f)
     private var limit = 1f
     private var musicRoot = 50
+    private var musicPreset: MusicPreset? = null
+    private var musicSeed = 0L
 
     // The nature sound: its own layer, so either can change without restarting the other.
     private var ambienceKind = Ambience.NONE
@@ -49,14 +51,32 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
      * in over [fadeSec]. The ambience shares the music's volume, toggle, ducking and fade-out;
      * if it is already playing it carries on undisturbed.
      */
-    fun startMusic(preset: MusicPreset, fadeSec: Double = 8.0, ambience: Ambience = Ambience.NONE) = post {
+    fun startMusic(
+        preset: MusicPreset, fadeSec: Double = 8.0, ambience: Ambience = Ambience.NONE, options: MusicOptions = MusicOptions(),
+    ) = post {
+        begin(preset, rng.nextLong(), options, fadeSec)
+        changeAmbience(ambience)
+    }
+
+    /**
+     * Starts the current preset again from its beginning with the same seed under [options],
+     * crossfading from the old one: the same key, scale and notes, so only the options differ.
+     * Does nothing if no music plays.
+     */
+    fun setOptions(options: MusicOptions, fadeSec: Double = 3.0) = post {
+        val p = musicPreset
+        if (p != null && fadeTarget > 0f) begin(p, musicSeed, options, fadeSec)
+    }
+
+    private fun begin(preset: MusicPreset, seed: Long, options: MusicOptions, fadeSec: Double) {
         outgoing = music
         outgoingGain = musicGain
-        music = createMusic(preset, sr, rng.nextLong()).also { musicRoot = it.root }
+        music = createMusic(preset, sr, seed, options).also { musicRoot = it.root }
+        musicPreset = preset
+        musicSeed = seed
         musicGain = 0f
         fadeTarget = 1f
         fadeRate = rate(fadeSec)
-        changeAmbience(ambience)
     }
 
     /** Crossfades to another nature sound (or none) over about 4 s, leaving the music alone. */
