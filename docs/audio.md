@@ -370,40 +370,87 @@ tonic moved by octaves into 280–470 Hz (D4 with the music off).
 
 ## Levels
 
-`./gradlew :core:renderDemos` measures each preset over three minutes and
-each ambience over 90 s (on its own, through the reverb). Before the music
-volume setting, which scales the music by 0.6 by default; energy split of
-the mid signal below 150 Hz / 150–1000 Hz / 1–3 kHz / above 3 kHz:
+### Even loudness
 
-| Render | Peak | RMS | Energy split |
-|---|---|---|---|
-| Deep drone | −13 dBFS | −26.5 dBFS | 17 / 69 / 11 / 3% |
-| Night | −14 dBFS | −26.5 dBFS | 32 / 56 / 9 / 3% |
-| Tanpura | −6 dBFS | −28.5 dBFS | 4 / 31 / 38 / 27% |
-| Singing bowls | −10.5 dBFS | −30.5 dBFS | 10 / 80 / 8 / 2% |
-| Singing bowls and pad | −10 dBFS | −28.5 dBFS | 13 / 76 / 9 / 2% |
-| Shruti box | −14.5 dBFS | −27.5 dBFS | 17 / 67 / 11 / 4% |
-| Shruti box and bells | −14 dBFS | −27 dBFS | 16 / 67 / 13 / 4% |
-| Bansuri | −11.5 dBFS | −29 dBFS | 5 / 69 / 17 / 9% |
-| Choir | −11.5 dBFS | −27.5 dBFS | 3 / 71 / 21 / 5% |
-| Choir, uplifting | −13 dBFS | −27 dBFS | 1 / 60 / 32 / 8% |
-| Kalimba | −10 dBFS | −30 dBFS | 6 / 75 / 15 / 4% |
-| Handpan | −12.5 dBFS | −28.5 dBFS | 12 / 78 / 8 / 2% |
-| Handpan grooves | −12 dBFS | −27.5 dBFS | 9 / 78 / 11 / 2% |
-| Rain (ambience) | −21 dBFS | −36.5 dBFS | 2 / 18 / 29 / 51% |
-| Stream (ambience) | −19 dBFS | −36.5 dBFS | 3 / 42 / 33 / 22% |
-| Wind (ambience) | −20.5 dBFS | −38 dBFS | 19 / 60 / 16 / 5% |
-| Forest (ambience) | −22 dBFS | −40 dBFS | 0 / 6 / 25 / 69% |
-| Chimes (sequence, music off) | −12 dBFS | −32 dBFS | 4 / 76 / 15 / 5% |
+Every preset plays at the same loudness, so Shuffle doesn't change the
+volume from one practice to the next. Each `MusicPreset` has a fixed
+`trimDb`, applied in `createMusic` to its whole output (dry signal and
+reverb send alike), so nothing in the presets themselves changed:
+
+| Preset | Trim |
+|---|---|
+| Deep drone | −1 dB |
+| Tanpura | −1.5 dB |
+| Singing bowls | +0.5 dB |
+| Bansuri | −0.5 dB |
+| Choir | −1 dB |
+| Kalimba | +2 dB |
+| Handpan | +1 dB |
+| the other six | 0 |
+
+Loudness is measured after ITU-R BS.1770 (LUFS, the broadcast standard):
+a filter that weights the bands roughly as the ear hears them, then the
+mean over 400 ms blocks, leaving out near-silent ones, so the bowls' quiet
+gaps don't count against them. `./gradlew :core:measureLoudness` renders
+three minutes of each preset with six seeds through the mixer (with the
+trims applied) and prints the mean, the range across seeds, a "phone"
+reading with everything below 150 Hz removed first, and the trim that
+would bring each preset to the median. The trims are those suggestions,
+rounded to 0.5 dB; the median, −24.8 LUFS, was kept, so the overall volume
+is as before. Untrimmed, the presets' means spanned 3.4 LU (loudness units,
+1 LU = 1 dB; Kalimba quietest, Tanpura loudest); trimmed, 0.4 LU.
+
+What the trims can't even out:
+
+- **Seeds.** One preset varies by up to 3.5 LU from seed to seed (key,
+  mode, how busy the melody happens to be): Singing bowls and pad, Bansuri
+  and Choir the most, the steady drones about 1 LU.
+- **Phone speakers.** With the bass removed, Night reads 3.4 LU below the
+  others (a third of its energy is below 150 Hz) and the drones and bowls
+  about 1 LU below; the spread is 4 LU. The trims match full-range
+  playback (headphones, a speaker).
+
+Add a new preset with trim 0, run `measureLoudness` and set the suggested
+trim, rounded to 0.5 dB.
+
+### Measurements
+
+`./gradlew :core:renderDemos` measures each preset over three minutes (one
+seed, trims applied) and each ambience over 90 s (on its own, through the
+reverb). At the mixer's own default music volume, 0.7 (the app's setting
+defaults to 0.6, 1.3 dB lower); energy split of the mid signal below 150 Hz
+/ 150–1000 Hz / 1–3 kHz / above 3 kHz. With a single seed the loudness of
+one render is within about 2 LU of the preset's mean.
+
+| Render | Peak | RMS | Loudness | Energy split |
+|---|---|---|---|---|
+| Deep drone | −14 dBFS | −27.5 dBFS | −25.5 LUFS | 17 / 69 / 11 / 3% |
+| Night | −14 dBFS | −26.5 dBFS | −24.5 LUFS | 32 / 56 / 9 / 3% |
+| Tanpura | −7.5 dBFS | −30 dBFS | −25 LUFS | 4 / 31 / 38 / 27% |
+| Singing bowls | −10 dBFS | −30 dBFS | −25.5 LUFS | 10 / 80 / 8 / 2% |
+| Singing bowls and pad | −10 dBFS | −28.5 dBFS | −26.5 LUFS | 13 / 76 / 9 / 2% |
+| Shruti box | −14.5 dBFS | −27.5 dBFS | −25 LUFS | 17 / 67 / 11 / 4% |
+| Shruti box and bells | −14 dBFS | −27 dBFS | −25 LUFS | 16 / 67 / 13 / 4% |
+| Bansuri | −12 dBFS | −29.5 dBFS | −25.5 LUFS | 5 / 69 / 17 / 9% |
+| Choir | −12.5 dBFS | −28.5 dBFS | −26 LUFS | 3 / 71 / 21 / 5% |
+| Choir, uplifting | −13 dBFS | −27 dBFS | −24.5 LUFS | 1 / 60 / 32 / 8% |
+| Kalimba | −8 dBFS | −28 dBFS | −24.5 LUFS | 4 / 70 / 21 / 5% |
+| Handpan | −11.5 dBFS | −27.5 dBFS | −25 LUFS | 12 / 78 / 8 / 2% |
+| Handpan grooves | −12 dBFS | −27.5 dBFS | −25.5 LUFS | 9 / 78 / 11 / 2% |
+| Rain (ambience) | −21 dBFS | −36.5 dBFS | −31.5 LUFS | 2 / 18 / 29 / 51% |
+| Stream (ambience) | −19 dBFS | −36.5 dBFS | −33 LUFS | 3 / 42 / 33 / 22% |
+| Wind (ambience) | −20.5 dBFS | −38 dBFS | −36 LUFS | 19 / 60 / 16 / 5% |
+| Forest (ambience) | −22 dBFS | −40 dBFS | −34.5 LUFS | 0 / 6 / 25 / 69% |
+| Chimes (sequence, music off) | −12 dBFS | −32.5 dBFS | −26 LUFS | 4 / 76 / 15 / 5% |
 
 `renderDemos` also renders the pure-tunable presets with pure tuning
 (`music-<name>-pure.wav`, same seeds): RMS within 0.5 dB and peak within
 1 dB of the equal-tempered render, the same energy split within a few
 points, the same largest jump.
 
-No NaNs, no sample-to-sample jumps over 0.2 (clicks; the largest is 0.15,
+No NaNs, no sample-to-sample jumps over 0.2 (clicks; the largest is 0.13,
 in the tanpura). The ambiences sit 8–12 dB below the presets, so they stay
-underneath. The bowls are the sparsest preset and have near-silent
+underneath (7–11 LU quieter). The bowls are the sparsest preset and have near-silent
 stretches between strikes; every other preset is continuous. On a Mac the JVM renders 160–260× faster than real time;
 the user has practised with it on their phone with no playback problems
 reported.
@@ -423,6 +470,7 @@ the dev side can judge the sound.
    `Tuning` and add it to `MusicPreset.pureTunable`; keep `MusicOptions`
    away from its random generator.
 3. Render it (`RenderDemos` picks it up through `playable`), check the
-   levels, jumps and energy split against the table above, and convert a sample for the
-   user (`AGENTS.md`).
+   levels, jumps and energy split against the table above, set its trim
+   with `measureLoudness` (Even loudness, above), and convert a sample for
+   the user (`AGENTS.md`).
 4. Update this file and the Settings description in `docs/ui.md`.

@@ -39,3 +39,10 @@ tasks.register<JavaExec>("exportPoses") {
     mainClass.set("sadhana.core.ExportPosesKt")
     args = listOf(layout.buildDirectory.file("poses.json").get().asFile.absolutePath)
 }
+
+// Measures each music preset's loudness over several seeds and suggests level trims.
+tasks.register<JavaExec>("measureLoudness") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("sadhana.core.audio.MeasureLoudnessKt")
+}

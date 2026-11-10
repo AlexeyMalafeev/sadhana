@@ -1,5 +1,7 @@
 package sadhana.core.audio
 
+import kotlin.math.pow
+
 /** Endless generative music. Renders into a [Bus]; never repeats exactly. */
 interface Music {
     /** MIDI note of the tonic, used to tune the chimes to the music. */
@@ -7,19 +9,24 @@ interface Music {
     fun render(b: Bus, n: Int)
 }
 
-enum class MusicPreset(val label: String, val description: String) {
-    DRONE("Deep drone", "Slowly breathing low drones, drifting harmonies, distant bells and air"),
+/**
+ * [trimDb] is a fixed level correction that brings every preset to the same loudness (BS.1770,
+ * measured over several seeds by `./gradlew :core:measureLoudness`), so Shuffle doesn't change the
+ * volume from day to day.
+ */
+enum class MusicPreset(val label: String, val description: String, val trimDb: Double = 0.0) {
+    DRONE("Deep drone", "Slowly breathing low drones, drifting harmonies, distant bells and air", trimDb = -1.0),
     NIGHT("Night", "Soft pads, a slow four-chord cycle and scattered pentatonic bells"),
-    TANPURA("Tanpura", "Buzzing tanpura strings wandering slowly around a raga scale, with now and then a harp sweep"),
-    BOWLS("Singing bowls", "Bowls struck softly and left to ring, now and then one sung around its rim"),
+    TANPURA("Tanpura", "Buzzing tanpura strings wandering slowly around a raga scale, with now and then a harp sweep", trimDb = -1.5),
+    BOWLS("Singing bowls", "Bowls struck softly and left to ring, now and then one sung around its rim", trimDb = 0.5),
     BOWLS_PAD("Singing bowls and pad", "The same bowls over a soft, slowly shifting pad"),
     SHRUTI("Shruti box", "A reed drone on Sa and Pa that breathes with the bellows"),
     SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above"),
-    BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a quiet tanpura"),
-    CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords"),
+    BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a quiet tanpura", trimDb = -0.5),
+    CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords", trimDb = -1.0),
     CHOIR_UPLIFTING("Choir, uplifting", "The same voices in a major key, moving through bright, hymn-like chords"),
-    KALIMBA("Kalimba", "A thumb piano played freely, notes and little runs at irregular times, over a faint drone"),
-    HANDPAN("Handpan", "Slow grooves on a steel handpan around its deep central note"),
+    KALIMBA("Kalimba", "A thumb piano played freely, notes and little runs at irregular times, over a faint drone", trimDb = 2.0),
+    HANDPAN("Handpan", "Slow grooves on a steel handpan around its deep central note", trimDb = 1.0),
     HANDPAN_GROOVES("Handpan grooves", "A fuller groove played eight times with small changes, then a new one"),
     SHUFFLE("Shuffle", "A different one each session");
 
@@ -39,7 +46,22 @@ internal val MODES = listOf(
     intArrayOf(0, 2, 4, 5, 7, 9, 10), // Mixolydian
 )
 
-internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions = MusicOptions()): Music = when (preset) {
+internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions = MusicOptions()): Music {
+    if (preset == MusicPreset.SHUFFLE) return createMusic(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1, o)
+    val m = createUntrimmed(preset, sr, seed, o)
+    return if (preset.trimDb == 0.0) m else Trimmed(m, 10.0.pow(preset.trimDb / 20).toFloat())
+}
+
+/** Scales a preset's whole output, dry and reverb send alike, by its loudness trim. */
+private class Trimmed(private val m: Music, private val gain: Float) : Music {
+    override val root get() = m.root
+    override fun render(b: Bus, n: Int) {
+        m.render(b, n)
+        for (i in 0 until n) { b.l[i] *= gain; b.r[i] *= gain; b.sl[i] *= gain; b.sr[i] *= gain }
+    }
+}
+
+private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions): Music = when (preset) {
     MusicPreset.DRONE -> DroneMusic(sr, seed, o.pureTuning)
     MusicPreset.NIGHT -> NightMusic(sr, seed)
     MusicPreset.TANPURA -> TanpuraMusic(sr, seed, pure = o.pureTuning)
@@ -53,7 +75,7 @@ internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptio
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)
     MusicPreset.HANDPAN -> HandpanMusic(sr, seed)
     MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = true)
-    MusicPreset.SHUFFLE -> createMusic(MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)], sr, seed + 1, o)
+    MusicPreset.SHUFFLE -> error("resolved in createMusic")
 }
 
 /** A singing-bowl strike, used by the chimes and occasionally by the music. */

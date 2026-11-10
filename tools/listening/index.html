@@ -55,6 +55,7 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 <div class="wrap">
   <h1>Sadhana Listening Room</h1>
   <p class="lede">Every music preset and nature sound in the app, rendered on the computer exactly as the phone synthesises it. Each recording is one random take: in the app the key, mode, raga and details change with every practice.</p>
+  <p class="lede">All presets are now matched in loudness. A tag shows how much a preset was turned up or down; switch between them and listen for any that still sound louder or softer than the rest.</p>
 
   <h2>Music presets</h2>
   <div class="group" id="music"></div>
@@ -77,7 +78,7 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h2>Chimes</h2>
   <div class="group" id="chimes"></div>
 
-  <p class="note">These are rendered at full music volume, before the app's volume slider (60% by default). A phone speaker loses most of what is below about 150 Hz, so the drones will sound thinner on the phone than on headphones.</p>
+  <p class="note">These are rendered at 70% music volume; the app's volume slider is at 60% by default. A phone speaker loses most of what is below about 150 Hz, so the drones will sound thinner on the phone than on headphones.</p>
 </div>
 
 <div class="bar">
@@ -93,19 +94,19 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
-  { g: "music", f: "music-drone", n: "Deep drone", d: "Slowly breathing low drones, drifting harmonies, distant bells and air", len: "3:00" },
+  { g: "music", f: "music-drone", n: "Deep drone", d: "Slowly breathing low drones, drifting harmonies, distant bells and air", len: "3:00", tag: "−1 dB" },
   { g: "music", f: "music-night", n: "Night", d: "Soft pads, a slow four-chord cycle and scattered pentatonic bells", len: "3:00" },
-  { g: "music", f: "music-tanpura", n: "Tanpura", d: "Buzzing tanpura strings wandering slowly around a raga scale at irregular times, with now and then a harp sweep", len: "3:00", tag: "Reworked" },
-  { g: "music", f: "music-bowls", n: "Singing bowls", d: "Bowls struck softly and left to ring, now and then one sung around its rim", len: "3:00", isNew: true },
-  { g: "music", f: "music-bowls_pad", n: "Singing bowls and pad", d: "The same bowls over a soft, slowly shifting pad", len: "3:00", isNew: true },
-  { g: "music", f: "music-shruti", n: "Shruti box", d: "A reed drone on Sa and Pa that breathes with the bellows", len: "3:00", isNew: true },
-  { g: "music", f: "music-shruti_bells", n: "Shruti box and bells", d: "The same drone with a soft bell playing sparse melodies above", len: "3:00", isNew: true },
-  { g: "music", f: "music-bansuri", n: "Bansuri", d: "A bamboo flute playing slow phrases in a raga over a quiet tanpura", len: "3:00", isNew: true },
-  { g: "music", f: "music-choir", n: "Choir", d: "Wordless voices on aah and ooh holding slow, shifting chords", len: "3:00", isNew: true },
-  { g: "music", f: "music-choir_uplifting", n: "Choir, uplifting", d: "The same voices in a major key, moving through bright, hymn-like chords", len: "3:00", isNew: true },
-  { g: "music", f: "music-kalimba", n: "Kalimba", d: "A thumb piano played freely: notes, pairs and little runs at irregular times, over a drone that moves now and then", len: "3:00", tag: "Reworked" },
-  { g: "music", f: "music-handpan", n: "Handpan", d: "Slow grooves on a steel handpan around its deep central note", len: "3:00", isNew: true },
-  { g: "music", f: "music-handpan_grooves", n: "Handpan grooves", d: "A fuller groove played eight times with small changes, then a new one", len: "3:00", isNew: true },
+  { g: "music", f: "music-tanpura", n: "Tanpura", d: "Buzzing tanpura strings wandering slowly around a raga scale at irregular times, with now and then a harp sweep", len: "3:00", tag: "−1.5 dB" },
+  { g: "music", f: "music-bowls", n: "Singing bowls", d: "Bowls struck softly and left to ring, now and then one sung around its rim", len: "3:00", tag: "+0.5 dB" },
+  { g: "music", f: "music-bowls_pad", n: "Singing bowls and pad", d: "The same bowls over a soft, slowly shifting pad", len: "3:00" },
+  { g: "music", f: "music-shruti", n: "Shruti box", d: "A reed drone on Sa and Pa that breathes with the bellows", len: "3:00" },
+  { g: "music", f: "music-shruti_bells", n: "Shruti box and bells", d: "The same drone with a soft bell playing sparse melodies above", len: "3:00" },
+  { g: "music", f: "music-bansuri", n: "Bansuri", d: "A bamboo flute playing slow phrases in a raga over a quiet tanpura", len: "3:00", tag: "−0.5 dB" },
+  { g: "music", f: "music-choir", n: "Choir", d: "Wordless voices on aah and ooh holding slow, shifting chords", len: "3:00", tag: "−1 dB" },
+  { g: "music", f: "music-choir_uplifting", n: "Choir, uplifting", d: "The same voices in a major key, moving through bright, hymn-like chords", len: "3:00" },
+  { g: "music", f: "music-kalimba", n: "Kalimba", d: "A thumb piano played freely: notes, pairs and little runs at irregular times, over a drone that moves now and then", len: "3:00", tag: "+2 dB" },
+  { g: "music", f: "music-handpan", n: "Handpan", d: "Slow grooves on a steel handpan around its deep central note", len: "3:00", tag: "+1 dB" },
+  { g: "music", f: "music-handpan_grooves", n: "Handpan grooves", d: "A fuller groove played eight times with small changes, then a new one", len: "3:00" },
   { g: "nature", f: "ambience-rain", n: "Rain", d: "Steady rain: a soft hiss, drops on leaves, the odd plip into a puddle", len: "1:30", isNew: true },
   { g: "nature", f: "ambience-stream", n: "Stream", d: "A creek: a flickering rush of water and a few spots gurgling at their own pitch", len: "1:30", tag: "Reworked" },
   { g: "nature", f: "ambience-forest", n: "Forest", d: "Leaves in a breeze and three birds calling now and then", len: "1:30", isNew: true },

@@ -6,6 +6,11 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Changed
+- Every music preset now plays at the same loudness, so Shuffle no longer
+  makes one day's music louder than the next. Kalimba and Handpan are a
+  little louder than before, Tanpura, Deep drone and Choir a little softer
+
 ## [v1.3.0] — 2026-11-10
 
 ### Added

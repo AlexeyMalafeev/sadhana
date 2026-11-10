@@ -52,7 +52,9 @@ Run after every change to `core/`:
   sample-to-sample jump (clicks), the energy per frequency band, the share
   of near-silent stretches, render speed and NaN count. Run it
   after any change in `core/.../audio/` and compare the levels with
-  `docs/audio.md`. Nobody on the dev side can listen: the user judges the
+  `docs/audio.md`. If a change alters a preset's loudness, run
+  `./gradlew :core:measureLoudness` (six seeds per preset; about 90 s) and
+  update its `trimDb` (`docs/audio.md`, Even loudness). Nobody on the dev side can listen: the user judges the
   sound. To send them samples, convert with
   `afconvert -f m4af -d aac -b 128000 in.wav out.m4a` and update
   `docs/samples/`. The user listens on a private Artifact page,

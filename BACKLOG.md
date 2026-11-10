@@ -106,8 +106,8 @@ layers and nature sounds are additions and need no switch.
 effect). One at a time, since they all touch the same synthesiser and
 Listening Room files; a new session each, except the two pairs.
 
-1. Item 9, even loudness: small, measurable, no switch; later comparisons
-   are then at matched volume.
+1. Item 9, even loudness: measured and trimmed (`docs/audio.md`, Even
+   loudness); the by-ear check and the phone question are open.
 2. Item 5, keep what you loved: most useful while experimenting, and it
    builds on the seed handling of `Mixer.setOptions`.
 3. Item 6, the reverb: everything passes through it, so settle it before
@@ -173,9 +173,11 @@ Listening Room files; a new session each, except the two pairs.
    *Music for Airports* (a few short phrases on loops of unequal length);
    a santoor (the Karplus-Strong string fits); a deep gong for the end of
    savasana. Nature: ocean waves, night crickets, a fire.
-9. **Even loudness.** The presets' RMS spans 4 dB (−26.5 to −30.5 dBFS,
-   `docs/audio.md`), so Shuffle changes the volume from day to day. Match
-   them, by measurement first, then by ear.
+9. **Even loudness.** Done by measurement: each preset has a trim that
+   brings its BS.1770 loudness to the median (spread 3.4 LU before, 0.4
+   after; `docs/audio.md`, Even loudness). Open: check by ear, and decide
+   whether to match for a phone speaker instead, where Night still sounds
+   about 3.5 LU quieter than the rest because its bass is lost.
 10. **Raga by time of day.** Morning ragas in the morning, evening ones at
     night, for the raga-based presets.
 

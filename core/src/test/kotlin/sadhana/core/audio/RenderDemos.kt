@@ -8,15 +8,15 @@ import kotlin.math.log10
 import kotlin.math.sqrt
 
 /**
- * Renders each music preset, each ambience and the chimes to 16-bit WAV files, printing levels,
- * the largest sample-to-sample jump (clicks), how the energy splits across bands, and how much
- * of the render is near-silent.
+ * Renders each music preset, each ambience and the chimes to 16-bit WAV files, printing levels
+ * (peak, RMS and BS.1770 loudness), the largest sample-to-sample jump (clicks), how the energy
+ * splits across bands, and how much of the render is near-silent.
  */
 fun main(args: Array<String>) {
     val dir = File(args.firstOrNull() ?: "build/demos").apply { mkdirs() }
     val sr = 44100
     val minutes = (System.getenv("DEMO_MINUTES") ?: "3").toDouble()
-    println("%-22s %6s %6s %5s %5s  %s  %6s  %s".format("render", "peak", "rms", "jump", "quiet", "<150 / <1k / <3k / >3k Hz", "speed", "NaN"))
+    println("%-22s %6s %6s %6s %5s %5s  %s  %6s  %s".format("render", "peak", "rms", "LUFS", "jump", "quiet", "<150 / <1k / <3k / >3k Hz", "speed", "NaN"))
     for (preset in MusicPreset.playable) {
         val mixer = Mixer(sr, seed = 42)
         mixer.startMusic(preset, fadeSec = 3.0)
@@ -110,7 +110,7 @@ private fun finish(file: File, x: FloatArray, sr: Int, speed: Double) {
         windows++
         if (db(sqrt(s / win)) < db(rms) - 30) quiet++
     }
-    println("%-22s %6.1f %6.1f %5.2f %4.0f%%  %s  %5.0fx  %d".format(file.name, db(peak.toDouble()), db(rms), jump,
+    println("%-22s %6.1f %6.1f %6.1f %5.2f %4.0f%%  %s  %5.0fx  %d".format(file.name, db(peak.toDouble()), db(rms), loudness(x, sr), jump,
         100.0 * quiet / windows.coerceAtLeast(1), bandE.joinToString(" / ") { "%3.0f%%".format(100 * it / totalE) }, speed, nans))
     writeWav(file, x, sr)
 }
