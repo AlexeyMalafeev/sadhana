@@ -62,6 +62,89 @@ The ⚠️ marks in `docs/*.md` point at the same items.
    few practices, and how it fits with the chime and the name already
    spoken. Ducking already lowers the music while the voice speaks
    (`docs/voice.md`).
+7. **Audio manners.** The music never requests audio focus, doesn't react
+   to headphones being unplugged (`ACTION_AUDIO_BECOMING_NOISY`) and has no
+   media session (found by code search on 2026-11-10, not confirmed on a
+   phone). Expected effect: it keeps playing during a phone call, moves to
+   the loud speaker when earphones come out, and ignores earbud buttons.
+   Request focus for the music (pause or duck on loss), pause on unplug,
+   and add a `MediaSession` so earbud buttons pause and skip.
+8. **Choose the length in minutes.** Length is set by pose count, hold
+   scale and rest, and the home screen answers "About N min". Offer "I have
+   20 minutes" as the input and let the generator fit the pose count.
+9. **Repeat a practice.** History stores the pose ids, so "Do this one
+   again" from a history entry is cheap; saved favourite practices follow
+   from it.
+10. **A smarter "Surprise me".** It picks a focus uniformly at random. Lean
+    towards the foci neglected in recent history, and show the balance of
+    foci over the past weeks on the History screen.
+11. **A sitting mode.** A meditation and breathing timer built on the
+    Listening Room: interval bowls, a paced breath cue (for example nadi
+    shodhana or a slow even breath), the same music.
+12. **Automatic backup.** Backups are manual. Write the backup file to a
+    folder chosen once (a persisted Storage Access Framework permission)
+    after each practice. `android:allowBackup` is already true, so Google's
+    device backup may cover the data when enabled on the phone; unverified.
+13. **Health Connect (optional).** Write each practice as a yoga exercise
+    session; needs no network.
+
+## Music (audit of 2026-11-10)
+
+Ranked by expected effect on what is heard. None is judged by ear yet.
+
+**Approach: toggles, not replacements.** Each change below that alters an
+existing sound ships beside the current behaviour with a switch in a
+"Music lab" section of the Listening Room, off by default, so it can be
+compared over weeks and reversed. Flipping a switch restarts the same
+preset with the same seed, so only that feature differs. New `Settings`
+booleans with defaults are safe (`docs/ui.md`). A switch that has clearly
+won or lost after a few weeks is retired and the losing code deleted, so
+the number of combinations to render and maintain stays small. New presets,
+layers and nature sounds are additions and need no switch.
+
+1. **Music that follows the practice.** Today the only link is the chimes'
+   tuning. Give `Music` an "energy" input (0–1) set by the practice clock:
+   sparse at the start, fuller through the standing poses, thinner on the
+   floor, the bare drone in savasana, settling on the tonic just before the
+   three closing bowls. Different defaults for Hatha and Yin. Needs design
+   decisions: the curve, what "energy" means per preset, the Listening Room
+   value.
+2. **Melodies with memory.** The flute, kalimba, shruti bells and tanpura
+   pick each note by a random walk, so no phrase returns. Remember a few
+   motifs and bring them back varied (transposed, lengthened, answered).
+   For Bansuri: the shape of an alap (begin low around Sa, widen the range
+   over minutes, reach the upper Sa as a peak, descend) and each raga's
+   ascending and descending rules instead of a plain scale.
+3. **Pure tuning (just intonation) for the drone presets.** Everything
+   goes through `midiToHz`, equal temperament, where a major third is 14
+   cents sharp of 5:4 and beats against the drone. A ratio table per scale
+   degree for Tanpura, Bansuri, Shruti box, Deep drone, Choir and the
+   bowls. The smallest change here; a good first one.
+4. **Slow change inside a preset.** Each preset is statistically the same
+   at minute 20 as at minute 2 (the longest cycle is Deep drone's ground
+   moving every two to three minutes). Add density waves over 5–10 minutes,
+   register shifts and rare events (about one per practice).
+5. **Keep what you loved.** Store the preset and seed of each practice's
+   music in history; offer "Play this one again" and a favourites list.
+   Store the Music lab switches with the seed, since they change what a
+   seed produces. Let Shuffle skip excluded presets and remember a choice
+   per style (see Features 4).
+6. **A better reverb.** One Freeverb, fed in mono, room size fixed at 0.9;
+   it tends to ring on plucked sounds (kalimba, handpan). Add a pre-delay,
+   slightly modulated delay lines, a stereo input and a room size per
+   preset.
+7. **Mix-and-match layers.** Bansuri already runs a tanpura inside it.
+   Split presets into a ground (drone, shruti, tanpura) and a voice (flute,
+   kalimba, bells, bowls) in one shared key, chosen separately.
+8. **New presets and nature sounds.** Overlapping loops after Brian Eno's
+   *Music for Airports* (a few short phrases on loops of unequal length);
+   a santoor (the Karplus-Strong string fits); a deep gong for the end of
+   savasana. Nature: ocean waves, night crickets, a fire.
+9. **Even loudness.** The presets' RMS spans 4 dB (−26.5 to −30.5 dBFS,
+   `docs/audio.md`), so Shuffle changes the volume from day to day. Match
+   them, by measurement first, then by ear.
+10. **Raga by time of day.** Morning ragas in the morning, evening ones at
+    night, for the raga-based presets.
 
 ## Bugs / known issues
 
@@ -116,6 +199,11 @@ None open.
    version field. Add one before the first change that renames or
    restructures a field. (A history file that fails to decode is now moved
    aside instead of overwritten, and the backup file has a version.)
+   v1.2.0 already reset the music choice by renaming fields.
+6. **The signing key has one copy.** `~/.android/sadhana-release.jks` and
+   `sadhana-signing.properties` exist only on the development Mac. If they
+   are lost, no update can install over the app. Keep a copy somewhere
+   safe (the user's call where).
 
 ## Ideas
 
