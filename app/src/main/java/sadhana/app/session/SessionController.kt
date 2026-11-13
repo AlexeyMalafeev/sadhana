@@ -183,9 +183,12 @@ class SessionController(private val context: Context, private val store: Store, 
     fun setMusicVolume(v: Float) { audio?.mixer?.musicVolume = v }
 
     /** A Music lab switch changed: the practice's music starts again under the new options. */
-    fun setMusicOptions(o: MusicOptions) {
+    fun setMusicOptions(options: MusicOptions) {
+        val cur = _music.value ?: return
+        // The piece keeps the raga of the hour it began.
+        val o = options.copy(dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
-        _music.value = _music.value?.copy(options = o)
+        _music.value = cur.copy(options = o)
     }
 
     /** Ends the session early from the UI. */

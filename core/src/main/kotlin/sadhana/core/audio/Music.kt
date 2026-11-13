@@ -37,6 +37,10 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
         val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
         val pureTunable = listOf(DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING)
+        /** The presets that [MusicOptions.memory] changes. */
+        val withMemory = listOf(BANSURI)
+        /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
+        val ragaBased = listOf(TANPURA, SHRUTI_BELLS, BANSURI)
     }
 }
 
@@ -74,12 +78,12 @@ private class Trimmed(private val m: Music, private val gain: Float) : Music {
 private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions): Music = when (preset) {
     MusicPreset.DRONE -> DroneMusic(sr, seed, o.pureTuning)
     MusicPreset.NIGHT -> NightMusic(sr, seed)
-    MusicPreset.TANPURA -> TanpuraMusic(sr, seed, pure = o.pureTuning)
+    MusicPreset.TANPURA -> TanpuraMusic(sr, seed, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.BOWLS -> BowlsMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.BOWLS_PAD -> BowlsMusic(sr, seed, pad = true, pure = o.pureTuning)
     MusicPreset.SHRUTI -> ShrutiMusic(sr, seed, pure = o.pureTuning)
-    MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning)
-    MusicPreset.BANSURI -> BansuriMusic(sr, seed, o.pureTuning)
+    MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning, dayPart = o.dayPart)
+    MusicPreset.BANSURI -> BansuriMusic(sr, seed, o)
     MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true, pure = o.pureTuning)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)

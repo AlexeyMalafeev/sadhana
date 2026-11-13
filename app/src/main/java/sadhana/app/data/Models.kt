@@ -2,6 +2,7 @@ package sadhana.app.data
 
 import kotlinx.serialization.Serializable
 import sadhana.core.audio.Ambience
+import sadhana.core.audio.DayPart
 import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
 import sadhana.core.model.Focus
@@ -45,11 +46,17 @@ data class Settings(
     // Ebb and flow: the music follows the practice, and rises and falls on its own in the Listening Room.
     // Off, every preset plays as it did before v1.7.0.
     val dynamics: Boolean = true,
+    // Melodies with memory: the Bansuri follows the raga's rules and its phrases return. Off, it wanders as before v1.8.0.
+    val melodies: Boolean = true,
+    // Raga by time of day, for the raga-based presets. Off, any raga at any hour, as before v1.8.0.
+    val ragaByTime: Boolean = true,
     // Names of the presets Shuffle leaves out.
     val shuffleSkip: Set<String> = emptySet(),
     val keepScreenOn: Boolean = true,
 ) {
-    fun musicOptions() = MusicOptions(pureTuning = pureTuning, dynamics = dynamics)
+    /** The Music lab switches for a piece that starts at [hour] (0–23). */
+    fun musicOptions(hour: Int = java.time.LocalTime.now().hour) = MusicOptions(
+        pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
     fun forStyle(s: Style) = if (s == Style.HATHA) hatha else yin
     fun withStyle(s: Style, v: StyleSettings) = if (s == Style.HATHA) copy(hatha = v) else copy(yin = v)
 }
@@ -70,17 +77,23 @@ data class SessionRecord(
 /**
  * One piece of music, enough to play it again: the preset, the seed that decides its key and
  * every note, and the Music lab switches it was heard with (they change what a seed sounds like).
- * Pieces from before v1.7.0 have no [dynamics], so they play as they did then.
+ * Pieces from before v1.7.0 have no [dynamics], and those from before v1.8.0 no [memory] or
+ * [dayPart] (the time of day whose raga it plays, a [DayPart] name), so they play as they did then.
  * [preset] is the enum value's name, kept as text so that a preset removed or renamed later
  * can't make the history unreadable; such a piece just can't be played.
  */
 @Serializable
-data class MusicPiece(val preset: String, val seed: Long, val pureTuning: Boolean = false, val dynamics: Boolean = false) {
-    /** Pure tuning is recorded only for the presets it changes, so the label never claims it for the others. */
+data class MusicPiece(
+    val preset: String, val seed: Long, val pureTuning: Boolean = false, val dynamics: Boolean = false,
+    val memory: Boolean = false, val dayPart: String? = null,
+) {
+    /** Pure tuning, memory and the time of day are recorded only for the presets they change, so the label never claims them for the others. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
-        this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics)
+        this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics,
+            options.memory && preset in MusicPreset.withMemory, options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased })
     fun presetOrNull(): MusicPreset? = MusicPreset.playable.find { it.name == preset }
-    fun options() = MusicOptions(pureTuning = pureTuning, dynamics = dynamics)
+    fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
+    fun options() = MusicOptions(pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull())
 }
 
 /** A piece the person kept, in the Listening Room's Saved list. */

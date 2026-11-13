@@ -32,6 +32,13 @@ tasks.register<JavaExec>("samples") {
     mainClass.set("sadhana.core.SamplesKt")
 }
 
+// Prints the flute's melody with memory in a few ragas, in sargam, for eyeballing.
+tasks.register<JavaExec>("alapSamples") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("sadhana.core.audio.AlapSamplesKt")
+}
+
 // Writes the pose list (id, names, style) as JSON, for the image tooling.
 tasks.register<JavaExec>("exportPoses") {
     group = "verification"

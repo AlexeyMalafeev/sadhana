@@ -64,6 +64,24 @@ class BackupTest {
         assertEquals(false, MusicPiece(MusicPreset.KALIMBA, 1, pure).pureTuning)
     }
 
+    @Test fun pieceKeepsItsRagaAndMemory() {
+        val o = Settings().musicOptions(hour = 7)
+        assertEquals(sadhana.core.audio.DayPart.MORNING, o.dayPart)
+        assertEquals(true, o.memory)
+        // Recorded only where they change the music, and read back as they were.
+        val flute = MusicPiece(MusicPreset.BANSURI, 1, o)
+        assertEquals("MORNING", flute.dayPart)
+        assertEquals(o, flute.options())
+        assertEquals(false, MusicPiece(MusicPreset.TANPURA, 1, o).memory)
+        assertEquals("MORNING", MusicPiece(MusicPreset.TANPURA, 1, o).dayPart)
+        assertEquals(MusicPiece("KALIMBA", 1, dynamics = true), MusicPiece(MusicPreset.KALIMBA, 1, o))
+        // Switched off, and in pieces from before v1.8.0, nothing changes.
+        val off = Settings(melodies = false, ragaByTime = false).musicOptions(hour = 7)
+        assertEquals(sadhana.core.audio.MusicOptions(dynamics = true), off)
+        assertEquals(sadhana.core.audio.MusicOptions(), MusicPiece("BANSURI", 1).options())
+        assertEquals(null, MusicPiece("BANSURI", 1, dayPart = "A_TIME_FROM_THE_FUTURE").options().dayPart)
+    }
+
     @Test fun rejectsOtherFiles() {
         assertFailsWith<Backup.Invalid> { Backup.decode("not json") }
         assertFailsWith<Backup.Invalid> { Backup.decode("""{"settings":{}}""") }

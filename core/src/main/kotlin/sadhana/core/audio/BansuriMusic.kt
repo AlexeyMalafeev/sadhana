@@ -5,30 +5,30 @@ package sadhana.core.audio
  * quiet tanpura. Phrases of three to seven notes wander by small steps, sometimes gliding
  * between notes (meend), and come to rest on Sa, Pa or the raga's resting tone; long silences
  * separate them, as in an alap.
+ *
+ * With [MusicOptions.memory] the phrases are composed by [Alap] instead: they follow the raga's
+ * ascent and descent, come back varied, and open the range slowly as an alap does. With
+ * [MusicOptions.dayPart] the raga is one that belongs to that time of day; without it, one of
+ * the original six.
  */
-class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music {
+class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptions()) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
-    private val tanpura = TanpuraMusic(sr, rng.nextLong(), fixedRoot = root, level = 0.55f, solo = false, pure = pure)
+    private val tanpuraSeed = rng.nextLong()
+    private val raga = rng.pick(o.dayPart?.let { Ragas.at(it) } ?: Ragas.original)
+    /** The raga's name, for the tests and the demo renderer. */
+    internal val ragaName get() = raga.name
+    // The ragas without Pa have the tanpura on Ma; the original way of playing keeps Pa, as it always sounded.
+    private val tanpura = TanpuraMusic(sr, tanpuraSeed, fixedRoot = root, level = 0.55f, solo = false, pure = o.pureTuning,
+        second = if (raga.maDrone && (o.memory || o.dayPart != null)) 5 else 7)
     override var energy = Energy.NEUTRAL
         set(v) { field = v; tanpura.energy = v }
-    private val tuning = Tuning(root, pure)
+    private val tuning = Tuning(root, o.pureTuning)
 
-    /** Scale as semitones above Sa, and the notes a phrase may rest on. */
-    private class Raga(val scale: IntArray, val rests: IntArray)
-
-    private val raga = rng.pick(listOf(
-        Raga(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 4, 7)),               // Bhupali
-        Raga(intArrayOf(0, 2, 5, 7, 9), intArrayOf(0, 5, 7)),               // Durga
-        Raga(intArrayOf(0, 3, 5, 8, 10), intArrayOf(0, 5)),                 // Malkauns
-        Raga(intArrayOf(0, 2, 4, 6, 7, 9, 11), intArrayOf(0, 4, 7, 11)),    // Yaman
-        Raga(intArrayOf(0, 1, 3, 5, 7, 8, 10), intArrayOf(0, 5, 7)),        // Bhairavi
-        Raga(intArrayOf(0, 2, 4, 5, 7, 9, 10), intArrayOf(0, 4, 7)),        // Khamaj
-    ))
-
-    /** Playable notes from Pa below the flute's Sa to Pa an octave and a half above. */
+    /** Playable notes from Pa below the flute's Sa to Pa an octave and a half above. The plain walk uses the notes of the descent. */
     private val sa = root + 12
-    private val pitches = (sa - 5..sa + 19).filter { Math.floorMod(it - sa, 12) in raga.scale }.toIntArray()
+    private val alap = if (o.memory) Alap(raga, sa, seed xor 0x3C6EF372FE94F82BL, sr, followEnergy = o.dynamics) else null
+    private val pitches = (sa - 5..sa + 19).filter { Math.floorMod(it - sa, 12) in raga.avaroha }.toIntArray()
     private val saIndex = pitches.indexOf(sa)
     private val upperSa = pitches.indexOf(sa + 12)
     private val restIndices = pitches.indices.filter { Math.floorMod(pitches[it] - sa, 12) in raga.rests }.toIntArray()
@@ -95,6 +95,14 @@ class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Mus
         phrasePos = 0
     }
 
+    /** The next phrase from the alap, which remembers what it has played. */
+    private fun composeMelody(a: Alap) {
+        a.compose(energy, t)
+        phraseLen = a.len
+        for (k in 0 until phraseLen) { phraseNote[k] = a.note[k]; phraseDur[k] = a.dur[k]; phraseGlide[k] = a.glide[k] }
+        phrasePos = 0
+    }
+
     private fun playNote(k: Int) {
         targetHz = tuning.hz(phraseNote[k])
         if (k == 0) {
@@ -124,9 +132,9 @@ class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Mus
         for (i in 0 until n) {
             val now = t + i
             if (now >= nextEvent) {
-                if (phraseLen == 0 && atHome) nextEvent = now + sec(4.0)  // the flute rests
+                if (phraseLen == 0 && atHome) { nextEvent = now + sec(4.0); alap?.pause() }  // the flute rests
                 else {
-                    if (phrasePos == 0 && phraseLen == 0) composePhrase()
+                    if (phrasePos == 0 && phraseLen == 0) { if (alap != null) composeMelody(alap) else composePhrase() }
                     if (phrasePos < phraseLen) {
                         playNote(phrasePos)
                         nextEvent = now + phraseDur[phrasePos]
@@ -134,7 +142,8 @@ class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Mus
                     } else {
                         env.release(1.0)
                         phraseLen = 0; phrasePos = 0
-                        nextEvent = now + sec(rng.range(5.0, 14.0) * eScale(2.2, 0.6))
+                        // A phrase that answers or repeats the last one follows it closely.
+                        nextEvent = now + sec(if (alap != null && alap.shortGap) rng.range(1.8, 3.5) else rng.range(5.0, 14.0) * eScale(2.2, 0.6))
                     }
                 }
             }

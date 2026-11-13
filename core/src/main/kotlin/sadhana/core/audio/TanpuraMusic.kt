@@ -18,23 +18,45 @@ import kotlin.math.tanh
  * approximated by a soft saturator feeding a resonant band that sweeps upward after each pluck.
  *
  * As Bansuri's accompaniment ([solo] false) it plucks only Pa, Sa and upper Sa, still at
- * irregular times, and leaves out the harp, so it never competes with the flute.
+ * irregular times, and leaves out the harp, so it never competes with the flute; [second] moves
+ * its Pa to Ma (5) for the ragas that have no Pa.
+ *
+ * With [dayPart] the scale is one that belongs to that time of day.
  */
 class TanpuraMusic(
     private val sr: Int, seed: Long, fixedRoot: Int? = null, private val level: Float = 1f,
-    private val solo: Boolean = true, pure: Boolean = false,
+    private val solo: Boolean = true, pure: Boolean = false, second: Int = 7, dayPart: DayPart? = null,
 ) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { fixedRoot ?: it }
     private val tuning = Tuning(root, pure)
 
-    private val scale = if (solo) rng.pick(listOf(
-        intArrayOf(0, 2, 4, 7, 9),   // Bhupali
-        intArrayOf(0, 2, 5, 7, 9),   // Durga
-        intArrayOf(0, 2, 5, 7, 10),  // Madhmad Sarang
-        intArrayOf(0, 3, 5, 7, 10),  // Dhani
-    )) else intArrayOf(0, 7)
+    private val scale = if (solo) rng.pick(when (dayPart) {
+        null -> listOf(
+            intArrayOf(0, 2, 4, 7, 9),   // Bhupali
+            intArrayOf(0, 2, 5, 7, 9),   // Durga
+            intArrayOf(0, 2, 5, 7, 10),  // Madhmad Sarang
+            intArrayOf(0, 3, 5, 7, 10),  // Dhani
+        )
+        DayPart.MORNING -> listOf(
+            intArrayOf(0, 2, 4, 7, 9),   // Deshkar
+            intArrayOf(0, 1, 4, 7, 8),   // Bibhas
+            intArrayOf(0, 1, 5, 7, 8),   // Gunkali
+        )
+        DayPart.AFTERNOON -> listOf(
+            intArrayOf(0, 2, 5, 7, 10),  // Madhmad Sarang
+            intArrayOf(0, 3, 5, 7, 10),  // Dhani
+        )
+        DayPart.EVENING -> listOf(
+            intArrayOf(0, 2, 4, 7, 9),   // Bhupali
+            intArrayOf(0, 2, 4, 7, 11),  // Hamsadhwani
+        )
+        DayPart.NIGHT -> listOf(
+            intArrayOf(0, 2, 5, 7, 9),   // Durga
+            intArrayOf(0, 2, 3, 7, 9),   // Shivaranjani
+        )
+    }) else intArrayOf(0, second)
     /** From Pa below Sa to Pa above the upper Sa. */
     private val pitches = (root - 5..root + 19).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
     private val home = pitches.indexOf(root)
@@ -49,7 +71,7 @@ class TanpuraMusic(
 
     private val droneSa = PadVoice(sr, midiToHz(root - 12.0), listOf(OscSpec(Wave.SAW, 1.0, 0.5f), OscSpec(Wave.SAW, cents(5.0), 0.5f)),
         level = 0.025f * level, pan = 0f, send = 0.4f, cutoff = 500.0, attackSec = 15.0, rng = rng)
-    private val dronePa = PadVoice(sr, tuning.hz(root - 5), listOf(OscSpec(Wave.SAW, 1.0, 0.5f)),
+    private val dronePa = PadVoice(sr, tuning.hz(root - 12 + second), listOf(OscSpec(Wave.SAW, 1.0, 0.5f)),
         level = 0.012f * level, pan = 0.2f, send = 0.4f, cutoff = 600.0, attackSec = 20.0, rng = rng)
     private val strokes = mutableListOf<Voice>()
     private var nextStroke = sec(rng.range(30.0, 60.0))

@@ -122,6 +122,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Music lab: whether the music ebbs and flows, or plays as it did before. */
     fun setDynamics(on: Boolean) = setLab { it.copy(dynamics = on) }
 
+    /** Music lab: whether the Bansuri's phrases follow the raga's rules and return, or wander as before. */
+    fun setMelodies(on: Boolean) = setLab { it.copy(melodies = on) }
+
+    /** Music lab: whether the raga-based presets play a raga of the hour, or any. */
+    fun setRagaByTime(on: Boolean) = setLab { it.copy(ragaByTime = on) }
+
     private fun setLab(change: (Settings) -> Settings) {
         store.update(change)
         val o = store.settings.value.musicOptions()

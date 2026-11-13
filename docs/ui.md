@@ -99,14 +99,22 @@ starts it is a new instance, so a new key.
   (the mark dims and "Left out of Shuffle" appears) or brings it back. The
   preset can still be chosen by hand. If every preset is left out, Shuffle
   ignores the marks.
-- **Music lab**: switches that sit beside the original sound; with both
-  off the music is exactly as it was before they existed. Flipping one
+- **Music lab**: switches that sit beside the original sound; with all
+  four off the music is exactly as it was before they existed. Flipping one
   saves it and, if music plays (here or in a practice), starts the same
   preset again in the same key with a short crossfade, so the switch is
   the only difference (`audio.md`). **Ebb and flow** (on by default): the
   music thins and fills, following the practice or, in this room, a slow
-  wave. **Pure tuning** (off by default). A piece's label names the
-  switches it was heard with ("Bansuri · pure tuning · ebb and flow").
+  wave. **Melodies with memory** (on by default; Bansuri only): the flute
+  follows each raga's ascent and descent, its phrases return, and it opens
+  as an alap does (`audio.md`, Bansuri). **Raga by time of day** (on by
+  default; Bansuri, Tanpura, Shruti box and bells): the raga is one for
+  the hour the piece starts (`audio.md`, Raga by time of day); a piece
+  that is playing keeps its part of the day when a switch is flipped,
+  except that turning this switch off returns it to its original raga.
+  **Pure tuning** (off by default). A piece's label names the
+  switches it was heard with, each only for a preset it changes
+  ("Bansuri · evening raga · with memory · pure tuning · ebb and flow").
 - **Stop after**: Off, 15, 30, 45 min, 1 h. Setting it while playing
   restarts the count; the music fades out over the last 30 s, then stops.
 - **When to play**: "When the app opens" and "During practice" switches.
@@ -160,6 +168,8 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
 | Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
 | Ebb and flow (Listening Room › Music lab) | `dynamics` | on/off | on |
+| Melodies with memory (Listening Room › Music lab) | `melodies` | on/off | on |
+| Raga by time of day (Listening Room › Music lab) | `ragaByTime` | on/off | on |
 | Pure tuning (Listening Room › Music lab) | `pureTuning` | on/off | off |
 | Left out of Shuffle (Listening Room, the mark beside a preset) | `shuffleSkip` | a set of preset names | none |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |

@@ -166,7 +166,7 @@ stop (about 13 s in all). Ending early stops everything at once.
 | `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
 | `finished` | false if ended early |
 | `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
-| `music` | the `MusicPiece` playing when the practice ended (preset name, seed, Music lab switches); null if the music was muted then, and in records from before v1.5.0. Replayed with Ebb and flow, it keeps its key and scale but follows the Listening Room's wave, not this practice (`audio.md`, Ebb and flow) |
+| `music` | the `MusicPiece` playing when the practice ended (preset name, seed, Music lab switches, and the part of the day whose raga it played); null if the music was muted then, and in records from before v1.5.0. Replayed with Ebb and flow, it keeps its key and scale but follows the Listening Room's wave, not this practice (`audio.md`, Ebb and flow) |
 
 A practice is saved only if at least one pose was done or the clock ran for
 a minute. The History screen draws a thin divider labelled "N days off"

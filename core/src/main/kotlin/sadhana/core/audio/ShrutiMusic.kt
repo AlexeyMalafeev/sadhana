@@ -13,7 +13,7 @@ package sadhana.core.audio
  * becomes Ma so the bells never rub against it. The bells have their own randomness, so the
  * drone plays exactly as it would without them.
  */
-class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false, pure: Boolean = false) : Music {
+class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false, pure: Boolean = false, dayPart: DayPart? = null) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
@@ -46,7 +46,13 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
 
     // The bell melody (only with [bells]).
     private val bellRng = Rng(seed xor 0x6A09E667F3BCC909L)
-    private val bellScale = bellRng.pick(listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 2, 5, 7, 9), intArrayOf(0, 2, 5, 7, 10)))
+    private val bellScale = bellRng.pick(when (dayPart) {
+        null -> listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 2, 5, 7, 9), intArrayOf(0, 2, 5, 7, 10))
+        DayPart.MORNING -> listOf(intArrayOf(0, 2, 4, 7, 9))                             // Deshkar
+        DayPart.AFTERNOON -> listOf(intArrayOf(0, 2, 5, 7, 10))                          // Madhmad Sarang
+        DayPart.EVENING -> listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 2, 4, 7, 11)) // Bhupali, Hamsadhwani
+        DayPart.NIGHT -> listOf(intArrayOf(0, 2, 5, 7, 9))                               // Durga
+    })
     /** From Pa below the bells' Sa (two octaves above the drone's) to Pa above. */
     private val bellPitches = (root + 19..root + 31).filter { Math.floorMod(it - root, 12) in bellScale }.toIntArray()
     private val bellHome = bellPitches.indexOf(root + 24)

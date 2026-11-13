@@ -46,8 +46,12 @@ Run after every change to `core/`:
   seed always render the same samples, which saved music relies on.
 - `./gradlew :core:fingerprint` prints a checksum of what each preset plays
   for a fixed seed. Run it before and after any change in `core/.../audio/`:
-  with Ebb and flow off a preset must play exactly as before (saved pieces
+  with every Music lab switch off a preset must play exactly as before (saved pieces
   rely on it), so a changed line is either a bug or a changelog entry.
+- `./gradlew :core:alapSamples` prints the flute's melodies with memory in
+  a few ragas, in sargam. Read them after any change to `Alap.kt`: the
+  tests check the raga's rules and that phrases return, not whether the
+  line makes sense.
 - `./gradlew :core:samples` prints a handful of generated practices. Read
   them after any change to the library or the templates: the tests catch
   broken rules, not awkward practices.
@@ -109,13 +113,14 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   audio/Voices.kt             pad, bell and wind voices; the stereo bus
   audio/Tuning.kt             equal or pure tuning; MusicOptions (the Music lab's switches)
   audio/Dynamics.kt           Energy (the presets' 0–1 input) and the slow wave that moves it
+  audio/Alap.kt               the ragas (ascent, descent, catch phrase, time of day) and the flute's melodies with memory
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
         ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt,
         HandpanMusic.kt   the music presets (fourteen, four of them variants)
   audio/Ambience.kt           rain, stream and forest layers that play under any preset
   audio/Music.kt              the Music interface, presets, modes, bowl and bell recipes
   audio/Mixer.kt              music + chimes + reverb + limiter, thread-safe controls
-  src/test/                   GeneratorTest, RunnerTest, EnergyTest, TuningTest, Samples, RenderDemos, Fingerprint, ExportPoses
+  src/test/                   GeneratorTest, RunnerTest, EnergyTest, TuningTest, AlapTest, Samples, AlapSamples, RenderDemos, Fingerprint, ExportPoses
 app/                          the Android app
   SadhanaApp.kt               application: owns Store and SessionController
   MainActivity.kt             edge-to-edge Compose host and navigation graph
@@ -186,7 +191,7 @@ looks unintended (each ⚠️ is also a `BACKLOG.md` item):
   music in history name their preset as text (`MusicPiece`), so they
   survive a removed preset; but changing how a preset composes changes
   what its saved seeds play (`docs/audio.md`, The presets): note it in
-  the changelog.
+  the changelog. `DayPart` values are saved as text in `MusicPiece` too.
 - **Writing.** British spelling (centre, practise as a verb, synthesise).
   Pose descriptions are one or two sentences on getting into the pose;
   cues are short imperatives; cautions name who should skip or modify. The

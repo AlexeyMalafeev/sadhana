@@ -6,9 +6,13 @@ import kotlin.math.pow
  * Choices beside a preset's original sound. [pureTuning] changes how it sounds without changing
  * what it plays: for one seed, the same notes at the same times. With [dynamics] the music ebbs
  * and flows (see [Energy]): the key, scale and instrument stay, but notes come and go with the
- * energy; without it every preset plays exactly as it always has.
+ * energy; without it every preset plays exactly as it always has. With [memory] the Bansuri's
+ * melodies follow the raga's rules and return ([Alap]). With a [dayPart] the raga-based presets
+ * play a raga of that time of day; null leaves the choice to the seed alone, as before.
  */
-data class MusicOptions(val pureTuning: Boolean = false, val dynamics: Boolean = false)
+data class MusicOptions(
+    val pureTuning: Boolean = false, val dynamics: Boolean = false, val memory: Boolean = false, val dayPart: DayPart? = null,
+)
 
 /** Five-limit just intonation: the ratio of each semitone above the tonic. */
 private val PURE = doubleArrayOf(1.0, 16.0 / 15, 9.0 / 8, 6.0 / 5, 5.0 / 4, 4.0 / 3, 45.0 / 32, 3.0 / 2, 8.0 / 5, 5.0 / 3, 9.0 / 5, 15.0 / 8)

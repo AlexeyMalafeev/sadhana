@@ -36,6 +36,21 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(dynamics = true))
         renderScripted(mixer, FLOW_ARC.last().first, emptyList(), File(dir, "flow-${preset.name.lowercase()}.wav"), sr, FLOW_ARC)
     }
+    // Melodies with memory and raga by time of day: seven minutes of the flute in a raga of each
+    // part of the day, long enough for the alap to open and arrive on the upper Sa.
+    for (part in DayPart.entries) {
+        val o = MusicOptions(memory = true, dayPart = part)
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(MusicPreset.BANSURI, fadeSec = 3.0, options = o, seed = 42L)
+        println("Bansuri, ${part.label}: ${BansuriMusic(sr, 42L, o).ragaName}")
+        renderScripted(mixer, 7 * 60.0, emptyList(), File(dir, "melody-bansuri-${part.name.lowercase()}.wav"), sr)
+    }
+    // The other raga-based presets in a morning and a night raga.
+    for (preset in listOf(MusicPreset.TANPURA, MusicPreset.SHRUTI_BELLS)) for (part in listOf(DayPart.MORNING, DayPart.NIGHT)) {
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(dayPart = part), seed = 43L)
+        renderScripted(mixer, minOf(minutes, 2.0) * 60, emptyList(), File(dir, "raga-${preset.name.lowercase()}-${part.name.lowercase()}.wav"), sr)
+    }
     for (a in Ambience.entries.filter { it != Ambience.NONE }) {
         renderAmbience(a, minOf(minutes, 1.5) * 60, File(dir, "ambience-${a.name.lowercase()}.wav"), sr)
     }

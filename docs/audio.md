@@ -108,8 +108,12 @@ summed to mono, fixed combs, room 0.9 for everything.
 ## Tuning and the Music lab (`Tuning.kt`)
 
 `MusicOptions` carries the Music lab's switches into `createMusic`. There
-are two: pure tuning, described here, and Ebb and flow, in the next
-section. Pure tuning changes how a preset sounds without changing what it
+are four: pure tuning, described here; Ebb and flow, in the next section;
+Melodies with memory (`memory`; Bansuri, below); and Raga by time of day
+(`dayPart`; Raga by time of day, below). With all four at their defaults
+in `MusicOptions` (off, no time of day) every preset plays exactly as it
+did before the switches existed, which `./gradlew :core:fingerprint`
+checks. Pure tuning changes how a preset sounds without changing what it
 plays: for one seed a preset picks the same key, scale and notes at the
 same times with it on or off (it never touches the random generator), which
 is what makes a fair comparison possible. `Mixer.setOptions` starts the
@@ -204,6 +208,7 @@ at 1 (always ×1 at 0.5).
 | Singing bowls | strikes 1.6 times rarer and softer (×0.7), no answering bowl; the three larger bowls only (below 0.3); the pad at ×0.4 | strikes up to 1.7 times more often, an answer twice as likely; the pad louder and brighter | root, fifth and octave only; the sung bowl is the root | two bowls sung together |
 | Shruti box | quieter (×0.7) and darker; the upper reed closed (below 0.3); no Ma (below 0.2); bell phrases 2.2 times rarer, none below 0.15 | a little louder (×1.1) and brighter; bell phrases more often | as low energy: Sa, Pa and low Sa | a high Pa reed opens |
 | Bansuri | silences ×2.2, phrases two notes shorter, the line stays within two notes above Sa (below 0.3); flute softer; the tanpura as above | silences ×0.6, phrases a note longer, the line may go nine notes above Sa | the flute rests; the tanpura plays on | the line is drawn up to the upper Sa |
+| Bansuri with Melodies with memory | silences ×2.2, phrases a note shorter (below 0.25), the range closed around Sa; flute softer | silences ×0.6, phrases a note longer (above 0.75), the range fully open from 0.55 | the flute rests; what follows doesn't answer what came before | as high energy |
 | Choir | sopranos fade out (×0), altos ×0.25, tenors ×0.6, basses ×0.8; chords change 1.6 times more slowly; "ooh" below 0.25 | all parts a little louder, sopranos most (×1.25); chords change faster | the tonic chord | sopranos up to a fourth higher, "aah" |
 | Kalimba | pauses ×2.2, softer; single notes and the odd low one only (below 0.25); lower tines; the drone stays put (below 0.25) | pauses ×0.65, more runs, higher tines | only the tonic tines; the drone returns to the tonic | runs two notes longer |
 | Handpan | notes left out by their place in the bar: pickups and ghosts below 0.45, off-beat eighths below 0.35, quarters below 0.2, the rest below 0.1; softer; more bars of ding alone | louder; ghost notes fill some gaps (above 0.75) | one ding every two bars | the ding's octave marks the middle of each bar |
@@ -224,6 +229,33 @@ room's wave (or the new practice), so it is not the same note for note.
 stays finite, and that without the switch the energy is ignored.
 `renderDemos` writes `flow-<preset>.wav`: each preset through a practice in
 miniature (three and a half minutes: 0.2, 0.4, 0.85, 1, 0.5, 0.25, 0.12, 0).
+
+## Raga by time of day (`Alap.kt`, `DayPart`)
+
+Hindustani ragas belong to hours of the day. With the switch on (the
+default), the app turns the hour at which a piece starts into a `DayPart`
+(`DayPart.of`: morning from 5:00, afternoon from 11:00, evening from 17:00,
+night from 21:00) and passes it in `MusicOptions.dayPart`; `core` never
+reads the clock. The three raga-based presets (`MusicPreset.ragaBased`)
+then pick their raga from those of that part of the day. Off (`dayPart`
+null), each picks from its original list at any hour, as before. A playing
+piece keeps its part of the day: flipping another switch at 17:05 doesn't
+move a piece begun at 16:55 to an evening raga. Saved pieces and history
+record it (`MusicPiece.dayPart`), so a morning piece played again at
+night is still the morning piece.
+
+| | Morning | Afternoon | Evening | Night |
+|---|---|---|---|---|
+| Bansuri | Bhairav, Ahir Bhairav, Bhairavi, Alhaiya Bilawal, Deshkar | Brindavani Sarang, Madhmad Sarang, Bhimpalasi, Dhani | Yaman, Bhupali, Hamsadhwani, Shuddh Kalyan | Durga, Khamaj, Desh, Bageshri, Malkauns |
+| Tanpura | Deshkar, Bibhas, Gunkali | Madhmad Sarang, Dhani | Bhupali, Hamsadhwani | Durga, Shivaranjani |
+| Shruti box and bells | Deshkar | Madhmad Sarang | Bhupali, Hamsadhwani | Durga |
+
+The Tanpura and the bells play five-note scales, so only pentatonic ragas
+with Pa are listed for them (the drone holds Pa). Deshkar and Bhupali have
+the same five notes; what tells them apart (Deshkar dwells high, on Dha)
+is heard only in the flute. The assignments follow common practice, which
+is not uniform: Bhairavi, a morning raga, is also played to close a
+concert at any hour, and Dhani has no fixed time.
 
 ## The presets
 
@@ -297,7 +329,8 @@ two tanpuras drifting in and out of step, so the strings now wander.
 
 - Sa on C3–E3 and a pentatonic scale picked per practice: Bhupali (Sa Re Ga
   Pa Dha), Durga (Sa Re Ma Pa Dha), Madhmad Sarang (Sa Re Ma Pa komal Ni)
-  or Dhani (Sa komal Ga Ma Pa komal Ni). One string per scale note from Pa
+  or Dhani (Sa komal Ga Ma Pa komal Ni); with Raga by time of day, one of
+  the scales for the hour (above). One string per scale note from Pa
   below Sa to Pa above the upper Sa, spread left (low) to right (high).
 - Each pluck picks the next note by a random walk: steps of up to two scale
   notes (sometimes the same note again), pulled back towards Sa when it
@@ -323,7 +356,8 @@ two tanpuras drifting in and out of step, so the strings now wander.
   15–20 s) keeps the sound continuous.
 - As Bansuri's accompaniment (`solo = false`) the strings are only Sa and
   Pa, the gaps are 40% longer and there is no harp, so it never competes
-  with the flute.
+  with the flute. For a raga without Pa (`second = 5`) the strings and the
+  reed drone take Ma instead.
 
 ### Singing bowls (`BowlsMusic.kt`)
 
@@ -365,7 +399,8 @@ two tanpuras drifting in and out of step, so the strings now wander.
   ringing 4.5 s) playing sparse melodies from Pa to Pa around the Sa two
   octaves above the drone's. Phrases of two to five notes 1–2.6 s apart,
   walking by steps of up to a third in a pentatonic scale picked per
-  practice (Sa Re Ga Pa Dha, Sa Re Ma Pa Dha or Sa Re Ma Pa komal Ni),
+  practice (Sa Re Ga Pa Dha, Sa Re Ma Pa Dha or Sa Re Ma Pa komal Ni; with
+  Raga by time of day, one for the hour, above),
   ending on Sa or Pa, then 7–15 s of rest; the first starts after 8–14 s.
   While the Ma reed sounds, Ga is played as Ma. The bells have their own
   random generator, so the drone is the same as in the plain variant.
@@ -388,6 +423,70 @@ two tanpuras drifting in and out of step, so the strings now wander.
   through a band-pass at twice the pitch, a breathy chiff and a 60-cent
   scoop up into the first note of a phrase, 0.18 s attack, 1 s release.
   Vibrato at 5.2 Hz grows in over about a second, on long notes only.
+
+The three points above the last describe the flute with Melodies with
+memory off and no time of day: the original six ragas as plain scales (a
+raga with different notes up and down uses those of its descent) and a
+random walk. `BansuriMusic` keeps that code path untouched.
+
+**Melodies with memory** (`MusicOptions.memory`, on by default in the app;
+`Alap.kt`). The flute's instrument, tanpura and silences are the same;
+what it plays is composed by `Alap`, which has no sound code and is tested
+on its own (`AlapTest`; `./gradlew :core:alapSamples` prints melodies in
+sargam for reading).
+
+- **The raga.** Each of the eighteen ragas (`Ragas.all`) has the notes of
+  its ascent (aroha) and of its descent (avaroha), its resting tones, a
+  catch phrase (pakad) and its part of the day. Without a time of day the
+  flute picks among the original six, so flipping this switch keeps the
+  key and the raga; with one, among that part's ragas. A step up always
+  lands on a note of the ascent and a step down on a note of the descent:
+  Desh and Khamaj take shuddha Ni going up and komal Ni coming down, Yaman
+  leaves out Pa on the way up, Bhimpalasi leaves out Re and Dha. A note
+  that belongs to one direction only never slides a semitone to its twin
+  (komal Ni to shuddha Ni); it moves past it. Bageshri and Malkauns, which
+  have no Pa, are played over a tanpura on Sa and Ma.
+- **A phrase** is three to eight notes, kept as a contour (how many of the
+  raga's steps up or down between notes) with its rhythm and glides. A new
+  one starts where the last ended and is an arch, a dip, a climb or a
+  descent (climbs and arches while the range opens, descents while it
+  closes); the line dwells on the note it turns on, 18% of moves skip a
+  note, and it ends on a resting tone: where it stands if that is one,
+  otherwise the nearest that the raga lets it arrive on, held 2.5–5 s.
+  Notes are up to 20% longer while the alap is low and 15% shorter at its
+  height.
+- **Memory.** What follows a phrase:
+  - *An answer* (55% of the time after a phrase that ends away from Sa):
+    2–3.5 s later the same opening again, then stepwise to the nearest Sa.
+  - *A sequence* (30% after a phrase ending on Sa, 15% otherwise): the
+    same contour 2–3.5 s later from one step higher or lower.
+  - Otherwise the usual 5–14 s of tanpura, then: every two to four
+    phrases *a return* of the piece's theme (its first new phrase of four
+    notes or more) or, 40% of the time, of the raga's catch phrase; 40% of
+    returns are lengthened (two more notes before the resting tone, which
+    is held 1.5 s longer). The theme comes back from its own note if that
+    lies in the present range, otherwise from the nearest note that fits.
+    Else, 30% of the time, *a recall*: one of the last three new phrases
+    from another note. Else a new phrase.
+  The catch phrase is played as written when it fits the range, and opens
+  the piece if it lies low enough. Over half an hour 20–60% of phrases are
+  new and the rest come back in one of these ways (`AlapTest`).
+- **The shape of an alap.** Phrases live in a window of the range. Closed,
+  it runs from Pa below Sa to Ga above; fully open, from Ma to the top of
+  the range (Pa an octave and a half up). The first time the window
+  reaches the upper Sa, the flute climbs to it stepwise and holds it
+  4.5–6.5 s; until then no phrase touches it. How far the window is open:
+  - with Ebb and flow, from the energy: closed at 0.1, fully open from
+    0.55, so it follows the practice (Yin, which stays below 0.45,
+    reaches the upper Sa but little above it);
+  - without, on the alap's own course: 4–7 minutes of opening, 50–90 s
+    fully open, 70–120 s closing to a fifth open, 40–80 s there, and again
+    from there. The upper Sa arrives about 60% of the way up.
+- The random numbers come from a generator of their own, seeded from the
+  piece's seed, so the tanpura under the flute is the same with the switch
+  on or off.
+- Loudness: 0.3 LU above the plain flute over six seeds, within the spread
+  between seeds, so the trim is shared.
 
 ### Choir (`ChoirMusic.kt`)
 

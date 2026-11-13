@@ -118,11 +118,12 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
 
     fun setVolume(v: Float) { audio?.mixer?.musicVolume = v }
 
-    /** A Music lab switch changed: the same music starts again under the new options. */
-    fun setOptions(o: MusicOptions) {
-        if (_state.value == null) return
+    /** A Music lab switch changed: the same music starts again under the new options, in the raga of the hour it began. */
+    fun setOptions(options: MusicOptions) {
+        val cur = _state.value ?: return
+        val o = options.copy(dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
-        _state.value = _state.value?.copy(options = o)
+        _state.value = cur.copy(options = o)
     }
 
     /** Minutes until the music fades out and stops; 0 for no timer. Restarts the count. */

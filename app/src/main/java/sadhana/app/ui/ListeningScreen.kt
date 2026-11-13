@@ -162,7 +162,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     Text("SAVED", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
                         modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
                 }
-                items(saved, key = { "${it.piece.preset} ${it.piece.seed} ${it.piece.pureTuning} ${it.piece.dynamics}" }) { m ->
+                items(saved, key = { "${it.piece.preset} ${it.piece.seed} ${it.piece.pureTuning} ${it.piece.dynamics} ${it.piece.memory} ${it.piece.dayPart}" }) { m ->
                     MusicPieceRow(vm, m.piece, "Saved " + savedFmt.format(Instant.ofEpochMilli(m.savedAt).atZone(ZoneId.systemDefault())))
                 }
             }
@@ -200,10 +200,17 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                         "The music thins and fills. In a practice it follows you: sparse at the start, fullest in the standing poses, " +
                             "bare in savasana, at rest before the closing bowls. Here it rises and falls over several minutes. " +
                             "Off: every preset stays the same from start to end, as before") { vm.setDynamics(it) }
+                    SwitchRow("Melodies with memory", s.melodies,
+                        "The flute keeps to each raga's own way up and way down, and its phrases come back: answered, moved higher or lower, " +
+                            "lengthened. It opens as an alap does: low around Sa, wider over the minutes, up to the high Sa and down again. " +
+                            "For Bansuri. Off: the flute wanders as before") { vm.setMelodies(it) }
+                    SwitchRow("Raga by time of day", s.ragaByTime,
+                        "A morning raga in the morning, others for the afternoon, the evening and the night, chosen by the hour a piece starts. " +
+                            "For Bansuri, Tanpura and Shruti box and bells. Off: any raga at any hour, as before") { vm.setRagaByTime(it) }
                     SwitchRow("Pure tuning", s.pureTuning,
                         "Notes tuned to the drone by simple ratios, as in Indian music, instead of the piano's even steps. " +
                             "For Deep drone, Tanpura, Bansuri, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
-                    Text("Changes beside the original sound; with both off the music is as it always was. Switching one starts the music again in the same key, so the switch is the only difference.",
+                    Text("Changes beside the original sound; with all four off the music is as it always was. Switching one starts the music again in the same key, so the switch is the only difference.",
                         style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(top = 6.dp))
                 }
             }
@@ -239,9 +246,10 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
 
 private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
 
-/** "Bansuri · pure tuning · ebb and flow"; null if the piece's preset no longer exists. */
+/** "Bansuri · evening raga · with memory · pure tuning · ebb and flow"; null if the piece's preset no longer exists. */
 fun pieceLabel(piece: MusicPiece): String? = piece.presetOrNull()?.let {
-    it.label + (if (piece.pureTuning) " · pure tuning" else "") + (if (piece.dynamics) " · ebb and flow" else "")
+    it.label + (piece.dayPartOrNull()?.let { part -> " · ${part.label} raga" } ?: "") + (if (piece.memory) " · with memory" else "") +
+        (if (piece.pureTuning) " · pure tuning" else "") + (if (piece.dynamics) " · ebb and flow" else "")
 }
 
 /** The star that keeps a piece of music, or lets it go. */

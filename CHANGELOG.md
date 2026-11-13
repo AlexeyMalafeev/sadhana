@@ -6,6 +6,31 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- Melodies with memory, for Bansuri. The flute no longer wanders at
+  random: it keeps to each raga's own way up and way down (Desh takes
+  one Ni going up and another coming down, Yaman passes over Pa on the
+  way up), and its phrases come back. A phrase that ends away from Sa is
+  often answered at once, or repeated a step higher or lower; every few
+  phrases the piece's theme or the raga's catch phrase returns, sometimes
+  lengthened. The whole opens as an alap does: low around Sa, wider over
+  the minutes, an arrival on the high Sa that is held, a while above it,
+  and down again. With Ebb and flow the range follows the practice
+  instead
+- Raga by time of day, for Bansuri, Tanpura and Shruti box and bells: a
+  morning raga in the morning (from 5), others for the afternoon (from
+  11), the evening (from 17) and the night (from 21), chosen by the hour
+  a piece starts. The flute has twelve new ragas for it, eighteen in all:
+  Bhairav, Ahir Bhairav, Alhaiya Bilawal, Deshkar, Brindavani Sarang,
+  Madhmad Sarang, Bhimpalasi, Dhani, Hamsadhwani, Shuddh Kalyan, Desh and
+  Bageshri join the six it had. Bageshri and Malkauns, which have no Pa,
+  are played over a tanpura on Sa and Ma
+- Two switches for them in Listening Room › Music lab, both on by
+  default. Off, these presets play exactly as before. Pieces saved or in
+  history from earlier versions always play as they did, and a piece kept
+  now remembers its raga's time of day, so a morning piece is the same
+  piece at night
+
 ## [v1.7.0] — 2026-11-13
 
 ### Added

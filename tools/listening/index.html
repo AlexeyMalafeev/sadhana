@@ -57,7 +57,12 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <p class="lede">Every music preset and nature sound in the app, rendered on the computer exactly as the phone synthesises it. Each recording is one random take: in the app the key, mode, raga and details change with every practice.</p>
   <p class="lede">All presets are now matched in loudness. A tag shows how much a preset was turned up or down; switch between them and listen for any that still sound louder or softer than the rest.</p>
 
-  <p class="lede">New: Ebb and flow. The music now thins and fills instead of staying the same from start to end. The second list below plays each preset through a practice in miniature, three and a half minutes long: sparse while you get ready (0:00), warming up (0:20), the standing poses (0:50), the peak (1:20), seated (1:45), on the floor (2:15), savasana (2:40), and at rest on the home note for the closing bowls (3:05). In a real practice each of these stages lasts minutes, so the changes come far more slowly. The first list is each preset as it always was, which is what you get with the switch off.</p>
+  <p class="lede">New: Melodies with memory and Raga by time of day, two more Music lab switches, both on by default. The flute now keeps to each raga's own way up and way down, and its phrases come back: answered at once, repeated a step higher or lower, recalled later, and every few phrases the piece's theme or the raga's catch phrase returns. It opens as an alap does: low around Sa at first, wider over the minutes, an arrival on the high Sa held long (about four minutes into both recordings), a while above it, then down again. The raga is one for the hour: the two recordings below are a morning raga (Alhaiya Bilawal) and an evening one (Shuddh Kalyan). Compare with Bansuri in the first list, which is the flute as it was and what you get with Melodies with memory off.</p>
+
+  <h2>Melodies with memory: seven minutes of the flute</h2>
+  <div class="group" id="melody"></div>
+
+  <p class="lede" style="margin-top:36px">Ebb and flow. The music now thins and fills instead of staying the same from start to end. The second list below plays each preset through a practice in miniature, three and a half minutes long: sparse while you get ready (0:00), warming up (0:20), the standing poses (0:50), the peak (1:20), seated (1:45), on the floor (2:15), savasana (2:40), and at rest on the home note for the closing bowls (3:05). In a real practice each of these stages lasts minutes, so the changes come far more slowly. The first list is each preset as it always was, which is what you get with the switch off.</p>
 
   <p class="lede">Also recent: a better reverb under everything. A pluck is heard a moment before its room answers, a sound placed to one side reverberates on that side, and the room should no longer add a metallic ring of its own. Kalimba and the two Handpans play in a smaller room. Their old renders are below the presets for comparison: the same notes, the old reverb.</p>
 
@@ -117,19 +122,21 @@ const tracks = [
   { g: "music", f: "music-kalimba", n: "Kalimba", d: "A thumb piano played freely: notes, pairs and little runs at irregular times, over a drone that moves now and then", len: "3:00", tag: "+2 dB" },
   { g: "music", f: "music-handpan", n: "Handpan", d: "Slow grooves on a steel handpan around its deep central note", len: "3:00", tag: "+1.5 dB" },
   { g: "music", f: "music-handpan_grooves", n: "Handpan grooves", d: "A fuller groove played eight times with small changes, then a new one", len: "3:00", tag: "+0.5 dB" },
-  { g: "flow", f: "flow-drone", n: "Deep drone, ebb and flow", d: "Pads fade and darken, bells thin out; at the peak more shimmer and higher pads", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-night", n: "Night, ebb and flow", d: "Fewer chord notes and bells when low; at the peak a fifth chord note and high bells; ends on the home chord", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-tanpura", n: "Tanpura, ebb and flow", d: "Slower, lower plucks when low; at the peak each harp sweep is answered; ends on Sa and Pa", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-bowls", n: "Singing bowls, ebb and flow", d: "Fewer, softer strikes on the larger bowls when low; at the peak two bowls sung together", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-bowls_pad", n: "Singing bowls and pad, ebb and flow", d: "The same, with the pad fading and brightening", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-shruti", n: "Shruti box, ebb and flow", d: "The upper reed closes when low; at the peak a high reed opens", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-shruti_bells", n: "Shruti box and bells, ebb and flow", d: "The same, with the bell melody coming more or less often and resting at the end", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-bansuri", n: "Bansuri, ebb and flow", d: "Short, low phrases and long silences when low; at the peak the flute climbs to the upper Sa; it rests at the end", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-choir", n: "Choir, ebb and flow", d: "The sopranos, then the altos, fade when low and the vowel darkens; at the peak the sopranos rise", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-choir_uplifting", n: "Choir, uplifting, ebb and flow", d: "The same, in the major key", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-kalimba", n: "Kalimba, ebb and flow", d: "Single low notes far apart when low; runs and higher tines when high; ends on the home note", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-handpan", n: "Handpan, ebb and flow", d: "Notes drop out of the groove from the weakest beats first; ghost notes fill in when high; ends on the ding alone", len: "3:30", isNew: true },
-  { g: "flow", f: "flow-handpan_grooves", n: "Handpan grooves, ebb and flow", d: "The same, on the fuller grooves", len: "3:30", isNew: true },
+  { g: "melody", f: "melody-bansuri-morning", n: "Bansuri, a morning raga", d: "Alhaiya Bilawal: the major scale, leaving out Ma on the way up. Ebb and flow off, so the alap follows its own course", len: "7:00", isNew: true },
+  { g: "melody", f: "melody-bansuri-evening", n: "Bansuri, an evening raga", d: "Shuddh Kalyan: five notes going up, seven coming down, with tivra Ma and Ni only in the descent", len: "7:00", isNew: true },
+  { g: "flow", f: "flow-drone", n: "Deep drone, ebb and flow", d: "Pads fade and darken, bells thin out; at the peak more shimmer and higher pads", len: "3:30" },
+  { g: "flow", f: "flow-night", n: "Night, ebb and flow", d: "Fewer chord notes and bells when low; at the peak a fifth chord note and high bells; ends on the home chord", len: "3:30" },
+  { g: "flow", f: "flow-tanpura", n: "Tanpura, ebb and flow", d: "Slower, lower plucks when low; at the peak each harp sweep is answered; ends on Sa and Pa", len: "3:30" },
+  { g: "flow", f: "flow-bowls", n: "Singing bowls, ebb and flow", d: "Fewer, softer strikes on the larger bowls when low; at the peak two bowls sung together", len: "3:30" },
+  { g: "flow", f: "flow-bowls_pad", n: "Singing bowls and pad, ebb and flow", d: "The same, with the pad fading and brightening", len: "3:30" },
+  { g: "flow", f: "flow-shruti", n: "Shruti box, ebb and flow", d: "The upper reed closes when low; at the peak a high reed opens", len: "3:30" },
+  { g: "flow", f: "flow-shruti_bells", n: "Shruti box and bells, ebb and flow", d: "The same, with the bell melody coming more or less often and resting at the end", len: "3:30" },
+  { g: "flow", f: "flow-bansuri", n: "Bansuri, ebb and flow", d: "Short, low phrases and long silences when low; at the peak the flute climbs to the upper Sa; it rests at the end", len: "3:30" },
+  { g: "flow", f: "flow-choir", n: "Choir, ebb and flow", d: "The sopranos, then the altos, fade when low and the vowel darkens; at the peak the sopranos rise", len: "3:30" },
+  { g: "flow", f: "flow-choir_uplifting", n: "Choir, uplifting, ebb and flow", d: "The same, in the major key", len: "3:30" },
+  { g: "flow", f: "flow-kalimba", n: "Kalimba, ebb and flow", d: "Single low notes far apart when low; runs and higher tines when high; ends on the home note", len: "3:30" },
+  { g: "flow", f: "flow-handpan", n: "Handpan, ebb and flow", d: "Notes drop out of the groove from the weakest beats first; ghost notes fill in when high; ends on the ding alone", len: "3:30" },
+  { g: "flow", f: "flow-handpan_grooves", n: "Handpan grooves, ebb and flow", d: "The same, on the fuller grooves", len: "3:30" },
   { g: "old", f: "old-reverb-kalimba", n: "Kalimba, old reverb", d: "The same take as Kalimba above, in the long room it had before", len: "3:00" },
   { g: "old", f: "old-reverb-handpan", n: "Handpan, old reverb", d: "The same take as Handpan above, in the old reverb", len: "3:00" },
   { g: "old", f: "old-reverb-handpan_grooves", n: "Handpan grooves, old reverb", d: "The same take as Handpan grooves above, in the old reverb", len: "3:00" },
@@ -170,12 +177,12 @@ function render() {
     t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + t.n);
   }
   if (!current) return;
-  const extra = (current.g === "music" || current.g === "flow") && ambience ? ` <span>with ${ambience}</span>` : "";
+  const extra = (current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
   nowEl.innerHTML = current.n + extra + (main.paused ? " <span>· paused</span>" : "");
 }
 
 function syncUnder() {
-  const want = current && (current.g === "music" || current.g === "flow") && ambience && !main.paused;
+  const want = current && (current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
   if (!want) { under.pause(); return; }
   const src = "samples/ambience-" + ambience + ".mp4";
   if (!under.src.endsWith(src)) { under.src = src; }

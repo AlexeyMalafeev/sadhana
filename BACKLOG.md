@@ -116,8 +116,7 @@ Listening Room files; a new session each, except the two pairs.
    need the same "energy" input on each preset, driven by the practice
    clock in a practice and by a slow wave in the Listening Room.
 5. Items 2 and 10 together, melodies with memory (Bansuri first) and raga
-   by time of day: both rework how the raga presets choose notes. The
-   longest by-ear work.
+   by time of day: built, awaiting the verdict (see each item).
 6. Item 8, new presets and nature sounds: independent, can move earlier.
 7. Item 7, layers: last, because it restructures every ground and voice;
    cheaper once the voices have settled and some switches are retired.
@@ -133,12 +132,19 @@ Listening Room files; a new session each, except the two pairs.
    whether Yin and Gentle, which never reach the neutral level, feel too
    thin; whether changes between poses are heard as jolts. The curve's
    numbers are in `PracticeEnergy.kt`, each preset's in its own file.
-2. **Melodies with memory.** The flute, kalimba, shruti bells and tanpura
-   pick each note by a random walk, so no phrase returns. Remember a few
-   motifs and bring them back varied (transposed, lengthened, answered).
-   For Bansuri: the shape of an alap (begin low around Sa, widen the range
-   over minutes, reach the upper Sa as a peak, descend) and each raga's
-   ascending and descending rules instead of a plain scale.
+2. **Melodies with memory: Bansuri awaiting the user's verdict.** Built
+   for the flute (`docs/audio.md`, Bansuri; a Music lab switch, on by
+   default), unheard by anyone so far. To judge by ear: whether returns
+   are heard as returns or as too much repetition (the shares are in
+   `Alap.compose`); whether answers 2–3.5 s after a phrase crowd the
+   silences; whether the opening is too slow without Ebb and flow (4–7
+   minutes to the top) or too abrupt with it (the range jumps with each
+   pose); whether the catch phrases sound like their ragas (written from
+   memory of the usual textbook forms, not checked by a musician); whether
+   the morning ragas with komal Re and Dha (Bhairav, Ahir Bhairav) suit a
+   practice. Left: the kalimba, shruti bells and tanpura still pick each
+   note by a random walk; rare ornaments (grace notes, andolan on
+   Bhairav's Re and Dha) are not attempted.
 3. **Pure tuning: awaiting the user's verdict.** Built as the first Music
    lab switch (`docs/audio.md`, Tuning), off by default, unheard by anyone
    so far. Once the user has lived with it: make it the default and delete
@@ -200,8 +206,14 @@ Listening Room files; a new session each, except the two pairs.
    after; `docs/audio.md`, Even loudness). Open: check by ear, and decide
    whether to match for a phone speaker instead, where Night still sounds
    about 3.5 LU quieter than the rest because its bass is lost.
-10. **Raga by time of day.** Morning ragas in the morning, evening ones at
-    night, for the raga-based presets.
+10. **Raga by time of day: awaiting the user's verdict.** Built for
+    Bansuri, Tanpura and Shruti box and bells (`docs/audio.md`, Raga by
+    time of day; a Music lab switch, on by default). Open: the hours (5,
+    11, 17, 21) are fixed, not tied to sunrise; a practice that crosses a
+    boundary keeps its raga; the bells have one scale for most parts of
+    the day, so they vary less than before; showing the raga's name
+    ("Bansuri · Yaman") would need the name in `MusicPiece` or the label
+    computed from the seed.
 
 ## Bugs / known issues
 
