@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.6.0] — 2026-11-13
+
 ### Changed
 - A better reverb under all the music, the nature sounds and the chimes.
   A pluck or a strike is now heard a moment before its room answers; a
