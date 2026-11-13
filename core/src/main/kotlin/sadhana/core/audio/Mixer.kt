@@ -31,7 +31,7 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     private val sendR = FloatArray(BLOCK)
     private val mixL = FloatArray(BLOCK)
     private val mixR = FloatArray(BLOCK)
-    private val reverb = Reverb(sr, roomSize = 0.9f, damp = 0.35f)
+    private val reverb = Reverb(sr, damp = REVERB_DAMP)
     private var limit = 1f
     private var musicRoot = 50
     private var musicPreset: MusicPreset? = null
@@ -76,6 +76,8 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
         outgoing = music
         outgoingGain = musicGain
         music = createMusic(preset, sr, seed, options).also { musicRoot = it.root }
+        // One reverb serves the music, the nature sound and the chimes: its room follows the preset.
+        reverb.set(preset.resolved(seed).room, REVERB_DAMP)
         musicPreset = preset
         musicSeed = seed
         musicGain = 0f
@@ -209,5 +211,6 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
 
     companion object {
         const val BLOCK = 256
+        private const val REVERB_DAMP = 0.35f
     }
 }

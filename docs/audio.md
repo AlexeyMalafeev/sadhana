@@ -53,8 +53,57 @@ chimes × chime volume ────────────────┘      
   optional burst of soft noise for the mallet.
 - `WindVoice`: noise through a band-pass whose centre (650 ± 400 Hz),
   loudness and pan drift on slow LFOs (29–53 s).
-- `Reverb`: Freeverb (eight damped combs and four allpasses per channel),
-  room size 0.9, damping 0.35: a long soft tail.
+- `Reverb`: see The reverb, below.
+
+## The reverb (`Reverb.kt`)
+
+One reverb serves the music, the nature sound and the chimes. Its core is
+Freeverb: per channel, eight comb filters (delays of 25–37 ms that feed
+back into themselves through a gentle low-pass, damping 0.35) summed and
+passed through four allpasses. Around that core:
+
+- **Pre-delay**, 20 ms: the send is delayed before it enters the combs, so
+  the attack of a pluck or a strike is heard dry before its room answers.
+- **Stereo input.** The left combs are fed the left send plus a quarter of
+  the right, and the right combs the reverse, so the reverb of a sound
+  placed to one side leans to that side (about 9 dB) instead of sitting in
+  the middle. A centred sound enters at the level it had when the two
+  sends were summed to mono.
+- **Drifting combs.** Each comb's length moves ±0.18 ms (±8 samples at
+  44.1 kHz, about half a percent) on its own sine, at sixteen different
+  rates between 0.11 and 0.47 Hz, read between samples by four-point
+  Hermite interpolation. A fixed comb has fixed resonances 27–40 Hz apart:
+  a struck note excites the nearest ones and they ring on as a faint
+  metallic pitch of the room's own, and a held note gets more or less
+  reverb depending on where its pitch falls between them. Drifting spreads
+  both out. The cost is a slight chorus in the tail (late reflections end
+  up some cents sharp or flat), which is what "slightly" has to stay under:
+  raise `MOD_DEPTH_MS` only by ear.
+- **A room per preset** (`MusicPreset.room`, 0–1, the Freeverb room size:
+  comb feedback 0.7 + 0.28 × room). 0.9 rings about 4.5 s (the time to
+  fall 60 dB, at low frequencies; the highs go sooner). The plucked and
+  struck presets, whose notes blur in so long a tail, have smaller rooms:
+
+  | Preset | Room | Tail |
+  |---|---|---|
+  | Kalimba | 0.78 | about 2.6 s |
+  | Handpan | 0.8 | about 2.8 s |
+  | Handpan grooves | 0.75 | about 2.3 s |
+  | the other ten | 0.9 | about 4.5 s |
+
+  `Mixer` sets the room when a preset starts (Shuffle is resolved first)
+  and the reverb glides there over up to four seconds, so nothing clicks
+  during the crossfade. The nature sound and the chimes ring in whatever
+  room the current preset has; before any music has started, 0.9.
+
+The drift follows fixed rates and starting points, not a random generator,
+so the same input always gives the same output (`ReverbTest`,
+`ReplayTest`). `ReverbTest` also checks the pre-delay, the tail length of a
+large and a small room, the glide between them, the lean towards a
+one-sided sound, and that the tail dies away.
+
+Until v1.5.0 the reverb was plain Freeverb: no pre-delay, the two sends
+summed to mono, fixed combs, room 0.9 for everything.
 
 ## Tuning and the Music lab (`Tuning.kt`)
 
@@ -392,14 +441,16 @@ reverb send alike), so nothing in the presets themselves changed:
 
 | Preset | Trim |
 |---|---|
-| Deep drone | −1 dB |
+| Deep drone | −1.5 dB |
 | Tanpura | −1.5 dB |
 | Singing bowls | +0.5 dB |
-| Bansuri | −0.5 dB |
-| Choir | −1 dB |
+| Shruti box and bells | −0.5 dB |
+| Bansuri | −1 dB |
+| Choir, uplifting | +0.5 dB |
 | Kalimba | +2 dB |
-| Handpan | +1 dB |
-| the other six | 0 |
+| Handpan | +1.5 dB |
+| Handpan grooves | +0.5 dB |
+| the other four | 0 |
 
 Loudness is measured after ITU-R BS.1770 (LUFS, the broadcast standard):
 a filter that weights the bands roughly as the ear hears them, then the
@@ -413,14 +464,20 @@ rounded to 0.5 dB; the median, −24.8 LUFS, was kept, so the overall volume
 is as before. Untrimmed, the presets' means spanned 3.4 LU (loudness units,
 1 LU = 1 dB; Kalimba quietest, Tanpura loudest); trimmed, 0.4 LU.
 
+The trims were set again when the reverb changed (after v1.5.0): the new
+reverb moved the presets by up to 0.8 LU each way (Choir quieter, Deep
+drone and Bansuri louder), a spread of 1.2 LU, back to 0.4 LU with the
+trims above. Anything that changes the reverb needs this again.
+
 What the trims can't even out:
 
-- **Seeds.** One preset varies by up to 3.5 LU from seed to seed (key,
-  mode, how busy the melody happens to be): Singing bowls and pad, Bansuri
-  and Choir the most, the steady drones about 1 LU.
-- **Phone speakers.** With the bass removed, Night reads 3.4 LU below the
-  others (a third of its energy is below 150 Hz) and the drones and bowls
-  about 1 LU below; the spread is 4 LU. The trims match full-range
+- **Seeds.** One preset varies by up to 2.6 LU from seed to seed (key,
+  mode, how busy the melody happens to be): Choir the most, then Choir,
+  uplifting and Singing bowls and pad (about 2 LU), the steady drones
+  under 1 LU.
+- **Phone speakers.** With the bass removed, Night reads about 3 LU below
+  the others (a third of its energy is below 150 Hz) and the drones and
+  bowls about 1 LU below; the spread is 3.6 LU. The trims match full-range
   playback (headphones, a speaker).
 
 Add a new preset with trim 0, run `measureLoudness` and set the suggested
@@ -437,24 +494,29 @@ one render is within about 2 LU of the preset's mean.
 
 | Render | Peak | RMS | Loudness | Energy split |
 |---|---|---|---|---|
-| Deep drone | −14 dBFS | −27.5 dBFS | −25.5 LUFS | 17 / 69 / 11 / 3% |
-| Night | −14 dBFS | −26.5 dBFS | −24.5 LUFS | 32 / 56 / 9 / 3% |
-| Tanpura | −7.5 dBFS | −30 dBFS | −25 LUFS | 4 / 31 / 38 / 27% |
-| Singing bowls | −10 dBFS | −30 dBFS | −25.5 LUFS | 10 / 80 / 8 / 2% |
-| Singing bowls and pad | −10 dBFS | −28.5 dBFS | −26.5 LUFS | 13 / 76 / 9 / 2% |
-| Shruti box | −14.5 dBFS | −27.5 dBFS | −25 LUFS | 17 / 67 / 11 / 4% |
-| Shruti box and bells | −14 dBFS | −27 dBFS | −25 LUFS | 16 / 67 / 13 / 4% |
-| Bansuri | −12 dBFS | −29.5 dBFS | −25.5 LUFS | 5 / 69 / 17 / 9% |
-| Choir | −12.5 dBFS | −28.5 dBFS | −26 LUFS | 3 / 71 / 21 / 5% |
-| Choir, uplifting | −13 dBFS | −27 dBFS | −24.5 LUFS | 1 / 60 / 32 / 8% |
-| Kalimba | −8 dBFS | −28 dBFS | −24.5 LUFS | 4 / 70 / 21 / 5% |
-| Handpan | −11.5 dBFS | −27.5 dBFS | −25 LUFS | 12 / 78 / 8 / 2% |
-| Handpan grooves | −12 dBFS | −27.5 dBFS | −25.5 LUFS | 9 / 78 / 11 / 2% |
-| Rain (ambience) | −21 dBFS | −36.5 dBFS | −31.5 LUFS | 2 / 18 / 29 / 51% |
-| Stream (ambience) | −19 dBFS | −36.5 dBFS | −33 LUFS | 3 / 42 / 33 / 22% |
-| Wind (ambience) | −20.5 dBFS | −38 dBFS | −36 LUFS | 19 / 60 / 16 / 5% |
+| Deep drone | −13 dBFS | −27 dBFS | −25 LUFS | 16 / 70 / 11 / 3% |
+| Night | −13.5 dBFS | −27 dBFS | −25 LUFS | 31 / 56 / 10 / 3% |
+| Tanpura | −8.5 dBFS | −29 dBFS | −24.5 LUFS | 3 / 34 / 38 / 25% |
+| Singing bowls | −8 dBFS | −29.5 dBFS | −24.5 LUFS | 11 / 79 / 8 / 2% |
+| Singing bowls and pad | −7.5 dBFS | −28 dBFS | −25.5 LUFS | 12 / 77 / 9 / 2% |
+| Shruti box | −15 dBFS | −27 dBFS | −25 LUFS | 15 / 67 / 13 / 4% |
+| Shruti box and bells | −14 dBFS | −27.5 dBFS | −25 LUFS | 15 / 67 / 14 / 5% |
+| Bansuri | −13 dBFS | −28.5 dBFS | −25 LUFS | 5 / 72 / 16 / 8% |
+| Choir | −11 dBFS | −27.5 dBFS | −25 LUFS | 3 / 68 / 23 / 6% |
+| Choir, uplifting | −12 dBFS | −27 dBFS | −24.5 LUFS | 1 / 61 / 31 / 7% |
+| Kalimba | −8 dBFS | −28 dBFS | −23.5 LUFS | 4 / 71 / 20 / 5% |
+| Handpan | −9.5 dBFS | −27.5 dBFS | −24.5 LUFS | 11 / 79 / 8 / 2% |
+| Handpan grooves | −11.5 dBFS | −27 dBFS | −25 LUFS | 8 / 79 / 11 / 2% |
+| Rain (ambience) | −20.5 dBFS | −36.5 dBFS | −31.5 LUFS | 2 / 18 / 29 / 51% |
+| Stream (ambience) | −20 dBFS | −36.5 dBFS | −33 LUFS | 3 / 42 / 33 / 22% |
+| Wind (ambience) | −20 dBFS | −38 dBFS | −36 LUFS | 19 / 60 / 16 / 5% |
 | Forest (ambience) | −22 dBFS | −40 dBFS | −34.5 LUFS | 0 / 6 / 25 / 69% |
-| Chimes (sequence, music off) | −12 dBFS | −32.5 dBFS | −26 LUFS | 4 / 76 / 15 / 5% |
+| Chimes (sequence, music off) | −12 dBFS | −31 dBFS | −25 LUFS | 4 / 79 / 13 / 4% |
+
+The bowls and the chimes peak about 2 dB higher and the chimes read 1 LU
+louder than with the plain Freeverb: a held, pure tone used to sit
+between the fixed combs' resonances most of the time, and now meets them
+as they drift. The limiter's ceiling (−1 dBFS) is still far off.
 
 `renderDemos` also renders the pure-tunable presets with pure tuning
 (`music-<name>-pure.wav`, same seeds): RMS within 0.5 dB and peak within
@@ -464,7 +526,8 @@ points, the same largest jump.
 No NaNs, no sample-to-sample jumps over 0.2 (clicks; the largest is 0.13,
 in the tanpura). The ambiences sit 8–12 dB below the presets, so they stay
 underneath (7–11 LU quieter). The bowls are the sparsest preset and have near-silent
-stretches between strikes; every other preset is continuous. On a Mac the JVM renders 160–260× faster than real time;
+stretches between strikes; every other preset is continuous. On a Mac the JVM renders 100–265× faster than real time
+(the drifting combs cost about a fifth of the speed there was before);
 the user has practised with it on their phone with no playback problems
 reported.
 

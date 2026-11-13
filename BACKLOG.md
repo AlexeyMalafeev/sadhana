@@ -159,10 +159,17 @@ Listening Room files; a new session each, except the two pairs.
    will each do that to the presets they touch. Decide before item 1
    whether to accept it or to keep the old composing code per preset
    version.
-6. **A better reverb.** One Freeverb, fed in mono, room size fixed at 0.9;
-   it tends to ring on plucked sounds (kalimba, handpan). Add a pre-delay,
-   slightly modulated delay lines, a stereo input and a room size per
-   preset.
+6. **A better reverb: awaiting the user's verdict.** Built (`docs/audio.md`,
+   The reverb): a 20 ms pre-delay, a stereo input, slowly drifting comb
+   lengths and a smaller room for Kalimba and the two Handpans; loudness
+   trims re-measured. Unheard by anyone so far. To judge by ear: whether
+   the plucked presets still ring; whether the drift is audible as chorus
+   or a slow wavering on held notes (Deep drone, Shruti box, the flute),
+   in which case lower `MOD_DEPTH_MS`; whether the smaller rooms are too
+   dry or the others should shrink too (Tanpura, Singing bowls); the
+   chimes, now 1 LU louder. The Listening Room page has the old Kalimba
+   and Handpan renders beside the new ones; delete
+   `docs/samples/old-reverb-*.m4a` and that section once settled.
 7. **Mix-and-match layers.** Bansuri already runs a tanpura inside it.
    Design agreed with the user (2026-11-10): one new entry in the Music
    list, "Custom mix", beside Shuffle and the fixed presets, which all stay

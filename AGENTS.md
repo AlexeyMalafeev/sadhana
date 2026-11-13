@@ -100,7 +100,7 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   plan/Templates.kt           block order, skeletons, weights, caps per style and focus
   plan/Generator.kt           builds practices; swaps poses
   run/SessionRunner.kt        the practice clock: phases, skip, swap, pause, chime and speech cues
-  audio/Dsp.kt, Reverb.kt     oscillators, filter, envelopes, LFOs, RNG, Freeverb
+  audio/Dsp.kt, Reverb.kt     oscillators, filter, envelopes, LFOs, RNG, the reverb
   audio/Voices.kt             pad, bell and wind voices; the stereo bus
   audio/Tuning.kt             equal or pure tuning; MusicOptions (the Music lab's switches)
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,

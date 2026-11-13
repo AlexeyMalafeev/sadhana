@@ -6,6 +6,18 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Changed
+- A better reverb under all the music, the nature sounds and the chimes.
+  A pluck or a strike is now heard a moment before its room answers; a
+  sound placed to one side reverberates on that side; and the room no
+  longer adds a faint metallic ring of its own to struck notes. Kalimba
+  and the two Handpans play in a smaller room, so their notes stay clear
+- Loudness matched again for the new reverb: Deep drone and Bansuri a
+  little softer, Handpan, Handpan grooves and Choir a little louder
+
+Saved pieces keep their notes and key; like everything else they sound in
+the new reverb.
+
 ## [v1.5.0] — 2026-11-13
 
 ### Added
