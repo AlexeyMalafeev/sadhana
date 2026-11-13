@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.7.0] — 2026-11-13
+
 ### Added
 - Ebb and flow: the music now changes over time. In a practice it follows
   you: sparse while you get ready, fuller through the standing, balance
