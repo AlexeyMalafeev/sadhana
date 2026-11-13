@@ -50,11 +50,15 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
      * Starts [preset] with [ambience] under it, crossfading from whatever played before, fading
      * in over [fadeSec]. The ambience shares the music's volume, toggle, ducking and fade-out;
      * if it is already playing it carries on undisturbed.
+     *
+     * [seed] decides the key, scale and every note: the same preset, seed and [options] play the
+     * same piece again from its beginning. Without one the piece is new.
      */
     fun startMusic(
         preset: MusicPreset, fadeSec: Double = 8.0, ambience: Ambience = Ambience.NONE, options: MusicOptions = MusicOptions(),
+        seed: Long? = null,
     ) = post {
-        begin(preset, rng.nextLong(), options, fadeSec)
+        begin(preset, seed ?: rng.nextLong(), options, fadeSec)
         changeAmbience(ambience)
     }
 

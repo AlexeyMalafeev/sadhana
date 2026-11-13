@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import sadhana.app.SadhanaApp
 import sadhana.app.audio.AudioOutput
 import sadhana.app.data.Backup
+import sadhana.app.data.MusicPiece
 import sadhana.app.data.Settings
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
@@ -81,9 +82,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun begin() {
         val plan = _draft.value ?: return
         // The music playing now carries on into the practice: the room fades out as the practice fades in.
-        val playing = listening.state.value?.preset
+        // A saved piece that was playing starts again as it is; anything else as a new piece of the same preset.
+        val playing = listening.state.value
         listening.stop(fadeSec = 4.0)
-        controller.start(plan, generator, playing)
+        controller.start(plan, generator, playing?.preset, playing?.takeIf { it.replay }?.piece)
     }
 
     // ───── music: the Listening Room changes the practice's music while one runs ─────
@@ -93,6 +95,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         store.update { it.copy(music = p) }
         if (inPractice) controller.setMusic(p) else listening.play(p)
     }
+
+    /** Plays a piece from history or the Saved list again, without changing the saved choice. */
+    fun playAgain(piece: MusicPiece) {
+        if (inPractice) controller.setMusic(piece) else listening.play(piece)
+    }
+
+    fun setShuffleSkip(p: MusicPreset, skip: Boolean) =
+        store.update { it.copy(shuffleSkip = if (skip) it.shuffleSkip + p.name else it.shuffleSkip - p.name) }
 
     fun setNature(a: Ambience) {
         store.update { it.copy(nature = a) }

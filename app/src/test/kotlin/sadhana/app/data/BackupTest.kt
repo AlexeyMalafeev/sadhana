@@ -18,8 +18,10 @@ class BackupTest {
     @Test fun roundTrip() {
         val settings = Settings(music = MusicPreset.BOWLS, sunRounds = 3)
         val prefs = Preferences(excluded = setOf("headstand"), favorites = setOf("triangle"))
-        val history = listOf(rec(2_000_000_000_000), rec(1_900_000_000_000, listOf("y_butterfly", "no_such_pose")))
-        val text = Backup.encode(Backup.create(settings, prefs, history, "1.1.0", now = 2_000_000_100_000, zone = zone))
+        val piece = MusicPiece("BANSURI", -42L, pureTuning = true)
+        val history = listOf(rec(2_000_000_000_000).copy(music = piece), rec(1_900_000_000_000, listOf("y_butterfly", "no_such_pose")))
+        val saved = listOf(SavedMusic(piece, 5), SavedMusic(MusicPiece("A_PRESET_FROM_THE_FUTURE", 1), 4))
+        val text = Backup.encode(Backup.create(settings, prefs, history, "1.1.0", now = 2_000_000_100_000, zone = zone, savedMusic = saved))
         assertTrue("\"date\": \"2033-05-18 04:33\"" in text, text)
         assertTrue("\"Triangle" in text, text)
         val b = Backup.decode(text)
@@ -27,12 +29,36 @@ class BackupTest {
         assertEquals(listOf("triangle"), b.favorites)
         assertEquals(listOf("headstand"), b.excluded)
         assertEquals(history, b.history.map { it.toRecord() })
+        assertEquals(saved, b.savedMusic)
     }
 
     @Test fun mergeSkipsDuplicatesAndSorts() {
         val merged = Backup.mergeHistory(listOf(rec(30), rec(10)), listOf(rec(20), rec(10, listOf("other"))))
         assertEquals(listOf(30L, 20L, 10L), merged.map { it.startedAt })
         assertEquals(listOf("triangle"), merged.last().poseIds) // the phone's copy wins
+    }
+
+    @Test fun mergeSavedMusicSkipsDuplicates() {
+        val a = MusicPiece("DRONE", 1); val b = MusicPiece("DRONE", 2); val pure = a.copy(pureTuning = true)
+        val merged = Backup.mergeSavedMusic(listOf(SavedMusic(a, 10)), listOf(SavedMusic(a, 99), SavedMusic(b, 20), SavedMusic(pure, 5)))
+        assertEquals(listOf(b, a, pure), merged.map { it.piece })
+        assertEquals(10L, merged[1].savedAt) // the phone's copy wins
+    }
+
+    @Test fun backupsFromBeforeSavedMusicStillRestore() {
+        val old = Backup.encode(Backup.create(Settings(), Preferences(), listOf(rec(5)), "1.4.0", zone = zone))
+            .replace(Regex(""",\s*"savedMusic": \[]"""), "").replace(Regex(""",\s*"music": null"""), "")
+            .replace(Regex("""\s*"shuffleSkip": \[],"""), "")
+        assertTrue("savedMusic" !in old && "\"music\": null" !in old && "shuffleSkip" !in old, old)
+        val b = Backup.decode(old)
+        assertEquals(emptyList(), b.savedMusic)
+        assertEquals(null, b.history.single().music)
+    }
+
+    @Test fun pieceKnowsItsPreset() {
+        assertEquals(MusicPreset.BANSURI, MusicPiece("BANSURI", 1).presetOrNull())
+        assertEquals(null, MusicPiece("SHUFFLE", 1).presetOrNull())
+        assertEquals(null, MusicPiece("GONE", 1).presetOrNull())
     }
 
     @Test fun rejectsOtherFiles() {

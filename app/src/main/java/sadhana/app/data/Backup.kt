@@ -14,7 +14,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * A portable copy of everything the person would miss: history, settings, stars and blocks.
+ * A portable copy of everything the person would miss: history, settings, stars, blocks and saved music.
  * `date` and `poseNames` are for reading the file; restoring uses `startedAt` and `poseIds`.
  */
 @Serializable
@@ -27,6 +27,7 @@ data class Backup(
     val favorites: List<String>,
     val excluded: List<String>,
     val history: List<BackupSession>,
+    val savedMusic: List<SavedMusic> = emptyList(),
 ) {
     @Serializable
     data class BackupSession(
@@ -39,8 +40,9 @@ data class Backup(
         val sunRounds: Int = 0,
         val poseIds: List<String>,
         val poseNames: List<String> = emptyList(),
+        val music: MusicPiece? = null,
     ) {
-        fun toRecord() = SessionRecord(startedAt, style, focus, durationSec, poseIds, finished, sunRounds)
+        fun toRecord() = SessionRecord(startedAt, style, focus, durationSec, poseIds, finished, sunRounds, music)
     }
 
     class Invalid(message: String) : Exception(message)
@@ -52,7 +54,8 @@ data class Backup(
         private val readable = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
         fun create(settings: Settings, prefs: Preferences, history: List<SessionRecord>, appVersion: String,
-                   now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()) = Backup(
+                   now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault(),
+                   savedMusic: List<SavedMusic> = emptyList()) = Backup(
             exportedAt = Instant.ofEpochMilli(now).atZone(zone).toOffsetDateTime().toString(),
             appVersion = appVersion,
             settings = settings,
@@ -64,8 +67,10 @@ data class Backup(
                     startedAt = r.startedAt, style = r.style, focus = r.focus, durationSec = r.durationSec,
                     finished = r.finished, sunRounds = r.sunRounds, poseIds = r.poseIds,
                     poseNames = r.poseIds.map { Library[it]?.english ?: it },
+                    music = r.music,
                 )
             },
+            savedMusic = savedMusic,
         )
 
         fun encode(b: Backup): String = json.encodeToString(serializer(), b)
@@ -88,6 +93,12 @@ data class Backup(
         fun mergeHistory(current: List<SessionRecord>, backup: List<SessionRecord>): List<SessionRecord> {
             val seen = current.mapTo(HashSet()) { it.startedAt }
             return (current + backup.filter { seen.add(it.startedAt) }).sortedByDescending { it.startedAt }
+        }
+
+        /** Saved pieces from a backup added to [current], skipping those already there; newest first. */
+        fun mergeSavedMusic(current: List<SavedMusic>, backup: List<SavedMusic>): List<SavedMusic> {
+            val seen = current.mapTo(HashSet()) { it.piece }
+            return (current + backup.filter { seen.add(it.piece) }).sortedByDescending { it.savedAt }
         }
     }
 }

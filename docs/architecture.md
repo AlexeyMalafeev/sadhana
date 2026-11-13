@@ -23,8 +23,8 @@ the session lifecycle.
 them for the life of the process:
 
 - `Store` (`app/data/Store.kt`): settings, pose preferences (stars and
-  blocks) and history, each exposed as a `StateFlow` and written to disk on
-  every change.
+  blocks), saved music and history, each exposed as a `StateFlow` and
+  written to disk on every change.
 - `SessionController` (`app/session/SessionController.kt`): runs at most
   one practice at a time. It owns the `Speaker` (text-to-speech), which is
   created at start-up because the TTS engine takes a moment to initialise.
@@ -42,7 +42,13 @@ them for the life of the process:
   practice's music through `SessionController.setMusic`, `setNature` and
   `setMusicVolume`; `MainViewModel.chooseMusic`, `setNature` and
   `setMusicVolume` save the choice and route it to whichever is playing.
-  `resolveMusic` (same file) turns Shuffle into a preset.
+  `resolveMusic` (same file) turns Shuffle into a preset, passing over
+  those left out of Shuffle. Both players choose the seed of every piece
+  they start and keep it in their state, which is how a practice's music
+  gets into its `SessionRecord` and how the star saves it;
+  `play(MusicPiece)` and `SessionController.setMusic(MusicPiece)` start a
+  recorded piece again (`MainViewModel.playAgain` routes to whichever is
+  playing).
 
 `MainViewModel` (`app/ui/MainViewModel.kt`) sits between the screens and
 these. It holds the state that belongs to one visit to the app: the
@@ -98,8 +104,9 @@ controller's lock.
 |---|---|---|
 | Settings | SharedPreferences `sadhana`, key `settings` | JSON of `Settings` (`app/data/Models.kt`), decoded with `ignoreUnknownKeys` |
 | Starred and blocked poses | SharedPreferences `sadhana`, keys `favorites` and `excluded` | string sets of pose ids |
+| Saved music | SharedPreferences `sadhana`, key `savedMusic` | JSON list of `SavedMusic` (`app/data/Models.kt`), newest first |
 | History | `filesDir/history.json` | JSON list of `SessionRecord`, newest first |
-| Backup | a file the person picks | settings, stars, blocks and history in one JSON file (`ui.md`, Backup) |
+| Backup | a file the person picks | settings, stars, blocks, saved music and history in one JSON file (`ui.md`, Backup) |
 | Photos and credits | `assets/images/<id>.jpg`, `assets/credits.json` | bundled in the APK |
 
 Nothing else is persisted: a practice in progress lives only in memory

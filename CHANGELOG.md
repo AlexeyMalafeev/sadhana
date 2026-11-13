@@ -6,6 +6,20 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- Keep the music you loved. A star in the Listening Room keeps the piece
+  that is playing; it joins a new Saved list there and plays again note
+  for note, in the same key, whenever you tap it
+- History remembers the music of each practice: open a practice to play
+  its music again or star it. The summary after a practice has the star
+  too. Practices from before this version have no music recorded
+- Leave presets out of Shuffle: tap the small shuffle mark beside a preset
+  in the Listening Room. You can still choose it by hand
+- Backups include the saved music
+
+A saved piece stays the same until an update changes how its preset
+composes; such updates will be named here.
+
 ## [v1.4.0] — 2026-11-10
 
 ### Changed

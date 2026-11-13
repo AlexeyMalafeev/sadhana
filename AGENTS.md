@@ -42,7 +42,8 @@ Run after every change to `core/`:
   focus really shifts the mix, that Sun Salutations follow the warm-up, and
   that a whole practice runs exactly as long as planned with the countdown
   correct at every step. Library consistency (unique ids, valid
-  counterposes) is checked too.
+  counterposes) is checked too. `ReplayTest` checks that a preset and a
+  seed always render the same samples, which saved music relies on.
 - `./gradlew :core:samples` prints a handful of generated practices. Read
   them after any change to the library or the templates: the tests catch
   broken rules, not awkward practices.
@@ -175,7 +176,11 @@ looks unintended (each ⚠️ is also a `BACKLOG.md` item):
 - **Saved data.** Settings are JSON decoded with `ignoreUnknownKeys`, so
   adding a field with a default is safe. Renaming a field, or renaming an
   enum value (`Style`, `Focus`, `MusicPreset`, `Ambience`, `SpokenNames`), breaks saved
-  settings and history: there is no migration step.
+  settings and history: there is no migration step. Saved music and the
+  music in history name their preset as text (`MusicPiece`), so they
+  survive a removed preset; but changing how a preset composes changes
+  what its saved seeds play (`docs/audio.md`, The presets): note it in
+  the changelog.
 - **Writing.** British spelling (centre, practise as a verb, synthesise).
   Pose descriptions are one or two sentences on getting into the pose;
   cues are short imperatives; cautions name who should skip or modify. The

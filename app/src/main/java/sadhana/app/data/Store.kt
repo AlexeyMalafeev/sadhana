@@ -13,7 +13,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Settings, pose preferences and practice history, persisted on the device. */
+/** Settings, pose preferences, saved music and practice history, persisted on the device. */
 class Store(context: Context) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val sp = context.getSharedPreferences("sadhana", Context.MODE_PRIVATE)
@@ -30,6 +30,23 @@ class Store(context: Context) {
 
     private val _history = MutableStateFlow(loadHistory())
     val history: StateFlow<List<SessionRecord>> = _history.asStateFlow()
+
+    private val _savedMusic = MutableStateFlow(sp.getString("savedMusic", null)?.let {
+        runCatching { json.decodeFromString(ListSerializer(SavedMusic.serializer()), it) }.getOrNull()
+    } ?: emptyList())
+    /** Pieces of music the person kept, newest first. */
+    val savedMusic: StateFlow<List<SavedMusic>> = _savedMusic.asStateFlow()
+
+    /** Keeps [piece], or lets it go if it is already kept. */
+    fun toggleSavedMusic(piece: MusicPiece) = setSavedMusic(_savedMusic.value.let { list ->
+        if (list.any { it.piece == piece }) list.filter { it.piece != piece }
+        else listOf(SavedMusic(piece, System.currentTimeMillis())) + list
+    })
+
+    private fun setSavedMusic(list: List<SavedMusic>) {
+        _savedMusic.value = list
+        sp.edit().putString("savedMusic", json.encodeToString(ListSerializer(SavedMusic.serializer()), list)).apply()
+    }
 
     private fun load(): Settings = sp.getString("settings", null)?.let {
         runCatching { json.decodeFromString(Settings.serializer(), it) }.getOrNull()
@@ -79,13 +96,14 @@ class Store(context: Context) {
 
     fun addSession(r: SessionRecord) = saveHistory { listOf(r) + it }
 
-    fun backup(appVersion: String): Backup = Backup.create(_settings.value, _prefs.value, _history.value, appVersion)
+    fun backup(appVersion: String): Backup = Backup.create(_settings.value, _prefs.value, _history.value, appVersion, savedMusic = _savedMusic.value)
 
-    /** Settings, stars and blocks are replaced by the backup's; its practices are added to the history. */
+    /** Settings, stars and blocks are replaced by the backup's; its practices and saved music are added. */
     fun restore(b: Backup) {
         update { b.settings }
         savePrefs(Preferences(excluded = b.excluded.toSet(), favorites = b.favorites.toSet() - b.excluded.toSet()))
         saveHistory { Backup.mergeHistory(it, b.history.map { r -> r.toRecord() }) }
+        setSavedMusic(Backup.mergeSavedMusic(_savedMusic.value, b.savedMusic))
     }
 
     /** Pose ids of the latest sessions of [style], newest first, for the generator's variety penalty. */

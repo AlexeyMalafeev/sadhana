@@ -21,7 +21,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
@@ -46,6 +50,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import sadhana.app.data.MusicPiece
+import sadhana.app.data.SavedMusic
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
 
@@ -63,6 +73,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
     val practice by vm.controller.state.collectAsState()
     val practiceMusic by vm.controller.music.collectAsState()
     val practiceMusicOn by vm.controller.musicOn.collectAsState()
+    val saved by vm.store.savedMusic.collectAsState()
     val inPractice = practice != null && practiceMusic != null
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(room != null) { while (room != null) { now = System.currentTimeMillis(); delay(1000) } }
@@ -80,6 +91,10 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
     // What plays now, if anything.
     val playing: MusicPreset? = if (inPractice) practiceMusic?.preset?.takeIf { practiceMusicOn } else room?.preset
     val shown = (if (inPractice) practiceMusic?.preset else room?.preset) ?: s.music
+    // The piece that could be kept or is being played again.
+    val piece = if (inPractice) practiceMusic?.piece else room?.piece
+    val replay = if (inPractice) practiceMusic?.replay == true else room?.replay == true
+    val savedFmt = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
     val status = when {
         inPractice -> if (practiceMusicOn) "Playing in your practice" else "Muted in your practice"
         room == null -> "Tap play, or choose music below"
@@ -99,14 +114,15 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
+                            if (replay) Text("PLAYING AGAIN", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
+                            else if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
                                 Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
-                            Text(shown.label, style = MaterialTheme.typography.headlineSmall)
+                            Text(piece?.let { pieceLabel(it) } ?: shown.label, style = MaterialTheme.typography.headlineSmall)
                             Text(shown.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                             Spacer(Modifier.padding(top = 6.dp))
                             Text(status, style = MaterialTheme.typography.bodyMedium, color = Palette.gold)
                         }
-                        Spacer(Modifier.width(12.dp))
+                        if (piece != null) KeepButton(vm, piece, saved) else Spacer(Modifier.width(12.dp))
                         FilledIconButton(
                             onClick = {
                                 when {
@@ -141,6 +157,15 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                 }
             }
+            if (saved.isNotEmpty()) {
+                item {
+                    Text("SAVED", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
+                        modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
+                }
+                items(saved, key = { "${it.piece.preset} ${it.piece.seed} ${it.piece.pureTuning}" }) { m ->
+                    MusicPieceRow(vm, m.piece, "Saved " + savedFmt.format(Instant.ofEpochMilli(m.savedAt).atZone(ZoneId.systemDefault())))
+                }
+            }
             item {
                 Text("MUSIC", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
                     modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
@@ -148,16 +173,24 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
             items(MusicPreset.entries.sortedBy { it != MusicPreset.SHUFFLE }) { p ->
                 val chosen = s.music == p
                 val sounding = playing == p
+                val skipped = p.name in s.shuffleSkip
                 Row(verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().clickable { if (!(chosen && sounding)) choose(p) }.padding(vertical = 10.dp, horizontal = 4.dp)) {
+                    // Tapping the one that sounds does nothing, unless it is a piece played again: then a new one starts.
+                    modifier = Modifier.fillMaxWidth().clickable { if (!(chosen && sounding) || replay) choose(p) }.padding(vertical = 4.dp, horizontal = 4.dp)) {
                     Icon(when { sounding -> Icons.Filled.GraphicEq; p == MusicPreset.SHUFFLE -> Icons.Filled.Shuffle; else -> Icons.Filled.PlayArrow }, null,
                         tint = if (chosen || sounding) Palette.gold else Palette.textDim, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(p.label, style = MaterialTheme.typography.bodyLarge, color = if (chosen) Palette.gold else Palette.text)
-                        Text(if (p == MusicPreset.SHUFFLE) "A different preset each time the music starts; tap again for another"
+                        Text(if (p == MusicPreset.SHUFFLE) "A different preset each time; tap again for another. The mark beside a preset leaves it out"
                             else p.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (skipped) Text("Left out of Shuffle", style = MaterialTheme.typography.bodySmall, color = Palette.lavender)
+                    }
+                    if (p == MusicPreset.SHUFFLE) Spacer(Modifier.size(48.dp))
+                    else IconButton(onClick = { vm.setShuffleSkip(p, !skipped) }) {
+                        Icon(Icons.Filled.Shuffle, if (skipped) "Include in Shuffle" else "Leave out of Shuffle",
+                            tint = if (skipped) Palette.textDim.copy(alpha = 0.3f) else Palette.lavender, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -190,7 +223,9 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }
             item {
-                Text("Everything is synthesised live on the phone and never repeats: each time a preset starts, its key and details are new.",
+                Text("Everything is synthesised live on the phone and never repeats: each time a preset starts, its key and details are new. " +
+                    "To keep a piece you love, tap the star while it plays: it joins Saved and plays again note for note. " +
+                    "History remembers the music of each practice too.",
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(start = 4.dp, top = 12.dp))
             }
         }
@@ -198,6 +233,44 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
 }
 
 private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
+
+/** "Bansuri · pure tuning"; null if the piece's preset no longer exists. */
+fun pieceLabel(piece: MusicPiece): String? = piece.presetOrNull()?.let { if (piece.pureTuning) "${it.label} · pure tuning" else it.label }
+
+/** The star that keeps a piece of music, or lets it go. */
+@Composable
+fun KeepButton(vm: MainViewModel, piece: MusicPiece, saved: List<SavedMusic>) {
+    val kept = saved.any { it.piece == piece }
+    IconButton(onClick = { vm.store.toggleSavedMusic(piece) }) {
+        if (kept) Icon(Icons.Filled.Star, "Remove from Saved", tint = Palette.gold)
+        else Icon(Icons.Outlined.StarOutline, "Keep this music", tint = Palette.textDim)
+    }
+}
+
+/**
+ * One piece of music that can be played again and kept: in the Saved list, History and the
+ * summary. Shows nothing if the piece's preset no longer exists. [play] false leaves only the star.
+ */
+@Composable
+fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Boolean = true) {
+    val label = pieceLabel(piece) ?: return
+    val saved by vm.store.savedMusic.collectAsState()
+    val room by vm.listening.state.collectAsState()
+    val practiceMusic by vm.controller.music.collectAsState()
+    val practiceMusicOn by vm.controller.musicOn.collectAsState()
+    val sounding = room?.piece == piece || (practiceMusic?.piece == piece && practiceMusicOn)
+    Row(verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().then(if (play) Modifier.clickable { vm.playAgain(piece) } else Modifier).padding(vertical = 4.dp, horizontal = 4.dp)) {
+        Icon(when { sounding -> Icons.Filled.GraphicEq; play -> Icons.Filled.PlayArrow; else -> Icons.Outlined.MusicNote }, null,
+            tint = if (sounding) Palette.gold else Palette.textDim, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, color = if (sounding) Palette.gold else Palette.text)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+        }
+        KeepButton(vm, piece, saved)
+    }
+}
 
 /** "Choir · rain", for the practice screen and Settings. */
 fun musicLabel(preset: MusicPreset, nature: Ambience): String =

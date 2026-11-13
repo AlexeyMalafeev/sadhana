@@ -107,6 +107,19 @@ playable presets at random each time the music starts (`resolveMusic` in
 `app/listen/ListeningPlayer.kt`, avoiding the one playing); Shuffle is the
 default choice. A practice begun while music plays keeps that preset.
 
+**Playing a piece again.** A preset, a seed and the `MusicOptions` decide
+every sample: `Mixer.startMusic(..., seed = …)` with the same three plays
+the same piece from its beginning (`ReplayTest` renders each preset twice
+and compares the samples). The app chooses the seeds, stores them in
+history and in the Saved list, and passes them back to replay a piece
+(`ui.md`, Listening Room). This holds only while a preset's code is
+unchanged: any change to how a preset draws its random numbers (a new
+voice, a different order of decisions) turns every saved piece of that
+preset into a different piece, usually in another key. Changes after the
+preset (the reverb, the loudness trim) alter the sound but not the notes.
+Nothing detects or migrates this; say so in the changelog when a release
+changes a preset's notes.
+
 ### Deep drone (`DroneMusic.kt`)
 
 - **Key and mode**: tonic D2, E2, F2, G2 or A2 (73–110 Hz); mode Dorian,

@@ -108,8 +108,8 @@ Listening Room files; a new session each, except the two pairs.
 
 1. Item 9, even loudness: measured and trimmed (`docs/audio.md`, Even
    loudness); the by-ear check and the phone question are open.
-2. Item 5, keep what you loved: most useful while experimenting, and it
-   builds on the seed handling of `Mixer.setOptions`.
+2. Item 5, keep what you loved: built (history, Saved list, Shuffle
+   skips); the per-style choice is left.
 3. Item 6, the reverb: everything passes through it, so settle it before
    judging new sounds.
 4. Items 1 and 4 together, following the practice and slow change: both
@@ -146,11 +146,19 @@ Listening Room files; a new session each, except the two pairs.
    at minute 20 as at minute 2 (the longest cycle is Deep drone's ground
    moving every two to three minutes). Add density waves over 5–10 minutes,
    register shifts and rare events (about one per practice).
-5. **Keep what you loved.** Store the preset and seed of each practice's
-   music in history; offer "Play this one again" and a favourites list.
-   Store the Music lab switches with the seed, since they change what a
-   seed produces. Let Shuffle skip excluded presets and remember a choice
-   per style (see Features 4).
+5. **Keep what you loved.** Built: each practice's music (preset, seed,
+   Music lab switches) is in history and can be played again, a star keeps
+   a piece in the Listening Room's Saved list, and Shuffle passes over
+   presets marked to be left out (`docs/ui.md`, Listening Room). Left:
+   a music choice per style (Hatha, Yin), which undoes v1.2.0's "one
+   choice everywhere" and needs a design; names or the key ("Bansuri in
+   D") to tell saved pieces of one preset apart, now only the time saved
+   does; making a saved piece the standing choice for the app's start and
+   practices. ⚠️ Saved pieces break silently when a preset's code changes
+   (`docs/audio.md`, Playing a piece again): items 1, 2, 4 and 10 below
+   will each do that to the presets they touch. Decide before item 1
+   whether to accept it or to keep the old composing code per preset
+   version.
 6. **A better reverb.** One Freeverb, fed in mono, room size fixed at 0.9;
    it tends to ring on plucked sounds (kalimba, handpan). Add a pre-delay,
    slightly modulated delay lines, a stereo input and a room size per

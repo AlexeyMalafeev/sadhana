@@ -140,10 +140,15 @@ stop (about 13 s in all). Ending early stops everything at once.
 | `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
 | `finished` | false if ended early |
 | `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
+| `music` | the `MusicPiece` playing when the practice ended (preset name, seed, Music lab switches); null if the music was muted then, and in records from before v1.5.0 |
 
 A practice is saved only if at least one pose was done or the clock ran for
 a minute. The History screen draws a thin divider labelled "N days off"
 between two practices with at least one day without practice between them;
-practices on consecutive days (or the same day) have none. History feeds the generator's variety penalty (the last three
+practices on consecutive days (or the same day) have none. Each row names
+the practice's music; opened, it shows a line that plays that piece again
+(in the Listening Room's player, or in the running practice) and a star
+that keeps it in the Listening Room's Saved list (`ui.md`). The summary
+after a practice shows the same line with only the star. History feeds the generator's variety penalty (the last three
 records of the style being generated), the streak (consecutive days with a
 practice, ending today or yesterday) and the History screen.

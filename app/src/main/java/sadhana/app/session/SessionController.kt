@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import sadhana.app.audio.AudioOutput
+import sadhana.app.data.MusicPiece
 import sadhana.app.data.SessionRecord
 import sadhana.app.data.Store
 import sadhana.app.listen.resolveMusic
@@ -29,6 +30,7 @@ import sadhana.core.run.Chime
 import sadhana.core.run.Cue
 import sadhana.core.run.RunnerState
 import sadhana.core.run.SessionRunner
+import kotlin.random.Random
 
 /**
  * Runs the practice: the clock, the audio and the voice. Lives as long as the app process; the
@@ -51,7 +53,12 @@ class SessionController(private val context: Context, private val store: Store, 
     private val _musicOn = MutableStateFlow(true)
     val musicOn: StateFlow<Boolean> = _musicOn.asStateFlow()
 
-    data class Music(val preset: MusicPreset, val choice: MusicPreset, val ambience: Ambience)
+    data class Music(
+        val preset: MusicPreset, val choice: MusicPreset, val ambience: Ambience,
+        val seed: Long, val options: MusicOptions, val replay: Boolean = false,
+    ) {
+        val piece get() = MusicPiece(preset, seed, options)
+    }
     private val _music = MutableStateFlow<Music?>(null)
     /** What the practice plays; null when no practice runs. */
     val music: StateFlow<Music?> = _music.asStateFlow()
@@ -64,22 +71,28 @@ class SessionController(private val context: Context, private val store: Store, 
         speaker.onSpeaking = { audio?.mixer?.ducked = it }
     }
 
-    /** [preset]: the Listening Room's music, carried on into the practice; otherwise the saved choice. */
-    fun start(plan: SessionPlan, gen: Generator, preset: MusicPreset? = null) {
+    /**
+     * [preset]: the Listening Room's music, carried on into the practice as a new piece; otherwise
+     * the saved choice. [replay]: a saved piece that was playing there, which starts again as it is.
+     */
+    fun start(plan: SessionPlan, gen: Generator, preset: MusicPreset? = null, replay: MusicPiece? = null) {
         stopNow(save = false)
         val s = store.settings.value
         speaker.setRate(s.speechRate)
-        val music = preset ?: resolveMusic(s.music)
+        val again = replay?.takeIf { it.presetOrNull() != null }
+        val music = again?.presetOrNull() ?: preset ?: resolveMusic(s.music, skip = s.shuffleSkip)
+        val seed = again?.seed ?: Random.nextLong()
+        val options = again?.options() ?: s.musicOptions()
         val out = AudioOutput().also { audio = it }
         out.mixer.apply {
             musicVolume = s.musicVolume
             chimeVolume = s.chimeVolume
             musicEnabled = s.musicOn
-            startMusic(music, ambience = s.nature, options = s.musicOptions())
+            startMusic(music, ambience = s.nature, options = options, seed = seed)
         }
         out.start()
         _musicOn.value = s.musicOn
-        _music.value = Music(music, s.music, s.nature)
+        _music.value = Music(music, if (again != null) music else s.music, s.nature, seed, options, replay = again != null)
         generator = gen
         startedAt = System.currentTimeMillis()
         recorded = false
@@ -138,9 +151,22 @@ class SessionController(private val context: Context, private val store: Store, 
     /** Crossfades to [choice] (Shuffle picks another preset) and turns the music on. */
     fun setMusic(choice: MusicPreset) {
         val cur = _music.value ?: return
-        val p = resolveMusic(choice, avoid = cur.preset)
-        audio?.mixer?.startMusic(p, fadeSec = 5.0, ambience = cur.ambience, options = store.settings.value.musicOptions())
-        _music.value = cur.copy(preset = p, choice = choice)
+        val s = store.settings.value
+        change(cur.copy(preset = resolveMusic(choice, avoid = cur.preset, skip = s.shuffleSkip), choice = choice,
+            seed = Random.nextLong(), options = s.musicOptions(), replay = false))
+    }
+
+    /** Crossfades to [piece], played again as it was heard. False if its preset no longer exists or no practice runs. */
+    fun setMusic(piece: MusicPiece): Boolean {
+        val cur = _music.value ?: return false
+        val p = piece.presetOrNull() ?: return false
+        change(cur.copy(preset = p, choice = p, seed = piece.seed, options = piece.options(), replay = true))
+        return true
+    }
+
+    private fun change(m: Music) {
+        audio?.mixer?.startMusic(m.preset, fadeSec = 5.0, ambience = m.ambience, options = m.options, seed = m.seed)
+        _music.value = m
         setMusicOn(true)
     }
 
@@ -152,7 +178,10 @@ class SessionController(private val context: Context, private val store: Store, 
     fun setMusicVolume(v: Float) { audio?.mixer?.musicVolume = v }
 
     /** A Music lab switch changed: the practice's music starts again under the new options. */
-    fun setMusicOptions(o: MusicOptions) { audio?.mixer?.setOptions(o) }
+    fun setMusicOptions(o: MusicOptions) {
+        audio?.mixer?.setOptions(o)
+        _music.value = _music.value?.copy(options = o)
+    }
 
     /** Ends the session early from the UI. */
     fun stop() = stopNow(save = true)
@@ -193,7 +222,8 @@ class SessionController(private val context: Context, private val store: Store, 
         val plan = r.plan
         val ids = r.completed.mapNotNull { (plan.items.getOrNull(it) as? PlanItem.Pose)?.asana?.id }
         val elapsed = (r.state.elapsedMs / 1000).toInt()
-        val rec = SessionRecord(startedAt, plan.params.style, plan.focus, elapsed, ids, finished, sunRounds = r.sunRoundsDone)
+        val rec = SessionRecord(startedAt, plan.params.style, plan.focus, elapsed, ids, finished, sunRounds = r.sunRoundsDone,
+            music = _music.value?.takeIf { _musicOn.value }?.piece)
         _lastRecord.value = rec
         if (ids.isNotEmpty() || elapsed >= 60) store.addSession(rec)
     }

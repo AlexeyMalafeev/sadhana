@@ -32,7 +32,7 @@ One activity, one `NavHost` (`MainActivity.kt`):
 | `summary` | "Namaste": duration, poses done | the end of a practice |
 | `library` | all poses by style, with search, star and block | home's book icon |
 | `pose/{id}` | one pose: photo and credit, names, level, targets, how-to, counterposes | preview, library, history |
-| `history` | past practices, streak, this week, days off between them | home's clock icon |
+| `history` | past practices with their music (tap one to see its poses and play its music again or star it), streak, this week, days off between them | home's clock icon |
 | `settings` | everything below | home's gear icon |
 | `about` | how practices are built, sources, music, photo credits | settings |
 | `listen` | the Listening Room: choose and play the music | home's headphones icon, home's now-playing line, Settings › Music, the practice screen's music line, its notification |
@@ -70,15 +70,33 @@ starts it is a new instance, so a new key.
   The music keeps playing when the app goes to the background, until Stop,
   the timer, or a practice begins.
 - A now-playing card: the preset's name and description (a lavender
-  "SHUFFLE" above it when Shuffle chose it), "Playing · m:ss" (and "· stops
-  in m:ss" with a timer), and a large Play / Stop button.
+  "SHUFFLE" above it when Shuffle chose it, "PLAYING AGAIN" for a piece
+  replayed from Saved or History), "Playing · m:ss" (and "· stops in m:ss"
+  with a timer), a star and a large Play / Stop button. The **star** keeps
+  the piece that is playing (preset, seed and Music lab switches, a
+  `MusicPiece`) in the Saved list, or lets it go.
 - **Nature sounds**: Off, Rain, Stream, Forest, Wind. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
 - **Volume**: 10–100%, the same volume as in practices.
+- **Saved** (shown once something is kept): the kept pieces, newest first,
+  each with the time it was saved and its star. Tapping one plays that
+  piece again from its beginning, note for note, with the Music lab
+  switches it was heard with (whatever the switches say now; flipping a
+  switch then applies it as usual). It doesn't change the saved choice, so
+  the next start of the app plays the chosen music again. A practice begun
+  while a replayed piece plays starts that same piece from its beginning;
+  begun during any other music it starts a new piece of that preset. A
+  piece stays the same only as long as its preset's code does: a release
+  that changes how a preset composes gives its saved pieces new notes
+  (`audio.md`, The presets).
 - **Music**: Shuffle first, then every playable preset. The chosen one's
   name is gold; the one sounding has an equaliser icon. Tapping one saves it
   and starts it, or crossfades to it over 5 s if something is playing.
-  Tapping Shuffle again moves on to another preset.
+  Tapping Shuffle again moves on to another preset. Each preset has a small
+  shuffle mark on the right: tapping it leaves the preset out of Shuffle
+  (the mark dims and "Left out of Shuffle" appears) or brings it back. The
+  preset can still be chosen by hand. If every preset is left out, Shuffle
+  ignores the marks.
 - **Music lab**: experiments that sit beside the original sound, each a
   switch that is off by default. Flipping one saves it and, if music plays
   (here or in a practice), starts the same preset again in the same key
@@ -137,6 +155,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
 | Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
 | Pure tuning (Listening Room › Music lab) | `pureTuning` | on/off | off |
+| Left out of Shuffle (Listening Room, the mark beside a preset) | `shuffleSkip` | a set of preset names | none |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |
 | Changing sides | `switchSec` | 0–15 s | 5 s |
 | Sun Salutation pace | `sunStepSec` | 2–8 s per movement | 4 s |
@@ -165,6 +184,8 @@ provider). The file, `sadhana-backup-YYYY-MM-DD.json`, is built by
 - `format` (`"sadhana-backup"`), `version` (now 1), `exportedAt`,
   `appVersion`;
 - `settings` (the `Settings` object), `favorites` and `excluded` (pose ids);
+- `savedMusic`: the Listening Room's Saved list (absent in backups made
+  before v1.5.0);
 - `history`: each `SessionRecord`'s fields plus `date` (local time,
   `yyyy-MM-dd HH:mm`) and `poseNames` (English names). Those two are only
   for reading the file; restoring uses `startedAt` and `poseIds`.
@@ -175,9 +196,9 @@ Restore opens any file type, because cloud providers often don't label
 (for example an enum value this version doesn't know) is refused with a
 message and changes nothing. Otherwise a dialog shows the backup's date and
 counts, and on confirming, settings, stars and blocks are **replaced** by the
-backup's, and its practices are **added** to the history; a practice whose
-start time is already on the phone is skipped, so restoring twice is
-harmless. Unknown fields are ignored, so a later version can add fields
+backup's, and its practices and saved music are **added**; a practice whose
+start time is already on the phone, or a piece already saved, is skipped,
+so restoring twice is harmless. Unknown fields are ignored, so a later version can add fields
 without bumping `version`; bump it only for a change older apps would
 misread.
 
@@ -191,6 +212,11 @@ misread.
   setting returns to its default.
 - **Stars and blocks**: the same file, string sets `favorites` and
   `excluded`. Starring a pose unblocks it and vice versa.
+- **Saved music**: the same file, key `savedMusic`, a JSON list of
+  `SavedMusic` (a `MusicPiece` and the time it was saved), newest first. A
+  `MusicPiece` names its preset as text, not as the enum, so a preset
+  removed later only makes its pieces unplayable (they are hidden) instead
+  of making the list or the history unreadable.
 - **History**: `history.json` in the app's files directory, a JSON list of
   `SessionRecord` (`practice_session.md`), newest first, rewritten on every
   new record, through a temporary file renamed over it, so a crash

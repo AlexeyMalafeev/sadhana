@@ -75,6 +75,7 @@ fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
                     Text(a.english, modifier = Modifier.padding(start = 12.dp))
                 }
             }
+            r.music?.let { MusicPieceRow(vm, it, "The music of this practice. Star it to keep it in the Listening Room", play = false) }
             Spacer(Modifier.height(16.dp))
             Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Done") }
         }
@@ -180,9 +181,13 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
             itemsIndexed(history, key = { _, r -> r.startedAt }) { i, r ->
                 Column(Modifier.fillMaxWidth().clickable { open = if (open == r.startedAt) null else r.startedAt }.padding(vertical = 10.dp)) {
                     Text("${fmt.format(Store.dayOf(r.startedAt))} · ${r.style.label} · ${r.focus.label}", style = MaterialTheme.typography.titleMedium)
-                    Text("${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}",
+                    Text("${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}" +
+                        (r.music?.let { pieceLabel(it) }?.let { " · $it" } ?: ""),
                         style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
-                    if (open == r.startedAt) HistoryPoses(r, onPose)
+                    if (open == r.startedAt) {
+                        r.music?.let { MusicPieceRow(vm, it, "Play this music again") }
+                        HistoryPoses(r, onPose)
+                    }
                 }
                 // A break in the streak: days without practice between this one and the one before it.
                 history.getOrNull(i + 1)?.let { older ->

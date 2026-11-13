@@ -13,10 +13,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import sadhana.app.audio.AudioOutput
+import sadhana.app.data.MusicPiece
 import sadhana.app.data.Store
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
+import kotlin.random.Random
 
 /**
  * The Listening Room: plays a music preset live, endlessly, outside a practice, with an
@@ -33,7 +35,13 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
         val startedAt: Long,
         /** When the timer stops the music, or null without a timer. */
         val endsAt: Long?,
-    )
+        val seed: Long,
+        val options: MusicOptions,
+        /** A piece played again from history or the Saved list, rather than a new one. */
+        val replay: Boolean = false,
+    ) {
+        val piece get() = MusicPiece(preset, seed, options)
+    }
 
     private val _state = MutableStateFlow<State?>(null)
     /** Null when nothing is playing. */
@@ -50,13 +58,24 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
      */
     fun play(choice: MusicPreset) {
         val s = store.settings.value
+        begin(resolveMusic(choice, avoid = _state.value?.preset, skip = s.shuffleSkip), choice, Random.nextLong(), s.musicOptions(), replay = false)
+    }
+
+    /** Plays [piece] again from its beginning, as it was heard: same key, same notes. False if its preset no longer exists. */
+    fun play(piece: MusicPiece): Boolean {
+        val preset = piece.presetOrNull() ?: return false
+        begin(preset, preset, piece.seed, piece.options(), replay = true)
+        return true
+    }
+
+    private fun begin(preset: MusicPreset, choice: MusicPreset, seed: Long, options: MusicOptions, replay: Boolean) {
+        val s = store.settings.value
         release?.cancel(); release = null
         val cur = _state.value
-        val preset = resolveMusic(choice, avoid = cur?.preset)
         val out = audio ?: AudioOutput().also { audio = it; it.start() }
         out.mixer.musicVolume = s.musicVolume
-        out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = s.nature, options = s.musicOptions())
-        _state.value = State(preset, choice, s.nature, cur?.startedAt ?: System.currentTimeMillis(), null)
+        out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = s.nature, options = options, seed = seed)
+        _state.value = State(preset, choice, s.nature, cur?.startedAt ?: System.currentTimeMillis(), null, seed, options, replay)
         if (cur == null) {
             ContextCompat.startForegroundService(context, Intent(context, ListeningService::class.java))
             scheduleTimer(s.listenTimerMin)
@@ -100,7 +119,11 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     fun setVolume(v: Float) { audio?.mixer?.musicVolume = v }
 
     /** A Music lab switch changed: the same music starts again under the new options. */
-    fun setOptions(o: MusicOptions) { if (_state.value != null) audio?.mixer?.setOptions(o) }
+    fun setOptions(o: MusicOptions) {
+        if (_state.value == null) return
+        audio?.mixer?.setOptions(o)
+        _state.value = _state.value?.copy(options = o)
+    }
 
     /** Minutes until the music fades out and stops; 0 for no timer. Restarts the count. */
     fun setTimer(minutes: Int) {
@@ -126,6 +149,12 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     }
 }
 
-/** [choice] itself, or for Shuffle a random preset other than [avoid]. */
-fun resolveMusic(choice: MusicPreset, avoid: MusicPreset? = null): MusicPreset =
-    if (choice != MusicPreset.SHUFFLE) choice else MusicPreset.playable.filter { it != avoid }.random()
+/**
+ * [choice] itself, or for Shuffle a random preset other than [avoid] and those named in [skip].
+ * If that leaves none, [avoid] is allowed again; if every preset is skipped, the skips are ignored.
+ */
+fun resolveMusic(choice: MusicPreset, avoid: MusicPreset? = null, skip: Set<String> = emptySet(), random: Random = Random): MusicPreset {
+    if (choice != MusicPreset.SHUFFLE) return choice
+    val wanted = MusicPreset.playable.filter { it.name !in skip }.ifEmpty { MusicPreset.playable }
+    return wanted.filter { it != avoid }.ifEmpty { wanted }.random(random)
+}
