@@ -210,6 +210,8 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
                 bowl(sr, hz, 0.8f, rng, delay = (2.8 * sr).toInt()),
                 bowl(sr, hz, 0.75f, rng, delay = (5.6 * sr).toInt()),
             ))
+            // The same tonic, two octaves below the bowl (70–118 Hz).
+            Chime.GONG -> GongVoice(sr, hz / 4, 0.34f, rng = rng)
         }
     }
 

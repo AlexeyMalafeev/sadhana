@@ -58,6 +58,10 @@ fun main(args: Array<String>) {
     mixer.musicEnabled = false
     val script = listOf(0.5 to Chime.START, 6.0 to Chime.SWITCH, 10.0 to Chime.END, 16.0 to Chime.TICK, 17.0 to Chime.TICK, 20.0 to Chime.FINISH)
     renderScripted(mixer, 34.0, script, File(dir, "chimes.wav"), sr)
+    // The gong that ends Savasana, on its own: it rings for about 18 s.
+    val gong = Mixer(sr, seed = 7)
+    gong.musicEnabled = false
+    renderScripted(gong, 22.0, listOf(0.5 to Chime.GONG), File(dir, "gong.wav"), sr)
 }
 
 /** Seconds to energy: get ready, warm up, the standing poses and their peak, seated, the floor, savasana, home. */
@@ -65,6 +69,7 @@ private val FLOW_ARC = listOf(0.0 to 0.2f, 20.0 to 0.4f, 50.0 to 0.85f, 80.0 to 
 
 /** An ambience on its own, through the same reverb as the music (no limiter). */
 private fun renderAmbience(a: Ambience, seconds: Double, file: File, sr: Int) {
+    if (skipped(file)) return
     val voice = createAmbience(a, sr, 42)!!
     val reverb = Reverb(sr)
     val bus = Bus(Mixer.BLOCK)
@@ -87,6 +92,7 @@ private fun renderAmbience(a: Ambience, seconds: Double, file: File, sr: Int) {
 }
 
 private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Double, Chime>>, file: File, sr: Int, energy: List<Pair<Double, Float>> = emptyList()) {
+    if (skipped(file)) return
     val frames = (seconds * sr).toInt()
     val out = FloatArray(frames * 2)
     val buf = FloatArray(1024 * 2)
@@ -106,6 +112,10 @@ private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Doub
 }
 
 private fun db(x: Double) = 20 * log10(x + 1e-9)
+
+/** With DEMO_ONLY set, only the renders whose file name contains it are made. */
+private val ONLY: String? = System.getenv("DEMO_ONLY")
+private fun skipped(file: File) = ONLY != null && ONLY !in file.name
 
 /** Prints the analysis line for [x] (interleaved stereo) and writes it to [file]. */
 private fun finish(file: File, x: FloatArray, sr: Int, speed: Double) {

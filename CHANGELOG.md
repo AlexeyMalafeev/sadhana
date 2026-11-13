@@ -6,6 +6,29 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.9.0] — 2026-11-13
+
+### Added
+- Santoor, a new music preset: a hammered dulcimer played slowly over a
+  quiet drone, in single strikes, hammers left to bounce on a note, and
+  short runs, in a five-note raga (by time of day, with that switch)
+- Loops, a new music preset after Brian Eno's *Music for Airports*: four
+  long soft notes and three short piano phrases, each on a loop of its
+  own length (17 to 43 seconds), so they fall together differently every
+  time round. It has silences of a few seconds now and then
+- Three nature sounds: Ocean (waves gathering, breaking and running back),
+  Crickets (four chirping at their own pitch and pace, a distant trill
+  behind them) and Fire (a low fluttering roar with crackles and the odd
+  snap). The Listening Room shows the eight choices in two rows
+- A deep gong ends savasana, in place of the three bowls. Settings ›
+  Chimes › Gong after savasana turns it off, and a Gong button there
+  plays it. A practice without savasana still ends with the three bowls
+
+### Changed
+- Shuffle now also picks Santoor and Loops; the mark beside each in the
+  Listening Room leaves it out. No existing preset changed: saved pieces
+  play as before
+
 ## [v1.8.0] — 2026-11-13
 
 ### Added

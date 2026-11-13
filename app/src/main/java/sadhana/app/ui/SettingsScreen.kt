@@ -123,7 +123,9 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                     OutlinedButton(onClick = { vm.previewChime(Chime.START) }) { Text("Start") }
                     OutlinedButton(onClick = { vm.previewChime(Chime.SWITCH) }) { Text("Switch") }
                     OutlinedButton(onClick = { vm.previewChime(Chime.END) }) { Text("End") }
+                    OutlinedButton(onClick = { vm.previewChime(Chime.GONG) }) { Text("Gong") }
                 }
+                SwitchRow("Gong after savasana", s.savasanaGong, "One deep gong ends savasana, instead of three bowls") { v -> vm.updateSettings { it.copy(savasanaGong = v) } }
             }
 
             Section("Music") {

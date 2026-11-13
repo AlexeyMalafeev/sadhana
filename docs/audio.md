@@ -147,6 +147,10 @@ and sixths beating slowly against a drone.
   1, 3/2, 9/8, 27/16) rather than 5/3 for the sixth, so any two bowls still
   blend; a 5/3 sixth would sit a narrow, beating fifth above the second.
   The bowls' own partials are inharmonic, so expect little change.
+- **Santoor**: every string against Sa, as the Tanpura.
+- **Loops**: every note against the tonic. Its notes are long and overlap
+  freely, so this is where the pure thirds and sevenths should be easiest
+  to hear.
 - **Night, Kalimba, Handpan** ignore the switch (tested: identical output).
 
 Each switch is meant to be judged over weeks and then retired, with the
@@ -236,7 +240,7 @@ Hindustani ragas belong to hours of the day. With the switch on (the
 default), the app turns the hour at which a piece starts into a `DayPart`
 (`DayPart.of`: morning from 5:00, afternoon from 11:00, evening from 17:00,
 night from 21:00) and passes it in `MusicOptions.dayPart`; `core` never
-reads the clock. The three raga-based presets (`MusicPreset.ragaBased`)
+reads the clock. The four raga-based presets (`MusicPreset.ragaBased`)
 then pick their raga from those of that part of the day. Off (`dayPart`
 null), each picks from its original list at any hour, as before. A playing
 piece keeps its part of the day: flipping another switch at 17:05 doesn't
@@ -247,10 +251,10 @@ night is still the morning piece.
 | | Morning | Afternoon | Evening | Night |
 |---|---|---|---|---|
 | Bansuri | Bhairav, Ahir Bhairav, Bhairavi, Alhaiya Bilawal, Deshkar | Brindavani Sarang, Madhmad Sarang, Bhimpalasi, Dhani | Yaman, Bhupali, Hamsadhwani, Shuddh Kalyan | Durga, Khamaj, Desh, Bageshri, Malkauns |
-| Tanpura | Deshkar, Bibhas, Gunkali | Madhmad Sarang, Dhani | Bhupali, Hamsadhwani | Durga, Shivaranjani |
+| Tanpura, Santoor | Deshkar, Bibhas, Gunkali | Madhmad Sarang, Dhani | Bhupali, Hamsadhwani | Durga, Shivaranjani |
 | Shruti box and bells | Deshkar | Madhmad Sarang | Bhupali, Hamsadhwani | Durga |
 
-The Tanpura and the bells play five-note scales, so only pentatonic ragas
+The Tanpura, the Santoor (which shares its lists, `pentatonicRagas`) and the bells play five-note scales, so only pentatonic ragas
 with Pa are listed for them (the drone holds Pa). Deshkar and Bhupali have
 the same five notes; what tells them apart (Deshkar dwells high, on Dha)
 is heard only in the flute. The assignments follow common practice, which
@@ -554,10 +558,64 @@ sargam for reading).
   the next time (a note moved to its neighbour, a note left out, or an
   extra ghost note); then a new groove takes over. No bars of ding alone.
 
+### Santoor (`SantoorMusic.kt`)
+
+- A hammered dulcimer over a quiet drone on Sa and Pa, tonic on D3–F♯3,
+  in one of the Tanpura's five-note ragas (`pentatonicRagas`; by time of
+  day with that switch). Strings from the Pa below Sa to two octaves
+  above it.
+- Played freely, with no beat. Each gesture of the hammers is one of: a
+  single strike (40%); a hammer left to bounce on one note, five to nine
+  strikes starting 100–140 ms apart, each gap 16% shorter and each strike
+  17% softer than the last (18%); a run of three to six neighbouring
+  notes, 0.14–0.24 s apart, up or down (20%); a note with its octave,
+  both hammers together (12%); or a low Sa or Pa (10%). Then a pause:
+  0.8–2.6 s 60% of the time, 2.6–4.5 s 30%, a 5–8 s rest 10%.
+- The melody wanders by steps of up to two strings and drifts back to the
+  middle of the range.
+- Each note is a course of two strings 2–4 cents apart, a little left and
+  right of each other, which gives the shimmer. Each string is a
+  Karplus-Strong loop (`StruckString`) ringing 7.5 s at the bottom to
+  3.5 s at the top, excited by low-passed noise shaped by the hammer's
+  place a ninth of the way along; a harder strike is brighter. A strike
+  adds to what still rings. Low strings sit left, high ones right.
+- Scheduled strikes wait in a fixed queue of 64, so nothing is allocated
+  when a gesture is planned.
+- Ebb and flow: at low energy single strikes far apart around Sa (pauses
+  up to 2.2× longer, 25% softer); at high energy more runs and bounces,
+  higher up, pauses down to 0.65×; at the peak the last note of a run
+  bounces; at home only Sa, its octave and the Pa below.
+
+### Loops (`LoopsMusic.kt`)
+
+- After Brian Eno's *Music for Airports*: seven very short pieces of
+  music, each on a loop of its own length, started at different moments
+  and left to run. The lengths are spread over 17–43 s, one drawn from
+  each seventh of that span, so none is a simple multiple of another and
+  the loops fall together differently every time round.
+- All notes come from one five-note chord over a tonic on C3–F3: a major
+  ninth, a major chord with sixth and ninth, a minor ninth, a minor
+  eleventh or a suspended chord. Any overlap is consonant.
+- Four loops hold one long note each: Sa, Pa, and two of the chord's
+  other notes an octave up. A held note is a sine and a triangle 4 cents
+  apart with a faint octave, swelling in over about 1.6 s, held 5 s and
+  fading over 5 s, mostly in the reverb.
+- Three loops play a phrase of two to four piano-like notes in the octave
+  and a half above (harmonic partials 1–4, the upper ones fading first,
+  ringing up to 6 s), 0.7–1.8 s apart, moving by one or two chord notes.
+- Nothing is decided after the start: the piece is its loops. There are
+  silences of a few seconds when no loop happens to sound, more of them
+  early on (about 3% of a render is near-silent).
+- Ebb and flow: each loop sounds only while the energy is at least its
+  own level (Sa and Pa always; the other held notes from 0.15 and 0.3;
+  the phrases from 0.2, 0.4 and 0.6), so at home only Sa and Pa are left
+  and at the neutral level six of the seven play. At the peak each held
+  note is doubled softly an octave above.
+
 ## Ambience (`Ambience.kt`)
 
 A nature sound that plays under any preset (`Ambience`: Off, Rain, Stream,
-Forest, Wind; setting `nature`). The `Mixer` keeps it as a layer of its
+Forest, Wind, Ocean, Crickets, Fire; setting `nature`). The `Mixer` keeps it as a layer of its
 own, beside the preset: `startMusic(preset, fadeSec, ambience)` sets both,
 leaving the nature sound undisturbed if it is unchanged, and
 `setAmbience(a)` crossfades just the nature sound over about 4 s, so
@@ -591,6 +649,30 @@ volume, on/off toggle, ducking and fade-out.
   hollow tone (a narrow band-pass at 300–750 Hz) rises in pitch and
   loudness with each gust, drifting a little in the stereo field. Nothing
   changes faster than a second or two.
+- **Ocean**: waves on a beach. Two trains of breakers, each wave 9–16 s
+  long with up to 3.5 s before the next, so they overlap irregularly. A
+  wave gathers as a low roar (noise through a low-pass that opens from
+  260 Hz to about 2.2 kHz as it grows), breaks 36–46% of the way through
+  and falls away; the foam (noise between about 1.8 and 6.5 kHz) rises as
+  it breaks and fades more slowly, the hiss of water running back. Each
+  wave has its own strength and place. Under them, a steady low rumble
+  (below 190 Hz) of surf further out.
+- **Crickets**: a warm night. Four field crickets, each with its own
+  pitch (4.2–5.4 kHz), place and distance (each further one 38% quieter
+  and more in the reverb), chirp about twice a second; a chirp is two to
+  four pulses at 26–36 a second, the first one softer. Each sings 10–60
+  chirps and then rests 2–12 s, so the chorus keeps changing. Behind
+  them a tree cricket's steady trill (2.9–3.4 kHz, 40–55 pulses a
+  second) swells and fades over 22–40 s, with a little night air (the
+  wind voice). Quieter than the other nature sounds on purpose: nearly
+  all of it is above 3 kHz, where the ear is most sensitive.
+- **Fire**: a wood fire. A low roar (noise below about 400 Hz, separate
+  left and right) whose loudness flutters between 50% and 100% every
+  50–180 ms, a faint hiss, and crackles: bursts of noise 1.5–15 ms long
+  with the lows removed, most of them small and about one in six a loud
+  snap with a dull pop (90–170 Hz) under it. How busy the fire is
+  wanders every 2–6 s, from 3 to 27 crackles a second, so they come in
+  flurries and lulls.
 - Drops and bubbles come from a fixed pool of short sines (`Blips`), so
   nothing is allocated on the audio thread; when the pool is full the
   quietest is replaced.
@@ -607,6 +689,7 @@ tonic moved by octaves into 280–470 Hz (D4 with the music off).
 | Switch | a small bright bell (tingsha-like partials, two octaves up, 3 s) |
 | Tick | a tiny bell, very short; Sun Salutation movements when the voice is off |
 | Finish | three start-bowls 2.8 s apart |
+| Gong | a deep gong two octaves below the bowl (70–118 Hz), struck once with a soft mallet (`GongVoice`): twelve partials at 1, 2, 2.71, 3, 3.56, 4.24, 5, 5.43, 6.3, 7.38, 8.6 and 10.2 × f, each a slowly beating pair. The tonic and its octave sound at once and ring 16 s and 14 s; the others swell in over 0.05–1 s (the gong's bloom) and fade in 12–2.8 s, the highest first. Ends Savasana in place of Finish when the setting is on (`practice_session.md`) |
 
 ## Levels
 
@@ -628,6 +711,8 @@ reverb send alike), so nothing in the presets themselves changed:
 | Kalimba | +2 dB |
 | Handpan | +1.5 dB |
 | Handpan grooves | +0.5 dB |
+| Santoor | +0.5 dB |
+| Loops | −0.5 dB |
 | the other four | 0 |
 
 Loudness is measured after ITU-R BS.1770 (LUFS, the broadcast standard):
@@ -647,10 +732,14 @@ reverb moved the presets by up to 0.8 LU each way (Choir quieter, Deep
 drone and Bansuri louder), a spread of 1.2 LU, back to 0.4 LU with the
 trims above. Anything that changes the reverb needs this again.
 
+Santoor and Loops (v1.9.0) were measured the same way and given their
+trims; the others were left as they were (each within 0.2 LU of its
+suggestion), and the spread across all fifteen is 0.5 LU.
+
 What the trims can't even out:
 
 - **Seeds.** One preset varies by up to 2.6 LU from seed to seed (key,
-  mode, how busy the melody happens to be): Choir the most, then Choir,
+  mode, how busy the melody happens to be): Santoor (2.8 LU) and Choir the most, then Choir,
   uplifting and Singing bowls and pad (about 2 LU), the steady drones
   under 1 LU.
 - **Phone speakers.** With the bass removed, Night reads about 3 LU below
@@ -685,11 +774,23 @@ one render is within about 2 LU of the preset's mean.
 | Kalimba | −8 dBFS | −28 dBFS | −23.5 LUFS | 4 / 71 / 20 / 5% |
 | Handpan | −9.5 dBFS | −27.5 dBFS | −24.5 LUFS | 11 / 79 / 8 / 2% |
 | Handpan grooves | −11.5 dBFS | −27 dBFS | −25 LUFS | 8 / 79 / 11 / 2% |
+| Santoor | −5.5 dBFS | −30.5 dBFS | −24 LUFS | 4 / 33 / 38 / 26% |
+| Loops | −10 dBFS | −28.5 dBFS | −25.5 LUFS | 6 / 78 / 12 / 3% |
 | Rain (ambience) | −20.5 dBFS | −36.5 dBFS | −31.5 LUFS | 2 / 18 / 29 / 51% |
 | Stream (ambience) | −20 dBFS | −36.5 dBFS | −33 LUFS | 3 / 42 / 33 / 22% |
 | Wind (ambience) | −20 dBFS | −38 dBFS | −36 LUFS | 19 / 60 / 16 / 5% |
 | Forest (ambience) | −22 dBFS | −40 dBFS | −34.5 LUFS | 0 / 6 / 25 / 69% |
+| Ocean (ambience) | −17.5 dBFS | −38.5 dBFS | −34.5 LUFS | 18 / 34 / 19 / 29% |
+| Crickets (ambience) | −25 dBFS | −43 dBFS | −37 LUFS | 0 / 1 / 14 / 86% |
+| Fire (ambience) | −18 dBFS | −38.5 dBFS | −37 LUFS | 28 / 57 / 7 / 8% |
 | Chimes (sequence, music off) | −12 dBFS | −31 dBFS | −25 LUFS | 4 / 79 / 13 / 4% |
+| Gong (music off) | −12.5 dBFS | −32.5 dBFS | −25.5 LUFS | 44 / 54 / 1 / 0% |
+
+
+The Santoor has the highest peaks (short, bright strikes over a quiet
+drone), still 4.5 dB under the limiter. Nearly half of the gong's energy
+is below 150 Hz, which a phone speaker loses; its partials from the
+octave up (140–1200 Hz) are what a phone plays.
 
 The bowls and the chimes peak about 2 dB higher and the chimes read 1 LU
 louder than with the plain Freeverb: a held, pure tone used to sit
@@ -701,9 +802,10 @@ as they drift. The limiter's ceiling (−1 dBFS) is still far off.
 1 dB of the equal-tempered render, the same energy split within a few
 points, the same largest jump.
 
-No NaNs, no sample-to-sample jumps over 0.2 (clicks; the largest is 0.13,
-in the tanpura). The ambiences sit 8–12 dB below the presets, so they stay
-underneath (7–11 LU quieter). The bowls are the sparsest preset and have near-silent
+No NaNs, no sample-to-sample jumps over 0.2 in the music (clicks; the
+largest is 0.17, in the Santoor's strikes). The Fire reaches 0.21: its
+loud snaps are clicks by design. The ambiences sit 8–15 dB below the presets, so they stay
+underneath (7–12 LU quieter). The bowls are the sparsest preset and have near-silent
 stretches between strikes; every other preset is continuous. On a Mac the JVM renders 100–265× faster than real time
 (the drifting combs cost about a fifth of the speed there was before);
 the user has practised with it on their phone with no playback problems

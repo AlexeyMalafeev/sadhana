@@ -32,31 +32,7 @@ class TanpuraMusic(
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { fixedRoot ?: it }
     private val tuning = Tuning(root, pure)
 
-    private val scale = if (solo) rng.pick(when (dayPart) {
-        null -> listOf(
-            intArrayOf(0, 2, 4, 7, 9),   // Bhupali
-            intArrayOf(0, 2, 5, 7, 9),   // Durga
-            intArrayOf(0, 2, 5, 7, 10),  // Madhmad Sarang
-            intArrayOf(0, 3, 5, 7, 10),  // Dhani
-        )
-        DayPart.MORNING -> listOf(
-            intArrayOf(0, 2, 4, 7, 9),   // Deshkar
-            intArrayOf(0, 1, 4, 7, 8),   // Bibhas
-            intArrayOf(0, 1, 5, 7, 8),   // Gunkali
-        )
-        DayPart.AFTERNOON -> listOf(
-            intArrayOf(0, 2, 5, 7, 10),  // Madhmad Sarang
-            intArrayOf(0, 3, 5, 7, 10),  // Dhani
-        )
-        DayPart.EVENING -> listOf(
-            intArrayOf(0, 2, 4, 7, 9),   // Bhupali
-            intArrayOf(0, 2, 4, 7, 11),  // Hamsadhwani
-        )
-        DayPart.NIGHT -> listOf(
-            intArrayOf(0, 2, 5, 7, 9),   // Durga
-            intArrayOf(0, 2, 3, 7, 9),   // Shivaranjani
-        )
-    }) else intArrayOf(0, second)
+    private val scale = if (solo) rng.pick(pentatonicRagas(dayPart)) else intArrayOf(0, second)
     /** From Pa below Sa to Pa above the upper Sa. */
     private val pitches = (root - 5..root + 19).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
     private val home = pitches.indexOf(root)
@@ -147,6 +123,33 @@ class TanpuraMusic(
         strokes.renderAll(b, n)
         t = end
     }
+}
+
+/** Five-note raga scales for the plucked and struck presets: any of four, or with [dayPart] those of that time of day. */
+internal fun pentatonicRagas(dayPart: DayPart?): List<IntArray> = when (dayPart) {
+    null -> listOf(
+        intArrayOf(0, 2, 4, 7, 9),   // Bhupali
+        intArrayOf(0, 2, 5, 7, 9),   // Durga
+        intArrayOf(0, 2, 5, 7, 10),  // Madhmad Sarang
+        intArrayOf(0, 3, 5, 7, 10),  // Dhani
+    )
+    DayPart.MORNING -> listOf(
+        intArrayOf(0, 2, 4, 7, 9),   // Deshkar
+        intArrayOf(0, 1, 4, 7, 8),   // Bibhas
+        intArrayOf(0, 1, 5, 7, 8),   // Gunkali
+    )
+    DayPart.AFTERNOON -> listOf(
+        intArrayOf(0, 2, 5, 7, 10),  // Madhmad Sarang
+        intArrayOf(0, 3, 5, 7, 10),  // Dhani
+    )
+    DayPart.EVENING -> listOf(
+        intArrayOf(0, 2, 4, 7, 9),   // Bhupali
+        intArrayOf(0, 2, 4, 7, 11),  // Hamsadhwani
+    )
+    DayPart.NIGHT -> listOf(
+        intArrayOf(0, 2, 5, 7, 9),   // Durga
+        intArrayOf(0, 2, 3, 7, 9),   // Shivaranjani
+    )
 }
 
 private class TanpuraString(private val sr: Int, hz: Double, pan: Float, private val rng: Rng) {

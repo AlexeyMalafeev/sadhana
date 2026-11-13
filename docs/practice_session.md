@@ -53,10 +53,12 @@ right side" for bilateral poses (", right side first" when announcing).
 | Each Sun Salutation movement | tick, only when the voice is off | "Inhale. Raised arms", "Eight-point salute. Hold the breath out" |
 | Sun Salutation ends | end | — |
 | Savasana starts | start | "Savasana. Lie down, close your eyes, and let the whole body relax" |
-| Practice ends | finish (three bowls, 2.8 s apart) | "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste" |
+| Practice ends | after savasana, with Settings › Chimes › Gong after savasana on (the default): one deep gong. Otherwise (the setting off, or no savasana) finish: three bowls, 2.8 s apart | "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste" |
 
-The finish chime plays even with chimes turned off, so the end of savasana is
-always audible. The voice, name and speed settings are fixed when the
+The finish chime and the gong play even with chimes turned off, so the end of savasana is
+always audible. `SessionRunner` takes the choice as `gong` and sends
+`Chime.GONG` in place of `Chime.FINISH` only when the practice ends from
+savasana. The voice, name and speed settings are fixed when the
 practice starts.
 
 ## The music follows the practice
@@ -152,7 +154,7 @@ kills the process anyway, it is lost and nothing is recorded.
 After a natural end (`DONE`) the controller records the practice, the UI
 moves to the summary, and the audio keeps running: 4 s for the bowls to ring,
 then an 8-second music fade, then the audio, the service and the wake lock
-stop (about 13 s in all). Ending early stops everything at once.
+stop (about 13 s in all; about 19 s after the gong, which rings longer). Ending early stops everything at once.
 
 ## History
 

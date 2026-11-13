@@ -44,6 +44,19 @@ class RunnerTest {
     }
 
     @Test
+    fun theGongReplacesTheBowlsOnlyAfterSavasana() {
+        for (sav in listOf(0, 300)) {
+            val cues = mutableListOf<Cue>()
+            val r = SessionRunner(plan(savasana = sav), gong = true) { cues += it }
+            r.start()
+            while (!r.isDone) r.advance(1000)
+            val sounds = cues.filterIsInstance<Cue.Sound>().map { it.chime }
+            assertEquals(if (sav > 0) Chime.GONG else Chime.FINISH, sounds.last())
+            assertEquals(1, sounds.count { it == Chime.GONG || it == Chime.FINISH })
+        }
+    }
+
+    @Test
     fun skippedSunSalutationRoundsAreNotCounted() {
         val plan = plan(sun = 3)
         val r = SessionRunner(plan) {}

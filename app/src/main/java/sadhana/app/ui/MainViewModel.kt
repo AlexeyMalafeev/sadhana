@@ -171,14 +171,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var previewAudio: AudioOutput? = null
     private var previewStop: Job? = null
 
-    /** Plays over any Listening Room music; never during a practice. Releases the audio after 12 s. */
+    /** Plays over any Listening Room music; never during a practice. Releases the audio after 12 s (the gong: 20 s). */
     fun previewChime(c: Chime = Chime.START) {
         if (controller.state.value != null) return
         val out = previewAudio ?: AudioOutput().also { previewAudio = it; it.mixer.musicEnabled = false; it.start() }
         out.mixer.chimeVolume = store.settings.value.chimeVolume
         out.mixer.chime(c)
         previewStop?.cancel()
-        previewStop = viewModelScope.launch { delay(12_000); stopPreview() }
+        previewStop = viewModelScope.launch { delay(if (c == Chime.GONG) 20_000 else 12_000); stopPreview() }
     }
 
     fun stopPreview() {

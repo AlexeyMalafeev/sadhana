@@ -75,7 +75,8 @@ starts it is a new instance, so a new key.
   with a timer), a star and a large Play / Stop button. The **star** keeps
   the piece that is playing (preset, seed and Music lab switches, a
   `MusicPiece`) in the Saved list, or lets it go.
-- **Nature sounds**: Off, Rain, Stream, Forest, Wind. Changing it while
+- **Nature sounds**: Off, Rain, Stream, Forest, Wind, Ocean, Crickets,
+  Fire, in two rows of four. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
 - **Volume**: 10–100%, the same volume as in practices.
 - **Saved** (shown once something is kept): the kept pieces, newest first,
@@ -108,7 +109,7 @@ starts it is a new instance, so a new key.
   wave. **Melodies with memory** (on by default; Bansuri only): the flute
   follows each raga's ascent and descent, its phrases return, and it opens
   as an alap does (`audio.md`, Bansuri). **Raga by time of day** (on by
-  default; Bansuri, Tanpura, Shruti box and bells): the raga is one for
+  default; Bansuri, Tanpura, Shruti box and bells, Santoor): the raga is one for
   the hour the piece starts (`audio.md`, Raga by time of day); a piece
   that is playing keeps its part of the day when a switch is flipped,
   except that turning this switch off returns it to its original raga.
@@ -161,8 +162,9 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Speaking speed | `speechRate` | ×0.6–×1.2 | ×0.9 |
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
-| Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves | Shuffle |
-| Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind | Off |
+| Gong after savasana | `savasanaGong` | on/off | on |
+| Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves, Santoor, Loops | Shuffle |
+| Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire | Off |
 | Music volume (Listening Room) | `musicVolume` | 10–100% | 60% |
 | Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
@@ -186,8 +188,8 @@ nature sound and volume (`musicPreset`, `ambience`, `listenPreset`,
 `listenAmbience`, `listenVolume`); v1.2.0 replaced them with `music` and
 `nature`, so everyone starts again from Shuffle without nature sounds.
 
-Settings also has "Test voice", "Phone voice settings" and three chime
-preview buttons. Chime previews never play during a practice, play over any
+Settings also has "Test voice", "Phone voice settings" and four chime
+preview buttons (Start, Switch, End, Gong). Chime previews never play during a practice, play over any
 Listening Room music, and release their audio 12 s after the last one.
 
 ### Backup

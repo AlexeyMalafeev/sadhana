@@ -142,10 +142,13 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
             item {
                 Section("Nature sounds") {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        Ambience.entries.forEachIndexed { i, a ->
-                            SegmentedButton(s.nature == a, { vm.setNature(a) },
-                                SegmentedButtonDefaults.itemShape(i, Ambience.entries.size), icon = {}) { Text(a.label, maxLines = 1) }
+                    // Eight choices: two rows of four.
+                    Ambience.entries.chunked(4).forEach { row ->
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                            row.forEachIndexed { i, a ->
+                                SegmentedButton(s.nature == a, { vm.setNature(a) },
+                                    SegmentedButtonDefaults.itemShape(i, row.size), icon = {}) { Text(a.label, maxLines = 1) }
+                            }
                         }
                     }
                 }

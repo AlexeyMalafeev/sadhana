@@ -22,6 +22,8 @@ enum class Chime {
     TICK,
     /** Practice complete: three strikes. */
     FINISH,
+    /** Practice complete, in place of [FINISH]: one deep gong at the end of Savasana. */
+    GONG,
 }
 
 enum class SpokenNames { ENGLISH, SANSKRIT, BOTH }
@@ -57,6 +59,8 @@ class SessionRunner(
     plan: SessionPlan,
     private val names: SpokenNames = SpokenNames.ENGLISH,
     private val voiceOn: Boolean = true,
+    /** End Savasana with [Chime.GONG] instead of [Chime.FINISH]. */
+    private val gong: Boolean = false,
     private val onCue: (Cue) -> Unit,
 ) {
     var plan: SessionPlan = plan
@@ -227,10 +231,11 @@ class SessionRunner(
     }
 
     private fun finish() {
+        val fromSavasana = phase == Phase.SAVASANA
         phase = Phase.DONE
         remaining = 0
         phaseLen = 0
-        sound(Chime.FINISH)
+        sound(if (gong && fromSavasana) Chime.GONG else Chime.FINISH)
         say("Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste")
     }
 

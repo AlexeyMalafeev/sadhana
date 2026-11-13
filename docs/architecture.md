@@ -82,7 +82,7 @@ their own `AudioOutput` over any Listening Room music.
 6. **End**: when the runner reaches `DONE`, or the person ends early, the
    controller writes a `SessionRecord` to history and the UI moves to the
    summary. After a natural end, the bowls ring out, the music fades and
-   the audio stops about 13 s later; then the service stops.
+   the audio stops about 13 s later (19 s after the gong); then the service stops.
 
 ## Threads
 

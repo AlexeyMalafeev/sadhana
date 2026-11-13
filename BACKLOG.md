@@ -117,7 +117,8 @@ Listening Room files; a new session each, except the two pairs.
    clock in a practice and by a slow wave in the Listening Room.
 5. Items 2 and 10 together, melodies with memory (Bansuri first) and raga
    by time of day: built, awaiting the verdict (see each item).
-6. Item 8, new presets and nature sounds: independent, can move earlier.
+6. Item 8, new presets and nature sounds: built (v1.9.0), awaiting the
+   verdict.
 7. Item 7, layers: last, because it restructures every ground and voice;
    cheaper once the voices have settled and some switches are retired.
 
@@ -197,10 +198,19 @@ Listening Room files; a new session each, except the two pairs.
    (only `TanpuraMusic` does, through `fixedRoot`), and the pairs will
    need level balancing by ear. Open: saved, named mixes instead of a
    single Custom mix slot.
-8. **New presets and nature sounds.** Overlapping loops after Brian Eno's
-   *Music for Airports* (a few short phrases on loops of unequal length);
-   a santoor (the Karplus-Strong string fits); a deep gong for the end of
-   savasana. Nature: ocean waves, night crickets, a fire.
+8. **New presets and nature sounds: awaiting the user's verdict.** Built
+   in v1.9.0 (`docs/audio.md`: Santoor, Loops, Ambience, Chimes), unheard
+   by anyone so far. To judge by ear: whether the Santoor sounds like
+   hammered steel strings or like a harp or guitar (the hammer is
+   low-passed noise; a real one adds a knock), and whether its bounces
+   are too mechanical; whether Loops is too sparse (it has silences of a
+   few seconds by design) and whether its held notes and piano notes
+   belong together; whether the gong is deep enough on headphones and
+   still audible on the phone speaker, and whether one gong is a better
+   ending than three bowls (Settings › Chimes switches back); whether
+   the ocean's waves break or merely swell, the crickets are piercing at
+   high volume, and the fire's crackles sound like wood or like vinyl.
+   Not built: any further presets or sounds.
 9. **Even loudness.** Done by measurement: each preset has a trim that
    brings its BS.1770 loudness to the median (spread 3.4 LU before, 0.4
    after; `docs/audio.md`, Even loudness). Open: check by ear, and decide

@@ -57,7 +57,7 @@ Run after every change to `core/`:
   broken rules, not awkward practices.
 - `./gradlew :core:renderDemos` renders three minutes of each music preset
   , 90 s of each ambience and a chime sequence to WAV in `core/build/demos/`
-  (`DEMO_MINUTES=2` for shorter), printing peak and RMS levels, the largest
+  (`DEMO_MINUTES=2` for shorter, `DEMO_ONLY=santoor` for only the files whose name contains it), printing peak and RMS levels, the largest
   sample-to-sample jump (clicks), the energy per frequency band, the share
   of near-silent stretches, render speed and NaN count. Run it
   after any change in `core/.../audio/` and compare the levels with
@@ -110,14 +110,14 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   run/SessionRunner.kt        the practice clock: phases, skip, swap, pause, chime and speech cues
   run/PracticeEnergy.kt       how full the music should be at each moment of a practice
   audio/Dsp.kt, Reverb.kt     oscillators, filter, envelopes, LFOs, RNG, the reverb
-  audio/Voices.kt             pad, bell and wind voices; the stereo bus
+  audio/Voices.kt             pad, bell, gong and wind voices; the stereo bus
   audio/Tuning.kt             equal or pure tuning; MusicOptions (the Music lab's switches)
   audio/Dynamics.kt           Energy (the presets' 0–1 input) and the slow wave that moves it
   audio/Alap.kt               the ragas (ascent, descent, catch phrase, time of day) and the flute's melodies with memory
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
         ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt,
-        HandpanMusic.kt   the music presets (fourteen, four of them variants)
-  audio/Ambience.kt           rain, stream and forest layers that play under any preset
+        HandpanMusic.kt, SantoorMusic.kt, LoopsMusic.kt   the music presets (sixteen, four of them variants)
+  audio/Ambience.kt           the nature sounds (rain, stream, forest, wind, ocean, crickets, fire) that play under any preset
   audio/Music.kt              the Music interface, presets, modes, bowl and bell recipes
   audio/Mixer.kt              music + chimes + reverb + limiter, thread-safe controls
   src/test/                   GeneratorTest, RunnerTest, EnergyTest, TuningTest, AlapTest, Samples, AlapSamples, RenderDemos, Fingerprint, ExportPoses

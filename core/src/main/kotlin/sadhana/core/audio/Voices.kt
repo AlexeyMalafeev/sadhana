@@ -171,6 +171,78 @@ class BellVoice(
     }
 }
 
+/**
+ * A deep gong struck once with a soft mallet. Twelve partials, each a slowly beating pair: the
+ * tonic and its octave sound at once and ring longest; the inharmonic ones above them swell in
+ * over the first second (the gong's bloom) and fade sooner, the highest first.
+ */
+class GongVoice(private val sr: Int, hz: Double, private val level: Float, delaySamples: Int = 0, rng: Rng = Rng(1)) : Voice(delaySamples) {
+    private val count = RATIOS.size * 2
+    private val phase = FloatArray(count) { rng.f() }
+    private val inc = FloatArray(count)
+    private val amp = FloatArray(count)
+    // Each partial's envelope is the difference of two decays: the slow one is its ring, the fast one its swell.
+    private val ring = FloatArray(count) { 1f }
+    private val swell = FloatArray(count) { 1f }
+    private val ringK = FloatArray(count)
+    private val swellK = FloatArray(count)
+    private val pan = FloatArray(count)
+    private val noise = Rng(rng.nextLong())
+    private var thump = 0.5f
+    private var thumpLp = 0f
+    private val thumpK = exp(ln(0.001) / (0.06 * sr)).toFloat()
+    private var left = (RING.max() * 1.2 * sr).toLong()
+
+    init {
+        for (p in RATIOS.indices) for (h in 0..1) {
+            val j = p * 2 + h
+            inc[j] = ((hz * RATIOS[p] + h * rng.range(0.3, 1.2) * (1 + p * 0.25)) / sr).toFloat()
+            amp[j] = AMPS[p] * 0.5f
+            ringK[j] = exp(ln(0.001) / (RING[p] * sr)).toFloat()
+            swellK[j] = exp(-1.0 / (SWELL[p] * sr)).toFloat()
+            pan[j] = if (p < 2) 0.5f else (0.5f + (if (h == 0) -0.22f else 0.22f) * minOf(1f, p / 6f))
+        }
+    }
+
+    override val done get() = left <= 0
+
+    override fun render(b: Bus, n: Int) {
+        if (delay >= n) { delay -= n; return }
+        forEachSample(n) { i ->
+            var l = 0f
+            var r = 0f
+            for (k in 0 until count) {
+                var ph = phase[k] + inc[k]
+                if (ph >= 1f) ph -= 1f
+                phase[k] = ph
+                ring[k] *= ringK[k]; swell[k] *= swellK[k]
+                val y = SineTable.at(ph) * amp[k] * (ring[k] - swell[k])
+                l += y * (1f - pan[k]); r += y * pan[k]
+            }
+            // The mallet: a short, dull thump.
+            if (thump > 1e-5f) {
+                thumpLp += (noise.bipolar() - thumpLp) * 0.03f
+                val y = thumpLp * thump * 4f
+                l += y * 0.5f; r += y * 0.5f
+                thump *= thumpK
+            }
+            l *= level; r *= level
+            b.l[i] += l; b.r[i] += r
+            b.sl[i] += l * 0.45f; b.sr[i] += r * 0.45f
+            left--
+        }
+    }
+
+    private companion object {
+        val RATIOS = doubleArrayOf(1.0, 2.0, 2.71, 3.0, 3.56, 4.24, 5.0, 5.43, 6.3, 7.38, 8.6, 10.2)
+        val AMPS = floatArrayOf(1f, 0.75f, 0.4f, 0.5f, 0.34f, 0.32f, 0.26f, 0.2f, 0.16f, 0.12f, 0.08f, 0.05f)
+        /** Seconds for each partial to fade by 60 dB. */
+        val RING = doubleArrayOf(16.0, 14.0, 11.0, 12.0, 9.5, 8.5, 7.5, 6.5, 5.5, 4.5, 3.5, 2.8)
+        /** Time constant of each partial's swell, seconds. */
+        val SWELL = doubleArrayOf(0.006, 0.006, 0.12, 0.05, 0.25, 0.35, 0.3, 0.5, 0.6, 0.75, 0.9, 1.0)
+    }
+}
+
 /** Filtered noise with slowly wandering colour and loudness, like distant wind or breath. */
 class WindVoice(private val sr: Int, seed: Long, private val level: Float, private val send: Float) : Voice() {
     private val rng = Rng(seed)

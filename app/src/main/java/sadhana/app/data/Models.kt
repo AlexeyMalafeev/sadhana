@@ -32,6 +32,8 @@ data class Settings(
     val speechRate: Float = 0.9f,
     val chimesOn: Boolean = true,
     val chimeVolume: Float = 0.8f,
+    // One deep gong ends Savasana instead of the three bowls. Off, as before v1.9.0.
+    val savasanaGong: Boolean = true,
     // One music choice, set in the Listening Room, for the app's start, the room and practices.
     // New names in v1.2.0 (the old musicPreset, ambience and listen* fields are ignored), so
     // everyone starts from Shuffle without nature sounds.

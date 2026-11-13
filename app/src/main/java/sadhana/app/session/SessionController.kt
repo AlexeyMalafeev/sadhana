@@ -98,8 +98,9 @@ class SessionController(private val context: Context, private val store: Store, 
         generator = gen
         startedAt = System.currentTimeMillis()
         recorded = false
+        endedWithGong = false
         _lastRecord.value = null
-        val r = SessionRunner(plan, s.spokenNames, s.voiceOn) { cue -> onCue(cue) }
+        val r = SessionRunner(plan, s.spokenNames, s.voiceOn, gong = s.savasanaGong) { cue -> onCue(cue) }
         synchronized(lock) { runner = r; r.start() }
         publish()
         ContextCompat.startForegroundService(context, Intent(context, SessionService::class.java).setAction(SessionService.ACTION_START))
@@ -119,9 +120,10 @@ class SessionController(private val context: Context, private val store: Store, 
     private fun onCue(cue: Cue) {
         val s = store.settings.value
         when (cue) {
-            is Cue.Sound -> if (s.chimesOn || cue.chime == Chime.FINISH) audio?.mixer?.chime(cue.chime)
+            is Cue.Sound -> if (s.chimesOn || cue.chime == Chime.FINISH || cue.chime == Chime.GONG) audio?.mixer?.chime(cue.chime)
             is Cue.Say -> speaker.say(cue.text)
         }
+        if (cue == Cue.Sound(Chime.GONG)) endedWithGong = true
     }
 
     private fun publish() {
@@ -194,13 +196,16 @@ class SessionController(private val context: Context, private val store: Store, 
     /** Ends the session early from the UI. */
     fun stop() = stopNow(save = true)
 
+    /** The gong rings for about 18 s, the three bowls for less: how long the audio stays after the end. */
+    private var endedWithGong = false
+
     private fun finish() {
         record(finished = true)
-        // Let the final bowls ring out, then fade the music and release the audio.
+        // Let the final bowls or the gong ring out, then fade the music and release the audio.
         scope.launch {
             delay(4000)
             audio?.mixer?.stopMusic(fadeSec = 8.0)
-            delay(9000)
+            delay(if (endedWithGong) 15000 else 9000)
             if (runner?.isDone == true) teardown()
         }
     }
