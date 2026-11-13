@@ -46,3 +46,10 @@ tasks.register<JavaExec>("measureLoudness") {
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("sadhana.core.audio.MeasureLoudnessKt")
 }
+
+// Prints a checksum of each preset's output for a fixed seed, to see whether a change alters saved pieces.
+tasks.register<JavaExec>("fingerprint") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("sadhana.core.audio.FingerprintKt")
+}

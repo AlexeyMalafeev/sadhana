@@ -44,6 +44,10 @@ Run after every change to `core/`:
   correct at every step. Library consistency (unique ids, valid
   counterposes) is checked too. `ReplayTest` checks that a preset and a
   seed always render the same samples, which saved music relies on.
+- `./gradlew :core:fingerprint` prints a checksum of what each preset plays
+  for a fixed seed. Run it before and after any change in `core/.../audio/`:
+  with Ebb and flow off a preset must play exactly as before (saved pieces
+  rely on it), so a changed line is either a bug or a changelog entry.
 - `./gradlew :core:samples` prints a handful of generated practices. Read
   them after any change to the library or the templates: the tests catch
   broken rules, not awkward practices.
@@ -100,16 +104,18 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   plan/Templates.kt           block order, skeletons, weights, caps per style and focus
   plan/Generator.kt           builds practices; swaps poses
   run/SessionRunner.kt        the practice clock: phases, skip, swap, pause, chime and speech cues
+  run/PracticeEnergy.kt       how full the music should be at each moment of a practice
   audio/Dsp.kt, Reverb.kt     oscillators, filter, envelopes, LFOs, RNG, the reverb
   audio/Voices.kt             pad, bell and wind voices; the stereo bus
   audio/Tuning.kt             equal or pure tuning; MusicOptions (the Music lab's switches)
+  audio/Dynamics.kt           Energy (the presets' 0–1 input) and the slow wave that moves it
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
         ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt,
         HandpanMusic.kt   the music presets (fourteen, four of them variants)
   audio/Ambience.kt           rain, stream and forest layers that play under any preset
   audio/Music.kt              the Music interface, presets, modes, bowl and bell recipes
   audio/Mixer.kt              music + chimes + reverb + limiter, thread-safe controls
-  src/test/                   GeneratorTest, RunnerTest, TuningTest, Samples, RenderDemos, ExportPoses
+  src/test/                   GeneratorTest, RunnerTest, EnergyTest, TuningTest, Samples, RenderDemos, Fingerprint, ExportPoses
 app/                          the Android app
   SadhanaApp.kt               application: owns Store and SessionController
   MainActivity.kt             edge-to-edge Compose host and navigation graph

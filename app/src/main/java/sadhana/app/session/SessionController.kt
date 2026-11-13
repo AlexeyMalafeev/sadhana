@@ -30,6 +30,7 @@ import sadhana.core.run.Chime
 import sadhana.core.run.Cue
 import sadhana.core.run.RunnerState
 import sadhana.core.run.SessionRunner
+import sadhana.core.run.practiceEnergy
 import kotlin.random.Random
 
 /**
@@ -88,6 +89,7 @@ class SessionController(private val context: Context, private val store: Store, 
             musicVolume = s.musicVolume
             chimeVolume = s.chimeVolume
             musicEnabled = s.musicOn
+            energy = 0.2f
             startMusic(music, ambience = s.nature, options = options, seed = seed)
         }
         out.start()
@@ -123,7 +125,10 @@ class SessionController(private val context: Context, private val store: Store, 
     }
 
     private fun publish() {
-        _state.value = synchronized(lock) { runner?.state }
+        val st = synchronized(lock) { runner?.state }
+        _state.value = st
+        // The music follows the practice (it listens only when Ebb and flow is on).
+        if (st != null) audio?.mixer?.energy = practiceEnergy(st)
     }
 
     fun togglePause() { synchronized(lock) { runner?.togglePause() }; publish() }

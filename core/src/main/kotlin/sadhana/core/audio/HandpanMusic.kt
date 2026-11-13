@@ -16,6 +16,9 @@ package sadhana.core.audio
  */
 class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean = false) : Music {
     private val rng = Rng(seed)
+    override var energy = Energy.NEUTRAL
+    /** Chooses what energy adds, so the main sequence of random numbers is undisturbed. */
+    private val dyn = Rng(seed xor 0x510E527FADE682D1L)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
     private val fields = rng.pick(listOf(
         intArrayOf(7, 8, 10, 12, 14, 15, 17, 19),  // Kurd
@@ -86,7 +89,11 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
         if (s != 16) pattern[s] = if (pattern[s] >= 0 && rng.chance(0.4)) NONE else rng.int(fields.size)
     }
 
-    private fun hit(midi: Int, vel: Float, pan: Float, ring: Double, delay: Int) {
+    /** The energy below which a step's note is left out: pickups and ghosts go first, the main beats last. */
+    private fun threshold(step: Int) = if (step % 8 == 0) 0.1f else if (step % 4 == 0) 0.2f else if (step % 2 == 0) 0.35f else 0.45f
+
+    private fun hit(midi: Int, velocity: Float, pan: Float, ring: Double, delay: Int) {
+        val vel = velocity * eGain(0.75, 1.1)
         val hz = midiToHz(midi.toDouble())
         notes += BellVoice(sr, hz,
             ratios = doubleArrayOf(1.0, 2.0, 3.0),
@@ -106,14 +113,19 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
                     varyGroove()
                 } else {
                     if (repeatsLeft == 0) newPattern() else { repeatsLeft--; if (rng.chance(0.35)) mutate() }
-                    dingOnly = rng.chance(0.08)
+                    dingOnly = rng.chance(0.08 * eScale(4.0, 0.0))
                 }
             }
             val p = if (grooves) play[step] else pattern[step]
             val delay = (offset + (rng.range(-0.01, 0.01) * sr).toInt()).coerceAtLeast(0)
             when {
-                p == DING -> hit(root, 0.85f + rng.range(0.0, 0.15).toFloat(), 0f, 1.5, offset)
+                // At home, one ding a bar pair and nothing else.
+                p == DING -> if (step == 0 || !atHome) hit(root, 0.85f + rng.range(0.0, 0.15).toFloat(), 0f, 1.5, offset)
                 dingOnly -> {}
+                energy < threshold(step) -> {}
+                // High energy fills some of the gaps with ghost notes.
+                p == NONE -> if (step % 2 == 1 && energy > 0.75f && dyn.chance((energy - 0.75) * 0.8))
+                    hit(fields[dyn.int(4)], 0.25f, dyn.bipolar() * 0.4f, 0.6, delay)
                 p == GHOST -> hit(fields[if (grooves) ghostField else rng.int(4)], 0.25f, rng.bipolar() * 0.4f, 0.6, delay)
                 p >= 0 -> {
                     // Tone fields sit in a zigzag around the ding, so neighbours land on opposite sides.
@@ -121,6 +133,8 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
                     hit(fields[p], 0.55f + rng.range(0.0, 0.3).toFloat(), side * (0.2f + 0.06f * p), 1.0 - 0.04 * p, delay)
                 }
             }
+            // At the peak the ding's octave marks the middle of each bar.
+            if (atPeak && step % 16 == 8) hit(root + 12, 0.4f, 0f, 1.0, offset)
             step = (step + 1) % 32
             nextStep += stepLen
         }

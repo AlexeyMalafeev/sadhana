@@ -18,7 +18,7 @@ class ReplayTest {
 
     @Test
     fun sameSeedPlaysTheSamePiece() {
-        for (preset in MusicPreset.playable) for (o in listOf(MusicOptions(), MusicOptions(pureTuning = true))) {
+        for (preset in MusicPreset.playable) for (o in listOf(MusicOptions(), MusicOptions(pureTuning = true), MusicOptions(dynamics = true))) {
             val a = render(preset, 1234567L, mixerSeed = 1, o)
             val b = render(preset, 1234567L, mixerSeed = 2, o)
             assertContentEquals(a, b, "$preset $o")

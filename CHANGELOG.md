@@ -6,6 +6,22 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- Ebb and flow: the music now changes over time. In a practice it follows
+  you: sparse while you get ready, fuller through the standing, balance
+  and core poses with one peak, thinner on the floor, bare in savasana,
+  and at rest on its home note for the last 45 seconds before the closing
+  bowls. Yin and Gentle practices stay on the quiet side throughout. In
+  the Listening Room it rises and falls over several minutes, and once in
+  a while blooms to its fullest or hushes for a minute and a half. Every
+  preset has its own way of thinning and filling
+- A switch for it: Listening Room › Music lab › Ebb and flow, on by
+  default. Off, every preset plays exactly as it did before. Pieces saved
+  or in history from earlier versions always play as they did
+- A piece kept from a practice with Ebb and flow comes back in the same
+  key and scale but not note for note: in the Listening Room it moves at
+  its own pace, not that practice's
+
 ## [v1.6.0] — 2026-11-13
 
 ### Changed

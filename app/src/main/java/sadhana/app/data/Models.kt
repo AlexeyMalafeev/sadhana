@@ -42,11 +42,14 @@ data class Settings(
     val listenTimerMin: Int = 0,
     // The Music lab: experiments beside the original sound, each off until switched on.
     val pureTuning: Boolean = false,
+    // Ebb and flow: the music follows the practice, and rises and falls on its own in the Listening Room.
+    // Off, every preset plays as it did before v1.7.0.
+    val dynamics: Boolean = true,
     // Names of the presets Shuffle leaves out.
     val shuffleSkip: Set<String> = emptySet(),
     val keepScreenOn: Boolean = true,
 ) {
-    fun musicOptions() = MusicOptions(pureTuning = pureTuning)
+    fun musicOptions() = MusicOptions(pureTuning = pureTuning, dynamics = dynamics)
     fun forStyle(s: Style) = if (s == Style.HATHA) hatha else yin
     fun withStyle(s: Style, v: StyleSettings) = if (s == Style.HATHA) copy(hatha = v) else copy(yin = v)
 }
@@ -67,16 +70,17 @@ data class SessionRecord(
 /**
  * One piece of music, enough to play it again: the preset, the seed that decides its key and
  * every note, and the Music lab switches it was heard with (they change what a seed sounds like).
+ * Pieces from before v1.7.0 have no [dynamics], so they play as they did then.
  * [preset] is the enum value's name, kept as text so that a preset removed or renamed later
  * can't make the history unreadable; such a piece just can't be played.
  */
 @Serializable
-data class MusicPiece(val preset: String, val seed: Long, val pureTuning: Boolean = false) {
+data class MusicPiece(val preset: String, val seed: Long, val pureTuning: Boolean = false, val dynamics: Boolean = false) {
     /** Pure tuning is recorded only for the presets it changes, so the label never claims it for the others. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
-        this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable)
+        this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics)
     fun presetOrNull(): MusicPreset? = MusicPreset.playable.find { it.name == preset }
-    fun options() = MusicOptions(pureTuning = pureTuning)
+    fun options() = MusicOptions(pureTuning = pureTuning, dynamics = dynamics)
 }
 
 /** A piece the person kept, in the Listening Room's Saved list. */

@@ -13,14 +13,15 @@ package sadhana.core.audio
  */
 class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean = false, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
+    override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(if (uplifting) listOf(48, 49, 50, 51, 53) else listOf(45, 46, 47, 48, 50))
     private val mode = if (uplifting) rng.pick(listOf(intArrayOf(0, 2, 4, 5, 7, 9, 11), intArrayOf(0, 2, 4, 6, 7, 9, 11))) else rng.pick(MODES)
 
     /** Each chord is tuned against its own root, the root against the tonic. */
     private val tuning = Tuning(root, pure)
 
-    /** A vowel: any of the three, or mostly "aah" when [uplifting]. */
-    private fun pickVowel(): Int = if (!uplifting) rng.int(3) else rng.d().let { if (it < 0.55) 0 else if (it < 0.9) 1 else 2 }
+    /** A vowel: any of the three, or mostly "aah" when [uplifting]; the dark "ooh" at low energy, "aah" at the peak. */
+    private fun pickVowel(): Int = if (energy < 0.25f) 2 else if (atPeak) 0 else if (!uplifting) rng.int(3) else rng.d().let { if (it < 0.55) 0 else if (it < 0.9) 1 else 2 }
 
     /** Formant centres (Hz) and gains for each vowel: aah, oh, ooh. */
     private val vowelHz = arrayOf(doubleArrayOf(730.0, 1090.0, 2440.0), doubleArrayOf(570.0, 840.0, 2410.0), doubleArrayOf(300.0, 870.0, 2240.0))
@@ -89,7 +90,7 @@ class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean
     }
 
     private fun nextChord() {
-        chordDegree = if (uplifting) when (chordDegree) {
+        chordDegree = if (atHome) 0 else if (uplifting) when (chordDegree) {
             0 -> rng.pick(listOf(3, 3, 4, 5, 1))   // I goes to IV, V, vi or ii
             3 -> rng.pick(listOf(0, 0, 4, 1))      // IV to I, V or ii
             4 -> rng.pick(listOf(0, 0, 0, 5))      // V leads home, or to vi
@@ -101,7 +102,8 @@ class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean
         }
         val tones = intArrayOf(degree(chordDegree), degree(chordDegree + 2), degree(chordDegree + 4))
         for (part in 0 until 4) {
-            val candidates = (lows[part]..highs[part]).filter { iv -> tones.any { Math.floorMod(iv - it, 12) == 0 } }
+            // At the peak the sopranos may go a fourth higher.
+            val candidates = (lows[part]..highs[part] + (if (part == 3 && atPeak) 5 else 0)).filter { iv -> tones.any { Math.floorMod(iv - it, 12) == 0 } }
                 .map { root + it }
             // The bass sings the chord's root; the others move as little as they can.
             val target = if (part == 0) root + Math.floorMod(tones[0], 12).let { if (it > 7) it - 12 else it }
@@ -115,13 +117,25 @@ class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean
     }
 
     override fun render(b: Bus, n: Int) {
-        if (t >= nextChord) { nextChord(); nextChord = t + sec(if (uplifting) rng.range(12.0, 18.0) else rng.range(14.0, 22.0)) }
+        if (atHome && chordDegree != 0) nextChord = t
+        if (t >= nextChord) { nextChord(); nextChord = t + sec((if (uplifting) rng.range(12.0, 18.0) else rng.range(14.0, 22.0)) * eScale(1.6, 0.8)) }
         for (part in 0 until 4) if (t >= pendingAt[part]) { startNote(part, pendingNote[part]); pendingAt[part] = Long.MAX_VALUE }
+        // The upper parts thin out as the energy falls: the sopranos first, then the altos.
+        for (part in 0 until 4) {
+            val lv = partLevel[part] * eGain(PART_LOW[part], PART_HIGH[part])
+            for (v in singing[part]) v.level = lv
+        }
 
         for (part in 0 until 4) for (v in singing[part]) v.render(sections[v.tag].bus, n)
         for (v in fading) v.render(sections[v.tag].bus, n)
         fading.removeAll { it.done }
         for (s in sections) s.render(b, n)
         t += n
+    }
+
+    private companion object {
+        /** Each part's level at energy 0 and 1, relative to neutral: bass, tenor, alto, soprano. */
+        val PART_LOW = doubleArrayOf(0.8, 0.6, 0.25, 0.0)
+        val PART_HIGH = doubleArrayOf(1.05, 1.1, 1.15, 1.25)
     }
 }

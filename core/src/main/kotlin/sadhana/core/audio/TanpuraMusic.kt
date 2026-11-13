@@ -25,6 +25,7 @@ class TanpuraMusic(
     private val solo: Boolean = true, pure: Boolean = false,
 ) : Music {
     private val rng = Rng(seed)
+    override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { fixedRoot ?: it }
     private val tuning = Tuning(root, pure)
 
@@ -60,10 +61,12 @@ class TanpuraMusic(
     private fun step() {
         pos = when {
             !solo -> rng.int(pitches.size)
+            atHome -> if (rng.chance(0.6)) home else 0  // Sa, or Pa below
             rng.chance(0.15) -> if (rng.chance(0.6)) home else pitches.indexOf(root + 7).takeIf { it >= 0 } ?: home
             else -> {
                 val pull = if (pos - home > 4) -1 else if (home - pos > 2) 1 else 0
-                (pos + steps[rng.int(steps.size)] + pull).coerceIn(0, pitches.size - 1)
+                // At low energy the walk keeps to the lower strings.
+                (pos + steps[rng.int(steps.size)] + pull).coerceIn(0, if (energy < 0.3f) minOf(home + 2, pitches.size - 1) else pitches.size - 1)
             }
         }
     }
@@ -76,13 +79,12 @@ class TanpuraMusic(
             r < 0.65 -> rng.range(1.0, 2.6)
             r < 0.92 -> rng.range(2.6, 4.2)
             else -> rng.range(5.0, 9.0)
-        } * (if (solo) 1.0 else 1.4)
+        } * (if (solo) 1.0 else 1.4) * eScale(1.8, 0.75)
     }
 
-    /** A swarmandal stroke: a quick glissando across the scale, up or down. */
-    private fun stroke() {
+    /** A swarmandal stroke: a quick glissando across the scale, [up] or down, starting in [after] seconds. Returns [up]. */
+    private fun stroke(up: Boolean = rng.chance(0.6), after: Double = 0.0): Boolean {
         val notes = (root + 12..root + 31).filter { Math.floorMod(it - root, 12) in scale }
-        val up = rng.chance(0.6)
         val count = minOf(notes.size, 6 + rng.int(6))
         val startIdx = if (up) 0 else notes.size - 1
         val gap = rng.range(0.045, 0.08)
@@ -92,8 +94,9 @@ class TanpuraMusic(
             strokes += BellVoice(sr, tuning.hz(m),
                 ratios = doubleArrayOf(1.0, 2.0, 3.0, 4.01), amps = floatArrayOf(1f, 0.45f, 0.25f, 0.12f),
                 t60 = doubleArrayOf(3.5, 2.2, 1.3, 0.8), level = 0.028f * level * (1f - 0.3f * k / count),
-                pan = p, send = 0.7f, strike = 0.01f, delaySamples = (k * gap * sr).toInt(), rng = rng)
+                pan = p, send = 0.7f, strike = 0.01f, delaySamples = ((after + k * gap) * sr).toInt(), rng = rng)
         }
+        return up
     }
 
     private fun pluck(s: TanpuraString, vel: Double, at: Long) =
@@ -102,7 +105,7 @@ class TanpuraMusic(
     override fun render(b: Bus, n: Int) {
         val end = t + n
         while (nextPluck < end) {
-            pluck(strings[pos], rng.range(0.6, 1.0), nextPluck)
+            pluck(strings[pos], rng.range(0.6, 1.0) * eScale(0.75, 1.1), nextPluck)
             step()
             nextPluck += sec(gap())
         }
@@ -110,7 +113,11 @@ class TanpuraMusic(
             pluck(lowSa, rng.range(0.7, 0.95), nextLow)
             nextLow += sec(rng.range(5.0, 14.0))
         }
-        if (solo && t >= nextStroke) { stroke(); nextStroke = t + sec(rng.range(45.0, 100.0)) }
+        if (solo && t >= nextStroke) {
+            // No harp at low energy; at the peak a second sweep answers the first, the other way.
+            if (energy >= 0.3f) { val up = stroke(); if (atPeak) stroke(!up, after = 1.5) }
+            nextStroke = t + sec(rng.range(45.0, 100.0) * eScale(2.0, 0.6))
+        }
 
         for (s in strings) s.render(b, n, level * 1.35f)
         lowSa.render(b, n, level * 1.35f)

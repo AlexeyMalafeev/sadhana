@@ -80,8 +80,10 @@ starts it is a new instance, so a new key.
 - **Volume**: 10–100%, the same volume as in practices.
 - **Saved** (shown once something is kept): the kept pieces, newest first,
   each with the time it was saved and its star. Tapping one plays that
-  piece again from its beginning, note for note, with the Music lab
-  switches it was heard with (whatever the switches say now; flipping a
+  piece again from its beginning with the Music lab
+  switches it was heard with, note for note unless it was heard in a
+  practice with Ebb and flow (then the same key and scale, moving with the
+  room's wave; `audio.md`, Ebb and flow) (whatever the switches say now; flipping a
   switch then applies it as usual). It doesn't change the saved choice, so
   the next start of the app plays the chosen music again. A practice begun
   while a replayed piece plays starts that same piece from its beginning;
@@ -97,11 +99,14 @@ starts it is a new instance, so a new key.
   (the mark dims and "Left out of Shuffle" appears) or brings it back. The
   preset can still be chosen by hand. If every preset is left out, Shuffle
   ignores the marks.
-- **Music lab**: experiments that sit beside the original sound, each a
-  switch that is off by default. Flipping one saves it and, if music plays
-  (here or in a practice), starts the same preset again in the same key
-  with a short crossfade, so the switch is the only difference
-  (`audio.md`). So far: **Pure tuning**.
+- **Music lab**: switches that sit beside the original sound; with both
+  off the music is exactly as it was before they existed. Flipping one
+  saves it and, if music plays (here or in a practice), starts the same
+  preset again in the same key with a short crossfade, so the switch is
+  the only difference (`audio.md`). **Ebb and flow** (on by default): the
+  music thins and fills, following the practice or, in this room, a slow
+  wave. **Pure tuning** (off by default). A piece's label names the
+  switches it was heard with ("Bansuri · pure tuning · ebb and flow").
 - **Stop after**: Off, 15, 30, 45 min, 1 h. Setting it while playing
   restarts the count; the music fades out over the last 30 s, then stops.
 - **When to play**: "When the app opens" and "During practice" switches.
@@ -154,6 +159,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
 | Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
+| Ebb and flow (Listening Room › Music lab) | `dynamics` | on/off | on |
 | Pure tuning (Listening Room › Music lab) | `pureTuning` | on/off | off |
 | Left out of Shuffle (Listening Room, the mark beside a preset) | `shuffleSkip` | a set of preset names | none |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |

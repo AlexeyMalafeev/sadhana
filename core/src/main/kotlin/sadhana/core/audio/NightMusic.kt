@@ -7,6 +7,9 @@ package sadhana.core.audio
  */
 class NightMusic(private val sr: Int, seed: Long) : Music {
     private val rng = Rng(seed)
+    override var energy = Energy.NEUTRAL
+    /** Chooses what energy adds or leaves out, so the main sequence of random numbers is undisturbed. */
+    private val dyn = Rng(seed xor 0x3C6EF372FE94F82BL)
     /** Tonic of the minor key, in the octave below A4 (A3 = 57). */
     override val root: Int = 57 + rng.pick(listOf(-5, -3, -2, 0, 2))
 
@@ -52,22 +55,31 @@ class NightMusic(private val sr: Int, seed: Long) : Music {
         val cycle = bar / 8
         if (i == 0 && cycle > 0 && cycle % 2 == 0) progression = rng.pick(progressions)
         if (i % 2 == 0) {
-            val chord = progression[i / 2]
+            // At home the cycle stops on the tonic chord.
+            val chord = if (atHome) progression[0] else progression[i / 2]
             val base = root + chord.offset - (if (chord.offset > 7) 12 else 0)
             val saws = listOf(OscSpec(Wave.SAW, cents(-9.0), 1f), OscSpec(Wave.SAW, 1.0, 1f), OscSpec(Wave.SAW, cents(8.0), 1f))
             val dur = (beat * 8).toInt()
-            for ((k, iv) in chord.intervals.take(4).withIndex()) {
-                voices += PadVoice(sr, midiToHz(base + 12.0 + iv), saws, level = 0.022f, pan = (k - 1.5f) * 0.25f, send = 0.65f,
-                    cutoff = 700.0, cutoffEnd = 1500.0, sweepSamples = (dur * 0.6).toInt(), attackSec = 1.4,
+            for ((k, iv) in chord.intervals.take(if (energy < 0.25f) 2 else if (atPeak) 5 else 4).withIndex()) {
+                voices += PadVoice(sr, midiToHz(base + 12.0 + iv), saws, level = 0.022f * eGain(0.6, 1.2), pan = (k - 1.5f) * 0.25f, send = 0.65f,
+                    cutoff = 700.0, cutoffEnd = 1500.0 * eScale(0.6, 1.4), sweepSamples = (dur * 0.6).toInt(), attackSec = 1.4,
                     holdSamples = dur, autoReleaseSec = 2.2, delaySamples = offset, rng = rng)
             }
             val bass = listOf(OscSpec(Wave.TRIANGLE, 1.0, 1f), OscSpec(Wave.SINE, 1.0, 0.6f))
-            voices += PadVoice(sr, midiToHz(base - 12.0), bass, level = 0.11f, pan = 0f, send = 0.3f, cutoff = 520.0,
+            voices += PadVoice(sr, midiToHz(base - 12.0), bass, level = 0.11f * eGain(0.6, 1.05), pan = 0f, send = 0.3f, cutoff = 520.0,
                 attackSec = 0.05, holdSamples = (beat * 7.5).toInt(), autoReleaseSec = 0.6, delaySamples = offset, rng = rng)
         }
         repeat(1 + rng.int(3)) {
             val at = offset + (rng.int(8) * beat / 2).toInt()
-            voices += bell(sr, midiToHz(rng.pick(penta).toDouble()), 0.06f, rng.range(-0.6, 0.6).toFloat(), 0.7f, rng, delay = at)
+            val v = bell(sr, midiToHz(rng.pick(penta).toDouble()), 0.06f, rng.range(-0.6, 0.6).toFloat(), 0.7f, rng, delay = at)
+            // Below neutral some bells are left out, at home all of them.
+            if (energy >= Energy.NEUTRAL || (!atHome && dyn.chance(energy * 2.0))) voices += v
+        }
+        // Above neutral there are more, at the peak some of them an octave higher.
+        if (energy > Energy.NEUTRAL) repeat(((energy - Energy.NEUTRAL) * 4f + dyn.f()).toInt()) {
+            val at = offset + (dyn.int(8) * beat / 2).toInt()
+            val m = dyn.pick(penta) + if (atPeak && dyn.chance(0.5)) 12 else 0
+            voices += bell(sr, midiToHz(m.toDouble()), 0.05f, dyn.range(-0.6, 0.6).toFloat(), 0.7f, dyn, delay = at)
         }
     }
 }

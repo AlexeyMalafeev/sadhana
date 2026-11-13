@@ -6,6 +6,8 @@ import kotlin.math.pow
 interface Music {
     /** MIDI note of the tonic, used to tune the chimes to the music. */
     val root: Int
+    /** How full the music is, 0–1 ([Energy]). Set by the audio thread between renders; untouched, it stays neutral. */
+    var energy: Float
     fun render(b: Bus, n: Int)
 }
 
@@ -60,6 +62,9 @@ internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptio
 /** Scales a preset's whole output, dry and reverb send alike, by its loudness trim. */
 private class Trimmed(private val m: Music, private val gain: Float) : Music {
     override val root get() = m.root
+    override var energy: Float
+        get() = m.energy
+        set(v) { m.energy = v }
     override fun render(b: Bus, n: Int) {
         m.render(b, n)
         for (i in 0 until n) { b.l[i] *= gain; b.r[i] *= gain; b.sl[i] *= gain; b.sr[i] *= gain }

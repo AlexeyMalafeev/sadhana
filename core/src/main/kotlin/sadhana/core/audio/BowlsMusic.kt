@@ -11,6 +11,7 @@ package sadhana.core.audio
  */
 class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = false, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
+    override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52, 53))
     /** With pure tuning the bowls are a chain of pure fifths (root, fifth, second, sixth), so any two still blend. */
     private val tuning = Tuning(root, pure, sixth = 27.0 / 16)
@@ -54,8 +55,9 @@ class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = fal
             padVoices[i] = padVoice(attack = padRng.range(9.0, 13.0))
             nextPadMove = t + sec(padRng.range(14.0, 24.0))
         }
-        val cut = 950.0 + 250.0 * padLfo.step(n.toDouble() / sr)
-        for (v in padVoices) { v?.cutoff = cut; v?.render(b, n) }
+        val cut = (950.0 + 250.0 * padLfo.step(n.toDouble() / sr)) * eScale(0.75, 1.25)
+        val lv = 0.045f * eGain(0.4, 1.2)
+        for (v in padVoices) { v?.cutoff = cut; v?.level = lv; v?.render(b, n) }
         ground?.render(b, n)
         padFading.renderAll(b, n)
     }
@@ -89,18 +91,23 @@ class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = fal
         val end = t + n
         while (nextStrike < end) {
             val offset = (nextStrike - t).toInt().coerceAtLeast(0)
-            val k = rng.int(notes.size)
-            strike(k, rng.range(0.6, 1.0).toFloat(), offset)
+            var k = rng.int(notes.size)
+            // At home only the root, the fifth and the octave; at low energy the three larger bowls.
+            if (atHome) { if (k % 2 == 1) k = 0 } else if (energy < 0.3f && k > 2) k -= 2
+            strike(k, rng.range(0.6, 1.0).toFloat() * eGain(0.7, 1.1), offset)
             // Now and then a second bowl answers.
-            if (rng.chance(0.3)) {
+            if (rng.chance(0.3 * eScale(0.0, 2.0))) {
                 val k2 = (k + 1 + rng.int(notes.size - 1)) % notes.size
                 strike(k2, rng.range(0.4, 0.7).toFloat(), offset + sec(rng.range(1.5, 4.0)).toInt())
             }
-            nextStrike += sec(rng.range(7.0, 18.0))
+            nextStrike += sec(rng.range(7.0, 18.0) * eScale(1.6, 0.6))
         }
         if (t >= nextSong) {
-            sing(rng.int(3))
-            nextSong = t + sec(rng.range(70.0, 130.0))
+            val k = rng.int(3)
+            sing(if (atHome) 0 else k)
+            // At the peak two bowls are sung together.
+            if (atPeak) sing(k + 2)
+            nextSong = t + sec(rng.range(70.0, 130.0) * eScale(1.5, 0.6))
         }
         if (pad) renderPad(b, n)
         voices.renderAll(b, n)

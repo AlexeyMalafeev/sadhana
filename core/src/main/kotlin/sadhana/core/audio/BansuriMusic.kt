@@ -10,6 +10,8 @@ class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Mus
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
     private val tanpura = TanpuraMusic(sr, rng.nextLong(), fixedRoot = root, level = 0.55f, solo = false, pure = pure)
+    override var energy = Energy.NEUTRAL
+        set(v) { field = v; tanpura.energy = v }
     private val tuning = Tuning(root, pure)
 
     /** Scale as semitones above Sa, and the notes a phrase may rest on. */
@@ -28,6 +30,7 @@ class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Mus
     private val sa = root + 12
     private val pitches = (sa - 5..sa + 19).filter { Math.floorMod(it - sa, 12) in raga.scale }.toIntArray()
     private val saIndex = pitches.indexOf(sa)
+    private val upperSa = pitches.indexOf(sa + 12)
     private val restIndices = pitches.indices.filter { Math.floorMod(pitches[it] - sa, 12) in raga.rests }.toIntArray()
     private val durations = doubleArrayOf(0.6, 0.9, 1.2, 1.6, 2.2)
     private val steps = intArrayOf(-2, -1, -1, 1, 1, 2, 0, -3, 3)
@@ -66,13 +69,16 @@ class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Mus
     private fun sec(s: Double) = (s * sr).toLong()
 
     private fun composePhrase() {
-        phraseLen = 3 + rng.int(5)
+        // Shorter phrases at low energy, longer at high.
+        phraseLen = (3 + rng.int(5) + (if (energy < 0.25f) -2 else if (energy > 0.75f) 1 else 0)).coerceIn(2, 8)
+        // How far above Sa the line may stray: it stays low when the energy is low, and at the peak climbs to the upper Sa.
+        val ceiling = if (energy < 0.3f) 2 else if (energy > 0.75f) 9 else 5
         var p = position
         for (k in 0 until phraseLen) {
             if (k > 0) {
                 val step = steps[rng.int(steps.size)]
                 // Lean back towards Sa when the line strays far.
-                val pull = if (p - saIndex > 5) -1 else if (saIndex - p > 3) 1 else 0
+                val pull = if (p - saIndex > ceiling) -1 else if (saIndex - p > 3) 1 else if (atPeak && p < upperSa) 1 else 0
                 p = (p + step + pull).coerceIn(0, pitches.size - 1)
             }
             phraseNote[k] = pitches[p]
@@ -114,18 +120,22 @@ class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Mus
         val vibInc = 5.2f / sr
         val vibRate = 1f / (0.9f * sr)
         val chiffDecay = 1f - 1f / (0.05f * sr)
+        val lv = level * eGain(0.8, 1.1)
         for (i in 0 until n) {
             val now = t + i
             if (now >= nextEvent) {
-                if (phrasePos == 0 && phraseLen == 0) composePhrase()
-                if (phrasePos < phraseLen) {
-                    playNote(phrasePos)
-                    nextEvent = now + phraseDur[phrasePos]
-                    phrasePos++
-                } else {
-                    env.release(1.0)
-                    phraseLen = 0; phrasePos = 0
-                    nextEvent = now + sec(rng.range(5.0, 14.0))
+                if (phraseLen == 0 && atHome) nextEvent = now + sec(4.0)  // the flute rests
+                else {
+                    if (phrasePos == 0 && phraseLen == 0) composePhrase()
+                    if (phrasePos < phraseLen) {
+                        playNote(phrasePos)
+                        nextEvent = now + phraseDur[phrasePos]
+                        phrasePos++
+                    } else {
+                        env.release(1.0)
+                        phraseLen = 0; phrasePos = 0
+                        nextEvent = now + sec(rng.range(5.0, 14.0) * eScale(2.2, 0.6))
+                    }
                 }
             }
             hz += (targetHz - hz) * glide
@@ -141,7 +151,7 @@ class BansuriMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Mus
             breath.process(noise.bipolar())
             val air = breath.band * (0.14f + chiff)
             chiff *= chiffDecay
-            val y = tone.process(body + air) * env.next() * level
+            val y = tone.process(body + air) * env.next() * lv
             b.l[i] += y * gl; b.r[i] += y * gr
             b.sl[i] += y * send * gl; b.sr[i] += y * send * gr
         }

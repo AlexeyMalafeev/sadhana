@@ -162,7 +162,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     Text("SAVED", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
                         modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
                 }
-                items(saved, key = { "${it.piece.preset} ${it.piece.seed} ${it.piece.pureTuning}" }) { m ->
+                items(saved, key = { "${it.piece.preset} ${it.piece.seed} ${it.piece.pureTuning} ${it.piece.dynamics}" }) { m ->
                     MusicPieceRow(vm, m.piece, "Saved " + savedFmt.format(Instant.ofEpochMilli(m.savedAt).atZone(ZoneId.systemDefault())))
                 }
             }
@@ -196,10 +196,14 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
             item {
                 Section("Music lab") {
+                    SwitchRow("Ebb and flow", s.dynamics,
+                        "The music thins and fills. In a practice it follows you: sparse at the start, fullest in the standing poses, " +
+                            "bare in savasana, at rest before the closing bowls. Here it rises and falls over several minutes. " +
+                            "Off: every preset stays the same from start to end, as before") { vm.setDynamics(it) }
                     SwitchRow("Pure tuning", s.pureTuning,
                         "Notes tuned to the drone by simple ratios, as in Indian music, instead of the piano's even steps. " +
                             "For Deep drone, Tanpura, Bansuri, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
-                    Text("Experiments beside the original sound. Switching one starts the music again in the same key, so the switch is the only difference.",
+                    Text("Changes beside the original sound; with both off the music is as it always was. Switching one starts the music again in the same key, so the switch is the only difference.",
                         style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(top = 6.dp))
                 }
             }
@@ -224,7 +228,8 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
             item {
                 Text("Everything is synthesised live on the phone and never repeats: each time a preset starts, its key and details are new. " +
-                    "To keep a piece you love, tap the star while it plays: it joins Saved and plays again note for note. " +
+                    "To keep a piece you love, tap the star while it plays: it joins Saved and plays again note for note " +
+                    "(one heard in a practice with Ebb and flow comes back in the same key, rising and falling at its own pace). " +
                     "History remembers the music of each practice too.",
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(start = 4.dp, top = 12.dp))
             }
@@ -234,8 +239,10 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
 
 private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
 
-/** "Bansuri · pure tuning"; null if the piece's preset no longer exists. */
-fun pieceLabel(piece: MusicPiece): String? = piece.presetOrNull()?.let { if (piece.pureTuning) "${it.label} · pure tuning" else it.label }
+/** "Bansuri · pure tuning · ebb and flow"; null if the piece's preset no longer exists. */
+fun pieceLabel(piece: MusicPiece): String? = piece.presetOrNull()?.let {
+    it.label + (if (piece.pureTuning) " · pure tuning" else "") + (if (piece.dynamics) " · ebb and flow" else "")
+}
 
 /** The star that keeps a piece of music, or lets it go. */
 @Composable

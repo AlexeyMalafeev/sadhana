@@ -11,6 +11,7 @@ package sadhana.core.audio
  */
 class KalimbaMusic(private val sr: Int, seed: Long) : Music {
     private val rng = Rng(seed)
+    override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(55, 56, 57, 58, 60))
     private val scale = rng.pick(listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 3, 5, 7, 10), intArrayOf(0, 2, 5, 7, 9)))
     private val keys = (root..root + 24).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
@@ -49,7 +50,8 @@ class KalimbaMusic(private val sr: Int, seed: Long) : Music {
 
     /** A small step through the tines, drifting back to the middle when it strays. */
     private fun walk(): Int {
-        val mid = keys.size / 2
+        // The middle it drifts back to: lower tines at low energy, higher at high.
+        val mid = keys.size / 2 + (if (energy < 0.3f) -3 else if (energy > 0.75f) 2 else 0)
         val pull = if (pos - mid > 3) -1 else if (mid - pos > 3) 1 else 0
         pos = (pos + rng.pick(listOf(-2, -1, -1, 1, 1, 2)) + pull).coerceIn(0, keys.size - 1)
         return pos
@@ -60,8 +62,12 @@ class KalimbaMusic(private val sr: Int, seed: Long) : Music {
      * notes together, or a low note. Returns how long it lasts, in samples.
      */
     private fun gesture(at: Int): Int {
-        val r = rng.d()
-        val vel = { rng.range(0.55, 0.9).toFloat() }
+        val vel = { rng.range(0.55, 0.9).toFloat() * eGain(0.75, 1.1) }
+        // At home, only the tonic tines.
+        if (atHome) { pos = rng.int(2) * scale.size; pluck(pos, vel(), at); return 0 }
+        val r0 = rng.d()
+        // Low energy: single notes and the odd low one. High energy: more runs.
+        val r = if (energy < 0.25f) (if (r0 < 0.88) 0.0 else r0) else if (energy > 0.75f && r0 < 0.2) 0.7 else r0
         return when {
             r < 0.42 -> { pluck(walk(), vel(), at); 0 }
             r < 0.62 -> {
@@ -71,7 +77,7 @@ class KalimbaMusic(private val sr: Int, seed: Long) : Music {
             r < 0.76 -> {
                 // A run of three to five neighbouring tines, up or down.
                 val dir = if (rng.chance(0.5)) 1 else -1
-                val count = 3 + rng.int(3)
+                val count = 3 + rng.int(3) + (if (atPeak) 2 else 0)
                 var at2 = at
                 for (k in 0 until count) {
                     pos = (pos + dir).coerceIn(0, keys.size - 1)
@@ -96,7 +102,7 @@ class KalimbaMusic(private val sr: Int, seed: Long) : Music {
             r < 0.6 -> rng.range(0.7, 2.5)
             r < 0.9 -> rng.range(2.5, 4.5)
             else -> rng.range(5.0, 9.0)
-        }
+        } * eScale(2.2, 0.65)
     }
 
     private fun pluck(keyIndex: Int, vel: Float, delay: Int) {
@@ -119,6 +125,9 @@ class KalimbaMusic(private val sr: Int, seed: Long) : Music {
             val len = gesture(at)
             nextGesture += len + (pause() * sr).toLong()
         }
+        // At low energy the drone stays on the tonic, and comes home early if it is away.
+        if (atHome && droneDegree != 0) nextDroneMove = t
+        if (t >= nextDroneMove && droneDegree == 0 && energy < 0.25f) nextDroneMove = t + (15.0 * sr).toLong()
         if (t >= nextDroneMove) moveDrone()
         // A slow swell keeps it breathing between moves.
         val cut = 650.0 + 200.0 * droneSwell.step(n.toDouble() / sr)

@@ -7,6 +7,7 @@ package sadhana.core.audio
  */
 class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
+    override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(38, 40, 41, 43, 45))
     private val mode = rng.pick(MODES)
     /** Chords are tuned against the ground they stand on, the ground against the tonic. */
@@ -55,10 +56,13 @@ class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music
         // Chord tones (1, 3, 5, 7, 9) built on the current ground degree, in the middle register.
         val tones = listOf(0, 2, 4, 6, 8).map { root + degree(groundDegree + it) }
         val taken = pads.filterNotNull().map { (it.tag) }
-        val options = (12..36 step 1).map { root + it }.filter { m -> tones.any { Math.floorMod(m - it, 12) == 0 } }
+        val options = (12..padTop() step 1).map { root + it }.filter { m -> tones.any { Math.floorMod(m - it, 12) == 0 } }
             .filter { m -> taken.none { kotlin.math.abs(it - m) < 2 } }
         return if (options.isEmpty()) root + 19 else rng.pick(options)
     }
+
+    /** The pads' ceiling, in semitones above the root: lower when the energy is low, higher at the peak. */
+    private fun padTop() = if (energy < 0.3f) 26 else if (atPeak) 41 else 36
 
     private fun padVoice(midi: Int, attack: Double): PadVoice {
         val specs = listOf(OscSpec(Wave.TRIANGLE, cents(-8.0), 0.6f), OscSpec(Wave.SAW, cents(8.0), 0.25f), OscSpec(Wave.SINE, 1.0, 0.5f))
@@ -68,6 +72,9 @@ class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music
 
     override fun render(b: Bus, n: Int) {
         val s = n.toDouble() / sr
+        // At low energy the ground stays on the tonic, and comes home early if it is away.
+        if (atHome && groundDegree != 0) nextGround = t
+        if (t >= nextGround && groundDegree == 0 && energy < 0.25f) nextGround = t + sec(15.0)
         if (t >= nextGround) {
             // Wander to a neighbouring degree (IV, V, VI or VII), then come home.
             groundDegree = if (groundDegree != 0) 0 else rng.pick(listOf(3, 4, 5, -1))
@@ -84,26 +91,29 @@ class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music
             nextPad = t + sec(rng.range(9.0, 18.0))
         }
         if (t >= nextShimmer) {
-            if (shimmer.size < 3) {
+            if (shimmer.size < (if (atPeak) 5 else 3) && energy >= 0.3f) {
                 val m = root + 36 + degree(groundDegree + rng.pick(listOf(0, 2, 4, 7)))
                 shimmer += PadVoice(sr, tuning.hz(m, root + degree(groundDegree)), listOf(OscSpec(Wave.SINE, 1.0, 1f)), level = 0.012f,
                     pan = rng.range(-0.9, 0.9).toFloat(), send = 0.85f, cutoff = 8000.0, attackSec = 14.0,
                     holdSamples = sec(rng.range(10.0, 30.0)).toInt(), autoReleaseSec = 14.0, rng = rng)
             }
-            nextShimmer = t + sec(rng.range(12.0, 30.0))
+            nextShimmer = t + sec(rng.range(12.0, 30.0) * eScale(2.0, 0.5))
         }
         if (t >= nextBell) {
-            val pent = listOf(0, 1, 2, 4, 5).map { root + 36 + degree(it) } + (root + 48)
-            bells += bell(sr, tuning.hz(rng.pick(pent)), 0.05f, rng.range(-0.7, 0.7).toFloat(), 0.75f, rng)
-            if (rng.chance(0.35)) bells += bell(sr, tuning.hz(rng.pick(pent)), 0.035f, rng.range(-0.7, 0.7).toFloat(), 0.75f, rng,
-                delay = sec(rng.range(0.5, 1.4)).toInt())
-            nextBell = t + sec(rng.range(10.0, 32.0))
+            if (energy >= 0.2f) {
+                val pent = listOf(0, 1, 2, 4, 5).map { root + 36 + degree(it) } + (root + 48)
+                bells += bell(sr, tuning.hz(rng.pick(pent)), 0.05f, rng.range(-0.7, 0.7).toFloat(), 0.75f, rng)
+                if (rng.chance(0.35 * eScale(0.0, 2.0))) bells += bell(sr, tuning.hz(rng.pick(pent)), 0.035f, rng.range(-0.7, 0.7).toFloat(), 0.75f, rng,
+                    delay = sec(rng.range(0.5, 1.4)).toInt())
+            }
+            nextBell = t + sec(rng.range(10.0, 32.0) * eScale(2.5, 0.6))
         }
 
-        val cut = 650.0 + 250.0 * cutLfo.step(s) + 90.0 * breathLfo.step(s)
+        val cut = (650.0 + 250.0 * cutLfo.step(s) + 90.0 * breathLfo.step(s)) * eScale(0.75, 1.25)
         ground.forEach { if (it.cutoff < 1500.0) it.cutoff = cut }
-        val padCut = 1400.0 + 400.0 * padLfo.step(s)
-        pads.forEach { it?.cutoff = padCut }
+        val padCut = (1400.0 + 400.0 * padLfo.step(s)) * eScale(0.7, 1.3)
+        val padLevel = 0.075f * eGain(0.25, 1.25)
+        pads.forEach { it?.cutoff = padCut; it?.level = padLevel }
 
         ground.renderAll(b, n)
         for (p in pads) p?.render(b, n)

@@ -14,6 +14,11 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     @Volatile var musicEnabled = true
     /** Lowers the music while the voice speaks. */
     @Volatile var ducked = false
+    /**
+     * What the music's energy follows when it plays with [MusicOptions.dynamics]: a value from 0
+     * to 1 (the practice sets it as it goes), or NaN, the default, for a slow wave of its own.
+     */
+    @Volatile var energy = Float.NaN
 
     private val commands = ConcurrentLinkedQueue<() -> Unit>()
     private var music: Music? = null
@@ -36,6 +41,7 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     private var musicRoot = 50
     private var musicPreset: MusicPreset? = null
     private var musicSeed = 0L
+    private var wave: EnergyWave? = null
 
     // The nature sound: its own layer, so either can change without restarting the other.
     private var ambienceKind = Ambience.NONE
@@ -76,6 +82,8 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
         outgoing = music
         outgoingGain = musicGain
         music = createMusic(preset, sr, seed, options).also { musicRoot = it.root }
+        // The outgoing music keeps the energy it had.
+        wave = if (options.dynamics) EnergyWave(seed) else null
         // One reverb serves the music, the nature sound and the chimes: its room follows the preset.
         reverb.set(preset.resolved(seed).room, REVERB_DAMP)
         musicPreset = preset
@@ -125,6 +133,7 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
         sendL.fill(0f, 0, n); sendR.fill(0f, 0, n)
         mixL.fill(0f, 0, n); mixR.fill(0f, 0, n)
 
+        wave?.let { music?.energy = it.step(n.toDouble() / sr, energy) }
         // Fades move once per block: smooth enough at these speeds.
         musicGain = approach(musicGain, fadeTarget, fadeRate)
         outgoingGain = approach(outgoingGain, 0f, rate(4.0))

@@ -122,13 +122,17 @@ Listening Room files; a new session each, except the two pairs.
 7. Item 7, layers: last, because it restructures every ground and voice;
    cheaper once the voices have settled and some switches are retired.
 
-1. **Music that follows the practice.** Today the only link is the chimes'
-   tuning. Give `Music` an "energy" input (0–1) set by the practice clock:
-   sparse at the start, fuller through the standing poses, thinner on the
-   floor, the bare drone in savasana, settling on the tonic just before the
-   three closing bowls. Different defaults for Hatha and Yin. Needs design
-   decisions: the curve, what "energy" means per preset, the Listening Room
-   value.
+1. **Music that follows the practice: awaiting the user's verdict.** Built
+   (`docs/audio.md`, Ebb and flow; `docs/practice_session.md`, The music
+   follows the practice): every preset has an energy input, the practice
+   clock sets it, and a Music lab switch (on by default) turns it off.
+   Unheard by anyone so far. To judge by ear: whether each preset's low
+   end is too bare or too quiet (the handpans and Bansuri nearly stop in
+   savasana); whether the peak additions (the shruti box's high reed, two
+   sung bowls, the answering harp, the handpan's mid-bar octave) belong;
+   whether Yin and Gentle, which never reach the neutral level, feel too
+   thin; whether changes between poses are heard as jolts. The curve's
+   numbers are in `PracticeEnergy.kt`, each preset's in its own file.
 2. **Melodies with memory.** The flute, kalimba, shruti bells and tanpura
    pick each note by a random walk, so no phrase returns. Remember a few
    motifs and bring them back varied (transposed, lengthened, answered).
@@ -142,10 +146,12 @@ Listening Room files; a new session each, except the two pairs.
    choices to revisit with their feedback: the minor seventh (9/5 now;
    16/9 is the alternative), the bowls' sixth (27/16), and whether Choir
    and the bowls gain anything.
-4. **Slow change inside a preset.** Each preset is statistically the same
-   at minute 20 as at minute 2 (the longest cycle is Deep drone's ground
-   moving every two to three minutes). Add density waves over 5–10 minutes,
-   register shifts and rare events (about one per practice).
+4. **Slow change inside a preset: awaiting the user's verdict.** Built with
+   item 1 (`docs/audio.md`, Ebb and flow): in the Listening Room the energy
+   follows a wave of 6–10 and 3–5 minutes, with a bloom or a hush every
+   12–25 minutes; registers shift with it. Left: rare events with material
+   of their own (now a bloom only pushes a preset to its peak layer), and
+   anything like form (sections, a return).
 5. **Keep what you loved.** Built: each practice's music (preset, seed,
    Music lab switches) is in history and can be played again, a star keeps
    a piece in the Listening Room's Saved list, and Shuffle passes over
@@ -155,10 +161,11 @@ Listening Room files; a new session each, except the two pairs.
    D") to tell saved pieces of one preset apart, now only the time saved
    does; making a saved piece the standing choice for the app's start and
    practices. ⚠️ Saved pieces break silently when a preset's code changes
-   (`docs/audio.md`, Playing a piece again): items 1, 2, 4 and 10 below
-   will each do that to the presets they touch. Decide before item 1
-   whether to accept it or to keep the old composing code per preset
-   version.
+   (`docs/audio.md`, Playing a piece again): items 2 and 10 below
+   will each do that to the presets they touch. Item 1 avoided it by
+   leaving every preset untouched at neutral energy (checked with
+   `./gradlew :core:fingerprint`); items 2 and 10 still need the decision:
+   accept it, or keep the old composing code per preset version.
 6. **A better reverb: awaiting the user's verdict.** Built (`docs/audio.md`,
    The reverb): a 20 ms pre-delay, a stereo input, slowly drifting comb
    lengths and a smaller room for Kalimba and the two Handpans; loudness

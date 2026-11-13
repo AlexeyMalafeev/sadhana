@@ -28,6 +28,14 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(pureTuning = true))
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "music-${preset.name.lowercase()}-pure.wav"), sr)
     }
+    // Ebb and flow (the other Music lab switch): the same seeds through a practice in miniature,
+    // three and a half minutes from sparse to the peak, down to the floor, savasana and home.
+    for (preset in MusicPreset.playable) {
+        val mixer = Mixer(sr, seed = 42)
+        mixer.energy = FLOW_ARC.first().second
+        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(dynamics = true))
+        renderScripted(mixer, FLOW_ARC.last().first, emptyList(), File(dir, "flow-${preset.name.lowercase()}.wav"), sr, FLOW_ARC)
+    }
     for (a in Ambience.entries.filter { it != Ambience.NONE }) {
         renderAmbience(a, minOf(minutes, 1.5) * 60, File(dir, "ambience-${a.name.lowercase()}.wav"), sr)
     }
@@ -36,6 +44,9 @@ fun main(args: Array<String>) {
     val script = listOf(0.5 to Chime.START, 6.0 to Chime.SWITCH, 10.0 to Chime.END, 16.0 to Chime.TICK, 17.0 to Chime.TICK, 20.0 to Chime.FINISH)
     renderScripted(mixer, 34.0, script, File(dir, "chimes.wav"), sr)
 }
+
+/** Seconds to energy: get ready, warm up, the standing poses and their peak, seated, the floor, savasana, home. */
+private val FLOW_ARC = listOf(0.0 to 0.2f, 20.0 to 0.4f, 50.0 to 0.85f, 80.0 to 1f, 105.0 to 0.5f, 135.0 to 0.25f, 160.0 to 0.12f, 185.0 to 0f, 210.0 to 0f)
 
 /** An ambience on its own, through the same reverb as the music (no limiter). */
 private fun renderAmbience(a: Ambience, seconds: Double, file: File, sr: Int) {
@@ -60,7 +71,7 @@ private fun renderAmbience(a: Ambience, seconds: Double, file: File, sr: Int) {
     finish(file, out, sr, seconds / ((System.nanoTime() - started) / 1e9))
 }
 
-private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Double, Chime>>, file: File, sr: Int) {
+private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Double, Chime>>, file: File, sr: Int, energy: List<Pair<Double, Float>> = emptyList()) {
     val frames = (seconds * sr).toInt()
     val out = FloatArray(frames * 2)
     val buf = FloatArray(1024 * 2)
@@ -69,6 +80,8 @@ private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Doub
     val started = System.nanoTime()
     while (pos < frames) {
         while (pending.isNotEmpty() && pending.first().first * sr <= pos) mixer.chime(pending.removeAt(0).second)
+        // Energy steps, as a practice gives them; the mixer glides between.
+        energy.lastOrNull { it.first * sr <= pos }?.let { mixer.energy = it.second }
         val n = minOf(1024, frames - pos)
         mixer.render(buf, n)
         System.arraycopy(buf, 0, out, pos * 2, n * 2)

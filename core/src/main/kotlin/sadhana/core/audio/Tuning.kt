@@ -3,10 +3,12 @@ package sadhana.core.audio
 import kotlin.math.pow
 
 /**
- * Choices that change how a preset sounds without changing what it plays (the Music lab).
- * For one seed, a preset plays the same notes at the same times under any options.
+ * Choices beside a preset's original sound. [pureTuning] changes how it sounds without changing
+ * what it plays: for one seed, the same notes at the same times. With [dynamics] the music ebbs
+ * and flows (see [Energy]): the key, scale and instrument stay, but notes come and go with the
+ * energy; without it every preset plays exactly as it always has.
  */
-data class MusicOptions(val pureTuning: Boolean = false)
+data class MusicOptions(val pureTuning: Boolean = false, val dynamics: Boolean = false)
 
 /** Five-limit just intonation: the ratio of each semitone above the tonic. */
 private val PURE = doubleArrayOf(1.0, 16.0 / 15, 9.0 / 8, 6.0 / 5, 5.0 / 4, 4.0 / 3, 45.0 / 32, 3.0 / 2, 8.0 / 5, 5.0 / 3, 9.0 / 5, 15.0 / 8)

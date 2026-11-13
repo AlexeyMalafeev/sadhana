@@ -107,16 +107,17 @@ summed to mono, fixed combs, room 0.9 for everything.
 
 ## Tuning and the Music lab (`Tuning.kt`)
 
-`MusicOptions` carries the Music lab's switches into `createMusic`:
-choices that change how a preset sounds without changing what it plays.
-For one seed a preset picks the same key, scale and notes at the same times
-under any options (the options never touch the random generator), which is
-what makes a fair comparison possible. `Mixer.setOptions` starts the
+`MusicOptions` carries the Music lab's switches into `createMusic`. There
+are two: pure tuning, described here, and Ebb and flow, in the next
+section. Pure tuning changes how a preset sounds without changing what it
+plays: for one seed a preset picks the same key, scale and notes at the
+same times with it on or off (it never touches the random generator), which
+is what makes a fair comparison possible. `Mixer.setOptions` starts the
 current preset again from its beginning with the same seed under new
 options, crossfading from the old instance (3 s in, 4 s out);
 `startMusic` takes the options for a new preset.
 
-So far there is one switch, **pure tuning** (`pureTuning`, off by default).
+**Pure tuning** (`pureTuning`) is off by default.
 Off, every note is equal-tempered (`midiToHz`), exactly as before the
 switch existed. On, the presets in `MusicPreset.pureTunable` take their
 frequencies from `Tuning`: five-limit just intonation against the tonic,
@@ -147,6 +148,83 @@ and sixths beating slowly against a drone.
 Each switch is meant to be judged over weeks and then retired, with the
 losing code deleted (BACKLOG, Music).
 
+## Ebb and flow (`Dynamics.kt`)
+
+The second Music lab switch (`MusicOptions.dynamics`, **on** by default in
+the app's settings, off in `MusicOptions()` itself). With it the music
+changes over time instead of being statistically the same at minute 20 as
+at minute 2.
+
+**Energy.** Every `Music` has an `energy` input from 0 to 1, read at the
+start of each block. Three values matter (`Energy`):
+
+- `NEUTRAL` (0.5): the preset plays exactly as it did before energy
+  existed. Every use of energy in a preset is either a factor from
+  `energyScale(e, lo, hi)`, which is `lo` at 0, exactly 1 at 0.5 and `hi`
+  at 1, or a condition that is false at 0.5, and at 0.5 no extra random
+  number is drawn. So with the switch off (the mixer then never sets
+  `energy`) the output is the same sample for sample, and saved pieces
+  from before v1.7.0 play as they were heard. `./gradlew :core:fingerprint`
+  prints a checksum per preset to prove it: run it before and after a
+  change in `audio/` and compare (same machine only).
+- below `HOME` (0.1): the preset comes home. The harmony returns to the
+  tonic and stays; the melody rests.
+- above `PEAK` (0.85): the preset adds something it plays at no other time.
+
+**What moves the energy** (`EnergyWave`, owned by the `Mixer`, one per
+piece, seeded from the piece's seed):
+
+- *On its own* (`Mixer.energy` is NaN, the default: the Listening Room, and
+  music on the app's start): a slow wave, the sum of two sines with periods
+  of 6–10 and 3–5 minutes, between about 0.15 and 0.85, starting low and
+  rising. A rare event comes every 12–25 minutes (the first after 6–14):
+  usually a *bloom* (70%), the energy rising to 1 and back over 90 s, so
+  the preset's peak material is heard; otherwise a *hush*, down to 0 and
+  back, so it settles on the tonic for a moment.
+- *Following a practice* (`Mixer.energy` set to a number): that value plus
+  a ripple of at most ±0.07 from the faster sine, so a five-minute Yin hold
+  doesn't stand still. `SessionController` sets it ten times a second from
+  `practiceEnergy` (`practice_session.md`, The music follows the practice).
+  No blooms or hushes: the practice has its own peak and its own end.
+
+Either way the value glides (about six seconds to get most of the way), so
+a new pose never jolts the music. Most presets act on energy only when
+they next decide something (the next note, chord or phrase), so a change
+is heard over ten to thirty seconds. A crossfaded-out preset keeps the
+energy it had.
+
+**What energy means in each preset.** "×a…b" is the factor at energy 0 and
+at 1 (always ×1 at 0.5).
+
+| Preset | Low energy | High energy | Home (below 0.1) | Peak (above 0.85) |
+|---|---|---|---|---|
+| Deep drone | pads quieter (×0.25) and darker, in a lower register (below 0.3); bells 2.5 times rarer, none below 0.2; no shimmer below 0.3; the ground stops wandering below 0.25 | pads louder (×1.25), brighter (cutoffs ×1.25–1.3); bells and shimmer more often, the second bell twice as likely | the ground returns to the tonic at once | up to five shimmer voices, pads up to a fourth higher |
+| Night | chord and bass quieter (×0.6), the sweep darker; only the chord's two lowest notes below 0.25; bells left out at random | chord louder (×1.2), brighter; up to two more bells a bar | the tonic chord only, no bells | the chord's fifth note (the ninth), some bells an octave up |
+| Tanpura | gaps ×1.8, softer plucks (×0.75); the walk keeps to the strings up to two above Sa (below 0.3); no harp below 0.3 | gaps ×0.75, plucks ×1.1, harp sweeps more often | only Sa and the Pa below | each harp sweep is answered by one the other way |
+| Singing bowls | strikes 1.6 times rarer and softer (×0.7), no answering bowl; the three larger bowls only (below 0.3); the pad at ×0.4 | strikes up to 1.7 times more often, an answer twice as likely; the pad louder and brighter | root, fifth and octave only; the sung bowl is the root | two bowls sung together |
+| Shruti box | quieter (×0.7) and darker; the upper reed closed (below 0.3); no Ma (below 0.2); bell phrases 2.2 times rarer, none below 0.15 | a little louder (×1.1) and brighter; bell phrases more often | as low energy: Sa, Pa and low Sa | a high Pa reed opens |
+| Bansuri | silences ×2.2, phrases two notes shorter, the line stays within two notes above Sa (below 0.3); flute softer; the tanpura as above | silences ×0.6, phrases a note longer, the line may go nine notes above Sa | the flute rests; the tanpura plays on | the line is drawn up to the upper Sa |
+| Choir | sopranos fade out (×0), altos ×0.25, tenors ×0.6, basses ×0.8; chords change 1.6 times more slowly; "ooh" below 0.25 | all parts a little louder, sopranos most (×1.25); chords change faster | the tonic chord | sopranos up to a fourth higher, "aah" |
+| Kalimba | pauses ×2.2, softer; single notes and the odd low one only (below 0.25); lower tines; the drone stays put (below 0.25) | pauses ×0.65, more runs, higher tines | only the tonic tines; the drone returns to the tonic | runs two notes longer |
+| Handpan | notes left out by their place in the bar: pickups and ghosts below 0.45, off-beat eighths below 0.35, quarters below 0.2, the rest below 0.1; softer; more bars of ding alone | louder; ghost notes fill some gaps (above 0.75) | one ding every two bars | the ding's octave marks the middle of each bar |
+
+Measured over 90 s of one seed, a preset at energy 0 is 2–11 dB quieter
+than at neutral and at energy 1 up to 3.5 dB louder (the handpans and
+Bansuri fall furthest, since they nearly stop). The loudness trims are
+measured with the switch off and still apply.
+
+**Playing a piece again.** A piece heard with the switch on is saved with
+`dynamics = true` and replays with it. In the Listening Room the wave
+comes from the seed, so the replay is the same sample for sample
+(`ReplayTest`). A piece heard in a practice followed that practice's clock;
+replayed, it has the same key, scale and instrument but follows the
+room's wave (or the new practice), so it is not the same note for note.
+
+`EnergyTest` checks that every preset is louder at energy 1 than at 0 and
+stays finite, and that without the switch the energy is ignored.
+`renderDemos` writes `flow-<preset>.wav`: each preset through a practice in
+miniature (three and a half minutes: 0.2, 0.4, 0.85, 1, 0.5, 0.25, 0.12, 0).
+
 ## The presets
 
 Each is a `Music` class: `render(bus, n)` plus `root`, the MIDI note of its
@@ -167,7 +245,8 @@ voice, a different order of decisions) turns every saved piece of that
 preset into a different piece, usually in another key. Changes after the
 preset (the reverb, the loudness trim) alter the sound but not the notes.
 Nothing detects or migrates this; say so in the changelog when a release
-changes a preset's notes.
+changes a preset's notes. `./gradlew :core:fingerprint` shows which
+presets a change touched.
 
 ### Deep drone (`DroneMusic.kt`)
 

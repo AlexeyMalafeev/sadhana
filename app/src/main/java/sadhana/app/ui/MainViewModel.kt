@@ -117,8 +117,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Music lab: saves the switch and restarts whatever plays, in the same key, so only the tuning differs. */
-    fun setPureTuning(on: Boolean) {
-        store.update { it.copy(pureTuning = on) }
+    fun setPureTuning(on: Boolean) = setLab { it.copy(pureTuning = on) }
+
+    /** Music lab: whether the music ebbs and flows, or plays as it did before. */
+    fun setDynamics(on: Boolean) = setLab { it.copy(dynamics = on) }
+
+    private fun setLab(change: (Settings) -> Settings) {
+        store.update(change)
         val o = store.settings.value.musicOptions()
         listening.setOptions(o)
         controller.setMusicOptions(o)

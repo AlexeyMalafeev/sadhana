@@ -15,6 +15,7 @@ package sadhana.core.audio
  */
 class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
+    override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
     private val tuning = Tuning(root, pure)
 
@@ -26,6 +27,8 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
     private val lowSa = reed(root - 12, 0.088f, 0f, 6.0)
     private var pa = reed(root + 7, 0.105f, 0.2f, 5.0)
     private var upper: PadVoice? = reed(root + 12, 0.07f, 0.1f, 8.0)
+    /** A high Pa reed that opens only at the peak of the energy. */
+    private var crown: PadVoice? = null
     private val fading = mutableListOf<PadVoice>()
 
     private val air = Svf()
@@ -75,12 +78,13 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
         bellPos = best
         noteMidi[noteCount - 1] = bellPitches[best]
         noteIdx = 0
-        nextPhrase = at + sec(bellRng.range(7.0, 15.0))
+        nextPhrase = at + sec(bellRng.range(7.0, 15.0) * eScale(2.2, 0.6))
     }
 
     private fun renderBells(b: Bus, n: Int) {
         val end = t + n
-        if (noteIdx >= noteCount && nextPhrase < end) composePhrase(maxOf(nextPhrase, t))
+        // The bell rests while the energy is very low.
+        if (noteIdx >= noteCount && nextPhrase < end) { if (energy < 0.15f) nextPhrase = end + sec(5.0) else composePhrase(maxOf(nextPhrase, t)) }
         while (noteIdx < noteCount && noteAt[noteIdx] < end) {
             var m = noteMidi[noteIdx]
             if (onMa && Math.floorMod(m - root, 12) == 4) m += 1
@@ -88,7 +92,7 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
             bellVoices += BellVoice(sr, tuning.hz(m),
                 ratios = doubleArrayOf(1.0, 2.0, 3.98), amps = floatArrayOf(1f, 0.12f, 0.22f),
                 t60 = doubleArrayOf(4.5, 2.5, 1.2), beats = doubleArrayOf(0.5, 0.8, 1.3),
-                level = 0.14f * vel, pan = bellRng.range(-0.4, 0.4).toFloat(), send = 0.6f, strike = 0.015f * vel,
+                level = 0.14f * vel * eGain(0.75, 1.1), pan = bellRng.range(-0.4, 0.4).toFloat(), send = 0.6f, strike = 0.015f * vel,
                 delaySamples = (noteAt[noteIdx] - t).toInt().coerceAtLeast(0), rng = bellRng)
             noteIdx++
         }
@@ -97,9 +101,15 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
 
     override fun render(b: Bus, n: Int) {
         val s = n.toDouble() / sr
+        // At low energy the upper reed stays closed and Ma gives way to Pa; at the peak a high Pa opens.
+        if (energy < 0.3f) upper?.let { it.release(8.0); fading += it; upper = null }
+        if (onMa && energy < 0.2f) nextMa = t
+        if (t >= nextMa && !onMa && energy < 0.2f) nextMa = t + sec(20.0)
+        if (atPeak && crown == null) crown = reed(root + 19, 0.04f, -0.1f, 10.0)
+        else if (energy < 0.75f) crown?.let { it.release(10.0); fading += it; crown = null }
         if (t >= nextUpper) {
             val u = upper
-            if (u != null) { u.release(8.0); fading += u; upper = null } else upper = reed(root + 12, 0.07f, 0.1f, 8.0)
+            if (u != null) { u.release(8.0); fading += u; upper = null } else if (energy >= 0.3f) upper = reed(root + 12, 0.07f, 0.1f, 8.0)
             nextUpper = t + sec(rng.range(50.0, 100.0))
         }
         if (t >= nextMa) {
@@ -114,13 +124,13 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
         if (pushPhase >= 1.0) { pushPhase -= 1.0; pushLen = rng.range(5.0, 7.0) }
         val target = if (pushPhase < 0.15) 1f else (1f - 0.3f * ((pushPhase - 0.15) / 0.85).toFloat())
         bellows += (target - bellows) * 0.08f
-        val swell = 0.8f + 0.2f * bellows
-        val cut = 1300.0 + 600.0 * bellows
+        val swell = (0.8f + 0.2f * bellows) * eGain(0.7, 1.1)
+        val cut = (1300.0 + 600.0 * bellows) * eScale(0.75, 1.2)
         sa.level = 0.15f * swell; lowSa.level = 0.088f * swell; pa.level = 0.105f * swell
-        upper?.level = 0.07f * swell
-        sa.cutoff = cut; lowSa.cutoff = cut; pa.cutoff = cut; upper?.cutoff = cut
+        upper?.level = 0.07f * swell; crown?.level = 0.04f * swell
+        sa.cutoff = cut; lowSa.cutoff = cut; pa.cutoff = cut; upper?.cutoff = cut; crown?.cutoff = cut
 
-        sa.render(b, n); lowSa.render(b, n); pa.render(b, n); upper?.render(b, n)
+        sa.render(b, n); lowSa.render(b, n); pa.render(b, n); upper?.render(b, n); crown?.render(b, n)
         fading.renderAll(b, n)
         if (bells) renderBells(b, n)
 
