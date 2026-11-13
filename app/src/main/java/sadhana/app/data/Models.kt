@@ -72,7 +72,9 @@ data class SessionRecord(
  */
 @Serializable
 data class MusicPiece(val preset: String, val seed: Long, val pureTuning: Boolean = false) {
-    constructor(preset: MusicPreset, seed: Long, options: MusicOptions) : this(preset.name, seed, options.pureTuning)
+    /** Pure tuning is recorded only for the presets it changes, so the label never claims it for the others. */
+    constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
+        this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable)
     fun presetOrNull(): MusicPreset? = MusicPreset.playable.find { it.name == preset }
     fun options() = MusicOptions(pureTuning = pureTuning)
 }

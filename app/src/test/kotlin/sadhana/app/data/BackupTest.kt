@@ -59,6 +59,9 @@ class BackupTest {
         assertEquals(MusicPreset.BANSURI, MusicPiece("BANSURI", 1).presetOrNull())
         assertEquals(null, MusicPiece("SHUFFLE", 1).presetOrNull())
         assertEquals(null, MusicPiece("GONE", 1).presetOrNull())
+        val pure = sadhana.core.audio.MusicOptions(pureTuning = true)
+        assertEquals(true, MusicPiece(MusicPreset.BANSURI, 1, pure).pureTuning)
+        assertEquals(false, MusicPiece(MusicPreset.KALIMBA, 1, pure).pureTuning)
     }
 
     @Test fun rejectsOtherFiles() {
