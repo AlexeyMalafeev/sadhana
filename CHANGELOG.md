@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.8.0] — 2026-11-13
+
 ### Added
 - Melodies with memory, for Bansuri. The flute no longer wanders at
   random: it keeps to each raga's own way up and way down (Desh takes
