@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.5.0] — 2026-11-13
+
 ### Added
 - Keep the music you loved. A star in the Listening Room keeps the piece
   that is playing; it joins a new Saved list there and plays again note
