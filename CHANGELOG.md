@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.10.0] — 2026-11-14
+
 ### Added
 - Custom mix in the Listening Room: choose a Ground (None, Deep drone,
   Shruti box or Tanpura) and a Voice (None, Bansuri flute, Kalimba, Soft
