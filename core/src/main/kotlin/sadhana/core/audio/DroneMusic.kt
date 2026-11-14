@@ -5,11 +5,11 @@ package sadhana.core.audio
  * pad voices drifting between chord tones of the current mode, faint high shimmer, sparse bells
  * and wind. Every couple of minutes the ground moves to a neighbouring degree and back.
  */
-class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music {
+class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false, private val harmony: MixHarmony? = null) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
-    override val root: Int = rng.pick(listOf(38, 40, 41, 43, 45))
-    private val mode = rng.pick(MODES)
+    override val root: Int = rng.pick(listOf(38, 40, 41, 43, 45)).let { harmony?.root?.minus(12) ?: it }
+    private val mode = rng.pick(MODES).let { harmony?.scale ?: it }
     /** Chords are tuned against the ground they stand on, the ground against the tonic. */
     private val tuning = Tuning(root, pure)
 
@@ -38,7 +38,7 @@ class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music
 
     private fun sec(s: Double) = (s * sr).toLong()
 
-    private fun degree(d: Int): Int = mode[Math.floorMod(d, 7)] + 12 * Math.floorDiv(d, 7)
+    private fun degree(d: Int): Int = mode[Math.floorMod(d, mode.size)] + 12 * Math.floorDiv(d, mode.size)
 
     private fun startGround(attack: Double) {
         val base = root + degree(groundDegree)
@@ -46,9 +46,9 @@ class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music
         // Phone speakers barely reproduce the fundamentals, so the filter lets enough harmonics through.
         ground += PadVoice(sr, tuning.hz(base), saws + OscSpec(Wave.SINE, 0.5, 0.25f),
             level = 0.12f, pan = -0.1f, send = 0.35f, cutoff = 650.0, attackSec = attack, rng = rng)
-        ground += PadVoice(sr, tuning.hz(base + 7, base), saws, level = 0.08f, pan = 0.25f, send = 0.4f, cutoff = 650.0, attackSec = attack * 1.3, rng = rng)
+        ground += PadVoice(sr, tuning.hz(base + (harmony?.second ?: 7), base), saws, level = 0.08f, pan = 0.25f, send = 0.4f, cutoff = 650.0, attackSec = attack * 1.3, rng = rng)
         ground += PadVoice(sr, tuning.hz(base + 12, base), saws, level = 0.07f, pan = -0.3f, send = 0.5f, cutoff = 650.0, attackSec = attack * 1.6, rng = rng)
-        ground += PadVoice(sr, tuning.hz(base + 19, base), listOf(OscSpec(Wave.TRIANGLE, 1.0, 1f)), level = 0.03f, pan = 0.4f, send = 0.6f,
+        ground += PadVoice(sr, tuning.hz(base + 12 + (harmony?.second ?: 7), base), listOf(OscSpec(Wave.TRIANGLE, 1.0, 1f)), level = 0.03f, pan = 0.4f, send = 0.6f,
             cutoff = 2000.0, attackSec = attack * 2.0, rng = rng)
     }
 
@@ -71,6 +71,12 @@ class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music
     }
 
     override fun render(b: Bus, n: Int) {
+        if (harmony != null) {
+            val cut = 650.0 + 250.0 * cutLfo.step(n.toDouble() / sr)
+            ground.forEach { it.cutoff = cut }
+            ground.renderAll(b, n)
+            return
+        }
         val s = n.toDouble() / sr
         // At low energy the ground stays on the tonic, and comes home early if it is away.
         if (atHome && groundDegree != 0) nextGround = t

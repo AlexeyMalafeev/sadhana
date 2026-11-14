@@ -184,20 +184,11 @@ Listening Room files; a new session each, except the two pairs.
    chimes, now 1 LU louder. The Listening Room page has the old Kalimba
    and Handpan renders beside the new ones; delete
    `docs/samples/old-reverb-*.m4a` and that section once settled.
-7. **Mix-and-match layers.** Bansuri already runs a tanpura inside it.
-   Design agreed with the user (2026-11-10): one new entry in the Music
-   list, "Custom mix", beside Shuffle and the fixed presets, which all stay
-   as they are. Choosing it shows two pickers: **Ground** (None, Deep
-   drone, Shruti box, Tanpura) and **Voice** (None, Bansuri flute, Kalimba,
-   Soft bells, Singing bowls), played together in one shared key and scale;
-   nature sounds stay a separate third choice. About a dozen pairs, some
-   nine of them new. Night, Choir and Handpan are whole pieces and stay
-   presets only. Shuffle keeps to the fixed presets unless a switch,
-   "Shuffle also tries new combinations", is on (off by default). The
-   work: every ground and voice must accept a key and scale handed to it
-   (only `TanpuraMusic` does, through `fixedRoot`), and the pairs will
-   need level balancing by ear. Open: saved, named mixes instead of a
-   single Custom mix slot.
+7. **Custom mixes: listening verdict and named mixes.** Mix-and-match layers
+   is implemented: Ground and Voice in Custom mix, and optional combinations
+   in Shuffle. Technical rendering checks cannot settle the balance by ear;
+   compare the pairs on the phone. Saved stars preserve a pair and seed;
+   user-named mix recipes remain an open idea.
 8. **New presets and nature sounds: awaiting the user's verdict.** Built
    in v1.9.0 (`docs/audio.md`: Santoor, Loops, Ambience, Chimes), unheard
    by anyone so far. To judge by ear: whether the Santoor sounds like

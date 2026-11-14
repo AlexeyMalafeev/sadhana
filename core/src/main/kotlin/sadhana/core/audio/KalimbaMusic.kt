@@ -9,11 +9,12 @@ package sadhana.core.audio
  * out as on the instrument, low in the middle and alternating outwards, which sets each note's
  * place in the stereo field.
  */
-class KalimbaMusic(private val sr: Int, seed: Long) : Music {
+class KalimbaMusic(private val sr: Int, seed: Long, harmony: MixHarmony? = null, private val accompaniment: Boolean = true, pure: Boolean = false) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
-    override val root: Int = rng.pick(listOf(55, 56, 57, 58, 60))
-    private val scale = rng.pick(listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 3, 5, 7, 10), intArrayOf(0, 2, 5, 7, 9)))
+    override val root: Int = rng.pick(listOf(55, 56, 57, 58, 60)).let { harmony?.root?.plus(12) ?: it }
+    private val scale = rng.pick(listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 3, 5, 7, 10), intArrayOf(0, 2, 5, 7, 9))).let { harmony?.scale ?: it }
+    private val tuning = Tuning(root, pure)
     private val keys = (root..root + 24).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
 
     private var pos = 3
@@ -107,7 +108,7 @@ class KalimbaMusic(private val sr: Int, seed: Long) : Music {
 
     private fun pluck(keyIndex: Int, vel: Float, delay: Int) {
         val midi = keys[keyIndex]
-        val hz = midiToHz(midi.toDouble())
+        val hz = tuning.hz(midi)
         val bright = (1.0 - (midi - root) / 48.0)
         val side = if (keyIndex % 2 == 0) -1f else 1f
         tines += BellVoice(sr, hz,
@@ -125,15 +126,17 @@ class KalimbaMusic(private val sr: Int, seed: Long) : Music {
             val len = gesture(at)
             nextGesture += len + (pause() * sr).toLong()
         }
-        // At low energy the drone stays on the tonic, and comes home early if it is away.
-        if (atHome && droneDegree != 0) nextDroneMove = t
-        if (t >= nextDroneMove && droneDegree == 0 && energy < 0.25f) nextDroneMove = t + (15.0 * sr).toLong()
-        if (t >= nextDroneMove) moveDrone()
-        // A slow swell keeps it breathing between moves.
-        val cut = 650.0 + 200.0 * droneSwell.step(n.toDouble() / sr)
-        for (d in drone) { d.cutoff = cut; d.render(b, n) }
-        for (d in droneFading) d.cutoff = cut
-        droneFading.renderAll(b, n)
+        if (accompaniment) {
+            // At low energy the drone stays on the tonic, and comes home early if it is away.
+            if (atHome && droneDegree != 0) nextDroneMove = t
+            if (t >= nextDroneMove && droneDegree == 0 && energy < 0.25f) nextDroneMove = t + (15.0 * sr).toLong()
+            if (t >= nextDroneMove) moveDrone()
+            // A slow swell keeps it breathing between moves.
+            val cut = 650.0 + 200.0 * droneSwell.step(n.toDouble() / sr)
+            for (d in drone) { d.cutoff = cut; d.render(b, n) }
+            for (d in droneFading) d.cutoff = cut
+            droneFading.renderAll(b, n)
+        }
         tines.renderAll(b, n)
         t = end
     }

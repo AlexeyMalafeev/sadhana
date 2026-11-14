@@ -11,6 +11,7 @@ import kotlin.math.pow
  * play a raga of that time of day; null leaves the choice to the seed alone, as before.
  */
 data class MusicOptions(
+    val ground: Ground = Ground.TANPURA, val voice: MixVoice = MixVoice.BANSURI,
     val pureTuning: Boolean = false, val dynamics: Boolean = false, val memory: Boolean = false, val dayPart: DayPart? = null,
 )
 

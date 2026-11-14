@@ -22,6 +22,13 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0)
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "music-${preset.name.lowercase()}.wav"), sr)
     }
+    for (ground in Ground.entries) for (voice in MixVoice.entries) {
+        if (ground == Ground.NONE && voice == MixVoice.NONE) continue
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(MusicPreset.CUSTOM, fadeSec = 3.0,
+            options = MusicOptions(ground = ground, voice = voice, memory = true), seed = 42L)
+        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "mix-${ground.name.lowercase()}-${voice.name.lowercase()}.wav"), sr)
+    }
     // The same seeds with pure tuning (the Music lab switch), for the presets it changes.
     for (preset in MusicPreset.pureTunable) {
         val mixer = Mixer(sr, seed = 42)

@@ -85,7 +85,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // A saved piece that was playing starts again as it is; anything else as a new piece of the same preset.
         val playing = listening.state.value
         listening.stop(fadeSec = 4.0)
-        controller.start(plan, generator, playing?.preset, playing?.takeIf { it.replay }?.piece)
+        controller.start(plan, generator, playing?.preset, playing?.takeIf { it.replay }?.piece, playing?.options)
     }
 
     // ───── music: the Listening Room changes the practice's music while one runs ─────
@@ -99,6 +99,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Plays a piece from history or the Saved list again, without changing the saved choice. */
     fun playAgain(piece: MusicPiece) {
         if (inPractice) controller.setMusic(piece) else listening.play(piece)
+    }
+
+    fun setMix(ground: sadhana.core.audio.Ground, voice: sadhana.core.audio.MixVoice) {
+        store.update { it.copy(mixGround = ground, mixVoice = voice) }
+        chooseMusic(MusicPreset.CUSTOM)
     }
 
     fun setShuffleSkip(p: MusicPreset, skip: Boolean) =

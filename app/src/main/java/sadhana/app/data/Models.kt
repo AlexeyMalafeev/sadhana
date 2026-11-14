@@ -1,6 +1,8 @@
 package sadhana.app.data
 
 import kotlinx.serialization.Serializable
+import sadhana.core.audio.Ground
+import sadhana.core.audio.MixVoice
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.DayPart
 import sadhana.core.audio.MusicOptions
@@ -38,6 +40,9 @@ data class Settings(
     // New names in v1.2.0 (the old musicPreset, ambience and listen* fields are ignored), so
     // everyone starts from Shuffle without nature sounds.
     val music: MusicPreset = MusicPreset.SHUFFLE,
+    val mixGround: Ground = Ground.TANPURA,
+    val mixVoice: MixVoice = MixVoice.BANSURI,
+    val shuffleMixes: Boolean = false,
     val nature: Ambience = Ambience.NONE,
     val musicVolume: Float = 0.6f,
     val musicOnOpen: Boolean = true,
@@ -58,7 +63,13 @@ data class Settings(
 ) {
     /** The Music lab switches for a piece that starts at [hour] (0–23). */
     fun musicOptions(hour: Int = java.time.LocalTime.now().hour) = MusicOptions(
-        pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
+        ground = mixGround, voice = mixVoice, pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
+    fun newMusicOptions(choice: MusicPreset): MusicOptions {
+        val o = musicOptions()
+        return if (choice == MusicPreset.SHUFFLE && shuffleMixes) o.copy(
+            ground = Ground.entries.filter { it != Ground.NONE }.random(),
+            voice = MixVoice.entries.filter { it != MixVoice.NONE }.random()) else o
+    }
     fun forStyle(s: Style) = if (s == Style.HATHA) hatha else yin
     fun withStyle(s: Style, v: StyleSettings) = if (s == Style.HATHA) copy(hatha = v) else copy(yin = v)
 }
@@ -88,14 +99,19 @@ data class SessionRecord(
 data class MusicPiece(
     val preset: String, val seed: Long, val pureTuning: Boolean = false, val dynamics: Boolean = false,
     val memory: Boolean = false, val dayPart: String? = null,
+    val ground: String? = null, val voice: String? = null,
 ) {
     /** Pure tuning, memory and the time of day are recorded only for the presets they change, so the label never claims them for the others. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
         this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics,
-            options.memory && preset in MusicPreset.withMemory, options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased })
-    fun presetOrNull(): MusicPreset? = MusicPreset.playable.find { it.name == preset }
+            options.memory && preset in MusicPreset.withMemory && (preset != MusicPreset.CUSTOM || options.voice == MixVoice.BANSURI), options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased },
+            options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM })
+    fun presetOrNull(): MusicPreset? = (MusicPreset.playable + MusicPreset.CUSTOM).find { it.name == preset }?.takeIf {
+        it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
+    }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
-    fun options() = MusicOptions(pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull())
+    fun options() = MusicOptions(ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
+        voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull())
 }
 
 /** A piece the person kept, in the Listening Room's Saved list. */

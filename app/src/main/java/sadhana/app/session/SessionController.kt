@@ -76,14 +76,14 @@ class SessionController(private val context: Context, private val store: Store, 
      * [preset]: the Listening Room's music, carried on into the practice as a new piece; otherwise
      * the saved choice. [replay]: a saved piece that was playing there, which starts again as it is.
      */
-    fun start(plan: SessionPlan, gen: Generator, preset: MusicPreset? = null, replay: MusicPiece? = null) {
+    fun start(plan: SessionPlan, gen: Generator, preset: MusicPreset? = null, replay: MusicPiece? = null, carriedOptions: MusicOptions? = null) {
         stopNow(save = false)
         val s = store.settings.value
         speaker.setRate(s.speechRate)
         val again = replay?.takeIf { it.presetOrNull() != null }
-        val music = again?.presetOrNull() ?: preset ?: resolveMusic(s.music, skip = s.shuffleSkip)
+        val music = again?.presetOrNull() ?: preset ?: resolveMusic(s.music, skip = s.shuffleSkip, mixes = s.shuffleMixes)
         val seed = again?.seed ?: Random.nextLong()
-        val options = again?.options() ?: s.musicOptions()
+        val options = again?.options() ?: carriedOptions ?: s.newMusicOptions(s.music)
         val out = AudioOutput().also { audio = it }
         out.mixer.apply {
             musicVolume = s.musicVolume
@@ -159,8 +159,8 @@ class SessionController(private val context: Context, private val store: Store, 
     fun setMusic(choice: MusicPreset) {
         val cur = _music.value ?: return
         val s = store.settings.value
-        change(cur.copy(preset = resolveMusic(choice, avoid = cur.preset, skip = s.shuffleSkip), choice = choice,
-            seed = Random.nextLong(), options = s.musicOptions(), replay = false))
+        change(cur.copy(preset = resolveMusic(choice, avoid = cur.preset, skip = s.shuffleSkip, mixes = s.shuffleMixes), choice = choice,
+            seed = Random.nextLong(), options = s.newMusicOptions(choice), replay = false))
     }
 
     /** Crossfades to [piece], played again as it was heard. False if its preset no longer exists or no practice runs. */
@@ -188,7 +188,7 @@ class SessionController(private val context: Context, private val store: Store, 
     fun setMusicOptions(options: MusicOptions) {
         val cur = _music.value ?: return
         // The piece keeps the raga of the hour it began.
-        val o = options.copy(dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
+        val o = options.copy(ground = cur.options.ground, voice = cur.options.voice, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
         _music.value = cur.copy(options = o)
     }

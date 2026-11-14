@@ -6,6 +6,14 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- Custom mix in the Listening Room: choose a Ground (None, Deep drone,
+  Shruti box or Tanpura) and a Voice (None, Bansuri flute, Kalimba, Soft
+  bells or Singing bowls), in a shared key and scale. Nature stays separate.
+- Optional “Shuffle also tries new combinations”, off by default.
+- Saved music and practice history keep a custom piece's layers for replay.
+  Existing presets and saved pieces sound unchanged.
+
 ## [v1.9.0] — 2026-11-13
 
 ### Added

@@ -13,10 +13,10 @@ package sadhana.core.audio
  * becomes Ma so the bells never rub against it. The bells have their own randomness, so the
  * drone plays exactly as it would without them.
  */
-class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false, pure: Boolean = false, dayPart: DayPart? = null) : Music {
+class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false, pure: Boolean = false, dayPart: DayPart? = null, private val harmony: MixHarmony? = null, private val bellsOnly: Boolean = false) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
-    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
+    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { harmony?.root ?: it }
     private val tuning = Tuning(root, pure)
 
     private fun reed(midi: Int, level: Float, pan: Float, attack: Double) = PadVoice(sr, tuning.hz(midi),
@@ -25,7 +25,7 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
 
     private val sa = reed(root, 0.15f, -0.15f, 4.0)
     private val lowSa = reed(root - 12, 0.088f, 0f, 6.0)
-    private var pa = reed(root + 7, 0.105f, 0.2f, 5.0)
+    private var pa = reed(root + (harmony?.second ?: 7), 0.105f, 0.2f, 5.0)
     private var upper: PadVoice? = reed(root + 12, 0.07f, 0.1f, 8.0)
     /** A high Pa reed that opens only at the peak of the energy. */
     private var crown: PadVoice? = null
@@ -52,7 +52,7 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
         DayPart.AFTERNOON -> listOf(intArrayOf(0, 2, 5, 7, 10))                          // Madhmad Sarang
         DayPart.EVENING -> listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 2, 4, 7, 11)) // Bhupali, Hamsadhwani
         DayPart.NIGHT -> listOf(intArrayOf(0, 2, 5, 7, 9))                               // Durga
-    })
+    }).let { harmony?.scale ?: it }
     /** From Pa below the bells' Sa (two octaves above the drone's) to Pa above. */
     private val bellPitches = (root + 19..root + 31).filter { Math.floorMod(it - root, 12) in bellScale }.toIntArray()
     private val bellHome = bellPitches.indexOf(root + 24)
@@ -106,19 +106,20 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
     }
 
     override fun render(b: Bus, n: Int) {
+        if (bellsOnly) { renderBells(b, n); t += n; return }
         val s = n.toDouble() / sr
         // At low energy the upper reed stays closed and Ma gives way to Pa; at the peak a high Pa opens.
         if (energy < 0.3f) upper?.let { it.release(8.0); fading += it; upper = null }
         if (onMa && energy < 0.2f) nextMa = t
         if (t >= nextMa && !onMa && energy < 0.2f) nextMa = t + sec(20.0)
-        if (atPeak && crown == null) crown = reed(root + 19, 0.04f, -0.1f, 10.0)
+        if (atPeak && crown == null) crown = reed(root + 12 + (harmony?.second ?: 7), 0.04f, -0.1f, 10.0)
         else if (energy < 0.75f) crown?.let { it.release(10.0); fading += it; crown = null }
         if (t >= nextUpper) {
             val u = upper
             if (u != null) { u.release(8.0); fading += u; upper = null } else if (energy >= 0.3f) upper = reed(root + 12, 0.07f, 0.1f, 8.0)
             nextUpper = t + sec(rng.range(50.0, 100.0))
         }
-        if (t >= nextMa) {
+        if (harmony == null && t >= nextMa) {
             onMa = !onMa
             pa.release(6.0); fading += pa
             pa = reed(root + if (onMa) 5 else 7, 0.105f, 0.2f, 6.0)

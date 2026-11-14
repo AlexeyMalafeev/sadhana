@@ -180,3 +180,9 @@ that keeps it in the Listening Room's Saved list (`ui.md`). The summary
 after a practice shows the same line with only the star. History feeds the generator's variety penalty (the last three
 records of the style being generated), the streak (consecutive days with a
 practice, ending today or yesterday) and the History screen.
+
+Custom mix follows the same handover and history rules as presets. A new
+practice carries the Listening Room's current layer options (including a
+pair chosen by Shuffle), with a fresh seed unless replaying saved music.
+Its history `MusicPiece` stores `ground` and `voice` as text alongside the
+seed, so changing the editable mix later does not change the recorded pair.

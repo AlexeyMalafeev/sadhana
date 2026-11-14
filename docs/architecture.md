@@ -121,3 +121,9 @@ to the release build and has its own settings and history. It is labelled
 confused on a phone: they don't share data, and the release can't update it. The release build
 is minified with R8 (`app/proguard-rules.pro` keeps the serializers) and
 signed with the key described in `AGENTS.md`.
+
+Custom mixes use the same player, mixer command queue and persistence path
+as fixed presets. Layer choices travel in `MusicOptions`; practice handover
+carries the currently playing options, so a shuffled custom pair survives
+handover. `MusicPiece` stores the layer names alongside the seed and lab
+options, independently of the editable Custom mix settings.

@@ -830,3 +830,45 @@ the dev side can judge the sound.
    with `measureLoudness` (Even loudness, above), and convert a sample for
    the user (`AGENTS.md`).
 4. Update this file and the Settings description in `docs/ui.md`.
+
+## Custom mix
+
+`MusicPreset.CUSTOM` combines a `Ground` (None, Deep drone, Shruti box,
+Tanpura) and `MixVoice` (None, Bansuri flute, Kalimba, Soft bells, Singing
+bowls). `MusicOptions.ground` and `.voice` default to Tanpura and Bansuri.
+`MixHarmony` chooses one tonic and raga from the seed and optional day part
+before constructing the instruments. Both layers use that raga's notes;
+accompaniment uses Sa and Pa, or Ma for ragas without Pa. Pure tuning uses
+one tonic reference in both layers. The flute retains its ascent/descent
+rules when memory is on.
+
+The deep drone contributes only its low ground, held on the tonic; the
+shruti keeps its second reed on Pa or Ma rather than switching. Tanpura
+uses its accompaniment mode, without harp sweeps. Voice layers remove the
+flute's built-in tanpura and the kalimba's drone; Soft bells uses the shruti
+bell voice without reeds or air. Bowls use notes of the shared scale.
+Each layer receives the same energy. When both play, the ground is reduced
+to 55% before adding the voice; the shared reverb room is 0.8. These initial
+balances need a listening verdict on the phone. None/None is silent music,
+with nature and practice chimes still available.
+
+The existing preset constructors retain their original defaults and random
+number consumption; their fingerprints are unchanged. Custom mix stays
+outside `MusicPreset.playable`, the fixed-preset Shuffle pool. The app may
+add CUSTOM to that pool with `shuffleMixes`; when chosen through Shuffle,
+it generates a non-empty ground/voice pair. Lab changes keep that pair,
+and practice handover carries its options. The single editable mix slot
+is separate from shuffled and replayed pieces. Saved pieces store layer
+names as text; an unknown layer makes only that piece unplayable.
+
+`renderDemos` also writes `mix-<ground>-<voice>.wav` for all 19 non-silent
+choices; `DEMO_ONLY=mix-` selects them.
+
+Initial three-minute renders (44.1 kHz, seed 42, memory on) measured peaks
+from −18.7 to −8.6 dBFS and loudness from −33.6 to −24.3 LUFS across the
+19 audible choices, with no NaNs. Soft bells alone was −33.6 LUFS; its
+pairs were −32.8 to −29.3 LUFS, deliberately still soft pending listening.
+Other paired voices were −27.1 to −24.3 LUFS, near the fixed presets.
+Tanpura alone had the largest adjacent-sample jump, 0.16; paired tanpura
+was 0.09. Rendering ran at least 135 times real time on this Mac; that is
+not a phone performance measurement.

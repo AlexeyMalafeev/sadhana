@@ -56,6 +56,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import sadhana.core.audio.Ground
+import sadhana.core.audio.MixVoice
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
 
@@ -165,7 +167,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     Text("SAVED", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
                         modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
                 }
-                items(saved, key = { "${it.piece.preset} ${it.piece.seed} ${it.piece.pureTuning} ${it.piece.dynamics} ${it.piece.memory} ${it.piece.dayPart}" }) { m ->
+                items(saved, key = { "${it.piece.preset} ${it.piece.seed} ${it.piece.pureTuning} ${it.piece.dynamics} ${it.piece.memory} ${it.piece.dayPart} ${it.piece.ground} ${it.piece.voice}" }) { m ->
                     MusicPieceRow(vm, m.piece, "Saved " + savedFmt.format(Instant.ofEpochMilli(m.savedAt).atZone(ZoneId.systemDefault())))
                 }
             }
@@ -173,7 +175,14 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Text("MUSIC", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
                     modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
             }
-            items(MusicPreset.entries.sortedBy { it != MusicPreset.SHUFFLE }) { p ->
+            if (s.music == MusicPreset.CUSTOM) item {
+                Section("Custom mix") {
+                    LayerPicker("Ground", s.mixGround, Ground.entries, { it.label }) { vm.setMix(it, s.mixVoice) }
+                    LayerPicker("Voice", s.mixVoice, MixVoice.entries, { it.label }) { vm.setMix(s.mixGround, it) }
+                    Text("Both None leaves only nature sounds.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            items(MusicPreset.entries.sortedBy { when (it) { MusicPreset.SHUFFLE -> 0; MusicPreset.CUSTOM -> 1; else -> 2 } }) { p ->
                 val chosen = s.music == p
                 val sounding = playing == p
                 val skipped = p.name in s.shuffleSkip
@@ -190,12 +199,16 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (skipped) Text("Left out of Shuffle", style = MaterialTheme.typography.bodySmall, color = Palette.lavender)
                     }
-                    if (p == MusicPreset.SHUFFLE) Spacer(Modifier.size(48.dp))
+                    if (p == MusicPreset.SHUFFLE || p == MusicPreset.CUSTOM) Spacer(Modifier.size(48.dp))
                     else IconButton(onClick = { vm.setShuffleSkip(p, !skipped) }) {
                         Icon(Icons.Filled.Shuffle, if (skipped) "Include in Shuffle" else "Leave out of Shuffle",
                             tint = if (skipped) Palette.textDim.copy(alpha = 0.3f) else Palette.lavender, modifier = Modifier.size(20.dp))
                     }
                 }
+            }
+            item {
+                SwitchRow("Shuffle also tries new combinations", s.shuffleMixes,
+                    "Adds random ground and voice pairs to Shuffle") { v -> vm.updateSettings { it.copy(shuffleMixes = v) } }
             }
             item {
                 Section("Music lab") {
@@ -251,7 +264,7 @@ private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(se
 
 /** "Bansuri · evening raga · with memory · pure tuning · ebb and flow"; null if the piece's preset no longer exists. */
 fun pieceLabel(piece: MusicPiece): String? = piece.presetOrNull()?.let {
-    it.label + (piece.dayPartOrNull()?.let { part -> " · ${part.label} raga" } ?: "") + (if (piece.memory) " · with memory" else "") +
+    (if (it == MusicPreset.CUSTOM) "Custom mix · ${piece.options().ground.label} + ${piece.options().voice.label}" else it.label) + (piece.dayPartOrNull()?.let { part -> " · ${part.label} raga" } ?: "") + (if (piece.memory) " · with memory" else "") +
         (if (piece.pureTuning) " · pure tuning" else "") + (if (piece.dynamics) " · ebb and flow" else "")
 }
 
@@ -293,3 +306,19 @@ fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Bo
 /** "Choir · rain", for the practice screen and Settings. */
 fun musicLabel(preset: MusicPreset, nature: Ambience): String =
     if (nature == Ambience.NONE) preset.label else "${preset.label} · ${nature.label.lowercase()}"
+
+@Composable
+private fun <T> LayerPicker(title: String, selected: T, choices: List<T>, label: (T) -> String, choose: (T) -> Unit) {
+    var expanded by remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box {
+        androidx.compose.material3.OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("$title: ${label(selected)}")
+        }
+        androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            choices.forEach { choice ->
+                androidx.compose.material3.DropdownMenuItem(text = { Text(label(choice)) },
+                    onClick = { expanded = false; choose(choice) })
+            }
+        }
+    }
+}

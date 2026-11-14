@@ -11,11 +11,11 @@ package sadhana.core.audio
  * [MusicOptions.dayPart] the raga is one that belongs to that time of day; without it, one of
  * the original six.
  */
-class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptions()) : Music {
+class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptions(), harmony: MixHarmony? = null, private val accompaniment: Boolean = true) : Music {
     private val rng = Rng(seed)
-    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
+    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { harmony?.root ?: it }
     private val tanpuraSeed = rng.nextLong()
-    private val raga = rng.pick(o.dayPart?.let { Ragas.at(it) } ?: Ragas.original)
+    private val raga = rng.pick(o.dayPart?.let { Ragas.at(it) } ?: Ragas.original).let { harmony?.raga ?: it }
     /** The raga's name, for the tests and the demo renderer. */
     internal val ragaName get() = raga.name
     // The ragas without Pa have the tanpura on Ma; the original way of playing keeps Pa, as it always sounded.
@@ -122,7 +122,7 @@ class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptio
     }
 
     override fun render(b: Bus, n: Int) {
-        tanpura.render(b, n)
+        if (accompaniment) tanpura.render(b, n)
         breath.set(hz * 2.0, 1.2, sr)
         tone.set(3200.0, 0.7, sr)
         val vibInc = 5.2f / sr

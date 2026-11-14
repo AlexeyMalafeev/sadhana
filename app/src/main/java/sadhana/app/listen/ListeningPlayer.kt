@@ -58,7 +58,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
      */
     fun play(choice: MusicPreset) {
         val s = store.settings.value
-        begin(resolveMusic(choice, avoid = _state.value?.preset, skip = s.shuffleSkip), choice, Random.nextLong(), s.musicOptions(), replay = false)
+        begin(resolveMusic(choice, avoid = _state.value?.preset, skip = s.shuffleSkip, mixes = s.shuffleMixes), choice, Random.nextLong(), s.newMusicOptions(choice), replay = false)
     }
 
     /** Plays [piece] again from its beginning, as it was heard: same key, same notes. False if its preset no longer exists. */
@@ -121,7 +121,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     /** A Music lab switch changed: the same music starts again under the new options, in the raga of the hour it began. */
     fun setOptions(options: MusicOptions) {
         val cur = _state.value ?: return
-        val o = options.copy(dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
+        val o = options.copy(ground = cur.options.ground, voice = cur.options.voice, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
         _state.value = cur.copy(options = o)
     }
@@ -154,8 +154,9 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
  * [choice] itself, or for Shuffle a random preset other than [avoid] and those named in [skip].
  * If that leaves none, [avoid] is allowed again; if every preset is skipped, the skips are ignored.
  */
-fun resolveMusic(choice: MusicPreset, avoid: MusicPreset? = null, skip: Set<String> = emptySet(), random: Random = Random): MusicPreset {
+fun resolveMusic(choice: MusicPreset, avoid: MusicPreset? = null, skip: Set<String> = emptySet(), random: Random = Random, mixes: Boolean = false): MusicPreset {
     if (choice != MusicPreset.SHUFFLE) return choice
-    val wanted = MusicPreset.playable.filter { it.name !in skip }.ifEmpty { MusicPreset.playable }
+    val pool = MusicPreset.playable + if (mixes) listOf(MusicPreset.CUSTOM) else emptyList()
+    val wanted = pool.filter { it.name !in skip }.ifEmpty { MusicPreset.playable }
     return wanted.filter { it != avoid }.ifEmpty { wanted }.random(random)
 }

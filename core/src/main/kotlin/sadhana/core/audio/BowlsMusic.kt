@@ -9,15 +9,15 @@ package sadhana.core.audio
  * on the bowls' notes, one of them moving every 14–24 s. The pad has its own randomness, so
  * the bowls play exactly as they would without it.
  */
-class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = false, pure: Boolean = false) : Music {
+class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = false, pure: Boolean = false, harmony: MixHarmony? = null) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
-    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52, 53))
+    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52, 53)).let { harmony?.root ?: it }
     /** With pure tuning the bowls are a chain of pure fifths (root, fifth, second, sixth), so any two still blend. */
-    private val tuning = Tuning(root, pure, sixth = 27.0 / 16)
+    private val tuning = Tuning(root, pure, sixth = if (harmony == null) 27.0 / 16 else 5.0 / 3)
 
     /** Root, second, fifth, sixth and octave: no semitones, so any two bowls blend. */
-    private val notes = intArrayOf(0, 2, 7, 9, 12).map { root + it }
+    private val notes = (harmony?.scale?.let { intArrayOf(it[0], it[1], harmony.second, it.last(), 12) } ?: intArrayOf(0, 2, 7, 9, 12)).map { root + it }
     private val voices = mutableListOf<Voice>()
 
     private var t = 0L

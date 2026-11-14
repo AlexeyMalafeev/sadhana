@@ -260,3 +260,20 @@ adb shell am force-stop $P
 adb push /tmp/sadhana.xml /data/local/tmp/sadhana.xml
 adb shell "run-as $P sh -c 'mkdir -p shared_prefs && cp /data/local/tmp/sadhana.xml shared_prefs/sadhana.xml'"
 ```
+
+## Custom mix controls
+
+Custom mix appears next to Shuffle in the Music list. Choosing it reveals
+Ground and Voice dropdowns above the list. A change is saved and starts a
+new custom piece, crossfading in the room or the current practice. Nature
+sounds remain independent. Both None means nature only. The default pair
+is Tanpura and Bansuri flute.
+
+“Shuffle also tries new combinations” is off by default. When on, Shuffle
+may choose Custom mix with a random non-empty ground and voice; it does
+not overwrite the editable mix slot. The playing and Saved labels name
+both layers. Stars, backups and practice history retain the pair and seed.
+Changing a Music lab switch preserves the playing pair, including replays.
+Settings add `mixGround`, `mixVoice` and `shuffleMixes`; MusicPiece adds
+nullable text fields `ground` and `voice`, used only by CUSTOM. Old settings
+and music records retain their previous behaviour.

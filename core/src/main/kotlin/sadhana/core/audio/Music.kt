@@ -33,16 +33,17 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     HANDPAN_GROOVES("Handpan grooves", "A fuller groove played eight times with small changes, then a new one", trimDb = 0.5, room = 0.75f),
     SANTOOR("Santoor", "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", trimDb = 0.5, room = 0.8f),
     LOOPS("Loops", "A few held notes and short piano phrases on loops of unequal length, falling together differently each time", trimDb = -0.5),
+    CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
     companion object {
         val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
-        val pureTunable = listOf(DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
+        val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
-        val withMemory = listOf(BANSURI)
+        val withMemory = listOf(CUSTOM, BANSURI)
         /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
-        val ragaBased = listOf(TANPURA, SHRUTI_BELLS, BANSURI, SANTOOR)
+        val ragaBased = listOf(CUSTOM, TANPURA, SHRUTI_BELLS, BANSURI, SANTOOR)
     }
 }
 
@@ -78,6 +79,7 @@ private class Trimmed(private val m: Music, private val gain: Float) : Music {
 }
 
 private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions): Music = when (preset) {
+    MusicPreset.CUSTOM -> CustomMusic(sr, seed, o)
     MusicPreset.DRONE -> DroneMusic(sr, seed, o.pureTuning)
     MusicPreset.NIGHT -> NightMusic(sr, seed)
     MusicPreset.TANPURA -> TanpuraMusic(sr, seed, pure = o.pureTuning, dayPart = o.dayPart)

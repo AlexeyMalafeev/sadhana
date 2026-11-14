@@ -82,6 +82,27 @@ class BackupTest {
         assertEquals(null, MusicPiece("BANSURI", 1, dayPart = "A_TIME_FROM_THE_FUTURE").options().dayPart)
     }
 
+    @Test fun customMixSurvivesBackupAndKeepsItsLayers() {
+        val settings = Settings(music = MusicPreset.CUSTOM, mixGround = sadhana.core.audio.Ground.SHRUTI,
+            mixVoice = sadhana.core.audio.MixVoice.BANSURI, shuffleMixes = true)
+        val piece = MusicPiece(MusicPreset.CUSTOM, 123L, settings.musicOptions(7))
+        val backup = Backup.decode(Backup.encode(Backup.create(settings, Preferences(), listOf(rec(5).copy(music = piece)),
+            "test", zone = zone, savedMusic = listOf(SavedMusic(piece, 6)))))
+        assertEquals(settings, backup.settings)
+        assertEquals(piece, backup.savedMusic.single().piece)
+        assertEquals(piece, backup.history.single().toRecord().music)
+        assertEquals(settings.musicOptions(7), piece.options())
+        assertEquals(MusicPreset.CUSTOM, piece.presetOrNull())
+        assertEquals(null, piece.copy(voice = "FUTURE_INSTRUMENT").presetOrNull())
+    }
+
+    @Test fun shuffleOnlyIncludesMixesWhenEnabled() {
+        val random = kotlin.random.Random(4)
+        repeat(100) { assertTrue(sadhana.app.listen.resolveMusic(MusicPreset.SHUFFLE, random = random) != MusicPreset.CUSTOM) }
+        val skip = MusicPreset.playable.map { it.name }.toSet()
+        assertEquals(MusicPreset.CUSTOM, sadhana.app.listen.resolveMusic(MusicPreset.SHUFFLE, skip = skip, mixes = true))
+    }
+
     @Test fun rejectsOtherFiles() {
         assertFailsWith<Backup.Invalid> { Backup.decode("not json") }
         assertFailsWith<Backup.Invalid> { Backup.decode("""{"settings":{}}""") }
