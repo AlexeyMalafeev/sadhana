@@ -16,7 +16,8 @@ maximum difficulty. The generator itself is built with:
 - `Preferences`: starred (`favorites`) and blocked (`excluded`) pose ids;
 - `recent`: the pose ids of the last three practices of the same style,
   newest first (`Store.recentPoseSets`);
-- a `Random` (seeded in tests, fresh for every practice in the app).
+- a `Random` (seeded in tests, fresh for every practice in the app);
+- the pose library with the current Hatha and Yin placements applied.
 
 The output is a `SessionPlan`: the params, the **resolved** focus (Surprise
 me replaced by a concrete one) and a list of `PlanItem`s, each either a
@@ -113,7 +114,8 @@ the number of poses.
 `Timing` (`Plan.kt`):
 
 - **Hold**: base hold × scale, rounded to 5 s with a 10 s minimum (Hatha) or
-  to 15 s with a 30 s minimum (Yin).
+  to 15 s with a 30 s minimum (Yin). Moved or copied poses keep the
+  rounding and minimum of their original style.
 - **Item time**: hold, or hold × 2 + side-switch time for a bilateral pose;
   rounds × 24 movements × pace for Sun Salutations.
 - **Rests**: one after every item, including the last when there is a
@@ -127,20 +129,24 @@ the number of poses.
 
 ## Swap (`replace`)
 
-Used by the preview's swap buttons and the practice screen's swap button.
+The preview offers a searchable picker and a random swap. The practice
+screen offers a random swap for the current or upcoming pose.
 For the pose at index *i*:
 
-- **If it is a counterpose** (the pose before it lists it in `counter`):
+- **If the preceding pose requires a counterpose**:
   only the other valid counterposes of that pose can take its place, each
   equally likely. If there are none (Camel has only Child's Pose), nothing
   happens and the preview says "No similar pose available".
 - **Otherwise**, candidates are poses of the same style that aren't already
-  in the practice, are allowed (the difficulty limit, beginner in a Gentle
-  practice), can be picked on their own, and either need no counterpose or are
-  followed by one of theirs already. Poses of the same block come first; if
-  there are none, poses sharing at least two targets with the old one.
-  Weights: (1 + shared targets) × 2 if in the same body position × starred
-  and recency factors.
+  in the practice, are unblocked, meet the difficulty limit (beginner for
+  Gentle), and can be picked on their own. If a candidate needs a
+  counterpose, the following slot must already contain a compatible pose.
+  The manual picker shows all eligible choices. The random swap prefers
+  poses in the same block and otherwise considers poses that share at
+  least two targets with the old one. It weights each candidate by
+  (1 + shared targets),
+  doubles the weight for the same body position, and applies the star and
+  recency factors.
 - The new pose keeps the old one's role, gets its own hold time, and leaves
   any counterpose after it in place (⚠️ BACKLOG, Needs a decision 2). Swap
   doesn't apply the gentle-first-pose rule (⚠️ Needs a decision 3).

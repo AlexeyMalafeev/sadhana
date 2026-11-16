@@ -34,6 +34,7 @@ import sadhana.core.plan.PlanItem
 import sadhana.core.run.Phase
 import sadhana.core.run.RunnerState
 import sadhana.core.run.Side
+import sadhana.core.library.Library
 import sadhana.core.library.SunSalutation
 
 /** Pose images live in assets/images/<id>.jpg; credits in assets/credits.json. */
@@ -55,7 +56,7 @@ object PoseImages {
             Json { ignoreUnknownKeys = true }.decodeFromString(MapSerializer(String.serializer(), Credit.serializer()),
                 context.assets.open("credits.json").bufferedReader().readText())
         }.getOrDefault(emptyMap()).also { credits = it }
-        return c[id]
+        return c[Library.sourceId(id)]
     }
 
     fun allCredits(context: Context): Map<String, Credit> { credit(context, ""); return credits.orEmpty() }
@@ -74,7 +75,7 @@ object PoseImages {
 @Composable
 fun PoseImage(id: String?, modifier: Modifier = Modifier, corner: Dp = 16.dp, contentScale: ContentScale = ContentScale.Crop) {
     val context = LocalContext.current
-    val bitmap by produceState<ImageBitmap?>(null, id) { value = id?.let { PoseImages.load(context, it) } }
+    val bitmap by produceState<ImageBitmap?>(null, id) { value = id?.let { PoseImages.load(context, Library.sourceId(it)) } }
     Box(
         modifier.clip(RoundedCornerShape(corner)).background(
             Brush.linearGradient(listOf(Palette.surfaceHigh, Palette.surface))

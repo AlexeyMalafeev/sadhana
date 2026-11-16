@@ -1,6 +1,7 @@
 package sadhana.core
 
 import sadhana.core.library.Library
+import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Role
 import sadhana.core.model.Style
@@ -10,6 +11,7 @@ import sadhana.core.plan.Preferences
 import sadhana.core.plan.SessionParams
 import sadhana.core.plan.SessionPlan
 import sadhana.core.plan.Templates
+import sadhana.core.plan.Timing
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -124,6 +126,46 @@ class GeneratorTest {
                 assertTrue(a.level <= 1, "swap brought ${a.id} (level ${a.level}) into a Gentle practice")
             }
         }
+    }
+
+    @Test
+    fun manualReplacementCanCrossRolesButRespectsCounterposesAndPreferences() {
+        val g = Generator(Preferences(excluded = setOf("triangle")))
+        val p = params(Style.HATHA, Focus.BALANCED, 3, level = 3)
+        val plan = SessionPlan(p, p.focus, listOf(
+            PlanItem.Pose(Library.require("easy_pose"), Role.WARMUP, 60),
+            PlanItem.Pose(Library.require("headstand"), Role.INVERSION, 60),
+            PlanItem.Pose(Library.require("childs_pose"), Role.INVERSION, 45),
+        ))
+        assertEquals("tree", g.replace(plan, 0, "tree")?.poses?.first()?.asana?.id)
+        assertEquals(Role.WARMUP, g.replace(plan, 0, "tree")?.poses?.first()?.role)
+        assertEquals(null, g.replace(plan, 0, "triangle"))
+        assertEquals(null, g.replace(plan, 0, "plough"))
+        assertEquals(null, g.replace(plan, 2, "tree"))
+        assertEquals(null, g.replace(plan, 0, "y_butterfly"))
+    }
+
+    @Test
+    fun placementMovesOrCopiesPosesAndKeepsHistoryIdsAndCounterposes() {
+        val original = Library.require("headstand")
+        val moved = Library.withPlacements(mapOf(original.id to PosePlacement.MOVE, "childs_pose" to PosePlacement.COPY))
+        val transfer = moved.single { it.english == original.english }
+        assertEquals(Style.YIN, transfer.style)
+        assertEquals(original.id, Library.sourceId(transfer.id))
+        assertEquals(original, Library[original.id])
+        assertEquals(transfer, Library[transfer.id])
+        assertEquals(Timing.holdFor(original, 0.5), Timing.holdFor(transfer, 0.5))
+        assertTrue(transfer.roles.all { it.style == Style.YIN })
+        val counter = moved.single { it.id in transfer.counter }
+        assertEquals(Style.YIN, counter.style)
+        assertTrue(moved.any { it.id == "childs_pose" })
+
+        val params = params(Style.YIN, Focus.BALANCED, 2, level = 3)
+        val plan = Generator(library = listOf(transfer, counter.copy(roles = emptySet()))).generate(params)
+        assertEquals(listOf(transfer.id, counter.id), plan.poses.map { it.asana.id })
+        assertEquals(emptyList(), Generator(library = listOf(transfer)).generate(params).poses)
+        val blocked = Generator(Preferences(excluded = setOf(original.id)), library = moved).generate(params)
+        assertTrue(blocked.poses.none { it.asana.id == transfer.id })
     }
 
     @Test

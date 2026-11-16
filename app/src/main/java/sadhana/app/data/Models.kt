@@ -7,6 +7,7 @@ import sadhana.core.audio.Ambience
 import sadhana.core.audio.DayPart
 import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
+import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.run.SpokenNames
@@ -60,6 +61,7 @@ data class Settings(
     // Names of the presets Shuffle leaves out.
     val shuffleSkip: Set<String> = emptySet(),
     val keepScreenOn: Boolean = true,
+    val posePlacements: Map<String, PosePlacement> = emptyMap(),
 ) {
     /** The Music lab switches for a piece that starts at [hour] (0–23). */
     fun musicOptions(hour: Int = java.time.LocalTime.now().hour) = MusicOptions(

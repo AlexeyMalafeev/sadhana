@@ -1,6 +1,7 @@
 package sadhana.app.data
 
 import sadhana.core.audio.MusicPreset
+import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Preferences
@@ -16,10 +17,11 @@ class BackupTest {
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)
 
     @Test fun roundTrip() {
-        val settings = Settings(music = MusicPreset.BOWLS, sunRounds = 3)
+        val settings = Settings(music = MusicPreset.BANSURI_SOLO, sunRounds = 3,
+            posePlacements = mapOf("triangle" to PosePlacement.COPY))
         val prefs = Preferences(excluded = setOf("headstand"), favorites = setOf("triangle"))
-        val piece = MusicPiece("BANSURI", -42L, pureTuning = true)
-        val history = listOf(rec(2_000_000_000_000).copy(music = piece), rec(1_900_000_000_000, listOf("y_butterfly", "no_such_pose")))
+        val piece = MusicPiece(MusicPreset.BANSURI_SOLO, -42L, settings.musicOptions(7).copy(pureTuning = true))
+        val history = listOf(rec(2_000_000_000_000).copy(music = piece), rec(1_900_000_000_000, listOf("y_from_triangle", "y_butterfly", "no_such_pose")))
         val saved = listOf(SavedMusic(piece, 5), SavedMusic(MusicPiece("A_PRESET_FROM_THE_FUTURE", 1), 4))
         val text = Backup.encode(Backup.create(settings, prefs, history, "1.1.0", now = 2_000_000_100_000, zone = zone, savedMusic = saved))
         assertTrue("\"date\": \"2033-05-18 04:33\"" in text, text)
@@ -30,6 +32,8 @@ class BackupTest {
         assertEquals(listOf("headstand"), b.excluded)
         assertEquals(history, b.history.map { it.toRecord() })
         assertEquals(saved, b.savedMusic)
+        assertEquals(listOf("Triangle", "Butterfly", "no_such_pose"), b.history.last().poseNames)
+        assertEquals(settings.musicOptions(7).copy(pureTuning = true), piece.options())
     }
 
     @Test fun mergeSkipsDuplicatesAndSorts() {
@@ -49,9 +53,11 @@ class BackupTest {
         val old = Backup.encode(Backup.create(Settings(), Preferences(), listOf(rec(5)), "1.4.0", zone = zone))
             .replace(Regex(""",\s*"savedMusic": \[]"""), "").replace(Regex(""",\s*"music": null"""), "")
             .replace(Regex("""\s*"shuffleSkip": \[],"""), "")
+            .replace(Regex(""",\s*"posePlacements": \{\}"""), "")
         assertTrue("savedMusic" !in old && "\"music\": null" !in old && "shuffleSkip" !in old, old)
         val b = Backup.decode(old)
         assertEquals(emptyList(), b.savedMusic)
+        assertEquals(emptyMap(), b.settings.posePlacements)
         assertEquals(null, b.history.single().music)
     }
 

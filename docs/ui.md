@@ -27,12 +27,12 @@ One activity, one `NavHost` (`MainActivity.kt`):
 | Route | Screen | Reached from |
 |---|---|---|
 | `home` | style, focus, length, "Create practice" | start |
-| `preview` | the generated practice: swap, remove, shuffle all, Begin | Create practice |
+| `preview` | the generated practice: random swap, choose replacement, remove, shuffle all, Begin | Create practice |
 | `practice` | the running practice | Begin; also opened automatically when the app is reopened during a practice |
 | `summary` | "Namaste": duration, poses done | the end of a practice |
-| `library` | all poses by style, with search, star and block | home's book icon |
+| `library` | poses by style, with search, star, block, move and copy | home's book icon |
 | `pose/{id}` | one pose: photo and credit, names, level, targets, how-to, counterposes | preview, library, history |
-| `history` | past practices with their music (tap one to see its poses and play its music again or star it), streak, this week, days off between them | home's clock icon |
+| `history` | past practices with weekdays, dates and music (tap one to see its poses and play its music again or star it), streak, this week, days off between them | home's clock icon |
 | `settings` | everything below | home's gear icon |
 | `about` | how practices are built, sources, music, photo credits | settings |
 | `listen` | the Listening Room: choose and play the music | home's headphones icon, home's now-playing line, Settings › Music, the practice screen's music line, its notification |
@@ -55,6 +55,24 @@ Back on the practice screen asks whether to end the practice.
   focus that doesn't exist for the new style.
 - **Length**: the sliders in the table below, for the selected style.
 - "About N min": `Timing.estimate` (`generator.md`).
+
+## Practice preview
+
+Each pose has a shuffle button for a random similar pose and a list button
+to choose a replacement. The picker searches English and Sanskrit names
+and body areas. It shows eligible poses in the practice's style and keeps
+the current difficulty, blocks and any required counterpose. Picking a
+pose updates its hold and the total practice time immediately.
+
+## Pose library
+
+Open the three-dot menu beside a pose to copy or move it to the other
+style. Copy keeps the pose in both tabs. Move keeps it in the destination
+tab. To reverse the change, use the menu there to move it back or remove
+the other copy. Both entries share stars, blocks and photos. Style changes
+affect future practices and keep past entries readable. See
+[the pose library](pose_library.md#moving-and-copying-poses) for how
+transferred poses fit into a practice.
 
 ## Listening Room
 
@@ -201,7 +219,7 @@ provider). The file, `sadhana-backup-YYYY-MM-DD.json`, is built by
 
 - `format` (`"sadhana-backup"`), `version` (now 1), `exportedAt`,
   `appVersion`;
-- `settings` (the `Settings` object), `favorites` and `excluded` (pose ids);
+- `settings` (including pose placements), `favorites` and `excluded` (pose ids);
 - `savedMusic`: the Listening Room's Saved list (absent in backups made
   before v1.5.0);
 - `history`: each `SessionRecord`'s fields plus `date` (local time,

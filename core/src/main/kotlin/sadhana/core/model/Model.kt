@@ -1,6 +1,10 @@
 package sadhana.core.model
 
-enum class Style(val label: String) { HATHA("Hatha"), YIN("Yin") }
+enum class Style(val label: String) {
+    HATHA("Hatha"), YIN("Yin");
+
+    val other get() = if (this == HATHA) YIN else HATHA
+}
 
 enum class Position { STANDING, ALL_FOURS, KNEELING, PRONE, SEATED, SUPINE, INVERTED }
 
@@ -94,6 +98,7 @@ data class Asana(
     val props: String? = null,
     /** What the voice says, when the English name reads badly aloud. */
     val spoken: String? = null,
+    val holdStyle: Style = style,
 ) {
     val spokenName get() = spoken ?: english
 }

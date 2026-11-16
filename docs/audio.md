@@ -409,7 +409,7 @@ two tanpuras drifting in and out of step, so the strings now wander.
   While the Ma reed sounds, Ga is played as Ma. The bells have their own
   random generator, so the drone is the same as in the plain variant.
 
-### Bansuri (`BansuriMusic.kt`)
+### Bansuri and Solo Bansuri (`BansuriMusic.kt`)
 
 - A quiet tanpura (`TanpuraMusic` at 55% level, same Sa) under a flute
   whose Sa is an octave above (C4–E4).
@@ -428,7 +428,14 @@ two tanpuras drifting in and out of step, so the strings now wander.
   scoop up into the first note of a phrase, 0.18 s attack, 1 s release.
   Vibrato at 5.2 Hz grows in over about a second, on long notes only.
 
-The three points above the last describe the flute with Melodies with
+**Solo Bansuri** uses the same bamboo flute on its own. It starts after
+2–4 s and leaves 2.5–5 s between ordinary phrases at neutral energy
+(1.3–2.2 s before an answer with Melodies with memory). With Ebb and flow
+it leaves a little more space at low energy and continues to play softly
+through the final rest. Both presets support pure tuning, Melodies with
+memory and Raga by time of day.
+
+The Bansuri phrase timings above describe the flute with Melodies with
 memory off and no time of day: the original six ragas as plain scales (a
 raga with different notes up and down uses those of its descent) and a
 random walk. `BansuriMusic` keeps that code path untouched.
@@ -706,7 +713,7 @@ reverb send alike), so nothing in the presets themselves changed:
 | Tanpura | −1.5 dB |
 | Singing bowls | +0.5 dB |
 | Shruti box and bells | −0.5 dB |
-| Bansuri | −1 dB |
+| Bansuri and Solo Bansuri | −1 dB |
 | Choir, uplifting | +0.5 dB |
 | Kalimba | +2 dB |
 | Handpan | +1.5 dB |
@@ -769,6 +776,7 @@ one render is within about 2 LU of the preset's mean.
 | Shruti box | −15 dBFS | −27 dBFS | −25 LUFS | 15 / 67 / 13 / 4% |
 | Shruti box and bells | −14 dBFS | −27.5 dBFS | −25 LUFS | 15 / 67 / 14 / 5% |
 | Bansuri | −13 dBFS | −28.5 dBFS | −25 LUFS | 5 / 72 / 16 / 8% |
+| Solo Bansuri | −15 dBFS | −28 dBFS | −24.5 LUFS | 5 / 85 / 8 / 2% |
 | Choir | −11 dBFS | −27.5 dBFS | −25 LUFS | 3 / 68 / 23 / 6% |
 | Choir, uplifting | −12 dBFS | −27 dBFS | −24.5 LUFS | 1 / 61 / 31 / 7% |
 | Kalimba | −8 dBFS | −28 dBFS | −23.5 LUFS | 4 / 71 / 20 / 5% |

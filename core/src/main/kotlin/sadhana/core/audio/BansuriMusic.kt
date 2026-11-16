@@ -11,7 +11,10 @@ package sadhana.core.audio
  * [MusicOptions.dayPart] the raga is one that belongs to that time of day; without it, one of
  * the original six.
  */
-class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptions(), harmony: MixHarmony? = null, private val accompaniment: Boolean = true) : Music {
+class BansuriMusic(
+    private val sr: Int, seed: Long, o: MusicOptions = MusicOptions(), harmony: MixHarmony? = null,
+    accompaniment: Boolean = true, private val closerPhrases: Boolean = false,
+) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { harmony?.root ?: it }
     private val tanpuraSeed = rng.nextLong()
@@ -19,10 +22,10 @@ class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptio
     /** The raga's name, for the tests and the demo renderer. */
     internal val ragaName get() = raga.name
     // The ragas without Pa have the tanpura on Ma; the original way of playing keeps Pa, as it always sounded.
-    private val tanpura = TanpuraMusic(sr, tanpuraSeed, fixedRoot = root, level = 0.55f, solo = false, pure = o.pureTuning,
-        second = if (raga.maDrone && (o.memory || o.dayPart != null)) 5 else 7)
+    private val tanpura = if (accompaniment) TanpuraMusic(sr, tanpuraSeed, fixedRoot = root, level = 0.55f, solo = false, pure = o.pureTuning,
+        second = if (raga.maDrone && (o.memory || o.dayPart != null)) 5 else 7) else null
     override var energy = Energy.NEUTRAL
-        set(v) { field = v; tanpura.energy = v }
+        set(v) { field = v; tanpura?.energy = v }
     private val tuning = Tuning(root, o.pureTuning)
 
     /** Playable notes from Pa below the flute's Sa to Pa an octave and a half above. The plain walk uses the notes of the descent. */
@@ -42,7 +45,7 @@ class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptio
     private var phraseLen = 0
     private var phrasePos = 0
     private var position = saIndex
-    private var nextEvent = sec(rng.range(10.0, 16.0))
+    private var nextEvent = sec(if (closerPhrases) rng.range(2.0, 4.0) else rng.range(10.0, 16.0))
 
     // The flute itself.
     private val env = Env(sr)
@@ -122,7 +125,7 @@ class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptio
     }
 
     override fun render(b: Bus, n: Int) {
-        if (accompaniment) tanpura.render(b, n)
+        tanpura?.render(b, n)
         breath.set(hz * 2.0, 1.2, sr)
         tone.set(3200.0, 0.7, sr)
         val vibInc = 5.2f / sr
@@ -132,7 +135,7 @@ class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptio
         for (i in 0 until n) {
             val now = t + i
             if (now >= nextEvent) {
-                if (phraseLen == 0 && atHome) { nextEvent = now + sec(4.0); alap?.pause() }  // the flute rests
+                if (phraseLen == 0 && atHome && !closerPhrases) { nextEvent = now + sec(4.0); alap?.pause() }  // the flute rests
                 else {
                     if (phrasePos == 0 && phraseLen == 0) { if (alap != null) composeMelody(alap) else composePhrase() }
                     if (phrasePos < phraseLen) {
@@ -143,7 +146,14 @@ class BansuriMusic(private val sr: Int, seed: Long, o: MusicOptions = MusicOptio
                         env.release(1.0)
                         phraseLen = 0; phrasePos = 0
                         // A phrase that answers or repeats the last one follows it closely.
-                        nextEvent = now + sec(if (alap != null && alap.shortGap) rng.range(1.8, 3.5) else rng.range(5.0, 14.0) * eScale(2.2, 0.6))
+                        val answer = alap?.shortGap == true
+                        val gap = when {
+                            closerPhrases && answer -> rng.range(1.3, 2.2)
+                            closerPhrases -> rng.range(2.5, 5.0) * eScale(1.5, 0.8)
+                            answer -> rng.range(1.8, 3.5)
+                            else -> rng.range(5.0, 14.0) * eScale(2.2, 0.6)
+                        }
+                        nextEvent = now + sec(gap)
                     }
                 }
             }

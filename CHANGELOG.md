@@ -6,6 +6,15 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- History shows the weekday beside each practice date.
+- Solo Bansuri plays flute alone and leaves shorter pauses between phrases.
+  The original Bansuri still plays over its quiet tanpura.
+- Choose a replacement from a searchable list in the practice preview. The
+  shuffle button still picks a similar pose at random.
+- Move or copy a pose between Hatha and Yin from its menu in the pose
+  library. Library changes are saved on the device and included in backups.
+
 ## [v1.10.0] — 2026-11-14
 
 ### Added

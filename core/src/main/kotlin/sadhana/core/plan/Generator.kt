@@ -22,6 +22,7 @@ class Generator(
     private val random: Random = Random.Default,
     private val library: List<Asana> = Library.all,
 ) {
+    private val byId = library.associateBy { it.id }
     private val startedRoles = mutableSetOf<Role>()
 
     fun generate(params: SessionParams): SessionPlan {
@@ -57,35 +58,54 @@ class Generator(
         return SessionPlan(params, focus, items)
     }
 
-    /** A random pose that can stand in for item [index], or null if nothing fits. */
+    /** A random pose that can stand in for item [index], or null if nothing similar fits. */
     fun replace(plan: SessionPlan, index: Int): SessionPlan? {
         val item = plan.items.getOrNull(index) as? PlanItem.Pose ?: return null
+        val old = item.asana
+        val pool = replacements(plan, index)
+        val prev = (plan.items.getOrNull(index - 1) as? PlanItem.Pose)?.asana
+        val weights = if (prev != null && old.id in prev.counter) {
+            pool.map { it to 1.0 }
+        } else {
+            // Same role first (a backbend for a backbend); shared targets as a fallback.
+            val similar = pool.filter { item.role in it.roles }
+                .ifEmpty { pool.filter { a -> a.targets.count { it in old.targets } >= 2 } }
+            similar.map { a ->
+                val overlap = a.targets.count { it in old.targets }
+                a to (1 + overlap) * (if (a.position == old.position) 2.0 else 1.0) * personal(a)
+            }
+        }
+        return weighted(weights)?.let { withReplacement(plan, index, item, it) }
+    }
+
+    /** All eligible manual picks, including poses outside the slot's role. */
+    fun replacements(plan: SessionPlan, index: Int): List<Asana> {
+        val item = plan.items.getOrNull(index) as? PlanItem.Pose ?: return emptyList()
         val p = effective(plan.params, plan.focus)
         val old = item.asana
         val prev = (plan.items.getOrNull(index - 1) as? PlanItem.Pose)?.asana
         val next = (plan.items.getOrNull(index + 1) as? PlanItem.Pose)?.asana
         val inPlan = plan.poses.map { it.asana.id }.toSet()
 
-        val candidates: List<Pair<Asana, Double>> =
-            if (prev != null && old.id in prev.counter) {
-                // This slot is a counterpose; only another valid counterpose may take it.
-                prev.counter.filter { it != old.id }.mapNotNull { library.find { a -> a.id == it } }
-                    .filter { allowed(it, p) && (it.counter.isEmpty() || (next != null && next.id in it.counter)) }
-                    .map { it to 1.0 }
-            } else {
-                val pool = library.filter { a ->
-                    a.style == old.style && a.id != old.id && a.id !in inPlan && allowed(a, p) && a.roles.isNotEmpty() &&
-                        (a.counter.isEmpty() || (next != null && next.id in a.counter))
-                }
-                // Same role first (a backbend for a backbend); poses working the same areas as a fallback.
-                val sameRole = pool.filter { item.role in it.roles }
-                val similar = sameRole.ifEmpty { pool.filter { a -> a.targets.count { it in old.targets } >= 2 } }
-                similar.map { a ->
-                    val overlap = a.targets.count { it in old.targets }
-                    a to (1 + overlap) * (if (a.position == old.position) 2.0 else 1.0) * personal(a)
-                }
-            }
-        val pick = weighted(candidates) ?: return null
+        val pool = if (prev != null && prev.counter.isNotEmpty()) {
+            // A required counterpose may repeat elsewhere in the same practice.
+            prev.counter.mapNotNull(byId::get)
+        } else {
+            library.filter { it.id !in inPlan && it.roles.isNotEmpty() }
+        }
+        return pool.filter { a ->
+            a.id != old.id && a.style == p.style && allowed(a, p) &&
+                (a.counter.isEmpty() || next?.id in a.counter)
+        }
+    }
+
+    fun replace(plan: SessionPlan, index: Int, poseId: String): SessionPlan? {
+        val item = plan.items.getOrNull(index) as? PlanItem.Pose ?: return null
+        val pose = replacements(plan, index).find { it.id == poseId } ?: return null
+        return withReplacement(plan, index, item, pose)
+    }
+
+    private fun withReplacement(plan: SessionPlan, index: Int, item: PlanItem.Pose, pick: Asana): SessionPlan {
         val items = plan.items.toMutableList()
         items[index] = PlanItem.Pose(pick, item.role, Timing.holdFor(pick, plan.params.holdScale))
         return plan.copy(items = items)
@@ -99,7 +119,7 @@ class Generator(
     /** Gentle practices stay at beginner level, whatever the difficulty setting. */
     private fun effective(p: SessionParams, focus: Focus) = if (focus == Focus.GENTLE) p.copy(maxLevel = minOf(p.maxLevel, 1)) else p
 
-    private fun allowed(a: Asana, p: SessionParams) = a.level <= p.maxLevel && a.id !in prefs.excluded
+    private fun allowed(a: Asana, p: SessionParams) = a.level <= p.maxLevel && Library.sourceId(a.id) !in prefs.excluded
 
     private fun available(role: Role, p: SessionParams) =
         library.count { it.style == p.style && role in it.roles && allowed(it, p) }
@@ -153,7 +173,7 @@ class Generator(
     private fun chain(a: Asana, budget: Int, p: SessionParams, dryRun: Boolean): List<Asana>? {
         if (budget < 1) return null
         if (a.counter.isEmpty()) return listOf(a)
-        val options = a.counter.mapNotNull { id -> library.find { it.id == id } }.filter { allowed(it, p) }
+        val options = a.counter.mapNotNull(byId::get).filter { it.style == p.style && allowed(it, p) }
             .mapNotNull { c -> chain(c, budget - 1, p, dryRun = true)?.let { c } }
         if (options.isEmpty()) return null
         if (dryRun) return listOf(a)
@@ -181,7 +201,7 @@ class Generator(
 
     /** Favourites up, recently practised poses down. */
     private fun personal(a: Asana): Double {
-        var w = if (a.id in prefs.favorites) 1.8 else 1.0
+        var w = if (Library.sourceId(a.id) in prefs.favorites) 1.8 else 1.0
         val penalties = doubleArrayOf(0.12, 0.35, 0.65)
         recent.take(penalties.size).forEachIndexed { i, ids -> if (a.id in ids) w *= penalties[i] }
         return w

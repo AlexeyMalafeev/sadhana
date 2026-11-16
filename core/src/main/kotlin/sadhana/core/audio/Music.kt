@@ -26,6 +26,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     SHRUTI("Shruti box", "A reed drone on Sa and Pa that breathes with the bellows"),
     SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above", trimDb = -0.5),
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a quiet tanpura", trimDb = -1.0),
+    BANSURI_SOLO("Solo Bansuri", "Bamboo flute on its own, with shorter pauses between phrases", trimDb = -1.0),
     CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords"),
     CHOIR_UPLIFTING("Choir, uplifting", "The same voices in a major key, moving through bright, hymn-like chords", trimDb = 0.5),
     KALIMBA("Kalimba", "A thumb piano played freely, notes and little runs at irregular times, over a faint drone", trimDb = 2.0, room = 0.78f),
@@ -37,13 +38,13 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     SHUFFLE("Shuffle", "A different one each session");
 
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
-        val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
+        val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
-        val withMemory = listOf(CUSTOM, BANSURI)
+        val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO)
         /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
-        val ragaBased = listOf(CUSTOM, TANPURA, SHRUTI_BELLS, BANSURI, SANTOOR)
+        val ragaBased = listOf(CUSTOM, TANPURA, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, SANTOOR)
     }
 }
 
@@ -88,6 +89,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.SHRUTI -> ShrutiMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.BANSURI -> BansuriMusic(sr, seed, o)
+    MusicPreset.BANSURI_SOLO -> BansuriMusic(sr, seed, o, accompaniment = false, closerPhrases = true)
     MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true, pure = o.pureTuning)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)

@@ -87,6 +87,7 @@ The ⚠️ marks in `docs/*.md` point at the same items.
     device backup may cover the data when enabled on the phone; unverified.
 13. **Health Connect (optional).** Write each practice as a yoga exercise
     session; needs no network.
+14. **Add more poses** to the Hatha and Yin libraries.
 
 ## Music (audit of 2026-11-10)
 

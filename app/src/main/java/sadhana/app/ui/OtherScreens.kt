@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -25,9 +26,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,11 +55,13 @@ import androidx.compose.ui.unit.dp
 import sadhana.app.data.SessionRecord
 import sadhana.app.data.Store
 import sadhana.core.library.Library
+import sadhana.core.library.PosePlacement
 import sadhana.core.model.Asana
 import sadhana.core.model.Style
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
 
 @Composable
 fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
@@ -87,12 +93,11 @@ fun LibraryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
     var tab by rememberSaveable { mutableStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     val prefs by vm.store.prefs.collectAsState()
+    val settings by vm.store.settings.collectAsState()
+    val placements = settings.posePlacements
     val style = Style.entries[tab]
-    val poses = remember(tab, query) {
-        Library.forStyle(style).filter {
-            query.isBlank() || it.english.contains(query, true) || it.sanskrit?.contains(query, true) == true ||
-                it.targets.any { t -> t.label.contains(query, true) }
-        }.sortedBy { it.english }
+    val poses = remember(style, query, placements) {
+        Library.withPlacements(placements).filter { it.style == style && it.matchesSearch(query) }.sortedBy { it.english }
     }
     Screen("Pose library", onBack = onBack) { pad ->
         Column(Modifier.padding(pad)) {
@@ -105,16 +110,49 @@ fun LibraryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                 color = Palette.textDim, modifier = Modifier.padding(horizontal = 16.dp))
             LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp)) {
                 items(poses, key = { it.id }) { a ->
+                    val sourceId = Library.sourceId(a.id)
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onPose(a.id) }.padding(vertical = 6.dp)) {
                         PoseImage(a.id, Modifier.size(52.dp), corner = 12.dp)
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(a.english, style = MaterialTheme.typography.titleMedium,
-                                color = if (a.id in prefs.excluded) Palette.textDim else Palette.text)
+                                color = if (sourceId in prefs.excluded) Palette.textDim else Palette.text)
                             Text(listOfNotNull(a.sanskrit, levelLabel(a.level)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                         }
-                        PrefButtons(vm, a.id, prefs.favorites, prefs.excluded)
+                        PrefButtons(vm, sourceId, prefs.favorites, prefs.excluded)
+                        PosePlacementMenu(a, sourceId == a.id, placements[sourceId]) { vm.placePose(sourceId, it) }
                     }
                 }
+            }
+        }
+    }
+}
+
+internal fun Asana.matchesSearch(query: String) =
+    query.isBlank() || english.contains(query, true) || sanskrit?.contains(query, true) == true ||
+        targets.any { it.label.contains(query, true) }
+
+@Composable
+private fun PosePlacementMenu(pose: Asana, original: Boolean, placement: PosePlacement?, onChange: (PosePlacement?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val destination = pose.style.other.label
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Outlined.MoreVert, "Move or copy ${pose.english}") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (placement != PosePlacement.COPY) {
+                DropdownMenuItem(text = { Text("Copy to $destination") }, onClick = {
+                    open = false
+                    onChange(PosePlacement.COPY)
+                })
+            }
+            DropdownMenuItem(text = { Text("Move to $destination") }, onClick = {
+                open = false
+                onChange(if (original) PosePlacement.MOVE else null)
+            })
+            if (placement == PosePlacement.COPY) {
+                DropdownMenuItem(text = { Text("Remove from $destination") }, onClick = {
+                    open = false
+                    onChange(if (original) null else PosePlacement.MOVE)
+                })
             }
         }
     }
@@ -137,9 +175,10 @@ fun levelLabel(level: Int) = when (level) { 1 -> "beginner"; 2 -> "intermediate"
 fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
     val a: Asana = Library[id] ?: return
     val prefs by vm.store.prefs.collectAsState()
+    val settings by vm.store.settings.collectAsState()
     val context = LocalContext.current
     val credit = remember(id) { PoseImages.credit(context, id) }
-    Screen(a.english, onBack = onBack, actions = { PrefButtons(vm, id, prefs.favorites, prefs.excluded) }) { pad ->
+    Screen(a.english, onBack = onBack, actions = { PrefButtons(vm, Library.sourceId(id), prefs.favorites, prefs.excluded) }) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PoseImage(id, Modifier.fillMaxWidth().aspectRatio(4f / 3f), corner = 20.dp, contentScale = androidx.compose.ui.layout.ContentScale.Fit)
             if (credit != null) {
@@ -158,8 +197,13 @@ fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
             }
             HowTo(a)
             if (a.counter.isNotEmpty()) {
-                Text("Always followed by: " + a.counter.mapNotNull { Library[it]?.english }.joinToString(" or "),
+                val library = remember(settings.posePlacements) { Library.withPlacements(settings.posePlacements) }
+                Text("Always followed by " + a.counter.mapNotNull { Library[it]?.english }.joinToString(" or "),
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                if (library.none { it.id in a.counter }) {
+                    Text("Add one of these poses to ${a.style.label} to use this pose in a practice.",
+                        style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                }
             }
         }
     }
@@ -180,7 +224,9 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
             }
             itemsIndexed(history, key = { _, r -> r.startedAt }) { i, r ->
                 Column(Modifier.fillMaxWidth().clickable { open = if (open == r.startedAt) null else r.startedAt }.padding(vertical = 10.dp)) {
-                    Text("${fmt.format(Store.dayOf(r.startedAt))} · ${r.style.label} · ${r.focus.label}", style = MaterialTheme.typography.titleMedium)
+                    val date = Store.dayOf(r.startedAt)
+                    val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, fmt.locale)
+                    Text("$weekday, ${fmt.format(date)} · ${r.style.label} · ${r.focus.label}", style = MaterialTheme.typography.titleMedium)
                     Text("${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}" +
                         (r.music?.let { pieceLabel(it) }?.let { " · $it" } ?: ""),
                         style = MaterialTheme.typography.bodySmall, color = Palette.textDim)

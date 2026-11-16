@@ -61,12 +61,13 @@ their own `AudioOutput` over any Listening Room music.
 
 1. **Home** (`HomeScreen`): style, focus and length are edited straight into
    `Store.settings`. "Create practice" calls `MainViewModel.createPlan()`.
-2. **Generate**: a new `Generator` is built with the current stars and
-   blocks, the pose ids of the last three practices of that style and a fresh
-   random seed, and produces a `SessionPlan` from the `SessionParams` (see
-   `generator.md`).
-3. **Preview** (`PreviewScreen`): swaps call `Generator.replace`, removals
-   edit the plan's item list, "Shuffle all" generates again. "Begin" asks
+2. **Generate**: a new `Generator` uses the current pose placements, stars
+   and blocks, the pose IDs of the last three practices of that style and
+   a fresh random seed. It produces a `SessionPlan` from the
+   `SessionParams` (see `generator.md`).
+3. **Preview** (`PreviewScreen`): random and chosen replacements call
+   `Generator.replace`. Removals edit the plan's item list. "Shuffle all"
+   generates again. "Begin" asks
    for the notification permission on Android 13+ and then calls
    `SessionController.start(plan, generator)`.
 4. **Run**: the controller creates an `AudioOutput` (its own `Mixer`),
@@ -103,6 +104,7 @@ controller's lock.
 | Data | Where | Format |
 |---|---|---|
 | Settings | SharedPreferences `sadhana`, key `settings` | JSON of `Settings` (`app/data/Models.kt`), decoded with `ignoreUnknownKeys` |
+| Pose placements | In the settings JSON, field `posePlacements` | map from original pose ID to `COPY` or `MOVE` |
 | Starred and blocked poses | SharedPreferences `sadhana`, keys `favorites` and `excluded` | string sets of pose ids |
 | Saved music | SharedPreferences `sadhana`, key `savedMusic` | JSON list of `SavedMusic` (`app/data/Models.kt`), newest first |
 | History | `filesDir/history.json` | JSON list of `SessionRecord`, newest first |

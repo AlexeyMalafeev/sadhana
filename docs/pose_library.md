@@ -117,6 +117,21 @@ out" for Ashtanga Namaskara), a short cue and an image id (`sun_1` …
 gives the voice text, for example "Inhale. Raised arms". Sun Salutations are
 a single plan item, not poses: they don't count towards the number of poses.
 
+## Moving and copying poses
+
+The pose library menu changes which tab offers a pose and which style can
+generate it. A copy appears in both styles, and a move appears only in the
+destination style. A transferred pose gets roles in the destination style
+and keeps its original instructions, level, base hold and timing rules.
+Both entries share stars, blocks and photos. The destination entry uses a
+stable ID derived from the original, so history can still display either
+entry after another move.
+
+A pose that requires a counterpose can only be generated when at least
+one of its compatible counterposes is available in the same style. Copy
+or move the counterpose too. Moving a counterpose out of a style can make
+poses that depend on it unavailable there.
+
 ## Adding a pose
 
 1. Add an entry to the right library file. Pick a new id, the roles it can

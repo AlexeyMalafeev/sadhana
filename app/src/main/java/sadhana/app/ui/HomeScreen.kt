@@ -33,12 +33,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import sadhana.app.data.Store
 import sadhana.core.model.Focus
+import sadhana.core.library.Library
 import sadhana.core.model.Style
 import sadhana.core.plan.Timing
 import java.time.LocalDate
@@ -54,6 +56,7 @@ fun HomeScreen(
     val s by vm.store.settings.collectAsState()
     val history by vm.store.history.collectAsState()
     val st = s.forStyle(s.style)
+    val library = remember(s.posePlacements) { Library.withPlacements(s.posePlacements) }
 
     Screen("Sadhana", actions = {
         IconButton(onClick = onListen) { Icon(Icons.Outlined.Headphones, "Listening Room") }
@@ -129,7 +132,7 @@ fun HomeScreen(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("About ${formatMinutes(Timing.estimate(vm.params(s)))}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("About ${formatMinutes(Timing.estimate(vm.params(s), library))}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             }
             Button(onClick = onCreate, enabled = vm.focus != null, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                 Text(if (vm.focus == null) "Choose a focus" else "Create practice", style = MaterialTheme.typography.titleMedium)

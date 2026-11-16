@@ -22,6 +22,8 @@ import sadhana.app.data.MusicPiece
 import sadhana.app.data.Settings
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
+import sadhana.core.library.Library
+import sadhana.core.library.PosePlacement
 import sadhana.core.run.Chime
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
@@ -61,16 +63,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun createPlan() {
         val p = params()
-        generator = Generator(store.prefs.value, store.recentPoseSets(p.style), Random(System.nanoTime()))
+        generator = Generator(store.prefs.value, store.recentPoseSets(p.style), Random(System.nanoTime()),
+            Library.withPlacements(store.settings.value.posePlacements))
         _draft.value = generator.generate(p)
     }
 
-    /** Returns false when no similar pose is available. */
-    fun swap(index: Int): Boolean {
+    fun replacementChoices(plan: SessionPlan, index: Int) = generator.replacements(plan, index).sortedBy { it.english }
+
+    /** Returns false when the requested pose or a random replacement is unavailable. */
+    fun swap(index: Int, poseId: String? = null): Boolean {
         val plan = _draft.value ?: return false
-        val swapped = generator.replace(plan, index) ?: return false
-        _draft.value = swapped
+        val swapped = if (poseId == null) generator.replace(plan, index) else generator.replace(plan, index, poseId)
+        _draft.value = swapped ?: return false
         return true
+    }
+
+    fun placePose(id: String, placement: PosePlacement?) = store.update { s ->
+        val source = Library.sourceId(id)
+        s.copy(posePlacements = if (placement == null) s.posePlacements - source else s.posePlacements + (source to placement))
     }
 
     fun remove(index: Int) {

@@ -13,33 +13,43 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import sadhana.core.model.Asana
 import sadhana.core.model.Focus
 import sadhana.core.plan.PlanItem
 import sadhana.core.plan.Timing
@@ -50,6 +60,15 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
     val p = plan ?: return
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var choosingIndex by remember(p) { mutableStateOf<Int?>(null) }
+    choosingIndex?.let { index ->
+        val item = p.items[index] as PlanItem.Pose
+        val choices = remember(p, index) { vm.replacementChoices(p, index) }
+        ReplacementPicker(item.asana, choices, onDismiss = { choosingIndex = null }) { replacement ->
+            choosingIndex = null
+            if (!vm.swap(index, replacement.id)) scope.launch { snackbar.showSnackbar("That pose is no longer available") }
+        }
+    }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onBegin() }
 
     Screen("Your practice", onBack = onBack, snackbar = snackbar, bottomBar = {
@@ -59,7 +78,7 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
             }
             Button(onClick = {
                 if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) else onBegin()
-            }, modifier = Modifier.weight(1f).height(52.dp)) { Text("Begin") }
+            }, enabled = p.items.isNotEmpty() || p.params.savasanaSec > 0, modifier = Modifier.weight(1f).height(52.dp)) { Text("Begin") }
         }
     }) { pad ->
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 8.dp)) {
@@ -79,6 +98,7 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                 when (item) {
                     is PlanItem.Pose -> PoseRow(item, onClick = { onPose(item.asana.id) },
                         onSwap = { if (!vm.swap(i)) scope.launch { snackbar.showSnackbar("No similar pose available") } },
+                        onChoose = { choosingIndex = i },
                         onRemove = { vm.remove(i) })
                     is PlanItem.Sun -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
                         Icon(Icons.Outlined.WbSunny, null, tint = Palette.gold, modifier = Modifier.size(56.dp).padding(12.dp))
@@ -102,7 +122,7 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
 }
 
 @Composable
-private fun PoseRow(item: PlanItem.Pose, onClick: () -> Unit, onSwap: () -> Unit, onRemove: () -> Unit) {
+private fun PoseRow(item: PlanItem.Pose, onClick: () -> Unit, onSwap: () -> Unit, onChoose: () -> Unit, onRemove: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp)) {
         PoseImage(item.asana.id, Modifier.size(56.dp), corner = 12.dp)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -111,6 +131,42 @@ private fun PoseRow(item: PlanItem.Pose, onClick: () -> Unit, onSwap: () -> Unit
                 style = MaterialTheme.typography.bodySmall, color = Palette.textDim, fontStyle = FontStyle.Normal)
         }
         IconButton(onClick = onSwap) { Icon(Icons.Outlined.Shuffle, "Swap for a similar pose", tint = Palette.gold) }
+        IconButton(onClick = onChoose) { Icon(Icons.AutoMirrored.Outlined.ListAlt, "Choose replacement pose", tint = Palette.gold) }
         IconButton(onClick = onRemove) { Icon(Icons.Outlined.Close, "Remove", tint = Palette.textDim) }
     }
+}
+
+@Composable
+private fun ReplacementPicker(pose: Asana, choices: List<Asana>, onDismiss: () -> Unit, onPick: (Asana) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val visible = remember(choices, query) { choices.filter { it.matchesSearch(query) } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Replace ${pose.english}") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (choices.isEmpty()) {
+                    Text("No pose fits this slot with the current difficulty, blocked poses and counterposes.")
+                } else {
+                    OutlinedTextField(query, { query = it }, placeholder = { Text("Search poses") },
+                        singleLine = true, modifier = Modifier.fillMaxWidth())
+                    if (visible.isEmpty()) Text("No matching poses.")
+                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(visible, key = { it.id }) { choice ->
+                            Row(Modifier.fillMaxWidth().clickable { onPick(choice) }.padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                PoseImage(choice.id, Modifier.size(40.dp), corner = 8.dp)
+                                Column(Modifier.padding(start = 12.dp)) {
+                                    Text(choice.english, style = MaterialTheme.typography.titleSmall)
+                                    Text(listOfNotNull(choice.sanskrit, levelLabel(choice.level)).joinToString(" · "),
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

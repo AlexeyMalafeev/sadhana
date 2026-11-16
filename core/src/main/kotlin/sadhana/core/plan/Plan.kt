@@ -53,7 +53,7 @@ data class SessionPlan(
 
 object Timing {
     fun holdFor(asana: Asana, scale: Double): Int {
-        val (min, step) = if (asana.style == Style.YIN) 30 to 15.0 else 10 to 5.0
+        val (min, step) = if (asana.holdStyle == Style.YIN) 30 to 15.0 else 10 to 5.0
         return maxOf(min, (asana.hold * scale / step).roundToInt() * step.toInt())
     }
 
@@ -71,9 +71,9 @@ object Timing {
     }
 
     /** A rough duration before a plan exists, from the average pose of the style. */
-    fun estimate(p: SessionParams): Int {
-        val pool = Library.forStyle(p.style).filter { it.roles.isNotEmpty() && it.level <= p.maxLevel }
-        val avg = pool.map { a -> holdFor(a, p.holdScale).let { if (a.sides) it * 2 + p.switchSec else it } }.average()
+    fun estimate(p: SessionParams, library: List<Asana> = Library.all): Int {
+        val pool = library.filter { it.style == p.style && it.roles.isNotEmpty() && it.level <= p.maxLevel }
+        val avg = pool.map { a -> holdFor(a, p.holdScale).let { if (a.sides) it * 2 + p.switchSec else it } }.average().takeIf { it.isFinite() } ?: 0.0
         val sun = if (p.style == Style.HATHA) p.sunRounds * SunSalutation.round.size * p.sunStepSec else 0
         val items = p.poseCount + if (sun > 0) 1 else 0
         return (p.prepSec + p.poseCount * avg + sun + restCount(items, p) * p.restSec + p.savasanaSec).roundToInt()

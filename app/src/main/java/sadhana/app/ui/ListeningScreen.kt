@@ -219,13 +219,13 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     SwitchRow("Melodies with memory", s.melodies,
                         "The flute keeps to each raga's own way up and way down, and its phrases come back: answered, moved higher or lower, " +
                             "lengthened. It opens as an alap does: low around Sa, wider over the minutes, up to the high Sa and down again. " +
-                            "For Bansuri. Off: the flute wanders as before") { vm.setMelodies(it) }
+                            "For Bansuri and Solo Bansuri. Off: the flute wanders as before") { vm.setMelodies(it) }
                     SwitchRow("Raga by time of day", s.ragaByTime,
                         "A morning raga in the morning, others for the afternoon, the evening and the night, chosen by the hour a piece starts. " +
-                            "For Bansuri, Tanpura and Shruti box and bells. Off: any raga at any hour, as before") { vm.setRagaByTime(it) }
+                            "For Bansuri, Solo Bansuri, Tanpura and Shruti box and bells. Off: any raga at any hour, as before") { vm.setRagaByTime(it) }
                     SwitchRow("Pure tuning", s.pureTuning,
                         "Notes tuned to the drone by simple ratios, as in Indian music, instead of the piano's even steps. " +
-                            "For Deep drone, Tanpura, Bansuri, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
+                            "For Deep drone, Tanpura, Bansuri, Solo Bansuri, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
                     Text("Changes beside the original sound; with all four off the music is as it always was. Switching one starts the music again in the same key, so the switch is the only difference.",
                         style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(top = 6.dp))
                 }
