@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.11.0] — 2026-11-16
+
 ### Added
 - History shows the weekday beside each practice date.
 - Solo Bansuri plays flute alone and leaves shorter pauses between phrases.
