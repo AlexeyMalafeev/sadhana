@@ -2,7 +2,7 @@ package sadhana.core.audio
 
 /**
  * A bansuri, the bamboo flute, playing slow unmetered phrases in a raga-like scale over a
- * quiet tanpura. Phrases of three to seven notes wander by small steps, sometimes gliding
+ * soft celestial pad. Phrases of three to seven notes wander by small steps, sometimes gliding
  * between notes (meend), and come to rest on Sa, Pa or the raga's resting tone; long silences
  * separate them, as in an alap.
  *
@@ -17,16 +17,21 @@ class BansuriMusic(
 ) : Music {
     private val rng = Rng(seed)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { harmony?.root ?: it }
-    private val tanpuraSeed = rng.nextLong()
+    private val padSeed = rng.nextLong()
     private val raga = rng.pick(o.dayPart?.let { Ragas.at(it) } ?: Ragas.original).let { harmony?.raga ?: it }
     /** The raga's name, for the tests and the demo renderer. */
     internal val ragaName get() = raga.name
-    // The ragas without Pa have the tanpura on Ma; the original way of playing keeps Pa, as it always sounded.
-    private val tanpura = if (accompaniment) TanpuraMusic(sr, tanpuraSeed, fixedRoot = root, level = 0.55f, solo = false, pure = o.pureTuning,
-        second = if (raga.maDrone && (o.memory || o.dayPart != null)) 5 else 7) else null
     override var energy = Energy.NEUTRAL
-        set(v) { field = v; tanpura?.energy = v }
     private val tuning = Tuning(root, o.pureTuning)
+    private val pad = if (accompaniment) {
+        val phases = Rng(padSeed)
+        val tones = listOf(OscSpec(Wave.TRIANGLE, cents(-3.0), 0.6f), OscSpec(Wave.SINE, cents(3.0), 1f),
+            OscSpec(Wave.SINE, 2.0, 0.18f))
+        intArrayOf(0, if (raga.maDrone) 5 else 7, 12).mapIndexed { i, interval ->
+            PadVoice(sr, tuning.hz(root + interval), tones, 0.055f / (i + 1), (i - 1) * 0.4f,
+                send = 0.65f, cutoff = 1400.0, attackSec = 3.0 + i, rng = phases)
+        }
+    } else emptyList()
 
     /** Playable notes from Pa below the flute's Sa to Pa an octave and a half above. The plain walk uses the notes of the descent. */
     private val sa = root + 12
@@ -125,7 +130,7 @@ class BansuriMusic(
     }
 
     override fun render(b: Bus, n: Int) {
-        tanpura?.render(b, n)
+        for (voice in pad) voice.render(b, n)
         breath.set(hz * 2.0, 1.2, sr)
         tone.set(3200.0, 0.7, sr)
         val vibInc = 5.2f / sr
@@ -168,7 +173,7 @@ class BansuriMusic(
             val p3 = (phase * 3f).let { it - it.toInt() }
             val body = SineTable.at(phase) + 0.2f * SineTable.at(p2) + 0.07f * SineTable.at(p3)
             breath.process(noise.bipolar())
-            val air = breath.band * (0.14f + chiff)
+            val air = breath.band * (0.11f + 0.8f * chiff)
             chiff *= chiffDecay
             val y = tone.process(body + air) * env.next() * lv
             b.l[i] += y * gl; b.r[i] += y * gr

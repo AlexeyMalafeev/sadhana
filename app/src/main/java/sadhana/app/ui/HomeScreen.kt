@@ -85,7 +85,8 @@ fun HomeScreen(
                 }
             }
 
-            Section("Style") {
+            Section("Style", help = if (s.style == Style.HATHA) "Held postures in a classic arc: warm up, standing and balancing poses, backbends, forward bends, twists, inversions, rest."
+                    else "Long, passive holds of several minutes, mostly on the floor, working into the hips, spine and connective tissue.") {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     Style.entries.forEachIndexed { i, style ->
                         SegmentedButton(
@@ -95,11 +96,7 @@ fun HomeScreen(
                         ) { Text(style.label) }
                     }
                 }
-                Text(
-                    if (s.style == Style.HATHA) "Held postures in a classic arc: warm up, standing and balancing poses, backbends, forward bends, twists, inversions, rest."
-                    else "Long, passive holds of several minutes, mostly on the floor, working into the hips, spine and connective tissue.",
-                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
-                )
+
             }
 
             Section("Focus") {

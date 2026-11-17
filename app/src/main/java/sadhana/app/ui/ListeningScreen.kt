@@ -120,7 +120,9 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             else if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
                                 Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
                             Text(piece?.let { pieceLabel(it) } ?: shown.label, style = MaterialTheme.typography.headlineSmall)
-                            Text(shown.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                            val nature = if (inPractice) practiceMusic?.ambience else room?.ambience
+                            if (playing != null && nature != null && nature != Ambience.NONE)
+                                Text(nature.label, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                             Spacer(Modifier.padding(top = 6.dp))
                             Text(status, style = MaterialTheme.typography.bodyMedium, color = Palette.gold)
                         }
@@ -143,9 +145,9 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }
             item {
-                Section("Nature sounds") {
-                    // Eight choices: two rows of four.
-                    Ambience.entries.chunked(4).forEach { row ->
+                Section("Nature sounds", help = "Shuffle picks a nature sound each time a piece starts. Tap Shuffle again to change just the nature sound.") {
+                    // Keep each choice wide enough for its label.
+                    Ambience.entries.chunked(3).forEach { row ->
                         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                             row.forEachIndexed { i, a ->
                                 SegmentedButton(s.nature == a, { vm.setNature(a) },
@@ -157,7 +159,10 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
             item {
                 Section("Volume") {
-                    StepSlider("Volume", (s.musicVolume * 10).toInt(), 1..10, valueText = "${(s.musicVolume * 100).toInt()}%") { v ->
+                    StepSlider("Nature sounds", (s.natureVolume * 10).toInt(), 0..10, valueText = "${(s.natureVolume * 100).toInt()}%") { v ->
+                        vm.setNatureVolume(v / 10f)
+                    }
+                    StepSlider("Music", (s.musicVolume * 10).toInt(), 0..10, valueText = "${(s.musicVolume * 100).toInt()}%") { v ->
                         vm.setMusicVolume(v / 10f)
                     }
                 }
@@ -176,10 +181,9 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
             }
             if (s.music == MusicPreset.CUSTOM) item {
-                Section("Custom mix") {
+                Section("Custom mix", help = "Both None leaves only nature sounds.") {
                     LayerPicker("Ground", s.mixGround, Ground.entries, { it.label }) { vm.setMix(it, s.mixVoice) }
                     LayerPicker("Voice", s.mixVoice, MixVoice.entries, { it.label }) { vm.setMix(s.mixGround, it) }
-                    Text("Both None leaves only nature sounds.", style = MaterialTheme.typography.bodySmall)
                 }
             }
             items(MusicPreset.entries.sortedBy { when (it) { MusicPreset.SHUFFLE -> 0; MusicPreset.CUSTOM -> 1; else -> 2 } }) { p ->
@@ -194,11 +198,10 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(p.label, style = MaterialTheme.typography.bodyLarge, color = if (chosen) Palette.gold else Palette.text)
-                        Text(if (p == MusicPreset.SHUFFLE) "A different preset each time; tap again for another. The mark beside a preset leaves it out"
-                            else p.description, style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (skipped) Text("Left out of Shuffle", style = MaterialTheme.typography.bodySmall, color = Palette.lavender)
                     }
+                    HelpButton(p.label, if (p == MusicPreset.SHUFFLE) "A different preset each time; tap again for another. The mark beside a preset leaves it out"
+                            else p.description)
                     if (p == MusicPreset.SHUFFLE || p == MusicPreset.CUSTOM) Spacer(Modifier.size(48.dp))
                     else IconButton(onClick = { vm.setShuffleSkip(p, !skipped) }) {
                         Icon(Icons.Filled.Shuffle, if (skipped) "Include in Shuffle" else "Leave out of Shuffle",
@@ -211,7 +214,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     "Adds random ground and voice pairs to Shuffle") { v -> vm.updateSettings { it.copy(shuffleMixes = v) } }
             }
             item {
-                Section("Music lab") {
+                Section("Music lab", help = "Changes beside the original sound; with all four off the music is as it always was. Switching one starts the music again in the same key, so the switch is the only difference.") {
                     SwitchRow("Ebb and flow", s.dynamics,
                         "The music thins and fills. In a practice it follows you: sparse at the start, fullest in the standing poses, " +
                             "bare in savasana, at rest before the closing bowls. Here it rises and falls over several minutes. " +
@@ -226,19 +229,16 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     SwitchRow("Pure tuning", s.pureTuning,
                         "Notes tuned to the drone by simple ratios, as in Indian music, instead of the piano's even steps. " +
                             "For Deep drone, Tanpura, Bansuri, Solo Bansuri, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
-                    Text("Changes beside the original sound; with all four off the music is as it always was. Switching one starts the music again in the same key, so the switch is the only difference.",
-                        style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(top = 6.dp))
                 }
             }
             if (!inPractice) item {
-                Section("Stop after") {
+                Section("Stop after", help = "The music fades out over the last half minute.") {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         TIMERS.forEachIndexed { i, (min, label) ->
                             SegmentedButton(s.listenTimerMin == min, { vm.listening.setTimer(min) },
                                 SegmentedButtonDefaults.itemShape(i, TIMERS.size), icon = {}) { Text(label, maxLines = 1) }
                         }
                     }
-                    Text("The music fades out over the last half minute.", style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                 }
             }
             item {

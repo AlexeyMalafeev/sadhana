@@ -84,17 +84,19 @@ class SessionController(private val context: Context, private val store: Store, 
         val music = again?.presetOrNull() ?: preset ?: resolveMusic(s.music, skip = s.shuffleSkip, mixes = s.shuffleMixes)
         val seed = again?.seed ?: Random.nextLong()
         val options = again?.options() ?: carriedOptions ?: s.newMusicOptions(s.music)
+        val nature = s.nature.resolve(null)
         val out = AudioOutput().also { audio = it }
         out.mixer.apply {
             musicVolume = s.musicVolume
+            natureVolume = s.natureVolume
             chimeVolume = s.chimeVolume
             musicEnabled = s.musicOn
             energy = 0.2f
-            startMusic(music, ambience = s.nature, options = options, seed = seed)
+            startMusic(music, ambience = nature, options = options, seed = seed)
         }
         out.start()
         _musicOn.value = s.musicOn
-        _music.value = Music(music, if (again != null) music else s.music, s.nature, seed, options, replay = again != null)
+        _music.value = Music(music, if (again != null) music else s.music, nature, seed, options, replay = again != null)
         generator = gen
         startedAt = System.currentTimeMillis()
         recorded = false
@@ -171,13 +173,17 @@ class SessionController(private val context: Context, private val store: Store, 
         return true
     }
 
-    private fun change(m: Music) {
+    private fun change(next: Music) {
+        val m = next.copy(ambience = store.settings.value.nature.resolve(next.ambience))
         audio?.mixer?.startMusic(m.preset, fadeSec = 5.0, ambience = m.ambience, options = m.options, seed = m.seed)
         _music.value = m
         setMusicOn(true)
     }
 
-    fun setNature(a: Ambience) {
+    fun setNatureVolume(v: Float) { audio?.mixer?.natureVolume = v }
+
+    fun setNature(choice: Ambience) {
+        val a = choice.resolve(_music.value?.ambience)
         audio?.mixer?.setAmbience(a)
         _music.value = _music.value?.copy(ambience = a)
     }

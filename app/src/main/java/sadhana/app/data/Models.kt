@@ -46,6 +46,7 @@ data class Settings(
     val shuffleMixes: Boolean = false,
     val nature: Ambience = Ambience.NONE,
     val musicVolume: Float = 0.6f,
+    val natureVolume: Float = musicVolume,
     val musicOnOpen: Boolean = true,
     val musicOn: Boolean = true,
     val listenTimerMin: Int = 0,

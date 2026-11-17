@@ -6,6 +6,12 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Open explanations beside controls and music presets with (?).
+- Adjust music and nature volume independently. Nature Shuffle picks a fresh sound with each piece.
+- Crickets chirp more quietly, the fire has less background roar, and the ocean keeps a low surf sound between waves with a shorter splash.
+- Night opens with a seeded choice of five chord progressions and changes progression after each cycle.
+- Bansuri plays over a soft sustained pad. The flute has less breath noise in both Bansuri presets and custom mixes. Saved music using Night or the flute will sound different when replayed.
+
 ## [v1.11.0] — 2026-11-16
 
 ### Added

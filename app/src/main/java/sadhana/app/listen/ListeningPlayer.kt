@@ -73,9 +73,11 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
         release?.cancel(); release = null
         val cur = _state.value
         val out = audio ?: AudioOutput().also { audio = it; it.start() }
+        val nature = s.nature.resolve(cur?.ambience)
         out.mixer.musicVolume = s.musicVolume
-        out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = s.nature, options = options, seed = seed)
-        _state.value = State(preset, choice, s.nature, cur?.startedAt ?: System.currentTimeMillis(), null, seed, options, replay)
+        out.mixer.natureVolume = s.natureVolume
+        out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = nature, options = options, seed = seed)
+        _state.value = State(preset, choice, nature, cur?.startedAt ?: System.currentTimeMillis(), null, seed, options, replay)
         if (cur == null) {
             ContextCompat.startForegroundService(context, Intent(context, ListeningService::class.java))
             scheduleTimer(s.listenTimerMin)
@@ -111,7 +113,10 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
         audio?.stop(); audio = null
     }
 
-    fun setAmbience(a: Ambience) {
+    fun setNatureVolume(v: Float) { audio?.mixer?.natureVolume = v }
+
+    fun setAmbience(choice: Ambience) {
+        val a = choice.resolve(_state.value?.ambience)
         audio?.mixer?.setAmbience(a)
         _state.value = _state.value?.copy(ambience = a)
     }

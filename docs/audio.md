@@ -8,7 +8,7 @@ Described as implemented in v1.0.0.
 ## Signal path
 
 ```
-music preset (+ ambience) × music gain ─┐            ┌─ dry ──────────────┐
+music and ambience × separate gains ─┐            ┌─ dry ──────────────┐
                            ├─ each bus ─┤                    ├─ sum ─ limiter ─ AudioTrack
 chimes × chime volume ────────────────┘            └─ send ─ reverb ────┘
 ```
@@ -211,7 +211,7 @@ at 1 (always ×1 at 0.5).
 | Tanpura | gaps ×1.8, softer plucks (×0.75); the walk keeps to the strings up to two above Sa (below 0.3); no harp below 0.3 | gaps ×0.75, plucks ×1.1, harp sweeps more often | only Sa and the Pa below | each harp sweep is answered by one the other way |
 | Singing bowls | strikes 1.6 times rarer and softer (×0.7), no answering bowl; the three larger bowls only (below 0.3); the pad at ×0.4 | strikes up to 1.7 times more often, an answer twice as likely; the pad louder and brighter | root, fifth and octave only; the sung bowl is the root | two bowls sung together |
 | Shruti box | quieter (×0.7) and darker; the upper reed closed (below 0.3); no Ma (below 0.2); bell phrases 2.2 times rarer, none below 0.15 | a little louder (×1.1) and brighter; bell phrases more often | as low energy: Sa, Pa and low Sa | a high Pa reed opens |
-| Bansuri | silences ×2.2, phrases two notes shorter, the line stays within two notes above Sa (below 0.3); flute softer; the tanpura as above | silences ×0.6, phrases a note longer, the line may go nine notes above Sa | the flute rests; the tanpura plays on | the line is drawn up to the upper Sa |
+| Bansuri | silences ×2.2, phrases two notes shorter, the line stays within two notes above Sa (below 0.3); flute softer | silences ×0.6, phrases a note longer, the line may go nine notes above Sa | the flute rests; the pad plays on | the line is drawn up to the upper Sa |
 | Bansuri with Melodies with memory | silences ×2.2, phrases a note shorter (below 0.25), the range closed around Sa; flute softer | silences ×0.6, phrases a note longer (above 0.75), the range fully open from 0.55 | the flute rests; what follows doesn't answer what came before | as high energy |
 | Choir | sopranos fade out (×0), altos ×0.25, tenors ×0.6, basses ×0.8; chords change 1.6 times more slowly; "ooh" below 0.25 | all parts a little louder, sopranos most (×1.25); chords change faster | the tonic chord | sopranos up to a fourth higher, "aah" |
 | Kalimba | pauses ×2.2, softer; single notes and the odd low one only (below 0.25); lower tines; the drone stays put (below 0.25) | pauses ×0.65, more runs, higher tines | only the tonic tines; the drone returns to the tonic | runs two notes longer |
@@ -317,8 +317,7 @@ After the "Night" theme of the user's Everlasting Summer text RPG
 - Minor key on E3–B3; 52 bpm; an 8-bar cycle with one chord every 2 bars.
 - Five progressions: i–VI–III–VII (the original: Am9, Fmaj7, Cmaj7, Gsus4 in
   A minor), i–iv–VI–v, i–III–VI–VII, i–VII–VI–iv, i–VI–iv–v, with m9, m7,
-  maj7, add9, sus2 and sus4 colours. A new one is picked at random every two
-  cycles, from the third cycle on.
+  maj7, add9, sus2 and sus4 colours. The seed picks the opening progression. Each subsequent cycle picks a different one.
 - Each chord: four pad notes of three detuned saws whose filter opens from
   700 to 1500 Hz over the first 60% of the chord (1.4 s attack, 2.2 s
   release), and a triangle-and-sine bass an octave below.
@@ -411,7 +410,7 @@ two tanpuras drifting in and out of step, so the strings now wander.
 
 ### Bansuri and Solo Bansuri (`BansuriMusic.kt`)
 
-- A quiet tanpura (`TanpuraMusic` at 55% level, same Sa) under a flute
+- A sustained pad of gently detuned triangle and sine tones on Sa, Pa (or Ma) and the octave under a flute
   whose Sa is an octave above (C4–E4).
 - Raga-like scale, one per practice: Bhupali, Durga, Malkauns, Yaman,
   Bhairavi or Khamaj, each with its resting tones (Sa and Pa or Ma, and the
@@ -421,7 +420,7 @@ two tanpuras drifting in and out of step, so the strings now wander.
   third) leaning back towards Sa when it strays, notes of 0.6–2.2 s, the
   last moved to the nearest resting tone and held 2.5–5 s. 35% of steps
   glide (meend, about 0.2 s); the others change in 25 ms with a small breath
-  accent. Phrases are separated by 5–14 s of tanpura alone; the first starts
+  accent. Phrases are separated by 5–14 s of pad alone; the first starts
   after 10–16 s.
 - The flute: a sine with a little second and third harmonic, breath noise
   through a band-pass at twice the pitch, a breathy chiff and a 60-cent
@@ -441,7 +440,7 @@ raga with different notes up and down uses those of its descent) and a
 random walk. `BansuriMusic` keeps that code path untouched.
 
 **Melodies with memory** (`MusicOptions.memory`, on by default in the app;
-`Alap.kt`). The flute's instrument, tanpura and silences are the same;
+`Alap.kt`). The flute's instrument, pad and silences are the same;
 what it plays is composed by `Alap`, which has no sound code and is tested
 on its own (`AlapTest`; `./gradlew :core:alapSamples` prints melodies in
 sargam for reading).
@@ -494,7 +493,7 @@ sargam for reading).
     fully open, 70–120 s closing to a fifth open, 40–80 s there, and again
     from there. The upper Sa arrives about 60% of the way up.
 - The random numbers come from a generator of their own, seeded from the
-  piece's seed, so the tanpura under the flute is the same with the switch
+  piece's seed, so the pad under the flute is the same with the switch
   on or off.
 - Loudness: 0.3 LU above the plain flute over six seeds, within the spread
   between seeds, so the trim is shared.
@@ -627,7 +626,7 @@ own, beside the preset: `startMusic(preset, fadeSec, ambience)` sets both,
 leaving the nature sound undisturbed if it is unchanged, and
 `setAmbience(a)` crossfades just the nature sound over about 4 s, so
 switching it never restarts the music in a new key. It shares the music's
-volume, on/off toggle, ducking and fade-out.
+on/off toggle, ducking and fade-out. Its own volume controls both dry sound and reverb send. Shuffle picks a concrete sound before playback.
 
 - **Rain**: a broad hiss (noise between about 400 Hz and 4.5 kHz, separate
   noise left and right), a soft low body, both swelling ±25% over 45–75 s;
@@ -661,9 +660,9 @@ volume, on/off toggle, ducking and fade-out.
   wave gathers as a low roar (noise through a low-pass that opens from
   260 Hz to about 2.2 kHz as it grows), breaks 36–46% of the way through
   and falls away; the foam (noise between about 1.8 and 6.5 kHz) rises as
-  it breaks and fades more slowly, the hiss of water running back. Each
+  it breaks and decays over about a tenth of the wave duration. Each
   wave has its own strength and place. Under them, a steady low rumble
-  (below 190 Hz) of surf further out.
+  (below 330 Hz) of surf further out.
 - **Crickets**: a warm night. Four field crickets, each with its own
   pitch (4.2–5.4 kHz), place and distance (each further one 38% quieter
   and more in the reverb), chirp about twice a second; a chirp is two to
@@ -775,7 +774,7 @@ one render is within about 2 LU of the preset's mean.
 | Singing bowls and pad | −7.5 dBFS | −28 dBFS | −25.5 LUFS | 12 / 77 / 9 / 2% |
 | Shruti box | −15 dBFS | −27 dBFS | −25 LUFS | 15 / 67 / 13 / 4% |
 | Shruti box and bells | −14 dBFS | −27.5 dBFS | −25 LUFS | 15 / 67 / 14 / 5% |
-| Bansuri | −13 dBFS | −28.5 dBFS | −25 LUFS | 5 / 72 / 16 / 8% |
+| Bansuri | −13.6 dBFS | −28 dBFS | −25.8 LUFS | 9 / 83 / 7 / 2% |
 | Solo Bansuri | −15 dBFS | −28 dBFS | −24.5 LUFS | 5 / 85 / 8 / 2% |
 | Choir | −11 dBFS | −27.5 dBFS | −25 LUFS | 3 / 68 / 23 / 6% |
 | Choir, uplifting | −12 dBFS | −27 dBFS | −24.5 LUFS | 1 / 61 / 31 / 7% |
@@ -788,9 +787,9 @@ one render is within about 2 LU of the preset's mean.
 | Stream (ambience) | −20 dBFS | −36.5 dBFS | −33 LUFS | 3 / 42 / 33 / 22% |
 | Wind (ambience) | −20 dBFS | −38 dBFS | −36 LUFS | 19 / 60 / 16 / 5% |
 | Forest (ambience) | −22 dBFS | −40 dBFS | −34.5 LUFS | 0 / 6 / 25 / 69% |
-| Ocean (ambience) | −17.5 dBFS | −38.5 dBFS | −34.5 LUFS | 18 / 34 / 19 / 29% |
-| Crickets (ambience) | −25 dBFS | −43 dBFS | −37 LUFS | 0 / 1 / 14 / 86% |
-| Fire (ambience) | −18 dBFS | −38.5 dBFS | −37 LUFS | 28 / 57 / 7 / 8% |
+| Ocean (ambience) | −17.4 dBFS | −36.6 dBFS | −34.1 LUFS | 25 / 52 / 12 / 11% |
+| Crickets (ambience) | −31 dBFS | −48.7 dBFS | −42.6 LUFS | 0 / 2 / 15 / 84% |
+| Fire (ambience) | −18.1 dBFS | −40.4 dBFS | −38.5 LUFS | 27 / 54 / 7 / 11% |
 | Chimes (sequence, music off) | −12 dBFS | −31 dBFS | −25 LUFS | 4 / 79 / 13 / 4% |
 | Gong (music off) | −12.5 dBFS | −32.5 dBFS | −25.5 LUFS | 44 / 54 / 1 / 0% |
 

@@ -3,7 +3,7 @@ package sadhana.core.audio
 /**
  * After the "Night" theme of the Everlasting Summer text RPG: a slow cycle of four rich minor-key
  * chords on soft saw pads with a quiet bass, and one to three pentatonic bells per bar falling
- * at random, all in a large reverb. The progression changes every couple of cycles.
+ * at random, all in a large reverb. The progression changes after each cycle.
  */
 class NightMusic(private val sr: Int, seed: Long) : Music {
     private val rng = Rng(seed)
@@ -30,7 +30,7 @@ class NightMusic(private val sr: Int, seed: Long) : Music {
         listOf(Chord(0, m9), Chord(10, sus2), Chord(8, maj7), Chord(5, m9)),
         listOf(Chord(0, m7), Chord(8, add9), Chord(5, m9), Chord(7, sus4)),
     )
-    private var progression = progressions[0]
+    private var progression = rng.pick(progressions)
 
     private val bpm = 52.0
     private val beat = (60.0 / bpm * sr).toLong()
@@ -53,7 +53,7 @@ class NightMusic(private val sr: Int, seed: Long) : Music {
     private fun scheduleBar(offset: Int) {
         val i = bar % 8
         val cycle = bar / 8
-        if (i == 0 && cycle > 0 && cycle % 2 == 0) progression = rng.pick(progressions)
+        if (i == 0 && cycle > 0) progression = rng.pick(progressions.filter { it !== progression })
         if (i % 2 == 0) {
             // At home the cycle stops on the tonic chord.
             val chord = if (atHome) progression[0] else progression[i / 2]

@@ -25,7 +25,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     BOWLS_PAD("Singing bowls and pad", "The same bowls over a soft, slowly shifting pad"),
     SHRUTI("Shruti box", "A reed drone on Sa and Pa that breathes with the bellows"),
     SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above", trimDb = -0.5),
-    BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a quiet tanpura", trimDb = -1.0),
+    BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a soft celestial pad", trimDb = -1.0),
     BANSURI_SOLO("Solo Bansuri", "Bamboo flute on its own, with shorter pauses between phrases", trimDb = -1.0),
     CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords"),
     CHOIR_UPLIFTING("Choir, uplifting", "The same voices in a major key, moving through bright, hymn-like chords", trimDb = 0.5),

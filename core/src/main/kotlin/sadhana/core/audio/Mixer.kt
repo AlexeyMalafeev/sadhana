@@ -10,6 +10,8 @@ import kotlin.math.abs
  */
 class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     @Volatile var musicVolume = 0.7f
+    @Volatile var natureVolume = 0.7f
+    private var natureLevel = 0f
     @Volatile var chimeVolume = 0.8f
     @Volatile var musicEnabled = true
     /** Lowers the music while the voice speaks. */
@@ -54,7 +56,7 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
 
     /**
      * Starts [preset] with [ambience] under it, crossfading from whatever played before, fading
-     * in over [fadeSec]. The ambience shares the music's volume, toggle, ducking and fade-out;
+     * in over [fadeSec]. The ambience shares the music's toggle, ducking and fade-out;
      * if it is already playing it carries on undisturbed.
      *
      * [seed] decides the key, scale and every note: the same preset, seed and [options] play the
@@ -137,18 +139,22 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
         // Fades move once per block: smooth enough at these speeds.
         musicGain = approach(musicGain, fadeTarget, fadeRate)
         outgoingGain = approach(outgoingGain, 0f, rate(4.0))
-        val audible = (if (musicEnabled) 1f else 0f) * (if (ducked) 0.45f else 1f) * musicVolume
+        val gate = (if (musicEnabled) 1f else 0f) * (if (ducked) 0.45f else 1f)
+        val audible = gate * musicVolume
+        natureLevel = approach(natureLevel, gate * natureVolume, rate(if (ducked) 0.3 else 1.2))
         currentLevel = approach(currentLevel, audible, rate(if (ducked) 0.3 else 1.2))
 
         if (currentLevel > 1e-4f || audible > 0f) {
             music?.let { if (musicGain > 1e-4f) addScaled(it, musicGain * currentLevel, n) }
             outgoing?.let { if (outgoingGain > 1e-4f) addScaled(it, outgoingGain * currentLevel, n) else outgoing = null }
+        }
+        if (natureLevel > 1e-4f) {
             val ar = rate(4.0)
             ambienceMaster = approach(ambienceMaster, fadeTarget, fadeRate)
             ambienceGain = approach(ambienceGain, 1f, ar)
             ambienceOutGain = approach(ambienceOutGain, 0f, ar)
-            ambience?.let { if (ambienceMaster > 1e-4f) addVoice(it, ambienceGain * ambienceMaster * currentLevel, n) }
-            ambienceOut?.let { if (ambienceOutGain > 1e-4f) addVoice(it, ambienceOutGain * ambienceMaster * currentLevel, n) else ambienceOut = null }
+            ambience?.let { if (ambienceMaster > 1e-4f) addVoice(it, ambienceGain * ambienceMaster * natureLevel, n) }
+            ambienceOut?.let { if (ambienceOutGain > 1e-4f) addVoice(it, ambienceOutGain * ambienceMaster * natureLevel, n) else ambienceOut = null }
         }
         chimes.renderAll(chimeBus, n)
         val cv = chimeVolume

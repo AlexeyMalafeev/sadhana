@@ -58,7 +58,7 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(dayPart = part), seed = 43L)
         renderScripted(mixer, minOf(minutes, 2.0) * 60, emptyList(), File(dir, "raga-${preset.name.lowercase()}-${part.name.lowercase()}.wav"), sr)
     }
-    for (a in Ambience.entries.filter { it != Ambience.NONE }) {
+    for (a in Ambience.entries.filter { it != Ambience.NONE && it != Ambience.SHUFFLE }) {
         renderAmbience(a, minOf(minutes, 1.5) * 60, File(dir, "ambience-${a.name.lowercase()}.wav"), sr)
     }
     val mixer = Mixer(sr, seed = 7)

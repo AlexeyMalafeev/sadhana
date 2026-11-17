@@ -6,10 +6,15 @@ import kotlin.math.ln
 /** A nature sound that can play under any music preset. */
 enum class Ambience(val label: String) {
     NONE("Off"), RAIN("Rain"), STREAM("Stream"), FOREST("Forest"), WIND("Wind"),
-    OCEAN("Ocean"), CRICKETS("Crickets"), FIRE("Fire");
+    OCEAN("Ocean"), CRICKETS("Crickets"), FIRE("Fire"), SHUFFLE("Shuffle");
+
+    fun resolve(previous: Ambience? = null): Ambience = if (this == SHUFFLE)
+        entries.filter { it != NONE && it != SHUFFLE && it != previous }.random()
+    else this
 }
 
 internal fun createAmbience(a: Ambience, sr: Int, seed: Long): Voice? = when (a) {
+    Ambience.SHUFFLE -> error("Resolve shuffled nature sounds before playback")
     Ambience.NONE -> null
     Ambience.RAIN -> RainVoice(sr, seed)
     Ambience.STREAM -> StreamVoice(sr, seed)
@@ -364,7 +369,7 @@ private class OceanVoice(private val sr: Int, seed: Long) : Voice() {
                 p < breakAt -> (p / breakAt).let { it * it * (0.4 + 0.6 * it) }
                 else -> exp(-(p - breakAt) / 0.16)
             }
-            val f = if (p < breakAt - 0.04) 0.0 else minOf(1.0, (p - breakAt + 0.04) / 0.08) * exp(-maxOf(0.0, p - breakAt - 0.04) / 0.27)
+            val f = if (p < breakAt - 0.04) 0.0 else minOf(1.0, (p - breakAt + 0.04) / 0.08) * exp(-maxOf(0.0, p - breakAt - 0.04) / 0.105)
             roarTarget = (0.25 * strength * r).toFloat()
             foamTarget = (0.095 * strength * f).toFloat()
             val cut = 260.0 + 1900.0 * r * strength
@@ -375,8 +380,8 @@ private class OceanVoice(private val sr: Int, seed: Long) : Voice() {
     override fun render(b: Bus, n: Int) {
         val sec = n.toDouble() / sr
         for (w in breakers) w.step(sec)
-        far.set(190.0, 0.6, sr)
-        val farTarget = (0.095 + 0.03 * farSwell.step(sec)).toFloat()
+        far.set(330.0, 0.6, sr)
+        val farTarget = (0.15 + 0.02 * farSwell.step(sec)).toFloat()
         for (i in 0 until n) {
             farGain += (farTarget - farGain) * 0.0002f
             val low = far.process(rng.bipolar()) * farGain
@@ -407,7 +412,7 @@ private class CricketsVoice(private val sr: Int, seed: Long) : Voice() {
     private val singers = 4
     private val inc = FloatArray(singers) { (rng.range(4200.0, 5400.0) / sr).toFloat() }
     private val phase = FloatArray(singers)
-    private val level = FloatArray(singers) { (0.032 * Math.pow(0.62, it.toDouble()) * rng.range(0.85, 1.15)).toFloat() }
+    private val level = FloatArray(singers) { (0.016 * Math.pow(0.62, it.toDouble()) * rng.range(0.85, 1.15)).toFloat() }
     private val send = FloatArray(singers) { 0.35f + 0.18f * it }
     private val gl = FloatArray(singers)
     private val gr = FloatArray(singers)
@@ -435,7 +440,7 @@ private class CricketsVoice(private val sr: Int, seed: Long) : Voice() {
     }
 
     override fun render(b: Bus, n: Int) {
-        val trillTarget = (0.0055 + 0.0055 * (0.5 + 0.5 * trillSwell.step(n.toDouble() / sr))).toFloat()
+        val trillTarget = (0.003 + 0.003 * (0.5 + 0.5 * trillSwell.step(n.toDouble() / sr))).toFloat()
         for (i in 0 until n) {
             var l = 0f; var r = 0f; var sl = 0f; var sr2 = 0f
             for (k in 0 until singers) {
@@ -527,8 +532,8 @@ private class FireVoice(private val sr: Int, seed: Long) : Voice() {
             val g = base * flutter
             val nl = rng.bipolar(); val nr = rng.bipolar()
             val hiss = (hissHi.process(nl) - hissLo.process(nl)) * 0.012f * g
-            var l = roarL.process(nl) * 0.23f * g + hiss
-            var r = roarR.process(nr) * 0.23f * g + hiss
+            var l = roarL.process(nl) * 0.18f * g + hiss
+            var r = roarR.process(nr) * 0.18f * g + hiss
 
             if (--nextCrackle <= 0) {
                 // Mostly small ticks; one in a dozen or so is a loud snap, longer, with a pop under it.

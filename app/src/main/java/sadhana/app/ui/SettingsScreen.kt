@@ -128,7 +128,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                 SwitchRow("Gong after savasana", s.savasanaGong, "One deep gong ends savasana, instead of three bowls") { v -> vm.updateSettings { it.copy(savasanaGong = v) } }
             }
 
-            Section("Music") {
+            Section("Music", help = "Choose the music, nature sounds and volume there, for the app's start and for practices.") {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onListen).padding(vertical = 8.dp)) {
                     Icon(Icons.Outlined.Headphones, null, tint = Palette.gold)
@@ -140,8 +140,6 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                     }
                     Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.textDim)
                 }
-                Text("Choose the music, nature sounds and volume there, for the app's start and for practices.",
-                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
             }
 
             Section("Timing") {
@@ -150,7 +148,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                 StepSlider("Sun Salutation pace", s.sunStepSec, 2..8, valueText = "${s.sunStepSec} s per movement") { v -> vm.updateSettings { it.copy(sunStepSec = v) } }
             }
 
-            Section("Poses") {
+            Section("Poses", help = "Advanced adds Headstand and Wheel. Block or star individual poses in the library.") {
                 Text("Hardest poses to include", style = MaterialTheme.typography.bodyLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(1 to "Beginner", 2 to "Intermediate", 3 to "Advanced").forEachIndexed { i, (lv, label) ->
@@ -158,8 +156,6 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                             SegmentedButtonDefaults.itemShape(i, 3)) { Text(label) }
                     }
                 }
-                Text("Advanced adds Headstand and Wheel. Block or star individual poses in the library.",
-                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
             }
 
             Section("Display") {
@@ -168,9 +164,8 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                 }
             }
 
-            Section("Backup") {
-                Text("Saves your practice history, settings, stars and blocks to a file you choose, for example in Downloads or Google Drive. " +
-                    "Restore it after reinstalling the app or on a new phone.", style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+            Section("Backup", help = "Saves your practice history, settings, stars and blocks to a file you choose, for example in Downloads or Google Drive. " +
+                    "Restore it after reinstalling the app or on a new phone.") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { exporter.launch("sadhana-backup-${LocalDate.now()}.json") }) { Text("Back up") }
                     OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Restore") }

@@ -125,6 +125,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         controller.setNature(a)
     }
 
+    fun setNatureVolume(v: Float) {
+        store.update { it.copy(natureVolume = v) }
+        listening.setNatureVolume(v)
+        controller.setNatureVolume(v)
+    }
+
     fun setMusicVolume(v: Float) {
         store.update { it.copy(musicVolume = v) }
         listening.setVolume(v)

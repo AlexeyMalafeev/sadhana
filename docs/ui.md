@@ -87,16 +87,16 @@ starts it is a new instance, so a new key.
   notification's Stop button is how to stop the music with the screen off.
   The music keeps playing when the app goes to the background, until Stop,
   the timer, or a practice begins.
-- A now-playing card: the preset's name and description (a lavender
+- A now-playing card: the preset and the nature sound playing (a lavender
   "SHUFFLE" above it when Shuffle chose it, "PLAYING AGAIN" for a piece
   replayed from Saved or History), "Playing · m:ss" (and "· stops in m:ss"
   with a timer), a star and a large Play / Stop button. The **star** keeps
   the piece that is playing (preset, seed and Music lab switches, a
   `MusicPiece`) in the Saved list, or lets it go.
 - **Nature sounds**: Off, Rain, Stream, Forest, Wind, Ocean, Crickets,
-  Fire, in two rows of four. Changing it while
+  Fire and Shuffle. Shuffle picks a sound for each piece and skips the one currently playing. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
-- **Volume**: 10–100%, the same volume as in practices.
+- **Volume**: Independent music and nature sliders, each 0–100%, shared with practices.
 - **Saved** (shown once something is kept): the kept pieces, newest first,
   each with the time it was saved and its star. Tapping one plays that
   piece again from its beginning with the Music lab
@@ -182,8 +182,9 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Gong after savasana | `savasanaGong` | on/off | on |
 | Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves, Santoor, Loops | Shuffle |
-| Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire | Off |
-| Music volume (Listening Room) | `musicVolume` | 10–100% | 60% |
+| Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire, Shuffle | Off |
+| Music volume (Listening Room) | `musicVolume` | 0–100% | 60% |
+| Nature volume (Listening Room) | `natureVolume` | 0–100% | Existing music volume, otherwise 60% |
 | Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
 | Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
@@ -295,3 +296,5 @@ Changing a Music lab switch preserves the playing pair, including replays.
 Settings add `mixGround`, `mixVoice` and `shuffleMixes`; MusicPiece adds
 nullable text fields `ground` and `voice`, used only by CUSTOM. Old settings
 and music records retain their previous behaviour.
+
+The (?) buttons beside style, settings and presets open their explanations. Close or Back returns to the same control.
