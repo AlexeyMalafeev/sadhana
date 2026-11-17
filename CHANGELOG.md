@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v1.12.0] — 2026-11-17
+
 - Open explanations beside controls and music presets with (?).
 - Adjust music and nature volume independently. Nature Shuffle picks a fresh sound with each piece.
 - Crickets chirp more quietly, the fire has less background roar, and the ocean keeps a low surf sound between waves with a shorter splash.
