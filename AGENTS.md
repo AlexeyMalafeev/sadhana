@@ -211,7 +211,7 @@ looks unintended (each ⚠️ is also a `BACKLOG.md` item):
 
 ## Versioning and releases
 
-Semantic versioning, `vMAJOR.MINOR.PATCH`, currently 0.x:
+Semantic versioning (`vMAJOR.MINOR.PATCH`):
 
 - **Patch**: bug fixes, text fixes, small tuning.
 - **Minor**: new features, poses, presets or screens that keep settings and
@@ -226,8 +226,12 @@ heading and the git tag.
 Release steps (ask first):
 
 1. Rename `## [Unreleased]` in `CHANGELOG.md` to `## [vX.Y.Z] — YYYY-MM-DD`
-   and add a fresh empty `## [Unreleased]` above it. Re-read the section and
-   prune entries that describe mid-cycle states that never shipped.
+   and add a fresh empty `## [Unreleased]` above it. Whenever the major
+   version increases, choose a new codename and put it in quotes after the
+   version in the changelog heading. For example, v1.0.0 used
+   `## [v1.0.0] "Singing Bowls" — 2026-11-05`. Choose a new codename for
+   v2.0.0. Re-read the section and prune entries that describe mid-cycle
+   states that never shipped.
 2. Bump `versionName` and `versionCode` in `app/build.gradle.kts`.
 3. Run `./gradlew :core:test`, build the release APK and run through a
    practice on the emulator with it (minification can break things the
