@@ -32,7 +32,7 @@ One activity, one `NavHost` (`MainActivity.kt`):
 | `summary` | "Namaste": duration, poses done | the end of a practice |
 | `library` | poses by style, with search, star, block, move and copy | home's book icon |
 | `pose/{id}` | one pose: photo and credit, names, level, targets, how-to, counterposes | preview, library, history |
-| `history` | past practices with weekdays, dates and music (tap one to see its poses and play its music again or star it), streak, this week, days off between them | home's clock icon |
+| `history` | past practices with weekdays, dates and music (tap one to see its poses and play its music again or star it), streak, last 7 days, days off between them | home's clock icon |
 | `settings` | everything below | home's gear icon |
 | `about` | how practices are built, sources, music, photo credits | settings |
 | `listen` | the Listening Room: choose and play the music | home's headphones icon, home's now-playing line, Settings › Music, the practice screen's music line, its notification |
@@ -57,6 +57,11 @@ Back on the practice screen asks whether to end the practice.
 - "About N min": `Timing.estimate` (`generator.md`).
 
 ## Practice preview
+
+Android saves the draft with the task, including swaps, removals and the
+resolved Surprise focus. Returning from pose details checks current blocks.
+A blocked pose gets a similar replacement where possible. If none fits, its
+linked group is removed. A message names each change.
 
 Each pose has a shuffle button for a random similar pose and a list button
 to choose a replacement. The picker searches English and Sanskrit names
@@ -208,10 +213,14 @@ nature sound and volume (`musicPreset`, `ambience`, `listenPreset`,
 `nature`, so everyone starts again from Shuffle without nature sounds.
 
 Settings also has "Test voice", "Phone voice settings" and four chime
-preview buttons (Start, Switch, End, Gong). Chime previews never play during a practice, play over any
+preview buttons (Start, Switch, End, Gong), which wrap onto another row as needed. Chime previews never play during a practice, play over any
 Listening Room music, and release their audio 12 s after the last one.
 
 ### Backup
+
+Restore writes the merged history to a second file and then commits its filename,
+settings, stars, blocks and saved music together. A storage failure leaves the
+previous data active and displays an error.
 
 "Back up" and "Restore" at the bottom of Settings use Android's file picker
 (no permissions; the person chooses Downloads, Google Drive or any other
@@ -254,7 +263,7 @@ misread.
   `MusicPiece` names its preset as text, not as the enum, so a preset
   removed later only makes its pieces unplayable (they are hidden) instead
   of making the list or the history unreadable.
-- **History**: `history.json` in the app's files directory, a JSON list of
+- **History**: the active history file in the app's files directory (initially `history.json`), a JSON list of
   `SessionRecord` (`practice_session.md`), newest first, rewritten on every
   new record, through a temporary file renamed over it, so a crash
   mid-write can't truncate it. If the file fails to decode (for example

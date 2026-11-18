@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,14 +41,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 import sadhana.app.SadhanaApp
 import sadhana.app.data.Backup
-import java.time.LocalDate
 import sadhana.core.library.Library
 import sadhana.core.run.Chime
 import sadhana.core.run.SpokenNames
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, onListen: () -> Unit) {
     val s by vm.store.settings.collectAsState()
@@ -119,7 +122,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                 StepSlider("Chime volume", (s.chimeVolume * 10).toInt(), 1..10, valueText = "${(s.chimeVolume * 100).toInt()}%") { v ->
                     vm.updateSettings { it.copy(chimeVolume = v / 10f) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { vm.previewChime(Chime.START) }) { Text("Start") }
                     OutlinedButton(onClick = { vm.previewChime(Chime.SWITCH) }) { Text("Switch") }
                     OutlinedButton(onClick = { vm.previewChime(Chime.END) }) { Text("End") }

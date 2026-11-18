@@ -76,6 +76,7 @@ class SessionController(private val context: Context, private val store: Store, 
      * [preset]: the Listening Room's music, carried on into the practice as a new piece; otherwise
      * the saved choice. [replay]: a saved piece that was playing there, which starts again as it is.
      */
+    @Synchronized
     fun start(plan: SessionPlan, gen: Generator, preset: MusicPreset? = null, replay: MusicPiece? = null, carriedOptions: MusicOptions? = null) {
         stopNow(save = false)
         val s = store.settings.value
@@ -111,10 +112,14 @@ class SessionController(private val context: Context, private val store: Store, 
             while (isActive) {
                 delay(100)
                 val now = SystemClock.elapsedRealtime()
-                val done = synchronized(lock) { runner?.let { it.advance(now - last); it.isDone } ?: true }
-                last = now
-                publish()
-                if (done) { finish(); break }
+                val done = synchronized(this@SessionController) {
+                    if (runner !== r) return@launch
+                    synchronized(lock) { r.advance(now - last) }
+                    last = now
+                    publish()
+                    r.isDone.also { if (it) finish(out) }
+                }
+                if (done) break
             }
         }
     }
@@ -205,17 +210,19 @@ class SessionController(private val context: Context, private val store: Store, 
     /** The gong rings for about 18 s, the three bowls for less: how long the audio stays after the end. */
     private var endedWithGong = false
 
-    private fun finish() {
+    private fun finish(out: AudioOutput) {
         record(finished = true)
         // Let the final bowls or the gong ring out, then fade the music and release the audio.
+        val ringOutMs = if (endedWithGong) 15000L else 9000L
         scope.launch {
             delay(4000)
-            audio?.mixer?.stopMusic(fadeSec = 8.0)
-            delay(if (endedWithGong) 15000 else 9000)
-            if (runner?.isDone == true) teardown()
+            out.mixer.stopMusic(fadeSec = 8.0)
+            delay(ringOutMs)
+            synchronized(this@SessionController) { if (audio === out) teardown() }
         }
     }
 
+    @Synchronized
     private fun stopNow(save: Boolean) {
         if (runner == null) return
         if (save) record(finished = false)

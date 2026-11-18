@@ -218,7 +218,7 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = 24.dp)) {
             item {
                 val week = history.filter { Store.dayOf(it.startedAt) > java.time.LocalDate.now().minusDays(7) }
-                Text("Streak: ${Store.streak(history)} days · this week: ${week.size} sessions, ${week.sumOf { it.durationSec } / 60} min",
+                Text("Streak: ${Store.streak(history)} days · Last 7 days: ${week.size} sessions, ${week.sumOf { it.durationSec } / 60} min",
                     color = Palette.gold, modifier = Modifier.padding(vertical = 8.dp))
                 if (history.isEmpty()) Text("No practices yet.", color = Palette.textDim)
             }

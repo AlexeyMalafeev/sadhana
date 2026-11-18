@@ -31,22 +31,40 @@ data class Preferences(
     val favorites: Set<String> = emptySet(),
 )
 
+@Serializable
 sealed interface PlanItem {
+    @Serializable
     data class Pose(val asana: Asana, val role: Role, val holdSec: Int) : PlanItem {
         val sides get() = asana.sides
     }
 
+    @Serializable
     data class Sun(val rounds: Int, val stepSec: Int) : PlanItem {
         val steps get() = rounds * SunSalutation.round.size
     }
 }
 
+@Serializable
 data class SessionPlan(
     val params: SessionParams,
     /** The focus actually used ("Surprise me" resolved to a concrete focus). */
     val focus: Focus,
     val items: List<PlanItem>,
 ) {
+    /** Adjacent poses linked by required counterposes, including chains such as Shoulderstand, Plough, Fish. */
+    fun removalGroup(index: Int): IntRange {
+        fun linked(i: Int): Boolean {
+            val lead = items.getOrNull(i) as? PlanItem.Pose ?: return false
+            val next = items.getOrNull(i + 1) as? PlanItem.Pose ?: return false
+            return next.asana.id in lead.asana.counter
+        }
+        var first = index
+        var last = index
+        while (linked(first - 1)) first--
+        while (linked(last)) last++
+        return first..last
+    }
+
     val poses get() = items.filterIsInstance<PlanItem.Pose>()
     val totalSec get() = Timing.total(this)
 }

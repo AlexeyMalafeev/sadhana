@@ -17,7 +17,8 @@ import java.time.ZoneId
 class Store(context: Context) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val sp = context.getSharedPreferences("sadhana", Context.MODE_PRIVATE)
-    private val historyFile = File(context.filesDir, "history.json")
+    private val directory = context.filesDir
+    private val historyFile get() = File(directory, sp.getString("historyFile", null) ?: "history.json")
 
     private val _settings = MutableStateFlow(load())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
@@ -38,6 +39,7 @@ class Store(context: Context) {
     val savedMusic: StateFlow<List<SavedMusic>> = _savedMusic.asStateFlow()
 
     /** Keeps [piece], or lets it go if it is already kept. */
+    @Synchronized
     fun toggleSavedMusic(piece: MusicPiece) = setSavedMusic(_savedMusic.value.let { list ->
         if (list.any { it.piece == piece }) list.filter { it.piece != piece }
         else listOf(SavedMusic(piece, System.currentTimeMillis())) + list
@@ -52,16 +54,19 @@ class Store(context: Context) {
         runCatching { json.decodeFromString(Settings.serializer(), it) }.getOrNull()
     } ?: Settings()
 
+    @Synchronized
     fun update(f: (Settings) -> Settings) {
         val s = f(_settings.value)
         _settings.value = s
         sp.edit().putString("settings", json.encodeToString(Settings.serializer(), s)).apply()
     }
 
+    @Synchronized
     fun toggleExcluded(id: String) = savePrefs(_prefs.value.let { p ->
         p.copy(excluded = p.excluded.toggle(id), favorites = p.favorites - id)
     })
 
+    @Synchronized
     fun toggleFavorite(id: String) = savePrefs(_prefs.value.let { p ->
         p.copy(favorites = p.favorites.toggle(id), excluded = p.excluded - id)
     })
@@ -87,23 +92,57 @@ class Store(context: Context) {
     @Synchronized
     private fun saveHistory(f: (List<SessionRecord>) -> List<SessionRecord>) {
         val list = f(_history.value)
+        writeHistory(historyFile, list)
         _history.value = list
-        // Written to a temporary file first, so a crash mid-write can't leave a truncated history.
-        val tmp = File(historyFile.parentFile, "history.json.tmp")
-        tmp.writeText(json.encodeToString(ListSerializer(SessionRecord.serializer()), list))
-        if (!tmp.renameTo(historyFile)) { historyFile.delete(); tmp.renameTo(historyFile) }
+    }
+
+    private fun writeHistory(destination: File, list: List<SessionRecord>) {
+        val tmp = File(directory, "history.json.tmp")
+        try {
+            val bytes = json.encodeToString(ListSerializer(SessionRecord.serializer()), list).toByteArray()
+            tmp.outputStream().use { it.write(bytes); it.fd.sync() }
+            java.nio.file.Files.move(tmp.toPath(), destination.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            tmp.delete()
+        }
     }
 
     fun addSession(r: SessionRecord) = saveHistory { listOf(r) + it }
 
+    @Synchronized
     fun backup(appVersion: String): Backup = Backup.create(_settings.value, _prefs.value, _history.value, appVersion, savedMusic = _savedMusic.value)
 
     /** Settings, stars and blocks are replaced by the backup's; its practices and saved music are added. */
-    fun restore(b: Backup) {
-        update { b.settings }
-        savePrefs(Preferences(excluded = b.excluded.toSet(), favorites = b.favorites.toSet() - b.excluded.toSet()))
-        saveHistory { Backup.mergeHistory(it, b.history.map { r -> r.toRecord() }) }
-        setSavedMusic(Backup.mergeSavedMusic(_savedMusic.value, b.savedMusic))
+    @Synchronized
+    fun restore(b: Backup): Int {
+        val previous = historyFile
+        val destination = File(directory, if (previous.name == "history.json") "history-restored.json" else "history.json")
+        val history = Backup.mergeHistory(_history.value, b.history.map { it.toRecord() })
+        val excluded = b.excluded.toSet()
+        val prefs = Preferences(excluded = excluded, favorites = b.favorites.toSet() - excluded)
+        val saved = Backup.mergeSavedMusic(_savedMusic.value, b.savedMusic)
+        fun edit(settings: Settings, poses: Preferences, music: List<SavedMusic>, file: File) = sp.edit()
+            .putString("settings", json.encodeToString(Settings.serializer(), settings))
+            .putStringSet("favorites", poses.favorites).putStringSet("excluded", poses.excluded)
+            .putString("savedMusic", json.encodeToString(ListSerializer(SavedMusic.serializer()), music))
+            .putString("historyFile", file.name)
+
+        // Publish the new history pointer and all four preference values in one disk commit.
+        val change = edit(b.settings, prefs, saved, destination)
+        writeHistory(destination, history)
+        if (!change.commit()) {
+            // SharedPreferences changes its in-memory map even when the disk commit fails.
+            edit(_settings.value, _prefs.value, _savedMusic.value, previous).commit()
+            throw java.io.IOException("Could not write preferences.")
+        }
+        val added = history.size - _history.value.size
+        _settings.value = b.settings
+        _prefs.value = prefs
+        _savedMusic.value = saved
+        _history.value = history
+        previous.delete()
+        return added
     }
 
     /** Pose ids of the latest sessions of [style], newest first, for the generator's variety penalty. */

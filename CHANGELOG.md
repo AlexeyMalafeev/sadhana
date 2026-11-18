@@ -6,6 +6,12 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Practice previews survive Android reclaiming the app. Blocking a pose updates the draft and replacement choices. Removing a required counterpose asks before removing its linked poses.
+- With no get-ready time, the voice announces the first pose. Ending after the first side of a two-sided pose counts it in history, just as skipping does.
+- Listening Room controls return when the practice ends, and the closing fade belongs to that practice alone.
+- Chime preview buttons wrap on narrow screens. History labels its rolling total “Last 7 days”.
+- Backup restore commits the merged history and preferences together and reports storage failures.
+
 ## [v1.12.0] — 2026-11-17
 
 - Open explanations beside controls and music presets with (?).

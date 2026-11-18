@@ -37,6 +37,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import sadhana.core.library.Library
 import sadhana.core.model.Asana
 import sadhana.core.model.Focus
 import sadhana.core.plan.PlanItem
@@ -57,13 +59,28 @@ import sadhana.core.plan.Timing
 @Composable
 fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Unit, onBegin: () -> Unit) {
     val plan by vm.draft.collectAsState()
-    val p = plan ?: return
+    val p = plan ?: run {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val prefs by vm.store.prefs.collectAsState()
+    LaunchedEffect(prefs.excluded) {
+        vm.refreshBlocked()?.let { snackbar.showSnackbar(it) }
+    }
+    var removing by remember(p) { mutableStateOf<IntRange?>(null) }
+    removing?.let { group ->
+        val names = group.map { (p.items[it] as PlanItem.Pose).asana.english }
+        AlertDialog(onDismissRequest = { removing = null }, title = { Text("Remove linked poses?") },
+            text = { Text("${names.joinToString()} belong together in this practice. Remove all ${group.count()} poses?") },
+            confirmButton = { TextButton(onClick = { removing = null; vm.remove(group.first) }) { Text("Remove all") } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } })
+    }
     var choosingIndex by remember(p) { mutableStateOf<Int?>(null) }
     choosingIndex?.let { index ->
         val item = p.items[index] as PlanItem.Pose
-        val choices = remember(p, index) { vm.replacementChoices(p, index) }
+        val choices = remember(p, index, prefs) { vm.replacementChoices(p, index) }
         ReplacementPicker(item.asana, choices, onDismiss = { choosingIndex = null }) { replacement ->
             choosingIndex = null
             if (!vm.swap(index, replacement.id)) scope.launch { snackbar.showSnackbar("That pose is no longer available") }
@@ -78,7 +95,8 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
             }
             Button(onClick = {
                 if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) else onBegin()
-            }, enabled = p.items.isNotEmpty() || p.params.savasanaSec > 0, modifier = Modifier.weight(1f).height(52.dp)) { Text("Begin") }
+            }, enabled = (p.items.isNotEmpty() || p.params.savasanaSec > 0) &&
+                p.poses.none { Library.sourceId(it.asana.id) in prefs.excluded }, modifier = Modifier.weight(1f).height(52.dp)) { Text("Begin") }
         }
     }) { pad ->
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 8.dp)) {
@@ -99,7 +117,14 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                     is PlanItem.Pose -> PoseRow(item, onClick = { onPose(item.asana.id) },
                         onSwap = { if (!vm.swap(i)) scope.launch { snackbar.showSnackbar("No similar pose available") } },
                         onChoose = { choosingIndex = i },
-                        onRemove = { vm.remove(i) })
+                        onRemove = {
+                            val group = p.removalGroup(i)
+                            when {
+                                group.count() == p.items.size -> scope.launch { snackbar.showSnackbar("Keep at least one practice item") }
+                                group.count() > 1 -> removing = group
+                                else -> vm.remove(i)
+                            }
+                        })
                     is PlanItem.Sun -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
                         Icon(Icons.Outlined.WbSunny, null, tint = Palette.gold, modifier = Modifier.size(56.dp).padding(12.dp))
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {

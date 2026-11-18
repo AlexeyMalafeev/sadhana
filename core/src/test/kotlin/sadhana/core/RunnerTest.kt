@@ -20,6 +20,22 @@ class RunnerTest {
         SessionParams(Style.HATHA, Focus.BALANCED, 8, 1.0, rest, savasana, sunRounds = sun))
 
     @Test
+    fun immediateStartNamesTheFirstPoseAndCountsTheFinishedSide() {
+        val base = plan()
+        val pose = base.poses.first { it.sides }
+        val plan = base.copy(params = base.params.copy(prepSec = 0), items = listOf(pose))
+        val cues = mutableListOf<Cue>()
+        val runner = SessionRunner(plan) { cues += it }
+        runner.start()
+        assertEquals(listOf(Cue.Sound(Chime.START), Cue.Say("${pose.asana.spokenName}, right side")), cues)
+        assertTrue(runner.completed.isEmpty())
+        runner.advance(pose.holdSec * 1000L)
+        assertEquals(setOf(0), runner.completed)
+        runner.applyReplacement(plan)
+        assertTrue(runner.completed.isEmpty())
+    }
+
+    @Test
     fun fullRunTakesExactlyThePlannedTime() {
         for (sun in listOf(0, 2)) for (sav in listOf(0, 300)) for (rest in listOf(0, 15)) {
             val plan = plan(sun, sav, rest)

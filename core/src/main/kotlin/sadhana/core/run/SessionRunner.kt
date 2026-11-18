@@ -119,7 +119,7 @@ class SessionRunner(
         when (phase) {
             Phase.PREPARE, Phase.REST -> beginItem(index)
             Phase.HOLD, Phase.SWITCH, Phase.SUN -> {
-                if (side == Side.LEFT || phase == Phase.SWITCH) completed += index else skipped++
+                if (index !in completed) skipped++
                 sound(Chime.END)
                 rest(index + 1)
             }
@@ -139,6 +139,7 @@ class SessionRunner(
         plan = newPlan
         val a = (plan.items[index] as PlanItem.Pose).asana
         if (phase == Phase.HOLD || phase == Phase.SWITCH) {
+            completed -= index
             side = if (a.sides) Side.RIGHT else null
             enter(Phase.HOLD, (plan.items[index] as PlanItem.Pose).holdSec)
             sound(Chime.START)
@@ -154,6 +155,7 @@ class SessionRunner(
             Phase.HOLD -> {
                 val pose = plan.items[index] as PlanItem.Pose
                 if (side == Side.RIGHT) {
+                    completed += index
                     sound(Chime.SWITCH)
                     say("Switch sides")
                     if (p.switchSec > 0) enter(Phase.SWITCH, p.switchSec) else holdLeft(pose)
@@ -195,7 +197,7 @@ class SessionRunner(
         when (val item = plan.items.getOrNull(i)) {
             null -> if (p.savasanaSec > 0) savasana() else finish()
             is PlanItem.Pose -> {
-                val announced = phase == Phase.PREPARE || (phase == Phase.REST && p.restSec >= 4)
+                val announced = (phase == Phase.PREPARE && p.prepSec > 0) || (phase == Phase.REST && p.restSec >= 4)
                 side = if (item.sides) Side.RIGHT else null
                 enter(Phase.HOLD, item.holdSec)
                 sound(Chime.START)

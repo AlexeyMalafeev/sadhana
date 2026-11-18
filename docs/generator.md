@@ -153,9 +153,9 @@ For the pose at index *i*:
 
 ## Removing a pose (preview only)
 
-Removes that one item, whatever its role (⚠️ BACKLOG, Needs a decision 1:
-counterpose pairs aren't kept together). The last remaining item can't be
-removed.
+Remove deletes a single independent item. For adjacent poses connected by a
+required counterpose, the preview names the whole chain and asks before
+removing it. Manual removal must leave at least one item.
 
 ## Tests
 

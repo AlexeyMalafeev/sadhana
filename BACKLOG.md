@@ -225,11 +225,6 @@ None open.
 
 ### Unverified / needs a decision
 
-1. **Removing a pose in the preview ignores counterposes**
-   (`docs/generator.md`). Removing Child's Pose after Camel leaves Camel
-   without its counterpose; removing Camel leaves a Child's Pose that is no
-   longer needed (and may be the second one in the practice). Either remove
-   the pair together, or offer only Swap for poses in a pair.
 2. **Swapping a pose that had a counterpose keeps the counterpose**: swap
    Camel for Cobra and the Child's Pose after it stays. Harmless, but the
    practice then has a pose it doesn't need.

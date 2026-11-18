@@ -43,6 +43,7 @@ right side" for bilateral poses (", right side first" when announcing).
 
 | Moment | Chime | Voice |
 |---|---|---|
+| Practice starts immediately with a pose | start | pose name and starting side if applicable |
 | Practice starts (with get-ready) | — | "Get ready. *first item*" |
 | A pose starts | start (one bowl) | the pose name, only if it wasn't just announced (no get-ready, or a rest shorter than 4 s) |
 | Right side ends | switch (small bright bell) | "Switch sides" |
@@ -116,7 +117,7 @@ energy where it is; Skip moves it with the clock.
   straight away) and are saved for next time. Back returns to the practice,
   which kept running meanwhile.
 - **End** (the ✕, or Back) asks for confirmation, then stops and records the
-  practice as ended early.
+  practice as ended early. Finishing the right-side hold counts the pose for both End and Skip.
 
 The notification offers Pause/Resume, Skip and End; they call the same
 methods.
@@ -154,7 +155,7 @@ kills the process anyway, it is lost and nothing is recorded.
 After a natural end (`DONE`) the controller records the practice, the UI
 moves to the summary, and the audio keeps running: 4 s for the bowls to ring,
 then an 8-second music fade, then the audio, the service and the wake lock
-stop (about 13 s in all; about 19 s after the gong, which rings longer). Ending early stops everything at once.
+stop (about 13 s in all; about 19 s after the gong, which rings longer). The Listening Room controls its own player as soon as the practice ends. The closing fade affects only the finished practice. Ending early stops its audio at once.
 
 ## History
 

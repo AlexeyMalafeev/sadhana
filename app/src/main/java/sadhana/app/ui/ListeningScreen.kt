@@ -25,11 +25,11 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -49,17 +49,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import sadhana.app.data.MusicPiece
-import sadhana.app.data.SavedMusic
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.delay
+import sadhana.app.data.MusicPiece
+import sadhana.app.data.SavedMusic
+import sadhana.core.audio.Ambience
 import sadhana.core.audio.Ground
 import sadhana.core.audio.MixVoice
-import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
+import sadhana.core.run.Phase
 
 private val TIMERS = listOf(0 to "Off", 15 to "15 min", 30 to "30 min", 45 to "45 min", 60 to "1 h")
 
@@ -76,7 +77,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
     val practiceMusic by vm.controller.music.collectAsState()
     val practiceMusicOn by vm.controller.musicOn.collectAsState()
     val saved by vm.store.savedMusic.collectAsState()
-    val inPractice = practice != null && practiceMusic != null
+    val inPractice = practice != null && practice?.phase != Phase.DONE && practiceMusic != null
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(room != null) { while (room != null) { now = System.currentTimeMillis(); delay(1000) } }
     val view = LocalView.current

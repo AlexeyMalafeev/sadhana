@@ -53,8 +53,7 @@ them for the life of the process:
 `MainViewModel` (`app/ui/MainViewModel.kt`) sits between the screens and
 these. It holds the state that belongs to one visit to the app: the
 chosen focus (deliberately not saved, so the person picks it each time), the
-draft practice shown in the preview, the `Generator` that made it (Swap
-reuses it), and the chime previews of the settings screen, which play on
+draft practice (stored in Android saved state so edits survive process recreation), and the chime previews of the settings screen, which play on
 their own `AudioOutput` over any Listening Room music.
 
 ## A practice from start to finish
@@ -107,7 +106,7 @@ controller's lock.
 | Pose placements | In the settings JSON, field `posePlacements` | map from original pose ID to `COPY` or `MOVE` |
 | Starred and blocked poses | SharedPreferences `sadhana`, keys `favorites` and `excluded` | string sets of pose ids |
 | Saved music | SharedPreferences `sadhana`, key `savedMusic` | JSON list of `SavedMusic` (`app/data/Models.kt`), newest first |
-| History | `filesDir/history.json` | JSON list of `SessionRecord`, newest first |
+| History | the file named by the `historyFile` preference (defaults to `history.json`) | JSON list of `SessionRecord`, newest first |
 | Backup | a file the person picks | settings, stars, blocks, saved music and history in one JSON file (`ui.md`, Backup) |
 | Photos and credits | `assets/images/<id>.jpg`, `assets/credits.json` | bundled in the APK |
 

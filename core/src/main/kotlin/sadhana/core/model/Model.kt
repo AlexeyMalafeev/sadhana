@@ -1,5 +1,7 @@
 package sadhana.core.model
 
+import kotlinx.serialization.Serializable
+
 enum class Style(val label: String) {
     HATHA("Hatha"), YIN("Yin");
 
@@ -71,6 +73,7 @@ enum class Focus(val label: String, val styles: Set<Style>, val targets: Set<Tar
     }
 }
 
+@Serializable
 data class Asana(
     val id: String,
     val english: String,

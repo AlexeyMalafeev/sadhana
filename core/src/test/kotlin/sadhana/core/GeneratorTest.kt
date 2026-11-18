@@ -23,6 +23,16 @@ class GeneratorTest {
     private fun params(style: Style, focus: Focus, n: Int, level: Int = 2) =
         SessionParams(style, focus, n, 1.0, 15, 300, maxLevel = level)
 
+    @Test
+    fun removingAnyMemberSelectsTheWholeCounterposeChain() {
+        val items = listOf("camel", "childs_pose", "shoulderstand", "plough", "fish").map {
+            PlanItem.Pose(Library.require(it), Role.INVERSION, 30)
+        }
+        val plan = SessionPlan(params(Style.HATHA, Focus.BALANCED, 5), Focus.BALANCED, items)
+        for (i in 0..1) assertEquals(0..1, plan.removalGroup(i))
+        for (i in 2..4) assertEquals(2..4, plan.removalGroup(i))
+    }
+
     private fun checkPlan(plan: SessionPlan, n: Int, level: Int, swapped: Boolean = false) {
         val poses = plan.poses
         assertEquals(n, poses.size, "pose count for ${plan.params.style}/${plan.focus}")

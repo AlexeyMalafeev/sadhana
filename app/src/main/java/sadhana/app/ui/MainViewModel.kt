@@ -1,20 +1,23 @@
 package sadhana.app.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import android.net.Uri
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import sadhana.app.SadhanaApp
 import sadhana.app.audio.AudioOutput
 import sadhana.app.data.Backup
@@ -24,15 +27,16 @@ import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicPreset
 import sadhana.core.library.Library
 import sadhana.core.library.PosePlacement
-import sadhana.core.run.Chime
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Generator
+import sadhana.core.plan.PlanItem
 import sadhana.core.plan.SessionParams
 import sadhana.core.plan.SessionPlan
-import kotlin.random.Random
+import sadhana.core.run.Chime
+import sadhana.core.run.Phase
 
-class MainViewModel(app: Application) : AndroidViewModel(app) {
+class MainViewModel(app: Application, private val savedState: SavedStateHandle) : AndroidViewModel(app) {
     private val sa = app as SadhanaApp
     val store = sa.store
     val controller = sa.controller
@@ -41,9 +45,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Chosen fresh every time the app opens: the person picks the focus for each practice. */
     var focus by mutableStateOf<Focus?>(null)
 
-    private val _draft = MutableStateFlow<SessionPlan?>(null)
+    private val _draft = MutableStateFlow(savedState.get<String>("draft")?.let {
+        runCatching { Json.decodeFromString(SessionPlan.serializer(), it) }.getOrNull()
+    })
+    private fun saveDraft(plan: SessionPlan) {
+        savedState["draft"] = Json.encodeToString(SessionPlan.serializer(), plan)
+        _draft.value = plan
+    }
     val draft: StateFlow<SessionPlan?> = _draft.asStateFlow()
-    private var generator = Generator()
+    init { _draft.value?.let { focus = it.params.focus } }
+
+    private fun generator(planStyle: Style) = Generator(store.prefs.value, store.recentPoseSets(planStyle),
+        Random(System.nanoTime()), Library.withPlacements(store.settings.value.posePlacements))
+
+    fun refreshBlocked(): String? {
+        var plan = _draft.value ?: return null
+        val excluded = store.prefs.value.excluded
+        val gen = generator(plan.params.style)
+        val changes = mutableListOf<String>()
+        while (true) {
+            val index = plan.items.indexOfFirst { it is PlanItem.Pose && Library.sourceId(it.asana.id) in excluded }
+            if (index < 0) break
+            val old = (plan.items[index] as PlanItem.Pose).asana
+            val replacement = gen.replace(plan, index)
+            if (replacement != null) {
+                val next = (replacement.items[index] as PlanItem.Pose).asana
+                changes += "${old.english} replaced by ${next.english}"
+                plan = replacement
+            } else {
+                val group = plan.removalGroup(index)
+                val names = group.map { (plan.items[it] as PlanItem.Pose).asana.english }
+                changes += "Removed ${names.joinToString()}"
+                plan = plan.copy(items = plan.items.filterIndexed { i, _ -> i !in group })
+            }
+        }
+        if (changes.isEmpty()) return null
+        saveDraft(plan)
+        return changes.joinToString(". ")
+    }
 
     fun updateSettings(f: (Settings) -> Settings) = store.update(f)
 
@@ -63,18 +102,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun createPlan() {
         val p = params()
-        generator = Generator(store.prefs.value, store.recentPoseSets(p.style), Random(System.nanoTime()),
-            Library.withPlacements(store.settings.value.posePlacements))
-        _draft.value = generator.generate(p)
+        saveDraft(generator(p.style).generate(p))
     }
 
-    fun replacementChoices(plan: SessionPlan, index: Int) = generator.replacements(plan, index).sortedBy { it.english }
+    fun replacementChoices(plan: SessionPlan, index: Int) = generator(plan.params.style).replacements(plan, index).sortedBy { it.english }
 
     /** Returns false when the requested pose or a random replacement is unavailable. */
     fun swap(index: Int, poseId: String? = null): Boolean {
         val plan = _draft.value ?: return false
+        val generator = generator(plan.params.style)
         val swapped = if (poseId == null) generator.replace(plan, index) else generator.replace(plan, index, poseId)
-        _draft.value = swapped ?: return false
+        saveDraft(swapped ?: return false)
         return true
     }
 
@@ -85,8 +123,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun remove(index: Int) {
         val plan = _draft.value ?: return
-        if (plan.items.size <= 1) return
-        _draft.value = plan.copy(items = plan.items.filterIndexed { i, _ -> i != index })
+        val group = plan.removalGroup(index)
+        if (group.count() == plan.items.size) return
+        saveDraft(plan.copy(items = plan.items.filterIndexed { i, _ -> i !in group }))
     }
 
     fun begin() {
@@ -95,11 +134,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // A saved piece that was playing starts again as it is; anything else as a new piece of the same preset.
         val playing = listening.state.value
         listening.stop(fadeSec = 4.0)
-        controller.start(plan, generator, playing?.preset, playing?.takeIf { it.replay }?.piece, playing?.options)
+        controller.start(plan, generator(plan.params.style), playing?.preset, playing?.takeIf { it.replay }?.piece, playing?.options)
     }
 
     // ───── music: the Listening Room changes the practice's music while one runs ─────
-    private val inPractice get() = controller.state.value != null
+    private val inPractice get() = controller.state.value?.phase?.let { it != Phase.DONE } == true
 
     fun chooseMusic(p: MusicPreset) {
         store.update { it.copy(music = p) }
@@ -121,20 +160,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setNature(a: Ambience) {
         store.update { it.copy(nature = a) }
-        listening.setAmbience(a)
-        controller.setNature(a)
+        if (inPractice) controller.setNature(a) else listening.setAmbience(a)
     }
 
     fun setNatureVolume(v: Float) {
         store.update { it.copy(natureVolume = v) }
-        listening.setNatureVolume(v)
-        controller.setNatureVolume(v)
+        if (inPractice) controller.setNatureVolume(v) else listening.setNatureVolume(v)
     }
 
     fun setMusicVolume(v: Float) {
         store.update { it.copy(musicVolume = v) }
-        listening.setVolume(v)
-        controller.setMusicVolume(v)
+        if (inPractice) controller.setMusicVolume(v) else listening.setVolume(v)
     }
 
     /** Music lab: saves the switch and restarts whatever plays, in the same key, so only the tuning differs. */
@@ -152,8 +188,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun setLab(change: (Settings) -> Settings) {
         store.update(change)
         val o = store.settings.value.musicOptions()
-        listening.setOptions(o)
-        controller.setMusicOptions(o)
+        if (inPractice) controller.setMusicOptions(o) else listening.setOptions(o)
     }
 
     // ───── backup and restore ─────
@@ -182,10 +217,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Returns a message for the person. */
     suspend fun restoreBackup(b: Backup): String = withContext(Dispatchers.IO) {
-        val before = store.history.value.size
-        store.restore(b)
-        val added = store.history.value.size - before
-        "Restored settings and stars; added ${practices(added)}"
+        try {
+            val added = store.restore(b)
+            "Restored settings and stars; added ${practices(added)}"
+        } catch (e: java.io.IOException) {
+            "Couldn't restore the backup. Your previous data is intact. ${e.localizedMessage}"
+        }
     }
 
     // ───── chime previews on the settings screen ─────
