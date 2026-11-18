@@ -226,20 +226,19 @@ heading and the git tag.
 Release steps (ask first):
 
 1. Rename `## [Unreleased]` in `CHANGELOG.md` to `## [vX.Y.Z] — YYYY-MM-DD`
-   and add a fresh empty `## [Unreleased]` above it. Whenever the major
-   version increases, choose a new codename and put it in quotes after the
-   version in the changelog heading. For example, v1.0.0 used
-   `## [v1.0.0] "Singing Bowls" — 2026-11-05`. Choose a new codename for
-   v2.0.0. Re-read the section and prune entries that describe mid-cycle
-   states that never shipped.
+   and add a fresh empty `## [Unreleased]` above it. Re-read the section and
+   prune entries that describe mid-cycle states that never shipped.
 2. Bump `versionName` and `versionCode` in `app/build.gradle.kts`.
 3. Run `./gradlew :core:test`, build the release APK and run through a
    practice on the emulator with it (minification can break things the
    debug build hides).
 4. Commit `RELEASE: vX.Y.Z`, tag `vX.Y.Z` (annotated), push with tags.
 5. Copy `app/build/outputs/apk/release/app-release.apk` to
-   `sadhana-X.Y.Z.apk` and publish:
-   `gh release create vX.Y.Z sadhana-X.Y.Z.apk --verify-tag --latest --title "Sadhana X.Y.Z" --notes-file <notes>`,
+   `sadhana-X.Y.Z.apk`. Use `Sadhana X.Y.Z` as the GitHub release title.
+   Whenever the major version increases, choose a new codename and append
+   it after an em dash, as in `Sadhana 1.0.0 — Singing Bowls`. Choose a
+   new codename for v2.0.0. Publish with
+   `gh release create vX.Y.Z sadhana-X.Y.Z.apk --verify-tag --latest --title "<release title>" --notes-file <notes>`,
    where the notes are the released changelog section plus the two-line
    install instructions from `README.md`.
 
