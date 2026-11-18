@@ -1,10 +1,13 @@
 # The pose library
 
 Every pose the app knows, as Kotlin data in
-`core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt` (73 poses) and
-`YinLibrary.kt` (33 poses). `Library` looks them up by id or style. The Sun
-Salutation sequence is separate (`SunSalutation.kt`, below). Described as
-implemented in v0.1.0.
+`core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt` (80 poses) and
+`YinLibrary.kt` (37 poses). `Library` looks them up by id or style. The Sun
+Salutation sequence is separate (`SunSalutation.kt`, below).
+
+Search for `Garudasana` to find Standing Eagle in Hatha and Seated Eagle
+Arms in Yin. Standing Eagle balances on one leg with the other leg wrapped
+around it. Seated Eagle Arms uses the arm position only.
 
 ## The `Asana` fields
 
@@ -16,8 +19,8 @@ implemented in v0.1.0.
 | `roles` | The blocks of a practice the pose can fill (below). A pose can have several (Knees to Chest is both warm-up and cool-down). An empty set means the pose is never picked on its own and only appears as a counterpose (Crocodile). |
 | `position` | `STANDING`, `ALL_FOURS`, `KNEELING`, `PRONE`, `SEATED`, `SUPINE` or `INVERTED`. Used to order Yin blocks, to make Swap prefer poses you don't have to get up for, and to keep Gentle practices on the floor. |
 | `targets` | Body areas the pose works, **most important first**. The first target decides most of how strongly a focus pulls the pose in (see `generator.md`). |
-| `level` | 1 beginner, 2 intermediate, 3 advanced. Poses above the person's difficulty setting are never used. Hatha: 53 / 18 / 2 (Headstand and Wheel are the only advanced ones). Yin: 28 / 5. |
-| `sides` | True for poses held once per side, right first. 36 Hatha and 14 Yin poses. |
+| `level` | 1 beginner, 2 intermediate, 3 advanced. Poses above the person's difficulty setting are never used. Hatha: 58 / 20 / 2 (Headstand and Wheel are the only advanced ones). Yin: 31 / 6. |
+| `sides` | True for poses held once per side, right first. 38 Hatha and 17 Yin poses. |
 | `hold` | Hold time **per side** in seconds at hold scale ×1.0. |
 | `order` | Position inside its block: lower comes first. Values only matter relative to other poses of the same block. |
 | `description` | One or two sentences on getting into the pose. |
@@ -44,13 +47,13 @@ order). Counts are poses that can fill each role.
 
 | Hatha role | Poses | | Yin role | Poses |
 |---|---|---|---|---|
-| Warm-up | 12 | | Opening | 7 |
-| Standing | 16 | | Hips & legs | 12 |
+| Warm-up | 13 | | Opening | 8 |
+| Standing | 18 | | Hips & legs | 13 |
 | Balance | 6 | | Backbend | 7 |
-| Core | 6 | | Forward fold | 6 |
-| Backbend | 9 | | Upper body | 4 |
-| Seated | 11 | | Twist | 4 |
-| Twist | 5 | | Closing | 5 |
+| Core | 7 | | Forward fold | 7 |
+| Backbend | 10 | | Upper body | 4 |
+| Seated | 13 | | Twist | 5 |
+| Twist | 5 | | Closing | 6 |
 | Inversion | 5 | | | |
 | Cool-down | 8 | | | |
 
@@ -64,7 +67,8 @@ order). Counts are poses that can fill each role.
 - **Yin**, at ×1.0: 3 minutes is the norm (Clark: 3–5 minutes, less for
   beginners); 2–2.5 minutes per side for bilateral and intense poses (Dragon,
   Frog, Seal, Saddle); 1 minute for the feet (Toe Squat, Ankle Stretch) and
-  Eagle Arms; 90 s for Squat, Dangling and Thread the Needle.
+  Seated Eagle Arms; 90 s for holds such as Squat, Crocodile Rest and Dragon
+  Flying Low.
 - The hold scale multiplies these; the result is rounded to 5 s for Hatha
   (minimum 10 s) and 15 s for Yin (minimum 30 s) (`Timing.holdFor`).
 
@@ -83,7 +87,7 @@ gradually to the floor. Examples:
 - Hatha standing: Mountain and side bends, Chair, the Warriors, Reverse
   Warrior, Side Angle, Triangle, Pyramid, the revolved poses, wide-legged
   folds, Goddess, Garland, and Standing Forward Bend last (13).
-- Hatha backbends: prone (Sphinx 0 … Bow 4), kneeling (Camel 6), supine
+- Hatha backbends: prone (Sphinx 0 … Bow 4), kneeling (Half Camel and Camel 6), supine
   (Bridge 7, Fish 8, Wheel 9).
 
 ## Counterposes
@@ -98,7 +102,7 @@ count towards the number of poses and may repeat a pose used earlier
 |---|---|
 | Upward-Facing Dog | Child's Pose or Downward Dog |
 | Bow | Child's Pose or Crocodile |
-| Camel | Child's Pose |
+| Camel, Half Camel | Child's Pose |
 | Wheel | Knees to Chest |
 | Headstand | Child's Pose |
 | Shoulderstand | Fish, or Plough (then Fish) |

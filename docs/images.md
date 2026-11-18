@@ -1,13 +1,13 @@
 # Pose photos
 
 Where the photos come from, how they were chosen, the licences, and how to
-add or replace one. Described as implemented in v0.1.0.
+add or replace one.
 
 ## What is bundled
 
-`app/src/main/assets/images/` holds 114 JPEGs (about 4.7 MB): all 106 poses, the
+`app/src/main/assets/images/` holds 125 JPEGs (about 5 MB): all 117 poses, the
 seven distinct Sun Salutation positions (`sun_1` … `sun_7`) and `savasana`.
-Most are photos from Wikimedia Commons; 15 are AI-generated (below).
+Most are photos from Wikimedia Commons. Sixteen pose entries use AI-generated images.
 Each is at most 720 px on its long side, quality 82, with near-white margins
 trimmed. File names are pose ids, so a pose shows a photo simply when
 `<id>.jpg` exists; a pose added without one shows a placeholder icon.
@@ -18,16 +18,16 @@ shows the credit under the photo ("Image: author · licence · note"; tapping
 it opens the source page); the About screen lists them all. A credit with an
 empty licence or source page leaves that part out and isn't tappable.
 
-Nine credits carry a note because the image shows a variation rather than
-the exact pose: Half Pigeon (the Yin Swan
-photo), Side Plank (top leg lifted), Dragon (arms raised), Legs Up the Wall
+Ten credits carry a note when the photo shows a variation: Half Pigeon
+(the Yin Swan photo), Side Plank (top leg lifted), Dragon (arms raised), Legs Up the Wall
 in both styles (no wall), Supported Bridge (no block), Supported Fish (no
-support), High Lunge (hands on the floor), Cat Pulling Its Tail (the
-other hand also holds the top leg).
+support), High Lunge (hands on the floor), Cat Pulling Its Tail (the other
+hand also holds the top leg), and Half Butterfly Side Bend (deeper bend
+with the hands holding the foot).
 
 ## AI-generated images
 
-Fifteen poses that Commons has no usable photo of have images the user
+Fifteen poses that Commons had no usable photo of have images the user
 generated with Codex's built-in `image_gen` tool (the underlying model isn't
 exposed), in a consistent studio style: a plain warm off-white background,
 a grey mat, one adult woman in a fitted top and charcoal leggings, a
@@ -39,7 +39,8 @@ different model per pose. They came as `yoga-realistic-set-v3.zip` and
 |---|---|
 | `thread_needle` | Thread the Needle, Hatha and Yin |
 | `eye_of_needle` | Eye of the Needle (Hatha) and Reclining Swan (Yin) |
-| one each | Seated Side Bend, Half Split, Easy Pose Forward Fold, Dolphin, Toe Squat, Deer, Frog, Half Saddle, Banana, Cat Pulling Its Tail, Twisted Roots |
+| `half_split` | Half Split (Hatha) and Half Monkey (Yin) |
+| one each | Seated Side Bend, Easy Pose Forward Fold, Dolphin, Toe Squat, Deer, Frog, Half Saddle, Banana, Cat Pulling Its Tail, Twisted Roots |
 
 Each was checked against the pose description before use: limb count,
 which leg crosses which, where the hands and feet are. Two from the first
@@ -60,13 +61,14 @@ The Commons photos:
 
 | Licence | Photos |
 |---|---|
-| CC BY-SA 3.0 | 52 |
-| CC BY 3.0 | 16 |
+| CC BY-SA 3.0 | 58 |
+| CC BY 3.0 | 17 |
 | CC BY-SA 4.0 | 14 |
 | CC BY 2.0 | 10 |
 | CC BY 4.0 | 3 |
-| CC0 | 2 |
-| CC BY-SA 2.0, public domain | 1 each |
+| CC0 | 3 |
+| CC BY-SA 2.0 | 2 |
+| CC BY 2.5, public domain | 1 each |
 
 CC BY and BY-SA require credit to the author and a link to the licence or
 source, which the About and pose screens provide. BY-SA's share-alike
@@ -76,7 +78,7 @@ made.
 Most photos come from three consistent series, preferred where they had the
 pose:
 
-- **Joseph Renger** (31): a man in white in a warm wooden studio, including
+- **Joseph Renger** (33): a man in white in a warm wooden studio, including
   the whole Sun Salutation, savasana and many classical poses. The first
   choice for consistency.
 - **Kennguru** (12): the "Yoga-Asana Nina-Mel" studio series used across

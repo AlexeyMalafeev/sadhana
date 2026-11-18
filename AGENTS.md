@@ -100,8 +100,8 @@ voice), check it on the emulator:
 ```
 core/                         plain Kotlin (JVM), no Android: all logic and synthesis, unit-tested
   model/Model.kt              Style, Position, Target, Role, Focus, Asana
-  library/HathaLibrary.kt     the 73 Hatha poses
-  library/YinLibrary.kt       the 33 Yin poses
+  library/HathaLibrary.kt     the 80 Hatha poses
+  library/YinLibrary.kt       the 37 Yin poses
   library/Library.kt          lookup by id and style
   library/SunSalutation.kt    the 12-position Surya Namaskara with breath cues
   plan/Plan.kt                SessionParams, Preferences, PlanItem, SessionPlan, Timing (holds, durations)

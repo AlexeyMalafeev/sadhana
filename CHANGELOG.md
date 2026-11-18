@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Added seven Hatha and four Yin poses, all with images. They include Hare Pose (Shashankasana), Staff Pose (Dandasana), Half Camel, Dragon Flying Low and Half Butterfly Side Bend.
+- Renamed the two Eagle entries to Standing Eagle in Hatha and Seated Eagle Arms in Yin.
 - Practice previews survive Android reclaiming the app. Blocking a pose updates the draft and replacement choices. Removing a required counterpose asks before removing its linked poses.
 - With no get-ready time, the voice announces the first pose. Ending after the first side of a two-sided pose counts it in history, just as skipping does.
 - Listening Room controls return when the practice ends, and the closing fade belongs to that practice alone.

@@ -13,6 +13,8 @@ Sadhana generates a new practice every time, but every practice follows the same
 | Paul Grilley, *Yin Yoga: Principles and Practice* (2002/2012) | Yin principles: find an appropriate edge, be still, hold for time; target areas (hips, pelvis, lower spine) |
 | Bernie Clark, *The Complete Guide to Yin Yoga* (2nd ed. 2019) | Yin pose list, hold times (3–5 minutes, less for beginners), rebound between poses, Toe Squat then Ankle Stretch, counterposes for deep backbends |
 | Sarah Powers, *Insight Yoga* (2008) | Yin variants of yang poses |
+| Ministry of Ayush, [Common Yoga Protocol](https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf) | Shashankasana (arms-forward Hare Pose), Thunderbolt and Half Camel |
+| Bernie Clark, *YinSights* ([Dragon](https://yinyoga.com/yinsights/dragon/), [Half Butterfly](https://yinyoga.com/yinsights/half-butterfly/)) | Dragon Flying Low and the side bend in Half Butterfly |
 
 ## Hatha
 
@@ -24,7 +26,7 @@ A Hatha practice runs through these blocks in order. Each pose belongs to one or
 4. **Balance**.
 5. **Core**.
 6. **Backbends**, prone first (Sphinx, Cobra, Locust, Bow), then kneeling (Camel), then supine (Bridge, Fish, Wheel).
-7. **Seated** forward bends and hip openers.
+7. **Seated** postures, forward bends and hip openers.
 8. **Twists**, which neutralise the spine after backbends and forward bends.
 9. **Inversions**.
 10. **Cool-down**, lying on the back.
@@ -35,7 +37,7 @@ Counterposes are enforced: a pose that needs one is always followed directly by 
 | Pose | Followed by |
 |---|---|
 | Bow | Child's Pose or Crocodile |
-| Camel | Child's Pose |
+| Camel, Half Camel | Child's Pose |
 | Upward-Facing Dog | Child's Pose or Downward Dog |
 | Wheel | Knees to Chest |
 | Headstand | Child's Pose |
@@ -49,8 +51,8 @@ Counterposes are enforced: a pose that needs one is always followed directly by 
 3. **Backbend** (spinal extension): Sphinx, Seal, Saddle, Supported Bridge. Seal and Saddle are followed by Child's Pose.
 4. **Forward fold** (spinal flexion): Caterpillar, Dragonfly, Snail. Snail is followed by a supine pose.
 5. **Upper body**, mainly when you choose the shoulders focus.
-6. **Twist**.
-7. **Closing**: a passive supine pose.
+6. **Twist** or side bend.
+7. **Closing**: a passive pose, such as Reclining Butterfly or Crocodile Rest.
 8. **Savasana**.
 
 Within a block, Yin poses move from standing to seated, kneeling, prone and finally supine, so you sink gradually towards the floor. The rest between poses is the rebound: lie still and notice the effects.
