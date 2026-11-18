@@ -91,7 +91,7 @@ class SessionController(private val context: Context, private val store: Store, 
             musicVolume = s.musicVolume
             natureVolume = s.natureVolume
             chimeVolume = s.chimeVolume
-            musicEnabled = s.musicOn
+            musicEnabled = s.musicOn && !musicPausedForBackground
             energy = 0.2f
             startMusic(music, ambience = nature, options = options, seed = seed)
         }
@@ -142,6 +142,13 @@ class SessionController(private val context: Context, private val store: Store, 
 
     fun togglePause() { synchronized(lock) { runner?.togglePause() }; publish() }
 
+    fun pause() {
+        synchronized(lock) {
+            runner?.let { if (!it.state.paused) it.togglePause() }
+        }
+        publish()
+    }
+
     fun skip() { synchronized(lock) { runner?.skip() }; publish() }
 
     /** Swaps the current (or upcoming) pose for a similar random one. Returns false if none fits. */
@@ -157,9 +164,16 @@ class SessionController(private val context: Context, private val store: Store, 
         return ok
     }
 
+    private var musicPausedForBackground = false
+
+    fun setMusicPausedForBackground(paused: Boolean) {
+        musicPausedForBackground = paused
+        audio?.mixer?.musicEnabled = _musicOn.value && !paused
+    }
+
     fun setMusicOn(on: Boolean) {
         _musicOn.value = on
-        audio?.mixer?.musicEnabled = on
+        audio?.mixer?.musicEnabled = on && !musicPausedForBackground
     }
 
     /** Crossfades to [choice] (Shuffle picks another preset) and turns the music on. */

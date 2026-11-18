@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -14,16 +15,20 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import kotlinx.coroutines.delay
 import sadhana.app.ui.AboutScreen
 import sadhana.core.run.Phase
 import sadhana.app.ui.HistoryScreen
@@ -41,6 +46,7 @@ import sadhana.app.ui.musicLabel
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
+    private var currentRoute: String? = null
     /** A screen the notification asked to open. */
     private val openRequest = mutableStateOf<String?>(null)
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -59,8 +65,28 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             SadhanaTheme {
-                Surface(Modifier.fillMaxSize()) { App(vm, openRequest.value) { openRequest.value = null } }
+                Surface(Modifier.fillMaxSize()) {
+                    App(vm, openRequest.value, onOpened = { openRequest.value = null },
+                        onRouteChanged = { currentRoute = it }, keepDisplayAwake = { awake ->
+                            val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                            if (awake) window.addFlags(flag) else window.clearFlags(flag)
+                        })
+                }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        vm.listening.resumeFromBackground()
+        vm.controller.setMusicPausedForBackground(false)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations && currentRoute != "listen") {
+            vm.listening.pauseForBackground()
+            vm.controller.setMusicPausedForBackground(true)
         }
     }
 
@@ -75,12 +101,36 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun App(vm: MainViewModel, openRequest: String?, onOpened: () -> Unit) {
+private fun App(
+    vm: MainViewModel,
+    openRequest: String?,
+    onOpened: () -> Unit,
+    onRouteChanged: (String?) -> Unit,
+    keepDisplayAwake: (Boolean) -> Unit,
+) {
     val nav = rememberNavController()
     val running by vm.controller.state.collectAsState()
+    val settings by vm.store.settings.collectAsState()
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    DisposableEffect(nav) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, _ -> onRouteChanged(destination.route) }
+        nav.addOnDestinationChangedListener(listener)
+        onDispose { nav.removeOnDestinationChangedListener(listener) }
+    }
+    val keepScreenOn = settings.keepScreenOn &&
+        (route == "practice" || (route == "listen" && running != null) || route == "summary")
+    LaunchedEffect(route, keepScreenOn) {
+        keepDisplayAwake(keepScreenOn)
+        if (route == "summary" && keepScreenOn) {
+            // Give time to read the summary even when the normal screen timeout has elapsed.
+            delay(60_000)
+            keepDisplayAwake(false)
+        }
+    }
     // Coming back to the app during a practice goes straight to it.
     LaunchedEffect(Unit) {
-        if (vm.controller.state.value != null) nav.navigate("practice")
+        if (vm.controller.state.value?.phase?.let { it != Phase.DONE } == true && nav.currentDestination?.route == "home") nav.navigate("practice")
     }
     LaunchedEffect(openRequest) {
         if (openRequest == "listen") { nav.navigate("listen") { launchSingleTop = true }; onOpened() }

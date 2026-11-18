@@ -114,8 +114,10 @@ energy where it is; Skip moves it with the clock.
   "Music off") opens the Listening Room. Choices made there apply to the
   running practice at once (a new preset crossfades over 5 s and turns the
   music on; a nature sound crossfades over about 4 s; the volume changes
-  straight away) and are saved for next time. Back returns to the practice,
-  which kept running meanwhile.
+  straight away) and are saved for next time. Opening the room pauses
+  the practice clock. Back returns to the paused practice.
+- **How to** pauses the practice clock and opens a dialogue with the pose
+  instructions. Close the dialogue and press Play to continue.
 - **End** (the ✕, or Back) asks for confirmation, then stops and records the
   practice as ended early. Finishing the right-side hold counts the pose for both End and Skip.
 
@@ -144,8 +146,10 @@ the remaining time changes. Android 13+ needs the notification permission,
 asked on "Begin"; refusing it hides the notification but doesn't stop the
 practice.
 
-The practice screen also keeps the screen on by default (Settings ›
-Display).
+The display setting keeps the screen on during practice and for up to one
+minute on the summary screen. When the app is hidden outside the Listening
+Room, the background music and nature sounds pause while the practice
+clock, speech and chimes remain available.
 
 ⚠️ BACKLOG, Needs a decision 5: the practice lives only in memory. If Android
 kills the process anyway, it is lost and nothing is recorded.
@@ -163,7 +167,8 @@ stop (about 13 s in all; about 19 s after the gong, which rings longer). The Lis
 
 | Field | Value |
 |---|---|
-| `startedAt` | wall-clock time of "Begin" |
+| `startedAt` | wall-clock time of "Begin" or the chosen date with the time of day the manual entry was saved |
+| `manualDate` | calendar day chosen for a manual entry (ISO date), or null for a guided practice |
 | `style`, `focus` | the focus actually used (Surprise me resolved) |
 | `durationSec` | time the clock ran, pauses excluded |
 | `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
@@ -171,16 +176,17 @@ stop (about 13 s in all; about 19 s after the gong, which rings longer). The Lis
 | `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
 | `music` | the `MusicPiece` playing when the practice ended (preset name, seed, Music lab switches, and the part of the day whose raga it played); null if the music was muted then, and in records from before v1.5.0. Replayed with Ebb and flow, it keeps its key and scale but follows the Listening Room's wave, not this practice (`audio.md`, Ebb and flow) |
 
-A practice is saved only if at least one pose was done or the clock ran for
-a minute. The History screen draws a thin divider labelled "N days off"
+A guided practice is saved after at least one pose or one minute on the
+clock. **Add practice** logs a practice by calendar date, style and
+duration. Manual entries also count towards the streak and weekly totals. The History screen draws a thin divider labelled "N days off"
 between two practices with at least one day without practice between them;
 practices on consecutive days (or the same day) have none. Each row names
 the practice's music; opened, it shows a line that plays that piece again
 (in the Listening Room's player, or in the running practice) and a star
 that keeps it in the Listening Room's Saved list (`ui.md`). The summary
-after a practice shows the same line with only the star. History feeds the generator's variety penalty (the last three
-records of the style being generated), the streak (consecutive days with a
-practice, ending today or yesterday) and the History screen.
+after a practice shows the same line with only the star. The generator's
+variety penalty uses the last three guided practices of the selected style.
+The streak counts consecutive days with a practice ending today or yesterday.
 
 Custom mix follows the same handover and history rules as presets. A new
 practice carries the Listening Room's current layer options (including a

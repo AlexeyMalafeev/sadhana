@@ -51,6 +51,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     private var audio: AudioOutput? = null
     private var release: Job? = null
     private var timer: Job? = null
+    private var pausedForBackground: Pair<State, Long>? = null
 
     /**
      * Starts [choice] (Shuffle picks a preset), or crossfades to it if something is already
@@ -70,16 +71,18 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
 
     private fun begin(preset: MusicPreset, choice: MusicPreset, seed: Long, options: MusicOptions, replay: Boolean) {
         val s = store.settings.value
+        pausedForBackground = null
         release?.cancel(); release = null
         val cur = _state.value
-        val out = audio ?: AudioOutput().also { audio = it; it.start() }
+        val out = audio ?: AudioOutput().also { audio = it }
+        out.start()
         val nature = s.nature.resolve(cur?.ambience)
         out.mixer.musicVolume = s.musicVolume
         out.mixer.natureVolume = s.natureVolume
         out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = nature, options = options, seed = seed)
         _state.value = State(preset, choice, nature, cur?.startedAt ?: System.currentTimeMillis(), null, seed, options, replay)
         if (cur == null) {
-            ContextCompat.startForegroundService(context, Intent(context, ListeningService::class.java))
+            startService()
             scheduleTimer(s.listenTimerMin)
         } else _state.value = _state.value?.copy(endsAt = timerEnd)
     }
@@ -87,11 +90,43 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     /** Plays the saved music when the app opens, if that is switched on and nothing else plays. */
     fun autoStart() {
         val s = store.settings.value
-        if (s.musicOnOpen && _state.value == null) play(s.music)
+        if (s.musicOnOpen && _state.value == null && pausedForBackground == null) play(s.music)
+    }
+
+    /** Releases the speaker while retaining the mixer and the remaining listening time. */
+    fun pauseForBackground() {
+        val playing = _state.value
+        if (playing == null) {
+            if (pausedForBackground == null) stopNow()
+            return
+        }
+        pausedForBackground = playing to System.currentTimeMillis()
+        timer?.cancel(); timer = null; timerEnd = null
+        _state.value = null
+        audio?.stop()
+    }
+
+    fun resumeFromBackground() {
+        val (playing, pausedAt) = pausedForBackground ?: return
+        pausedForBackground = null
+        val pausedMs = (System.currentTimeMillis() - pausedAt).coerceAtLeast(0)
+        val end = playing.endsAt?.plus(pausedMs)
+        _state.value = playing.copy(startedAt = playing.startedAt + pausedMs, endsAt = end)
+        audio?.start()
+        startService()
+        scheduleTimerEnd(end)
+    }
+
+    private fun startService() {
+        ContextCompat.startForegroundService(context, Intent(context, ListeningService::class.java))
     }
 
     /** Fades out over [fadeSec] and releases the audio. */
     fun stop(fadeSec: Double = 3.0) {
+        if (pausedForBackground != null) {
+            stopNow()
+            return
+        }
         if (_state.value == null) return
         timer?.cancel(); timer = null; timerEnd = null
         _state.value = null
@@ -107,6 +142,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
 
     /** Stops at once, for when a practice or a preview needs the speaker. */
     fun stopNow() {
+        pausedForBackground = null
         timer?.cancel(); timer = null; timerEnd = null
         release?.cancel(); release = null
         _state.value = null
@@ -140,14 +176,16 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     private var timerEnd: Long? = null
 
     private fun scheduleTimer(minutes: Int) {
-        timer?.cancel(); timer = null; timerEnd = null
-        if (minutes > 0) {
-            val end = System.currentTimeMillis() + minutes * 60_000L
-            timerEnd = end
+        scheduleTimerEnd(if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else null)
+    }
+
+    private fun scheduleTimerEnd(end: Long?) {
+        timer?.cancel(); timer = null; timerEnd = end
+        if (end != null) {
             // The last half minute is a slow fade, so the music never stops abruptly.
             timer = scope.launch { delay(end - System.currentTimeMillis() - FADE_MS); stop(fadeSec = FADE_MS / 1000.0) }
         }
-        _state.value = _state.value?.copy(endsAt = timerEnd)
+        _state.value = _state.value?.copy(endsAt = end)
     }
 
     companion object {

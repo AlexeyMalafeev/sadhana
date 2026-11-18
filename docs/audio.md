@@ -618,6 +618,16 @@ sargam for reading).
   and at the neutral level six of the seven play. At the peak each held
   note is doubled softly an octave above.
 
+### Mystical (`MysticalMusic.kt`)
+
+A low tonic holds together slow Dorian harmonies, alternating the minor
+home chord with one of two suspended or sixth-coloured chords. High
+bowed-glass tones swell in short phrases and reply from the other side.
+Chord lengths vary from 13 to 19 seconds and the entrances have soft
+attacks, keeping the texture free of a beat. With Ebb and flow on, lower
+energy pares back the phrases, and at home only the tonic and fifth
+remain. At peak energy a high sustained voice joins.
+
 ## Ambience (`Ambience.kt`)
 
 A nature sound that plays under any preset (`Ambience`: Off, Rain, Stream,
@@ -719,6 +729,7 @@ reverb send alike), so nothing in the presets themselves changed:
 | Handpan grooves | +0.5 dB |
 | Santoor | +0.5 dB |
 | Loops | −0.5 dB |
+| Mystical | −1.5 dB |
 | the other four | 0 |
 
 Loudness is measured after ITU-R BS.1770 (LUFS, the broadcast standard):
@@ -740,7 +751,9 @@ trims above. Anything that changes the reverb needs this again.
 
 Santoor and Loops (v1.9.0) were measured the same way and given their
 trims; the others were left as they were (each within 0.2 LU of its
-suggestion), and the spread across all fifteen is 0.5 LU.
+suggestion), and the spread across the measured presets was 0.5 LU. Mystical
+measured −23.2 LUFS before trimming, averaged over six seeds. Its
+−1.5 dB trim brings that to about −24.7 LUFS.
 
 What the trims can't even out:
 
@@ -783,6 +796,7 @@ one render is within about 2 LU of the preset's mean.
 | Handpan grooves | −11.5 dBFS | −27 dBFS | −25 LUFS | 8 / 79 / 11 / 2% |
 | Santoor | −5.5 dBFS | −30.5 dBFS | −24 LUFS | 4 / 33 / 38 / 26% |
 | Loops | −10 dBFS | −28.5 dBFS | −25.5 LUFS | 6 / 78 / 12 / 3% |
+| Mystical | −11.9 dBFS | −24.8 dBFS | −22.7 LUFS | 16 / 81 / 3 / 1% |
 | Rain (ambience) | −20.5 dBFS | −36.5 dBFS | −31.5 LUFS | 2 / 18 / 29 / 51% |
 | Stream (ambience) | −20 dBFS | −36.5 dBFS | −33 LUFS | 3 / 42 / 33 / 22% |
 | Wind (ambience) | −20 dBFS | −38 dBFS | −36 LUFS | 19 / 60 / 16 / 5% |

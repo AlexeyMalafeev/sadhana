@@ -131,8 +131,8 @@ fun HomeScreen(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                 Text("About ${formatMinutes(Timing.estimate(vm.params(s), library))}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             }
-            Button(onClick = onCreate, enabled = vm.focus != null, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                Text(if (vm.focus == null) "Choose a focus" else "Create practice", style = MaterialTheme.typography.titleMedium)
+            Button(onClick = onCreate, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                Text("Create practice", style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -140,9 +140,9 @@ fun HomeScreen(
 }
 
 private fun streakLine(history: List<sadhana.app.data.SessionRecord>): String {
-    if (history.isEmpty()) return "Welcome. Choose a style and a focus to begin."
+    if (history.isEmpty()) return "Welcome. Create a practice to begin."
     val streak = Store.streak(history)
-    val last = Store.dayOf(history.first().startedAt)
+    val last = history.maxOf(Store::dayOf)
     val days = ChronoUnit.DAYS.between(last, LocalDate.now())
     val lastText = when (days) { 0L -> "today"; 1L -> "yesterday"; else -> "$days days ago" }
     return if (streak >= 2) "$streak days in a row · last practice $lastText" else "Last practice $lastText"

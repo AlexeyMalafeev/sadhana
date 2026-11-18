@@ -25,11 +25,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -51,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import sadhana.app.data.SessionRecord
 import sadhana.app.data.Store
@@ -58,6 +69,10 @@ import sadhana.core.library.Library
 import sadhana.core.library.PosePlacement
 import sadhana.core.model.Asana
 import sadhana.core.model.Style
+import java.io.IOException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.time.format.FormatStyle
@@ -213,35 +228,123 @@ fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
 fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Unit) {
     val history by vm.store.history.collectAsState()
     var open by remember { mutableStateOf<Long?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     val fmt = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
-    Screen("History", onBack = onBack) { pad ->
+    val ordered = remember(history) {
+        history.sortedWith(compareByDescending<SessionRecord>(Store::dayOf).thenByDescending { it.startedAt })
+    }
+    if (adding) {
+        AddPracticeDialog(vm.store, fmt, onClose = { adding = false })
+    }
+    Screen("History", onBack = onBack, actions = {
+        TextButton(onClick = { adding = true }) {
+            Icon(Icons.Outlined.Add, null, modifier = Modifier.size(18.dp))
+            Text("Add practice")
+        }
+    }) { pad ->
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = 24.dp)) {
             item {
-                val week = history.filter { Store.dayOf(it.startedAt) > java.time.LocalDate.now().minusDays(7) }
+                val today = LocalDate.now()
+                val week = history.filter { Store.dayOf(it) in today.minusDays(6)..today }
                 Text("Streak: ${Store.streak(history)} days · Last 7 days: ${week.size} sessions, ${week.sumOf { it.durationSec } / 60} min",
                     color = Palette.gold, modifier = Modifier.padding(vertical = 8.dp))
                 if (history.isEmpty()) Text("No practices yet.", color = Palette.textDim)
             }
-            itemsIndexed(history, key = { _, r -> r.startedAt }) { i, r ->
-                Column(Modifier.fillMaxWidth().clickable { open = if (open == r.startedAt) null else r.startedAt }.padding(vertical = 10.dp)) {
-                    val date = Store.dayOf(r.startedAt)
+            itemsIndexed(ordered, key = { _, r -> r.startedAt }) { i, r ->
+                val details = if (r.manualDate == null) {
+                    Modifier.clickable { open = if (open == r.startedAt) null else r.startedAt }
+                } else Modifier
+                Column(Modifier.fillMaxWidth().then(details).padding(vertical = 10.dp)) {
+                    val date = Store.dayOf(r)
                     val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, fmt.locale)
-                    Text("$weekday, ${fmt.format(date)} · ${r.style.label} · ${r.focus.label}", style = MaterialTheme.typography.titleMedium)
-                    Text("${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}" +
-                        (r.music?.let { pieceLabel(it) }?.let { " · $it" } ?: ""),
-                        style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                    val focus = if (r.manualDate == null) " · ${r.focus.label}" else ""
+                    Text("$weekday, ${fmt.format(date)} · ${r.style.label}$focus", style = MaterialTheme.typography.titleMedium)
+                    val summary = if (r.manualDate != null) "${r.durationSec / 60} min · Logged manually" else
+                        "${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}" +
+                            (r.music?.let { pieceLabel(it) }?.let { " · $it" } ?: "")
+                    Text(summary, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                     if (open == r.startedAt) {
                         r.music?.let { MusicPieceRow(vm, it, "Play this music again") }
                         HistoryPoses(r, onPose)
                     }
                 }
                 // A break in the streak: days without practice between this one and the one before it.
-                history.getOrNull(i + 1)?.let { older ->
-                    val off = ChronoUnit.DAYS.between(Store.dayOf(older.startedAt), Store.dayOf(r.startedAt)) - 1
+                ordered.getOrNull(i + 1)?.let { older ->
+                    val off = ChronoUnit.DAYS.between(Store.dayOf(older), Store.dayOf(r)) - 1
                     if (off >= 1) StreakBreak(off)
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AddPracticeDialog(store: Store, fmt: DateTimeFormatter, onClose: () -> Unit) {
+    val today = LocalDate.now()
+    val todayMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    var dateMillis by rememberSaveable { mutableStateOf(todayMillis) }
+    val date = Instant.ofEpochMilli(dateMillis).atOffset(ZoneOffset.UTC).toLocalDate()
+    var choosingDate by rememberSaveable { mutableStateOf(false) }
+    var style by rememberSaveable { mutableStateOf(store.settings.value.style) }
+    var duration by rememberSaveable { mutableStateOf("") }
+    var error by rememberSaveable { mutableStateOf(false) }
+    val minutes = duration.toIntOrNull()?.takeIf { it in 1..1440 }
+
+    if (choosingDate) {
+        val picker = rememberDatePickerState(
+            initialSelectedDateMillis = dateMillis,
+            yearRange = 1900..today.year,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= todayMillis
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { choosingDate = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    picker.selectedDateMillis?.let { dateMillis = it }
+                    choosingDate = false
+                }, enabled = picker.selectedDateMillis != null) { Text("Use date") }
+            },
+            dismissButton = { TextButton(onClick = { choosingDate = false }) { Text("Cancel") } },
+        ) { DatePicker(picker) }
+    } else {
+        AlertDialog(
+            onDismissRequest = onClose,
+            title = { Text("Log a past practice") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { choosingDate = true }) { Text("Date · ${fmt.format(date)}") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (choice in Style.entries) {
+                            FilterChip(selected = style == choice, onClick = { style = choice }, label = { Text(choice.label) })
+                        }
+                    }
+                    OutlinedTextField(value = duration, onValueChange = { duration = it },
+                        label = { Text("Duration in minutes") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = duration.isNotEmpty() && minutes == null,
+                        supportingText = if (duration.isNotEmpty() && minutes == null) {
+                            { Text("Enter 1 to 1440 minutes.") }
+                        } else null)
+                    if (error) Text("Could not save the practice. Try again.", color = Palette.danger)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = minutes != null && date <= today, onClick = {
+                    if (minutes != null) {
+                        try {
+                            store.addManualSession(date, style, minutes)
+                            onClose()
+                        } catch (_: IOException) {
+                            error = true
+                        }
+                    }
+                }) { Text("Save practice") }
+            },
+            dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        )
     }
 }
 

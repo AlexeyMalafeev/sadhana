@@ -42,8 +42,11 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
     val controller = sa.controller
     val listening = sa.listening
 
-    /** Chosen fresh every time the app opens: the person picks the focus for each practice. */
-    var focus by mutableStateOf<Focus?>(null)
+    /** Starts at Full body, or at the focus of a draft restored by Android. */
+    private var chosenFocus by mutableStateOf(Focus.BALANCED)
+    var focus: Focus
+        get() = chosenFocus.takeIf { store.settings.value.style in it.styles } ?: Focus.BALANCED
+        set(value) { chosenFocus = value }
 
     private val _draft = MutableStateFlow(savedState.get<String>("draft")?.let {
         runCatching { Json.decodeFromString(SessionPlan.serializer(), it) }.getOrNull()
@@ -88,10 +91,10 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
 
     fun setStyle(style: Style) {
         store.update { it.copy(style = style) }
-        if (focus != null && style !in focus!!.styles) focus = null
+        if (style !in chosenFocus.styles) focus = Focus.BALANCED
     }
 
-    fun params(s: Settings = store.settings.value, f: Focus = focus ?: Focus.BALANCED): SessionParams {
+    fun params(s: Settings = store.settings.value, f: Focus = chosenFocus.takeIf { s.style in it.styles } ?: Focus.BALANCED): SessionParams {
         val st = s.forStyle(s.style)
         return SessionParams(
             style = s.style, focus = f, poseCount = st.poseCount, holdScale = st.holdScale, restSec = st.restSec,

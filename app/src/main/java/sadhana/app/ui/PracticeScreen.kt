@@ -1,7 +1,6 @@
 package sadhana.app.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -24,8 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.MusicOff
 import androidx.compose.material.icons.outlined.Shuffle
@@ -41,7 +39,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -56,7 +53,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,17 +67,11 @@ import sadhana.core.run.Side
 @Composable
 fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Unit, onMusic: () -> Unit) {
     val state by vm.controller.state.collectAsState()
-    val settings by vm.store.settings.collectAsState()
     val musicOn by vm.controller.musicOn.collectAsState()
     val music by vm.controller.music.collectAsState()
     var confirmEnd by remember { mutableStateOf(false) }
     var showHow by rememberSaveable { mutableStateOf(false) }
 
-    val view = LocalView.current
-    DisposableEffect(settings.keepScreenOn) {
-        view.keepScreenOn = settings.keepScreenOn
-        onDispose { view.keepScreenOn = false }
-    }
     val st = state
     LaunchedEffect(st == null, st?.phase) {
         when {
@@ -99,6 +89,16 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
             text = { Text("The poses you've done so far are saved to your history.") },
             confirmButton = { TextButton(onClick = { confirmEnd = false; vm.controller.stop() }) { Text("End") } },
             dismissButton = { TextButton(onClick = { confirmEnd = false }) { Text("Continue") } },
+        )
+    }
+
+    val asana = currentAsana(st)
+    if (showHow && asana != null) {
+        AlertDialog(
+            onDismissRequest = { showHow = false },
+            title = { Text("How to · ${asana.english}") },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { HowTo(asana) } },
+            confirmButton = { TextButton(onClick = { showHow = false }) { Text("Close") } },
         )
     }
 
@@ -169,22 +169,25 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
                 Icon(if (musicOn) Icons.Outlined.MusicNote else Icons.Outlined.MusicOff, if (musicOn) "Turn music off" else "Turn music on", tint = Palette.textDim)
             }
             // What plays, quietly; tapping it opens the Listening Room to change it.
-            TextButton(onClick = onMusic, modifier = Modifier.weight(1f)) {
+            TextButton(onClick = {
+                vm.controller.pause()
+                onMusic()
+            }, modifier = Modifier.weight(1f)) {
                 Text(music?.let { if (musicOn) musicLabel(it.preset, it.ambience) else "Music off" } ?: "Music",
                     color = Palette.textDim, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false))
                 Icon(Icons.Outlined.Tune, "Change the music", tint = Palette.textDim, modifier = Modifier.padding(start = 6.dp).size(18.dp))
             }
-            val asana = currentAsana(st)
             if (asana != null) {
-                TextButton(onClick = { showHow = !showHow }) {
+                TextButton(onClick = {
+                    vm.controller.pause()
+                    showHow = true
+                }) {
                     Text("How to", color = Palette.textDim)
-                    Icon(if (showHow) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = Palette.textDim)
+                    Icon(Icons.Outlined.Info, null, tint = Palette.textDim, modifier = Modifier.padding(start = 6.dp).size(18.dp))
                 }
             }
         }
-        val asana = currentAsana(st)
-        AnimatedVisibility(showHow && asana != null) { if (asana != null) HowTo(asana) }
         Spacer(Modifier.height(24.dp))
     }
 }

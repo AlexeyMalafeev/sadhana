@@ -34,11 +34,12 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     HANDPAN_GROOVES("Handpan grooves", "A fuller groove played eight times with small changes, then a new one", trimDb = 0.5, room = 0.75f),
     SANTOOR("Santoor", "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", trimDb = 0.5, room = 0.8f),
     LOOPS("Loops", "A few held notes and short piano phrases on loops of unequal length, falling together differently each time", trimDb = -0.5),
+    MYSTICAL("Mystical", "Slowly shifting minor harmonies with high, bowed-glass phrases and no beat", trimDb = -1.5),
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
         val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
@@ -97,6 +98,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = true)
     MusicPreset.SANTOOR -> SantoorMusic(sr, seed, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.LOOPS -> LoopsMusic(sr, seed, pure = o.pureTuning)
+    MusicPreset.MYSTICAL -> MysticalMusic(sr, seed)
     MusicPreset.SHUFFLE -> error("resolved in createMusic")
 }
 

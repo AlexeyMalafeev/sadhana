@@ -6,11 +6,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Preferences
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.time.ZoneId
 
 /** Settings, pose preferences, saved music and practice history, persisted on the device. */
@@ -108,7 +110,21 @@ class Store(context: Context) {
         }
     }
 
-    fun addSession(r: SessionRecord) = saveHistory { listOf(r) + it }
+    fun addSession(r: SessionRecord) = saveHistory { (it + r).sortedByDescending { record -> record.startedAt } }
+
+    fun addManualSession(date: LocalDate, style: Style, minutes: Int) {
+        require(date <= LocalDate.now() && minutes in 1..1440)
+        saveHistory { history ->
+            // Keep the chosen day in startedAt as well, for backups read by older versions.
+            val now = ZonedDateTime.now()
+            val start = date.atTime(now.toLocalTime()).atZone(now.zone).toInstant().toEpochMilli()
+            val used = history.mapTo(HashSet()) { it.startedAt }
+            val timestamp = generateSequence(start) { it + 1 }.first { it !in used }
+            val record = SessionRecord(timestamp, style, Focus.BALANCED, minutes * 60, emptyList(), finished = true,
+                manualDate = date.toString())
+            (history + record).sortedByDescending { it.startedAt }
+        }
+    }
 
     @Synchronized
     fun backup(appVersion: String): Backup = Backup.create(_settings.value, _prefs.value, _history.value, appVersion, savedMusic = _savedMusic.value)
@@ -147,15 +163,17 @@ class Store(context: Context) {
 
     /** Pose ids of the latest sessions of [style], newest first, for the generator's variety penalty. */
     fun recentPoseSets(style: Style, n: Int = 3): List<Set<String>> =
-        _history.value.filter { it.style == style }.take(n).map { it.poseIds.toSet() }
+        _history.value.filter { it.style == style && it.manualDate == null }.take(n).map { it.poseIds.toSet() }
 
     companion object {
-        fun dayOf(epochMs: Long): LocalDate = Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()).toLocalDate()
+        fun dayOf(record: SessionRecord): LocalDate =
+            record.manualDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                ?: Instant.ofEpochMilli(record.startedAt).atZone(ZoneId.systemDefault()).toLocalDate()
 
         /** Consecutive days with practice, ending today (or yesterday, if today is still open). */
-        fun streak(history: List<SessionRecord>): Int {
-            val days = history.map { dayOf(it.startedAt) }.toSet()
-            var d = LocalDate.now()
+        fun streak(history: List<SessionRecord>, today: LocalDate = LocalDate.now()): Int {
+            val days = history.map { dayOf(it) }.toSet()
+            var d = today
             if (d !in days) d = d.minusDays(1)
             var n = 0
             while (d in days) { n++; d = d.minusDays(1) }

@@ -37,7 +37,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Instant
@@ -80,11 +78,6 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
     val inPractice = practice != null && practice?.phase != Phase.DONE && practiceMusic != null
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(room != null) { while (room != null) { now = System.currentTimeMillis(); delay(1000) } }
-    val view = LocalView.current
-    DisposableEffect(inPractice, s.keepScreenOn) {
-        view.keepScreenOn = inPractice && s.keepScreenOn
-        onDispose { view.keepScreenOn = false }
-    }
     // The notification is what lets the music be stopped with the screen off, so ask once.
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val choose = { p: MusicPreset ->

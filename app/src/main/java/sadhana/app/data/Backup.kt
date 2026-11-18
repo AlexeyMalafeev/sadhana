@@ -41,8 +41,9 @@ data class Backup(
         val poseIds: List<String>,
         val poseNames: List<String> = emptyList(),
         val music: MusicPiece? = null,
+        val manualDate: String? = null,
     ) {
-        fun toRecord() = SessionRecord(startedAt, style, focus, durationSec, poseIds, finished, sunRounds, music)
+        fun toRecord() = SessionRecord(startedAt, style, focus, durationSec, poseIds, finished, sunRounds, music, manualDate)
     }
 
     class Invalid(message: String) : Exception(message)
@@ -63,11 +64,11 @@ data class Backup(
             excluded = prefs.excluded.sorted(),
             history = history.map { r ->
                 BackupSession(
-                    date = Instant.ofEpochMilli(r.startedAt).atZone(zone).format(readable),
+                    date = r.manualDate ?: Instant.ofEpochMilli(r.startedAt).atZone(zone).format(readable),
                     startedAt = r.startedAt, style = r.style, focus = r.focus, durationSec = r.durationSec,
                     finished = r.finished, sunRounds = r.sunRounds, poseIds = r.poseIds,
                     poseNames = r.poseIds.map { Library[it]?.english ?: it },
-                    music = r.music,
+                    music = r.music, manualDate = r.manualDate,
                 )
             },
             savedMusic = savedMusic,

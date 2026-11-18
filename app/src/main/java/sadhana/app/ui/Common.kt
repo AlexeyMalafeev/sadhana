@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,8 +32,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +72,7 @@ fun Screen(
 fun HelpButton(title: String, detail: String) {
     val open = rememberSaveable { mutableStateOf(false) }
     IconButton(onClick = { open.value = true }) {
-        Text("(?)", color = Palette.lavender, modifier = Modifier.clearAndSetSemantics { contentDescription = "Help for $title" })
+        Icon(Icons.Outlined.Info, "Help for $title", tint = Palette.lavender)
     }
     if (open.value) AlertDialog(onDismissRequest = { open.value = false },
         title = { Text(title) }, text = { Text(detail) },

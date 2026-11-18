@@ -88,6 +88,8 @@ data class SessionRecord(
     val sunRounds: Int = 0,
     /** What played when the practice ended; null if the music was off, and in records from before v1.5.0. */
     val music: MusicPiece? = null,
+    /** The calendar date chosen for a practice logged outside the app, kept across time zones. */
+    val manualDate: String? = null,
 )
 
 /**

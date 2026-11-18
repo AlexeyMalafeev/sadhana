@@ -5,6 +5,7 @@ import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Preferences
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +37,25 @@ class BackupTest {
         assertEquals(settings.musicOptions(7).copy(pureTuning = true), piece.options())
     }
 
+    @Test fun manualPracticeKeepsItsDateAndFillsAStreakGapAfterRestore() {
+        val today = LocalDate.of(2026, 11, 19)
+        val systemZone = ZoneId.systemDefault()
+        val guided = listOf(today, today.minusDays(2)).map { date ->
+            rec(date.atStartOfDay(systemZone).toInstant().toEpochMilli())
+        }
+        val yesterday = today.minusDays(1)
+        val manual = rec(5, emptyList()).copy(manualDate = yesterday.toString(), sunRounds = 0)
+        val encoded = Backup.encode(Backup.create(Settings(), Preferences(), listOf(manual), "test", zone = zone))
+        val restored = Backup.decode(encoded).history.single().toRecord()
+
+        assertEquals(manual, restored)
+        assertEquals(yesterday, Store.dayOf(restored))
+        assertEquals(1, Store.streak(guided, today))
+        val history = Backup.mergeHistory(guided, listOf(restored, manual))
+        assertEquals(3, history.size)
+        assertEquals(3, Store.streak(history, today))
+    }
+
     @Test fun mergeSkipsDuplicatesAndSorts() {
         val merged = Backup.mergeHistory(listOf(rec(30), rec(10)), listOf(rec(20), rec(10, listOf("other"))))
         assertEquals(listOf(30L, 20L, 10L), merged.map { it.startedAt })
@@ -52,6 +72,7 @@ class BackupTest {
     @Test fun backupsFromBeforeSavedMusicStillRestore() {
         val old = Backup.encode(Backup.create(Settings(), Preferences(), listOf(rec(5)), "1.4.0", zone = zone))
             .replace(Regex(""",\s*"savedMusic": \[]"""), "").replace(Regex(""",\s*"music": null"""), "")
+            .replace(Regex(""",\s*"manualDate": null"""), "")
             .replace(Regex("""\s*"shuffleSkip": \[],"""), "")
             .replace(Regex(""",\s*"posePlacements": \{\}"""), "")
         assertTrue("savedMusic" !in old && "\"music\": null" !in old && "shuffleSkip" !in old, old)

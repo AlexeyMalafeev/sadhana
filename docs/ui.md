@@ -49,10 +49,9 @@ Back on the practice screen asks whether to end the practice.
   icon, while music plays outside a practice; tapping it opens the
   Listening Room.
 - **Style**: Hatha / Yin, with a one-line description.
-- **Focus**: chips for the style's foci. None is selected when the app
-  opens, by design: the user picks one for every practice, and "Create
-  practice" reads "Choose a focus" until they do. Switching style clears a
-  focus that doesn't exist for the new style.
+- **Focus**: Full body is selected when Home opens. Choose any focus
+  available for the current style. Switching style returns to Full body if
+  the chosen focus is unavailable.
 - **Length**: the sliders in the table below, for the selected style.
 - "About N min": `Timing.estimate` (`generator.md`).
 
@@ -90,8 +89,10 @@ starts it is a new instance, so a new key.
   practice is running, something already plays, or "When the app opens" is
   off. On Android 13+ it asks once for notification permission, since the
   notification's Stop button is how to stop the music with the screen off.
-  The music keeps playing when the app goes to the background, until Stop,
-  the timer, or a practice begins.
+  Standalone music keeps playing in the background when you leave the app
+  from the Listening Room. From other screens, music and nature sounds
+  pause when the app is hidden and resume on return. The listening timer
+  pauses with them.
 - A now-playing card: the preset and the nature sound playing (a lavender
   "SHUFFLE" above it when Shuffle chose it, "PLAYING AGAIN" for a piece
   replayed from Saved or History), "Playing · m:ss" (and "· stops in m:ss"
@@ -146,8 +147,9 @@ starts it is a new instance, so a new key.
   the practice's music, "Playing in your practice" or "Muted in your
   practice", and Play / Stop mutes or unmutes it; the timer is hidden; every
   other control changes the practice's music at once and saves the choice.
-  The screen stays on if Settings › Display says so. Back returns to the
-  practice.
+  The screen stays on if Settings › Display says so. Opening the Listening
+  Room from the practice screen pauses the practice clock. Back returns to
+  the paused practice, where Play resumes it.
 - Stopping fades out over 3 s, then releases the audio.
 - Its notification: the preset's name, "Listening Room · with rain, stops at
   21:30" as applicable, and Stop; tapping it opens the screen.
@@ -161,11 +163,19 @@ the phase line in lavender ("RIGHT SIDE", "REST · NEXT", "INHALE · ROUND
 2"…); the English and Sanskrit names (during Sun Salutations, the step's
 Sanskrit name and cue); a countdown ring (gold while holding, lavender while
 resting); Swap, a large Pause/Play, Skip; then the music toggle and "How
-to", which expands the description, cues, props and caution. Between
-them, a dim line naming what plays ("Choir · rain", or "Music off") with a
-small sliders icon; tapping it opens the Listening Room
-(`practice_session.md`). The screen
-stays on if Settings › Display says so.
+to", which opens a dialogue with the pose description, cues, props and
+caution. The dim line naming what plays opens the Listening Room. Both
+actions pause the practice clock until Play is pressed. The display
+setting keeps the screen on during practice and for up to a minute on
+the summary screen.
+
+## History
+
+**Add practice** opens a form to log a practice done outside the app.
+Choose today or a past date, Hatha or Yin, and a duration in minutes.
+The entry appears on the chosen day and counts towards streaks,
+days-off gaps and the last seven days' totals. Backups include the entry
+and its calendar date.
 
 ## Settings
 
@@ -186,7 +196,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Gong after savasana | `savasanaGong` | on/off | on |
-| Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves, Santoor, Loops | Shuffle |
+| Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical | Shuffle |
 | Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire, Shuffle | Off |
 | Music volume (Listening Room) | `musicVolume` | 0–100% | 60% |
 | Nature volume (Listening Room) | `natureVolume` | 0–100% | Existing music volume, otherwise 60% |
@@ -202,7 +212,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Changing sides | `switchSec` | 0–15 s | 5 s |
 | Sun Salutation pace | `sunStepSec` | 2–8 s per movement | 4 s |
 | Hardest poses to include | `maxLevel` | Beginner, Intermediate, Advanced | Intermediate |
-| Keep screen on during practice | `keepScreenOn` | on/off | on |
+| Keep screen on during practice and on the summary for up to one minute | `keepScreenOn` | on/off | on |
 
 Settings › Music is a single "Listening Room" row showing the current
 choice ("Shuffle · 60%", "· off during practice" when that switch is off);
@@ -233,8 +243,9 @@ provider). The file, `sadhana-backup-YYYY-MM-DD.json`, is built by
 - `savedMusic`: the Listening Room's Saved list (absent in backups made
   before v1.5.0);
 - `history`: each `SessionRecord`'s fields plus `date` (local time,
-  `yyyy-MM-dd HH:mm`) and `poseNames` (English names). Those two are only
-  for reading the file; restoring uses `startedAt` and `poseIds`.
+  `yyyy-MM-dd HH:mm` for guided practices, `yyyy-MM-dd` for manually logged
+  practices) and `poseNames` (English names). Those two are for reading the
+  file. Restoring uses `manualDate` for the calendar day of a manual entry.
 
 Restore opens any file type, because cloud providers often don't label
 `.json` files as JSON, and checks the content instead: a file without the
@@ -243,7 +254,7 @@ Restore opens any file type, because cloud providers often don't label
 message and changes nothing. Otherwise a dialog shows the backup's date and
 counts, and on confirming, settings, stars and blocks are **replaced** by the
 backup's, and its practices and saved music are **added**; a practice whose
-start time is already on the phone, or a piece already saved, is skipped,
+record timestamp is already on the phone, or a piece already saved, is skipped,
 so restoring twice is harmless. Unknown fields are ignored, so a later version can add fields
 without bumping `version`; bump it only for a change older apps would
 misread.
@@ -306,4 +317,4 @@ Settings add `mixGround`, `mixVoice` and `shuffleMixes`; MusicPiece adds
 nullable text fields `ground` and `voice`, used only by CUSTOM. Old settings
 and music records retain their previous behaviour.
 
-The (?) buttons beside style, settings and presets open their explanations. Close or Back returns to the same control.
+The outlined information icons beside style, settings and presets open their explanations. Close or Back returns to the same control.

@@ -34,8 +34,11 @@ them for the life of the process:
   off) and in the Listening Room. It opens its own `AudioOutput` when
   playback starts and releases it after the fade-out when it stops;
   `ListeningService` (a second foreground media-playback service with its
-  own notification and wake lock) keeps it running with the screen off and
-  stops itself when the player stops. Beginning a practice hands the music
+  own notification and wake lock) keeps it running with the screen off
+  when the app was left from the Listening Room. On other routes,
+  `MainActivity.onStop` suspends standalone playback, preserving the
+  mixer and remaining timer, and silences the practice music bed.
+  `onResume` restores the applicable music. Beginning a practice hands the music
   over: the practice starts the preset that was playing (a new instance, so
   a new key) while the player fades out over 4 s, the two `AudioOutput`s
   overlapping briefly. During a practice the Listening Room changes the
@@ -52,7 +55,7 @@ them for the life of the process:
 
 `MainViewModel` (`app/ui/MainViewModel.kt`) sits between the screens and
 these. It holds the state that belongs to one visit to the app: the
-chosen focus (deliberately not saved, so the person picks it each time), the
+chosen focus (defaults to Full body), the
 draft practice (stored in Android saved state so edits survive process recreation), and the chime previews of the settings screen, which play on
 their own `AudioOutput` over any Listening Room music.
 

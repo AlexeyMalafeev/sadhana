@@ -162,7 +162,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
             }
 
             Section("Display") {
-                SwitchRow("Keep screen on during practice", s.keepScreenOn, "The practice also keeps running with the screen off") { v ->
+                SwitchRow("Keep screen on during practice", s.keepScreenOn, "Also keeps the summary awake for up to one minute. The practice clock and cues continue with the screen off.") { v ->
                     vm.updateSettings { it.copy(keepScreenOn = v) }
                 }
             }
