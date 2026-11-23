@@ -59,16 +59,20 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
     init { _draft.value?.let { focus = it.params.focus } }
 
     private fun generator(planStyle: Style) = Generator(store.prefs.value, store.recentPoseSets(planStyle),
-        Random(System.nanoTime()), Library.withPlacements(store.settings.value.posePlacements))
+        Random(System.nanoTime()), Library.withPlacements(store.settings.value.posePlacements), store.settings.value.learnedInversions)
 
     fun refreshBlocked(): String? {
         var plan = _draft.value ?: return null
-        val excluded = store.prefs.value.excluded
+        val excluded = store.prefs.value.excluded + (Library.loadedInversions - store.settings.value.learnedInversions)
         val gen = generator(plan.params.style)
         val changes = mutableListOf<String>()
         while (true) {
-            val index = plan.items.indexOfFirst { it is PlanItem.Pose && Library.sourceId(it.asana.id) in excluded }
-            if (index < 0) break
+            val index = plan.items.indices.firstOrNull { i ->
+                val pose = (plan.items[i] as? PlanItem.Pose)?.asana ?: return@firstOrNull false
+                val required = Library.preparations(pose.id)
+                val prior = (plan.items.getOrNull(i - 1) as? PlanItem.Pose)?.asana
+                Library.sourceId(pose.id) in excluded || (required.isNotEmpty() && prior?.let { Library.sourceId(it.id) } !in required)
+            } ?: break
             val old = (plan.items[index] as PlanItem.Pose).asana
             val replacement = gen.replace(plan, index)
             if (replacement != null) {
@@ -99,7 +103,7 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         return SessionParams(
             style = s.style, focus = f, poseCount = st.poseCount, holdScale = st.holdScale, restSec = st.restSec,
             savasanaSec = st.savasanaSec, sunRounds = if (s.style == Style.HATHA) s.sunRounds else 0,
-            sunStepSec = s.sunStepSec, switchSec = s.switchSec, prepSec = s.prepSec, maxLevel = s.maxLevel,
+            sunStepSec = s.sunStepSec, switchSec = s.switchSec, prepSec = s.prepSec, maxLevel = s.maxLevel, manualYinSides = s.manualYinSides,
         )
     }
 
@@ -131,13 +135,16 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         saveDraft(plan.copy(items = plan.items.filterIndexed { i, _ -> i !in group }))
     }
 
-    fun begin() {
-        val plan = _draft.value ?: return
+    fun begin(): Boolean {
+        refreshBlocked()
+        val plan = _draft.value ?: return false
+        if (plan.items.isEmpty() && plan.params.savasanaSec == 0) return false
         // The music playing now carries on into the practice: the room fades out as the practice fades in.
         // A saved piece that was playing starts again as it is; anything else as a new piece of the same preset.
         val playing = listening.state.value
         listening.stop(fadeSec = 4.0)
         controller.start(plan, generator(plan.params.style), playing?.preset, playing?.takeIf { it.replay }?.piece, playing?.options)
+        return true
     }
 
     // ───── music: the Listening Room changes the practice's music while one runs ─────

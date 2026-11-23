@@ -24,7 +24,11 @@ data class SessionParams(
     val prepSec: Int = 10,
     /** 1 beginner, 2 intermediate, 3 advanced. */
     val maxLevel: Int = 2,
-)
+    val manualYinSides: Boolean = false,
+) {
+    val waitForSide get() = style == Style.YIN && manualYinSides
+    val timedSwitchSec get() = if (waitForSide) 0 else switchSec
+}
 
 data class Preferences(
     val excluded: Set<String> = emptySet(),
@@ -56,7 +60,7 @@ data class SessionPlan(
         fun linked(i: Int): Boolean {
             val lead = items.getOrNull(i) as? PlanItem.Pose ?: return false
             val next = items.getOrNull(i + 1) as? PlanItem.Pose ?: return false
-            return next.asana.id in lead.asana.counter
+            return next.asana.id in lead.asana.counter || Library.sourceId(lead.asana.id) in Library.preparations(next.asana.id)
         }
         var first = index
         var last = index
@@ -76,7 +80,7 @@ object Timing {
     }
 
     fun itemSec(item: PlanItem, p: SessionParams): Int = when (item) {
-        is PlanItem.Pose -> if (item.sides) item.holdSec * 2 + p.switchSec else item.holdSec
+        is PlanItem.Pose -> if (item.sides) item.holdSec * 2 + p.timedSwitchSec else item.holdSec
         is PlanItem.Sun -> item.steps * item.stepSec
     }
 
@@ -91,7 +95,7 @@ object Timing {
     /** A rough duration before a plan exists, from the average pose of the style. */
     fun estimate(p: SessionParams, library: List<Asana> = Library.all): Int {
         val pool = library.filter { it.style == p.style && it.roles.isNotEmpty() && it.level <= p.maxLevel }
-        val avg = pool.map { a -> holdFor(a, p.holdScale).let { if (a.sides) it * 2 + p.switchSec else it } }.average().takeIf { it.isFinite() } ?: 0.0
+        val avg = pool.map { a -> holdFor(a, p.holdScale).let { if (a.sides) it * 2 + p.timedSwitchSec else it } }.average().takeIf { it.isFinite() } ?: 0.0
         val sun = if (p.style == Style.HATHA) p.sunRounds * SunSalutation.round.size * p.sunStepSec else 0
         val items = p.poseCount + if (sun > 0) 1 else 0
         return (p.prepSec + p.poseCount * avg + sun + restCount(items, p) * p.restSec + p.savasanaSec).roundToInt()

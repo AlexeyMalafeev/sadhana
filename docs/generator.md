@@ -78,7 +78,7 @@ Blocks are filled in practice order. For each block, poses are drawn one
 - **The first warm-up pose** of a Hatha practice is drawn only from poses
   with `order` ≤ 2 (seated, supine, all fours, Child's Pose), if any are
   allowed.
-- **Groups**: if the drawn pose has a `counter` list, one of its
+- **Groups**: Bow reserves a preceding slot for Cobra or Locust, and Wheel reserves one for Bridge. The preparation must be unused, available in the style and allowed. All members must fit. Swaps preserve the preparation for any remaining peak pose, and removing a preparation selects the linked group. Loaded inversions require an explicit choice on the original pose or its cross-style copy. If the drawn pose has a `counter` list, one of its
   counterposes follows it, chosen at random among those allowed (a
   counterpose that needs its own counterpose, like Plough, is chosen with
   weight 0.7 against 1.0, and only if there is room for its chain). The

@@ -11,7 +11,7 @@ import sadhana.core.model.Style
  * [weights], with diminishing returns so no block swells. Focus tilts both.
  *
  * Hatha arc (Stephens, Iyengar): centre and warm up, standing poses, balances, core, backbends,
- * seated forward bends and hip openers, twists to neutralise the spine, inversions, cool-down,
+ * seated forward bends and hip openers, late twists, inversions, cool-down,
  * then Savasana. Yin (Clark, Grilley): a gentle opening, hip and leg poses (the main target area),
  * spinal flexion and extension, a twist, a passive closing pose, then Savasana.
  */

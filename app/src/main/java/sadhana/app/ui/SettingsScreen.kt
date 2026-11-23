@@ -148,10 +148,12 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
             Section("Timing") {
                 StepSlider("Get ready", s.prepSec, 0..30, step = 5, valueText = "${s.prepSec} s") { v -> vm.updateSettings { it.copy(prepSec = v) } }
                 StepSlider("Changing sides", s.switchSec, 0..15, valueText = "${s.switchSec} s") { v -> vm.updateSettings { it.copy(switchSec = v) } }
+                SwitchRow("Start the second Yin side when ready", s.manualYinSides,
+                    "Come out slowly. Tap Resume to start the other side.") { v -> vm.updateSettings { it.copy(manualYinSides = v) } }
                 StepSlider("Sun Salutation pace", s.sunStepSec, 2..8, valueText = "${s.sunStepSec} s per movement") { v -> vm.updateSettings { it.copy(sunStepSec = v) } }
             }
 
-            Section("Poses", help = "Advanced adds Headstand and Wheel. Block or star individual poses in the library.") {
+            Section("Poses", help = "Advanced allows Wheel and Headstand. To include Headstand, Shoulderstand, Plough or Yin Snail, open that pose in the library and enable it individually.") {
                 Text("Hardest poses to include", style = MaterialTheme.typography.bodyLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(1 to "Beginner", 2 to "Intermediate", 3 to "Advanced").forEachIndexed { i, (lv, label) ->
@@ -212,11 +214,11 @@ fun AboutScreen(onBack: () -> Unit) {
     }
 }
 
-private const val METHOD = """Hatha practices follow the arc described by Mark Stephens and B.K.S. Iyengar: centring and warm-up, standing poses, balances, core work, backbends, seated forward bends and hip openers, twists to neutralise the spine, inversions, a cool-down and Savasana. A short practice keeps the most important parts; a longer one spreads extra poses across the blocks at random. Strong backbends are followed by a counterpose (Child's Pose), Shoulderstand by Fish (optionally via Plough). Bilateral poses are held on the right side first, then the left, for equal time.
+private const val METHOD = """Sadhana builds short home practices using its own templates. Hatha usually opens with easier movement, moves through standing and floor work, and ends with quieter poses and an optional Savasana. Short practices use fewer blocks. Bow follows Cobra or Locust, and Wheel follows Bridge. Both have a recovery pose. Enable familiar loaded inversions individually in the pose library.
 
-Yin practices follow Paul Grilley and Bernie Clark: a gentle opening, then hip and leg poses (the main target area), spinal extension and flexion, an upper-body pose if you choose that focus, a twist and a passive closing pose. Each pose is held still for minutes; the rest between poses is the "rebound". Deep backbends such as Seal and Saddle are followed by Child's Pose.
+Yin draws on Grilley and Clark. Find a sustainable sensation, settle, and come out slowly whenever you need to. Use the rest between poses to notice how you feel. Settings can pause the timer between sides until you are ready to continue.
 
-Your chosen focus tilts both the blocks and the poses chosen within them. Poses from your last three practices are much less likely to come up again, which keeps every day different. Starred poses come up more often; blocked ones never do."""
+The focus, block order and variety weights are Sadhana’s choices. Gentle favours easier poses and may include strength work. Stars favour familiar poses and blocks exclude them."""
 
 private val SOURCES = listOf(
     "B.K.S. Iyengar, Light on Yoga (1966)",

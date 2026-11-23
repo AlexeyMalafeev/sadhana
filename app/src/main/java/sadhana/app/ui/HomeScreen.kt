@@ -107,6 +107,7 @@ fun HomeScreen(
                 }
             }
 
+            if (vm.focus == Focus.GENTLE) Text("Gentle favours easier poses. Some standing and strength work can still appear.")
             Section("Length") {
                 val maxPoses = if (s.style == Style.HATHA) 24 else 10
                 StepSlider("Poses", st.poseCount, (if (s.style == Style.HATHA) 4 else 2)..maxPoses, valueText = "${st.poseCount}") { v ->

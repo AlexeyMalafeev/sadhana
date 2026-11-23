@@ -25,13 +25,14 @@ behaviour that looks unintended (each one is also in `BACKLOG.md`).
 |---|---|---|
 | `PREPARE` | get-ready time (Settings › Timing, 10 s by default) | before the first item; skipped entirely if set to 0 |
 | `HOLD` | the pose's hold | a pose, on its right side, its left side, or once |
-| `SWITCH` | side-change time (5 s by default) | between the right and left side of a bilateral pose; skipped if 0 |
+| `SWITCH` | side-change time (5 s by default) | between sides. With manual Yin side changes the clock pauses here until Resume, even at 0 s. Planned time excludes that wait |
 | `SUN` | the pace (4 s by default) | one Sun Salutation movement; 24 per round |
 | `REST` | rest time | after each item; called "Rebound" in Yin |
 | `SAVASANA` | savasana time | after the last rest; skipped if 0 |
 | `DONE` | — | the practice is over |
 
 Rests follow every item, including the last one when there is a savasana.
+Skipping the preparation for Bow or Wheel also skips its linked peak and recovery.
 With rest set to 0 the next item starts straight away.
 
 ## What you hear, and when
@@ -46,12 +47,12 @@ right side" for bilateral poses (", right side first" when announcing).
 | Practice starts immediately with a pose | start | pose name and starting side if applicable |
 | Practice starts (with get-ready) | — | "Get ready. *first item*" |
 | A pose starts | start (one bowl) | the pose name, only if it wasn't just announced (no get-ready, or a rest shorter than 4 s) |
-| Right side ends | switch (small bright bell) | "Switch sides" |
+| Right side ends | switch (small bright bell) | "Switch sides" in Hatha. Yin cues a slow exit and, with manual side changes, asks the practitioner to resume |
 | Left side starts (after a switch phase) | start | — |
 | A pose ends | end (a softer, lower bowl) | — |
-| A rest starts | — | "Rest. Next: *name*" or, in Yin, "Rebound. Next: …"; before savasana, "Rest. Then, savasana" |
+| A rest starts | — | "Rest. Next: *name*" or, in Yin, "Ease out slowly. Rebound. Next: …"; before savasana, "Rest. Then, savasana" |
 | Sun Salutation starts | start | first movement, e.g. "Round 1. Exhale. Prayer pose" (the round number only with 2+ rounds) |
-| Each Sun Salutation movement | tick, only when the voice is off | "Inhale. Raised arms", "Eight-point salute. Hold the breath out" |
+| Each Sun Salutation movement | tick, only when the voice is off | "Inhale. Raised arms", "Eight-point salute. Pause if comfortable" |
 | Sun Salutation ends | end | — |
 | Savasana starts | start | "Savasana. Lie down, close your eyes, and let the whole body relax" |
 | Practice ends | after savasana, with Settings › Chimes › Gong after savasana on (the default): one deep gong. Otherwise (the setting off, or no savasana) finish: three bowls, 2.8 s apart | "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste" |
@@ -78,7 +79,7 @@ a number from 0 to 1, to the mixer; what each preset does with it is in
 | The peak | the last of the practice's most energetic items, if it is at least 0.75, gets 1.0: the one stretch where the music plays its fullest. Hatha only, and not with the Gentle focus |
 | Sun Salutations | 0.75 |
 | A Yin pose, by its block | Opening 0.25; Hips & legs, Upper body 0.4; Backbend 0.45; Forward fold 0.35; Twist 0.3; Closing 0.2 |
-| Gentle & restorative focus | everything ×0.75 |
+| Gentle focus | everything ×0.75 |
 | A rest | 0.85 of the coming item's energy; 0.15 before savasana |
 | Savasana | 0.12 |
 | The last 45 s of the practice | 0: the music comes home to its tonic before the three closing bowls |
@@ -131,7 +132,7 @@ The controller ticks every 100 ms with the measured elapsed time
 practice: the runner consumes the real interval, crossing as many phase
 boundaries as it covers. `RunnerState.totalRemainingMs` is computed from the
 plan; the tests check that it falls by exactly the elapsed time at every tick
-and that a full practice lasts exactly `Timing.total`.
+and that an uninterrupted practice lasts exactly `Timing.total`. Time spent paused, including waiting for the second Yin side, is outside this total.
 
 ## Running with the screen off
 
@@ -139,7 +140,7 @@ and that a full practice lasts exactly `Timing.total`.
 soon as the practice begins, and holds a partial wake lock (released when
 the service stops, or after 3 hours at the latest). Its notification channel
 "Practice" is low importance and silent. The notification shows what
-`describe()` gives (title: the pose, "Rest", "Switch sides"…; text: the side
+`describe()` gives (title: the pose, "Rest", "Switch sides" in Hatha. Yin cues a slow exit and, with manual side changes, asks the practitioner to resume…; text: the side
 or what's next) and counts down with the system chronometer, so it only
 needs rebuilding when the text, the pause state or the 5-second bucket of
 the remaining time changes. Android 13+ needs the notification permission,

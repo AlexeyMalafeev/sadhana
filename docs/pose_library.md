@@ -17,7 +17,7 @@ around it. Seated Eagle Arms uses the arm position only.
 | `english`, `sanskrit` | Display names. `sanskrit` is null for Yin poses with no traditional equivalent (Deer, Toe Squat, Banana...). For Yin poses it is the nearest yang pose's name. |
 | `style` | `HATHA` or `YIN`. A practice only ever uses poses of its own style, so a pose that exists in both (Child's Pose, Happy Baby, Legs Up the Wall) has two entries with different holds and texts. |
 | `roles` | The blocks of a practice the pose can fill (below). A pose can have several (Knees to Chest is both warm-up and cool-down). An empty set means the pose is never picked on its own and only appears as a counterpose (Crocodile). |
-| `position` | `STANDING`, `ALL_FOURS`, `KNEELING`, `PRONE`, `SEATED`, `SUPINE` or `INVERTED`. Used to order Yin blocks, to make Swap prefer poses you don't have to get up for, and to keep Gentle practices on the floor. |
+| `position` | `STANDING`, `ALL_FOURS`, `KNEELING`, `PRONE`, `SEATED`, `SUPINE` or `INVERTED`. Used to order Yin blocks, to make Swap prefer poses you don't have to get up for, and to reduce the chance of standing poses in Gentle practices. |
 | `targets` | Body areas the pose works, **most important first**. The first target decides most of how strongly a focus pulls the pose in (see `generator.md`). |
 | `level` | 1 beginner, 2 intermediate, 3 advanced. Poses above the person's difficulty setting are never used. Hatha: 58 / 20 / 2 (Headstand and Wheel are the only advanced ones). Yin: 31 / 6. |
 | `sides` | True for poses held once per side, right first. 38 Hatha and 17 Yin poses. |
@@ -81,14 +81,14 @@ gradually to the floor. Examples:
 
 - Hatha warm-up: 0 seated (Easy Pose, Seated Side Bend), 1 supine (Knees to
   Chest, Reclining Hand-to-Big-Toe), 2 all fours and Child's Pose, 3 kneeling
-  (Puppy, Low Lunge, Half Split), 4 Downward Dog. The first warm-up pose of a
-  practice always has order ≤ 2 (`Templates.STARTER_ORDER`), so a practice
-  never opens with Downward Dog or a lunge.
+  (Puppy, Low Lunge, Half Split), 4 Downward Dog. The first warm-up pose uses order ≤ 2 (`Templates.STARTER_ORDER`) when an eligible starter is available.
 - Hatha standing: Mountain and side bends, Chair, the Warriors, Reverse
   Warrior, Side Angle, Triangle, Pyramid, the revolved poses, wide-legged
   folds, Goddess, Garland, and Standing Forward Bend last (13).
 - Hatha backbends: prone (Sphinx 0 … Bow 4), kneeling (Half Camel and Camel 6), supine
   (Bridge 7, Fish 8, Wheel 9).
+
+Headstand, Shoulderstand, Plough and Yin Snail require opting in from the pose detail screen. Copies share that choice. Bow follows Cobra or Locust, and Wheel follows Bridge.
 
 ## Counterposes
 
@@ -114,9 +114,8 @@ count towards the number of poses and may repeat a pose used earlier
 ## Sun Salutation
 
 `SunSalutation.round` is Satyananda's 12 positions twice: the right leg
-steps back in the first half and the left in the second. Each step has an
-English name, a Sanskrit name, its breath (inhale, exhale, or "hold the breath
-out" for Ashtanga Namaskara), a short cue and an image id (`sun_1` …
+steps back in the first half and the left in the second. The opposite foot comes forward in step 9 of each half. Each step has an
+English name, a Sanskrit name, its breath (inhale, exhale, or "pause if comfortable" for Ashtanga Namaskara), a short cue and an image id (`sun_1` …
 `sun_7`; positions that repeat share an image). `SunSalutation.spoken(step)`
 gives the voice text, for example "Inhale. Raised arms". Sun Salutations are
 a single plan item, not poses: they don't count towards the number of poses.

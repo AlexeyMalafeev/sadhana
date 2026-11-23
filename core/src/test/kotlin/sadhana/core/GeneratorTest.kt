@@ -41,6 +41,8 @@ class GeneratorTest {
         poses.zipWithNext().forEach { (a, b) -> assertTrue(order.indexOf(a.role) <= order.indexOf(b.role), "order ${a.asana.id} -> ${b.asana.id}") }
         // Every pose that needs a counterpose gets it right after.
         poses.forEachIndexed { i, pose ->
+            val preparation = Library.preparations(pose.asana.id)
+            if (preparation.isNotEmpty()) assertTrue(poses.getOrNull(i - 1)?.asana?.id in preparation)
             if (pose.asana.counter.isNotEmpty()) {
                 val next = poses.getOrNull(i + 1) ?: fail("${pose.asana.id} is last but needs a counterpose")
                 assertTrue(next.asana.id in pose.asana.counter, "${pose.asana.id} followed by ${next.asana.id}")
@@ -60,7 +62,9 @@ class GeneratorTest {
             if (style == Style.YIN && n > 12) continue
             for (seed in 0 until 40) {
                 val level = 1 + seed % 3
-                val plan = Generator(random = Random(seed)).generate(params(style, focus, n, level))
+                val learned = if (seed % 2 == 0) Library.loadedInversions else emptySet()
+                val plan = Generator(random = Random(seed), learnedInversions = learned).generate(params(style, focus, n, level))
+                assertTrue(plan.poses.none { it.asana.id in Library.loadedInversions - learned })
                 checkPlan(plan, n, level)
             }
         }
@@ -171,11 +175,27 @@ class GeneratorTest {
         assertTrue(moved.any { it.id == "childs_pose" })
 
         val params = params(Style.YIN, Focus.BALANCED, 2, level = 3)
-        val plan = Generator(library = listOf(transfer, counter.copy(roles = emptySet()))).generate(params)
+        val plan = Generator(library = listOf(transfer, counter.copy(roles = emptySet())), learnedInversions = setOf(original.id)).generate(params)
         assertEquals(listOf(transfer.id, counter.id), plan.poses.map { it.asana.id })
         assertEquals(emptyList(), Generator(library = listOf(transfer)).generate(params).poses)
         val blocked = Generator(Preferences(excluded = setOf(original.id)), library = moved).generate(params)
         assertTrue(blocked.poses.none { it.asana.id == transfer.id })
+    }
+
+    @Test
+    fun bowPreparationSurvivesEditsAndSkippingItBypassesBow() {
+        val p = params(Style.HATHA, Focus.SPINE, 4).copy(prepSec = 0, restSec = 0)
+        val poses = listOf("locust", "bow", "crocodile", "easy_pose").map { PlanItem.Pose(Library.require(it), Role.BACKBEND, 20) }
+        val plan = SessionPlan(p, p.focus, poses)
+        val g = Generator()
+        assertEquals(0..2, plan.removalGroup(0))
+        assertEquals(null, g.replace(plan, 0, "tree"))
+        assertNotNull(g.replace(plan, 0, "cobra"))
+        val runner = sadhana.core.run.SessionRunner(plan) {}
+        runner.start()
+        runner.skip()
+        assertEquals(3, runner.state.itemIndex)
+        assertTrue(runner.completed.isEmpty())
     }
 
     @Test

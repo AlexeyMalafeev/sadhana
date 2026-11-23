@@ -27,6 +27,15 @@ import sadhana.core.model.Target
 enum class PosePlacement { COPY, MOVE }
 
 object Library {
+    val loadedInversions = setOf("headstand", "shoulderstand", "plough", "y_snail")
+
+    /** Source IDs also apply when a pose has been copied into the other style. */
+    fun preparations(id: String): Set<String> = when (sourceId(id)) {
+        "bow" -> setOf("cobra", "locust")
+        "wheel" -> setOf("bridge")
+        else -> emptySet()
+    }
+
     val all: List<Asana> = HATHA_POSES + YIN_POSES
     private val originals = all.associateBy { it.id }
     private val transfers = all.associate { original ->

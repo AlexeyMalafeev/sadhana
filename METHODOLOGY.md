@@ -1,6 +1,6 @@
 # How Sadhana builds a practice
 
-Sadhana generates a new practice every time, but every practice follows the same structure, taken from established teaching sources. This document explains the rules and where they come from, so they can be checked and changed.
+Sadhana builds short home asana practices using its own Hatha and Yin templates. The books below inform the pose instructions and teaching principles. Sadhana chooses the block order, preparation and recovery pairings, timer settings and variety weights. Different teaching traditions use different orders.
 
 ## Sources
 
@@ -8,7 +8,7 @@ Sadhana generates a new practice every time, but every practice follows the same
 |---|---|
 | B.K.S. Iyengar, *Light on Yoga* (1966) | Pose descriptions and cautions; Headstand before Shoulderstand, Plough after it; right side first |
 | Swami Satyananda Saraswati, *Asana Pranayama Mudra Bandha* (Bihar School of Yoga, 1969; 4th ed. 2008) | Counterposes; Crocodile as a rest after prone backbends; the 12-position Sun Salutation with its breathing |
-| Mark Stephens, *Yoga Sequencing* (2012) | The arc of a Hatha class; grouping poses by family to keep transitions natural; twists as neutralisers between backbends and forward bends |
+| Mark Stephens, *Yoga Sequencing* (2012) | The arc of a Hatha class; grouping poses by family to keep transitions natural |
 | Leslie Kaminoff & Amy Matthews, *Yoga Anatomy* (2nd ed. 2012) | Target areas of each pose |
 | Paul Grilley, *Yin Yoga: Principles and Practice* (2002/2012) | Yin principles: find an appropriate edge, be still, hold for time; target areas (hips, pelvis, lower spine) |
 | Bernie Clark, *The Complete Guide to Yin Yoga* (2nd ed. 2019) | Yin pose list, hold times (3–5 minutes, less for beginners), rebound between poses, Toe Squat then Ankle Stretch, counterposes for deep backbends |
@@ -16,23 +16,27 @@ Sadhana generates a new practice every time, but every practice follows the same
 | Ministry of Ayush, [Common Yoga Protocol](https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf) | Shashankasana (arms-forward Hare Pose), Thunderbolt and Half Camel |
 | Bernie Clark, *YinSights* ([Dragon](https://yinyoga.com/yinsights/dragon/), [Half Butterfly](https://yinyoga.com/yinsights/half-butterfly/)) | Dragon Flying Low and the side bend in Half Butterfly |
 
+For example, the Bihar manual describes simpler backbends before Bow and earlier experience before Wheel. Sadhana turns this teaching into two short preparation rules below. Its choice of where to put inversions is also specific to this app. Sivananda’s published sequence opens its twelve main postures with Headstand and Shoulderstand. [Bihar manual, Bow](https://www.znakovi-vremena.net/en/Swami-Satyananda-Saraswati---Asana-Pranayama-Mudra-Bandha.pdf#page=218) · [Sivananda’s sequence](https://sivananda.org/teachings/12-basic-asanas/)
+
 ## Hatha
 
 A Hatha practice runs through these blocks in order. Each pose belongs to one or more blocks (`roles` in `core/.../HathaLibrary.kt`).
 
-1. **Warm-up**: centring, gentle spinal movement (Easy Pose, Cat-Cow, Child's Pose, Down Dog). The first pose is always one of the quiet ones, never Down Dog or a lunge.
-2. *(optional)* **Sun Salutations**: Satyananda's 12 positions, one breath each, right leg leading the first half of a round and left leg the second.
+1. **Warm-up**: centring, gentle spinal movement (Easy Pose, Cat-Cow, Child's Pose, Down Dog). When this block is present, the generator favours a quiet first pose and uses another warm-up if all the quiet choices are unavailable.
+2. *(optional)* **Sun Salutations**: Adapted from Satyananda’s 12 positions. Step the right leg back and bring the left foot forward in the first half. Reverse in the second half. The app sets a movement pace. Follow a comfortable breath and pause when needed.
 3. **Standing** poses, in a natural order: Mountain and Chair, the Warriors, Side Angle, Triangle, Pyramid, wide-legged folds, squats.
 4. **Balance**.
 5. **Core**.
 6. **Backbends**, prone first (Sphinx, Cobra, Locust, Bow), then kneeling (Camel), then supine (Bridge, Fish, Wheel).
 7. **Seated** postures, forward bends and hip openers.
-8. **Twists**, which neutralise the spine after backbends and forward bends.
+8. **Twists**, placed late in this template.
 9. **Inversions**.
 10. **Cool-down**, lying on the back.
 11. **Savasana**.
 
-Counterposes are enforced: a pose that needs one is always followed directly by it.
+Bow first gets Cobra or Locust. Wheel first gets Bridge. These short preparations assume the practitioner already knows the peak pose. When the group cannot fit, the generator chooses another pose. Headstand, Shoulderstand, Plough and Yin Snail each require an individual opt-in in the pose library, in addition to the difficulty setting.
+
+Sadhana enforces its chosen counterposes: a pose that needs one is always followed directly by it.
 
 | Pose | Followed by |
 |---|---|
@@ -55,18 +59,20 @@ Counterposes are enforced: a pose that needs one is always followed directly by 
 7. **Closing**: a passive pose, such as Reclining Butterfly or Crocodile Rest.
 8. **Savasana**.
 
-Within a block, Yin poses move from standing to seated, kneeling, prone and finally supine, so you sink gradually towards the floor. The rest between poses is the rebound: lie still and notice the effects.
+Within a block, Yin poses move from standing to seated, kneeling, prone and finally supine, so you sink gradually towards the floor. Use a sustainable depth and come out slowly, even before the timer sounds. The optional rest between poses gives time to notice the effects (the rebound). In Settings, Timing, you can choose to start the second Yin side yourself with Resume.
+
+Clark suggests choosing hold time according to the person, pose and sensations that day. The countdown gives a planned duration, and you can leave early. [Holding for time](https://yinyoga.com/yinsights/holding-for-time/)
 
 ## Length, focus and variety
 
-- **Number of poses** is exact. The first slots go to a skeleton of the most important blocks for the chosen focus, so even a four-pose practice is complete. The remaining slots are spread at random across the blocks, with diminishing returns so no block swells.
+- **Number of poses** is the requested length. A heavily restricted library can produce fewer poses. The first slots go to a skeleton of the most important blocks for the chosen focus, so short practices concentrate on the selected focus. The remaining slots are spread at random across the blocks, with diminishing returns so no block swells.
 - **Hold time scale** multiplies every pose's base hold. Hatha holds round to 5 seconds (minimum 10), Yin holds to 15 seconds (minimum 30). Bilateral poses are held for that time on each side.
-- **Focus** tilts both the block sizes and the choice of poses within a block: a pose whose main target matches the focus is six times as likely to be picked. *Gentle* also caps difficulty at beginner and avoids strength poses. *Surprise me* picks a focus at random.
+- **Focus** tilts both the block sizes and the choice of poses within a block: a pose whose main target matches the focus is six times as likely to be picked. *Gentle* also caps difficulty at beginner and reduces the chance of standing and strength poses. *Surprise me* picks a focus at random.
 - **Variety**: poses from your last three practices of the same style are 8×, 3× and 1.5× less likely respectively. Starred poses are 1.8× more likely; blocked poses never appear.
 - **Swap** replaces a pose with a random one from the same block that works similar areas, preferring the same body position so you don't have to get up from the floor. A counterpose can only be swapped for another valid counterpose.
 - **Remove** keeps required counterposes with the pose they follow. The preview names the linked poses and asks before removing them together.
 - **Choose a replacement** in the preview to pick a pose manually. The picker considers all roles in your practice style and respects difficulty, blocks and required counterposes.
-- **Move or copy a pose** from the pose library to make it available in the other style. It keeps the original hold rules. If it needs a counterpose, that counterpose must be available in the same style.
+- **Move or copy a pose** from the pose library to make it available in the other style. It appears as a personal addition with the original style’s instructions and hold rules. If it needs a counterpose, that counterpose must be available in the same style.
 
 ## Changing the rules
 

@@ -131,7 +131,9 @@ fun LibraryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(a.english, style = MaterialTheme.typography.titleMedium,
                                 color = if (sourceId in prefs.excluded) Palette.textDim else Palette.text)
-                            Text(listOfNotNull(a.sanskrit, levelLabel(a.level)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                            Text(listOfNotNull(a.sanskrit, levelLabel(a.level),
+                                if (sourceId != a.id) "Personal addition" else null,
+                                if (sourceId in Library.loadedInversions && sourceId !in settings.learnedInversions) "Opt in to include" else null).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                         }
                         PrefButtons(vm, sourceId, prefs.favorites, prefs.excluded)
                         PosePlacementMenu(a, sourceId == a.id, placements[sourceId]) { vm.placePose(sourceId, it) }
@@ -209,6 +211,14 @@ fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium, color = Palette.gold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (t in a.targets) AssistChip(onClick = {}, label = { Text(t.label) })
+            }
+            val source = Library.sourceId(id)
+            if (source != id) Text("Personal addition from ${Library.require(source).style.label}. Uses the original instructions and hold time.")
+            if (source in Library.loadedInversions) {
+                SwitchRow("Include in practices", source in settings.learnedInversions,
+                    "Enable once you have learned this inversion with a teacher. Difficulty and blocks still apply.") { enabled ->
+                    vm.updateSettings { it.copy(learnedInversions = if (enabled) it.learnedInversions + source else it.learnedInversions - source) }
+                }
             }
             HowTo(a)
             if (a.counter.isNotEmpty()) {

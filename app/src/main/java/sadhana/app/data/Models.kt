@@ -62,6 +62,8 @@ data class Settings(
     // Names of the presets Shuffle leaves out.
     val shuffleSkip: Set<String> = emptySet(),
     val keepScreenOn: Boolean = true,
+    val learnedInversions: Set<String> = emptySet(),
+    val manualYinSides: Boolean = false,
     val posePlacements: Map<String, PosePlacement> = emptyMap(),
 ) {
     /** The Music lab switches for a piece that starts at [hour] (0–23). */

@@ -36,6 +36,33 @@ class RunnerTest {
     }
 
     @Test
+    fun manualYinSwitchWaitsEvenWhenATickCrossesTheBoundary() {
+        val base = plan(rest = 0, savasana = 0)
+        val pose = PlanItem.Pose(sadhana.core.library.Library.require("y_dragon"), sadhana.core.model.Role.YIN_HIPS, 30)
+        val plan = base.copy(params = base.params.copy(style = Style.YIN, prepSec = 0, manualYinSides = true), items = listOf(pose))
+        val r = SessionRunner(plan) {}
+        r.start()
+        assertEquals(60, plan.totalSec)
+        r.advance(80_000)
+        assertEquals(Phase.SWITCH, r.state.phase)
+        assertTrue(r.state.paused)
+        r.advance(10_000)
+        assertEquals(30_000L, r.state.totalRemainingMs)
+        r.togglePause()
+        assertEquals(sadhana.core.run.Side.LEFT, r.state.side)
+        r.advance(30_000)
+        assertTrue(r.isDone)
+        assertEquals(60_000L, r.state.elapsedMs)
+    }
+
+    @Test
+    fun biharLungesAlternateTheReturningFoot() {
+        val round = SunSalutation.round
+        for ((i, words) in listOf(3 to "right leg back", 8 to "left foot forward", 15 to "left leg back", 20 to "right foot forward"))
+            assertTrue(round[i].cue.contains(words))
+    }
+
+    @Test
     fun fullRunTakesExactlyThePlannedTime() {
         for (sun in listOf(0, 2)) for (sav in listOf(0, 300)) for (rest in listOf(0, 15)) {
             val plan = plan(sun, sav, rest)

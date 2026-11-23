@@ -1,5 +1,6 @@
 package sadhana.core.run
 
+import sadhana.core.library.Library
 import sadhana.core.library.SunSalutation
 import sadhana.core.model.Asana
 import sadhana.core.model.Style
@@ -102,7 +103,7 @@ class SessionRunner(
     fun advance(dtMs: Long) {
         if (paused || phase == Phase.DONE) return
         var dt = dtMs
-        while (dt > 0 && phase != Phase.DONE) {
+        while (dt > 0 && !paused && phase != Phase.DONE) {
             val step = minOf(dt, remaining)
             remaining -= step
             elapsed += step
@@ -112,7 +113,9 @@ class SessionRunner(
     }
 
     fun togglePause() {
-        if (phase != Phase.DONE) paused = !paused
+        if (phase == Phase.DONE) return
+        paused = !paused
+        if (!paused && phase == Phase.SWITCH && p.waitForSide) onPhaseEnd()
     }
 
     fun skip() {
@@ -121,7 +124,13 @@ class SessionRunner(
             Phase.HOLD, Phase.SWITCH, Phase.SUN -> {
                 if (index !in completed) skipped++
                 sound(Chime.END)
-                rest(index + 1)
+                val next = (plan.items.getOrNull(index + 1) as? PlanItem.Pose)?.asana
+                val current = (plan.items[index] as? PlanItem.Pose)?.asana
+                if (next != null && current != null && Library.sourceId(current.id) in Library.preparations(next.id)) {
+                    val end = plan.removalGroup(index).last
+                    skipped += end - index
+                    rest(end + 1)
+                } else rest(index + 1)
             }
             Phase.SAVASANA -> finish()
             Phase.DONE -> Unit
@@ -157,8 +166,14 @@ class SessionRunner(
                 if (side == Side.RIGHT) {
                     completed += index
                     sound(Chime.SWITCH)
-                    say("Switch sides")
-                    if (p.switchSec > 0) enter(Phase.SWITCH, p.switchSec) else holdLeft(pose)
+                    if (p.waitForSide) {
+                        enter(Phase.SWITCH, 0)
+                        paused = true
+                        say("Come out slowly. Resume when ready for the left side.")
+                    } else {
+                        say(if (p.style == Style.YIN) "Ease out slowly and switch sides" else "Switch sides")
+                        if (p.switchSec > 0) enter(Phase.SWITCH, p.switchSec) else holdLeft(pose)
+                    }
                 } else {
                     completed += index
                     sound(Chime.END)
@@ -221,7 +236,7 @@ class SessionRunner(
         if (atEnd && p.savasanaSec == 0) return finish()
         if (p.restSec == 0) return beginItem(next)
         enter(Phase.REST, p.restSec)
-        val word = if (p.style == Style.YIN) "Rebound" else "Rest"
+        val word = if (p.style == Style.YIN) "Ease out slowly. Rebound" else "Rest"
         say(if (atEnd) "$word. Then, savasana" else "$word. Next: ${introFor(next)}")
     }
 
@@ -290,7 +305,7 @@ class SessionRunner(
             Phase.PREPARE, Phase.REST -> remaining + itemsFrom(i) + restsFrom(i)
             Phase.HOLD -> {
                 val pose = items[i] as PlanItem.Pose
-                val rightLeft = if (side == Side.RIGHT) (p.switchSec + pose.holdSec) * 1000L else 0L
+                val rightLeft = if (side == Side.RIGHT) (p.timedSwitchSec + pose.holdSec) * 1000L else 0L
                 remaining + rightLeft + itemsFrom(i + 1) + restsFrom(i)
             }
             Phase.SWITCH -> remaining + (items[i] as PlanItem.Pose).holdSec * 1000L + itemsFrom(i + 1) + restsFrom(i)

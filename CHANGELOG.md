@@ -6,6 +6,14 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.1.0] — 2026-11-24
+
+- Headstand, Shoulderstand, Plough and Yin Snail each have an opt-in on their pose library page. Enable the poses you have already learned. Difficulty and blocks still apply.
+- Bow follows Cobra or Locust, and Wheel follows Bridge. Preview edits preserve preparation and recovery. Skipping the preparation during practice also skips its linked peak pose and recovery.
+- Corrected the returning lunge in both halves of the Bihar Sun Salutation. The cues allow breathing at your own pace.
+- Added an optional pause between sides in Yin. Enable it under Settings, Timing, then tap Resume when ready for the left side. Several poses now have clearer setup and exit instructions.
+- Cross-style library entries identify their original style. The methodology now distinguishes source teachings from Sadhana’s sequencing choices.
+
 ## [v2.0.0] — 2026-11-19
 
 - Selects Full body by default and uses outlined information icons for help.

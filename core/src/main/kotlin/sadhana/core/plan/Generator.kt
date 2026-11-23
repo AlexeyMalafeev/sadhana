@@ -21,6 +21,7 @@ class Generator(
     private val recent: List<Set<String>> = emptyList(),
     private val random: Random = Random.Default,
     private val library: List<Asana> = Library.all,
+    private val learnedInversions: Set<String> = emptySet(),
 ) {
     private val byId = library.associateBy { it.id }
     private val startedRoles = mutableSetOf<Role>()
@@ -95,7 +96,9 @@ class Generator(
         }
         return pool.filter { a ->
             a.id != old.id && a.style == p.style && allowed(a, p) &&
-                (a.counter.isEmpty() || next?.id in a.counter)
+                (a.counter.isEmpty() || next?.id in a.counter) &&
+                (Library.preparations(a.id).isEmpty() || prev?.let { Library.sourceId(it.id) } in Library.preparations(a.id)) &&
+                (next == null || Library.preparations(next.id).isEmpty() || Library.sourceId(a.id) in Library.preparations(next.id))
         }
     }
 
@@ -119,7 +122,11 @@ class Generator(
     /** Gentle practices stay at beginner level, whatever the difficulty setting. */
     private fun effective(p: SessionParams, focus: Focus) = if (focus == Focus.GENTLE) p.copy(maxLevel = minOf(p.maxLevel, 1)) else p
 
-    private fun allowed(a: Asana, p: SessionParams) = a.level <= p.maxLevel && Library.sourceId(a.id) !in prefs.excluded
+    private fun allowed(a: Asana, p: SessionParams): Boolean {
+        val source = Library.sourceId(a.id)
+        return a.level <= p.maxLevel && source !in prefs.excluded &&
+            (source !in Library.loadedInversions || source in learnedInversions)
+    }
 
     private fun available(role: Role, p: SessionParams) =
         library.count { it.style == p.style && role in it.roles && allowed(it, p) }
@@ -154,14 +161,14 @@ class Generator(
         var left = slots
         while (left > 0 && groups.size < limit) {
             var options = library.filter { it.style == p.style && role in it.roles && it.id !in used && allowed(it, p) }
-                .mapNotNull { a -> if (chain(a, left, p, dryRun = true) == null) null else a to weight(a, focus) }
+                .mapNotNull { a -> if (preparedGroup(a, left, p, used, dryRun = true) == null) null else a to weight(a, focus) }
             // Begin the practice gently: the first warm-up pose comes from the quiet ones.
             if (role == Role.WARMUP && groups.isEmpty() && role !in startedRoles) {
                 options.filter { it.first.order <= Templates.STARTER_ORDER }.takeIf { it.isNotEmpty() }?.let { options = it }
                 startedRoles += role
             }
             val lead = weighted(options) ?: break
-            val group = chain(lead, left, p, dryRun = false)!!
+            val group = preparedGroup(lead, left, p, used, dryRun = false)!!
             groups += group
             used += group.map { it.id }
             left -= group.size
@@ -170,6 +177,15 @@ class Generator(
     }
 
     /** [a] followed by its counterposes, fitting in [budget] slots; null if impossible. */
+    private fun preparedGroup(a: Asana, slots: Int, p: SessionParams, used: Set<String>, dryRun: Boolean): List<Asana>? {
+        val required = Library.preparations(a.id)
+        if (required.isEmpty()) return chain(a, slots, p, dryRun)
+        val options = library.filter { it.style == p.style && Library.sourceId(it.id) in required && it.id !in used && allowed(it, p) }
+        if (options.isEmpty()) return null
+        val tail = chain(a, slots - 1, p, dryRun) ?: return null
+        return if (dryRun) tail else listOf(options.random(random)) + tail
+    }
+
     private fun chain(a: Asana, budget: Int, p: SessionParams, dryRun: Boolean): List<Asana>? {
         if (budget < 1) return null
         if (a.counter.isEmpty()) return listOf(a)

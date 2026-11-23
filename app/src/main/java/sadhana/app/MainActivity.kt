@@ -151,7 +151,7 @@ private fun App(
         }
         composable("preview") {
             PreviewScreen(vm, onBack = back, onPose = { nav.navigate("pose/$it") },
-                onBegin = { vm.begin(); nav.navigate("practice") { popUpTo("home") } })
+                onBegin = { if (vm.begin()) nav.navigate("practice") { popUpTo("home") } })
         }
         composable("practice") {
             PracticeScreen(vm, onFinished = { nav.navigate("summary") { popUpTo("home") } }, onLeave = { nav.popBackStack("home", false) },

@@ -209,6 +209,8 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Pure tuning (Listening Room › Music lab) | `pureTuning` | on/off | off |
 | Left out of Shuffle (Listening Room, the mark beside a preset) | `shuffleSkip` | a set of preset names | none |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |
+| Start the second Yin side when ready | `manualYinSides` | on/off | off |
+| Learned inversions (pose detail) | `learnedInversions` | individual source pose IDs | none |
 | Changing sides | `switchSec` | 0–15 s | 5 s |
 | Sun Salutation pace | `sunStepSec` | 2–8 s per movement | 4 s |
 | Hardest poses to include | `maxLevel` | Beginner, Intermediate, Advanced | Intermediate |

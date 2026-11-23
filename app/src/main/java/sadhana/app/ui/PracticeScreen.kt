@@ -204,7 +204,7 @@ private fun phaseLine(st: RunnerState): String = when (st.phase) {
     Phase.PREPARE -> "Get ready"
     Phase.REST -> if (st.plan.params.style.name == "YIN") "Rebound · next" else "Rest · next"
     Phase.HOLD -> when (st.side) { Side.RIGHT -> "Right side"; Side.LEFT -> "Left side"; null -> if ((st.item as? PlanItem.Pose)?.asana?.dynamic == true) "Move with the breath" else "Hold" }
-    Phase.SWITCH -> "Switch sides"
+    Phase.SWITCH -> if (st.plan.params.waitForSide) "Resume for the left side" else "Switch sides"
     Phase.SUN -> SunSalutation.round[st.sunStep].breath + " · round ${st.sunRound + 1}"
     Phase.SAVASANA -> "Relax completely"
     Phase.DONE -> "Namaste"
