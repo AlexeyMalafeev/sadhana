@@ -280,8 +280,7 @@ unchanged: any change to how a preset draws its random numbers (a new
 voice, a different order of decisions) turns every saved piece of that
 preset into a different piece, usually in another key. Changes after the
 preset (the reverb, the loudness trim) alter the sound but not the notes.
-Nothing detects or migrates this; say so in the changelog when a release
-changes a preset's notes. `./gradlew :core:fingerprint` shows which
+Night and Kalimba record the alternate-scale choice with the piece. Older records default to the original scale selection, so their seeds keep their notes. Document any release that changes the notes of a saved piece in the changelog. `./gradlew :core:fingerprint` shows which
 presets a change touched.
 
 ### Deep drone (`DroneMusic.kt`)
@@ -314,10 +313,11 @@ presets a change touched.
 After the "Night" theme of the user's Everlasting Summer text RPG
 (`~/code/everlasting-summer-textrpg-cl/js/audio.js`, `T.night`).
 
-- Minor key on E3–B3; 52 bpm; an 8-bar cycle with one chord every 2 bars.
+- Each new piece has an equal chance of natural minor or Dorian on E3–B3; 52 bpm; an 8-bar cycle with one chord every 2 bars.
 - Five progressions: i–VI–III–VII (the original: Am9, Fmaj7, Cmaj7, Gsus4 in
   A minor), i–iv–VI–v, i–III–VI–VII, i–VII–VI–iv, i–VI–iv–v, with m9, m7,
   maj7, add9, sus2 and sus4 colours. The seed picks the opening progression. Each subsequent cycle picks a different one.
+- In Dorian, the flat-VI chords become major IV add9, and the minor iv chords become dominant sevenths or ninths on IV. The bells keep their minor-pentatonic notes.
 - Each chord: four pad notes of three detuned saws whose filter opens from
   700 to 1500 Hz over the first 60% of the chord (1.4 s attack, 2.2 s
   release), and a triangle-and-sine bass an octave below.
@@ -522,8 +522,7 @@ sargam for reading).
 
 ### Kalimba (`KalimbaMusic.kt`)
 
-- Tines in a pentatonic scale (major, minor or suspended) over two octaves
-  above a tonic on G3–C4.
+- Each new piece chooses one of four equally likely five-note tunings over two octaves above G3–C4: major pentatonic, minor pentatonic, suspended, or degrees 1, 2, ♭3, 5 and ♭6 (A–B–C–E–F in A).
 - Played freely, with no beat and no pattern (the user found the earlier
   repeating two-bar patterns, with low notes always on the downbeat, too
   predictable). Each gesture of the thumbs is one of: a single note (42%),
@@ -745,7 +744,7 @@ trims above. Anything that changes the reverb needs this again.
 
 Santoor and Loops (v1.9.0) were measured the same way and given their
 trims; the others were left as they were (each within 0.2 LU of its
-suggestion), and the spread across the measured presets was 0.5 LU. The revised Mystical phrases averaged −24.7 LUFS over six seeds with the existing −1.5 dB trim, within 0.1 LU of the measured median.
+suggestion), and the spread across the measured presets was 0.5 LU. Across the same six seeds, Aeolian and Dorian Night averaged −25.1 and −25.0 LUFS. Kalimba’s original pool and its fourth tuning averaged −24.9 and −25.0 LUFS. Both presets retain their existing trims. The revised Mystical phrases averaged −24.7 LUFS over six seeds with the existing −1.5 dB trim, within 0.1 LU of the measured median.
 
 What the trims can't even out:
 
@@ -773,7 +772,7 @@ one render is within about 2 LU of the preset's mean.
 | Render | Peak | RMS | Loudness | Energy split |
 |---|---|---|---|---|
 | Deep drone | −13 dBFS | −27 dBFS | −25 LUFS | 16 / 70 / 11 / 3% |
-| Night | −13.5 dBFS | −27 dBFS | −25 LUFS | 31 / 56 / 10 / 3% |
+| Night | −12.6 dBFS | −27.2 dBFS | −25.1 LUFS | 25 / 62 / 10 / 3% |
 | Tanpura | −8.5 dBFS | −29 dBFS | −24.5 LUFS | 3 / 34 / 38 / 25% |
 | Singing bowls | −8 dBFS | −29.5 dBFS | −24.5 LUFS | 11 / 79 / 8 / 2% |
 | Singing bowls and pad | −7.5 dBFS | −28 dBFS | −25.5 LUFS | 12 / 77 / 9 / 2% |
@@ -783,7 +782,7 @@ one render is within about 2 LU of the preset's mean.
 | Solo Bansuri | −15 dBFS | −28 dBFS | −24.5 LUFS | 5 / 85 / 8 / 2% |
 | Choir | −11 dBFS | −27.5 dBFS | −25 LUFS | 3 / 68 / 23 / 6% |
 | Choir, uplifting | −12 dBFS | −27 dBFS | −24.5 LUFS | 1 / 61 / 31 / 7% |
-| Kalimba | −8 dBFS | −28 dBFS | −23.5 LUFS | 4 / 71 / 20 / 5% |
+| Kalimba | −8.2 dBFS | −28.0 dBFS | −23.7 LUFS | 4 / 71 / 20 / 5% |
 | Handpan | −9.5 dBFS | −27.5 dBFS | −24.5 LUFS | 11 / 79 / 8 / 2% |
 | Handpan grooves | −11.5 dBFS | −27 dBFS | −25 LUFS | 8 / 79 / 11 / 2% |
 | Santoor | −5.5 dBFS | −30.5 dBFS | −24 LUFS | 4 / 33 / 38 / 26% |

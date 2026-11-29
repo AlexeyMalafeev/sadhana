@@ -28,6 +28,17 @@ class ReplayTest {
     }
 
     @Test
+    fun nightAndKalimbaReplayTheScaleChosenForANewPiece() {
+        for (preset in listOf(MusicPreset.NIGHT, MusicPreset.KALIMBA)) {
+            val options = MusicOptions()
+            val seed = (1L..64L).first { preset.usesAlternateScale(it, options) }
+            val fresh = render(preset, seed, 1, options)
+            assertContentEquals(fresh, render(preset, seed, 2, options.copy(alternateScale = true)))
+            assertFalse(fresh.contentEquals(render(preset, seed, 2, options.copy(alternateScale = false))))
+        }
+    }
+
+    @Test
     fun mysticalVariesIntervalsEvenWithTheSameChordAndKey() {
         val chord = intArrayOf(2, 4, 7)
         val contours = (1L..64L).map { seed ->

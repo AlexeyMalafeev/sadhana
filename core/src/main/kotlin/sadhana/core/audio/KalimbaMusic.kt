@@ -9,11 +9,14 @@ package sadhana.core.audio
  * out as on the instrument, low in the middle and alternating outwards, which sets each note's
  * place in the stereo field.
  */
-class KalimbaMusic(private val sr: Int, seed: Long, harmony: MixHarmony? = null, private val accompaniment: Boolean = true, pure: Boolean = false) : Music {
+class KalimbaMusic(private val sr: Int, seed: Long, harmony: MixHarmony? = null, private val accompaniment: Boolean = true, pure: Boolean = false,
+    minorWithFlatSixth: Boolean = false,
+) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(55, 56, 57, 58, 60)).let { harmony?.root?.plus(12) ?: it }
-    private val scale = rng.pick(listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 3, 5, 7, 10), intArrayOf(0, 2, 5, 7, 9))).let { harmony?.scale ?: it }
+    private val originalScale = rng.pick(listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 3, 5, 7, 10), intArrayOf(0, 2, 5, 7, 9)))
+    private val scale = harmony?.scale ?: if (minorWithFlatSixth) intArrayOf(0, 2, 3, 7, 8) else originalScale
     private val tuning = Tuning(root, pure)
     private val keys = (root..root + 24).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
 

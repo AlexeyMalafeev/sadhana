@@ -162,7 +162,8 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     /** A Music lab switch changed: the same music starts again under the new options, in the raga of the hour it began. */
     fun setOptions(options: MusicOptions) {
         val cur = _state.value ?: return
-        val o = options.copy(ground = cur.options.ground, voice = cur.options.voice, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
+        val o = options.copy(ground = cur.options.ground, voice = cur.options.voice,
+            alternateScale = cur.options.alternateScale, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
         _state.value = cur.copy(options = o)
     }

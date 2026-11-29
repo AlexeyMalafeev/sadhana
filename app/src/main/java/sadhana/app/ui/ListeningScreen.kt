@@ -166,7 +166,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     Text("SAVED", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
                         modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
                 }
-                items(saved, key = { "${it.piece.preset} ${it.piece.seed} ${it.piece.pureTuning} ${it.piece.dynamics} ${it.piece.memory} ${it.piece.dayPart} ${it.piece.ground} ${it.piece.voice}" }) { m ->
+                items(saved, key = { it.piece.toString() }) { m ->
                     MusicPieceRow(vm, m.piece, "Saved " + savedFmt.format(Instant.ofEpochMilli(m.savedAt).atZone(ZoneId.systemDefault())))
                 }
             }

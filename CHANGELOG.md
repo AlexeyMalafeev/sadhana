@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Night can now play in Dorian, and Kalimba can choose a fourth five-note tuning (A–B–C–E–F in A). Previously saved pieces keep their original scales.
+
 - Yin now says “Rebound” between poses and gives a shorter side-change cue. Hatha and Yin end with “This practice is over. Namaste.” when savasana is off.
 - Practice days begin at 03:00 local time. History, streaks and weekly totals use that boundary for existing and restored guided practices. Manually logged dates stay as chosen.
 - Added a Digestion focus for Yin, favouring reclining twists, folds and gentle backbends.

@@ -213,7 +213,8 @@ class SessionController(private val context: Context, private val store: Store, 
     fun setMusicOptions(options: MusicOptions) {
         val cur = _music.value ?: return
         // The piece keeps the raga of the hour it began.
-        val o = options.copy(ground = cur.options.ground, voice = cur.options.voice, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
+        val o = options.copy(ground = cur.options.ground, voice = cur.options.voice,
+            alternateScale = cur.options.alternateScale, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
         _music.value = cur.copy(options = o)
     }

@@ -38,6 +38,14 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
+    val hasAlternateScale get() = this == NIGHT || this == KALIMBA
+
+    /** A separate draw keeps the original pieces and the auditioned rhythms reproducible. */
+    fun usesAlternateScale(seed: Long, options: MusicOptions): Boolean {
+        if (!hasAlternateScale) return false
+        return options.alternateScale ?: Rng(seed xor 0x6A09E667F3BCC909L).chance(if (this == NIGHT) 0.5 else 0.25)
+    }
+
     companion object {
         val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
@@ -83,7 +91,7 @@ private class Trimmed(private val m: Music, private val gain: Float) : Music {
 private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions): Music = when (preset) {
     MusicPreset.CUSTOM -> CustomMusic(sr, seed, o)
     MusicPreset.DRONE -> DroneMusic(sr, seed, o.pureTuning)
-    MusicPreset.NIGHT -> NightMusic(sr, seed)
+    MusicPreset.NIGHT -> NightMusic(sr, seed, dorian = preset.usesAlternateScale(seed, o))
     MusicPreset.TANPURA -> TanpuraMusic(sr, seed, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.BOWLS -> BowlsMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.BOWLS_PAD -> BowlsMusic(sr, seed, pad = true, pure = o.pureTuning)
@@ -93,7 +101,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.BANSURI_SOLO -> BansuriMusic(sr, seed, o, accompaniment = false, closerPhrases = true)
     MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true, pure = o.pureTuning)
-    MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)
+    MusicPreset.KALIMBA -> KalimbaMusic(sr, seed, minorWithFlatSixth = preset.usesAlternateScale(seed, o))
     MusicPreset.HANDPAN -> HandpanMusic(sr, seed)
     MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = true)
     MusicPreset.SANTOOR -> SantoorMusic(sr, seed, pure = o.pureTuning, dayPart = o.dayPart)

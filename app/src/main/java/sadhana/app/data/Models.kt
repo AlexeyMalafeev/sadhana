@@ -107,18 +107,21 @@ data class MusicPiece(
     val preset: String, val seed: Long, val pureTuning: Boolean = false, val dynamics: Boolean = false,
     val memory: Boolean = false, val dayPart: String? = null,
     val ground: String? = null, val voice: String? = null,
+    val alternateScale: Boolean = false,
 ) {
     /** Pure tuning, memory and the time of day are recorded only for the presets they change, so the label never claims them for the others. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
         this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics,
             options.memory && preset in MusicPreset.withMemory && (preset != MusicPreset.CUSTOM || options.voice == MixVoice.BANSURI), options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased },
-            options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM })
+            options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM },
+            preset.usesAlternateScale(seed, options))
     fun presetOrNull(): MusicPreset? = (MusicPreset.playable + MusicPreset.CUSTOM).find { it.name == preset }?.takeIf {
         it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
     fun options() = MusicOptions(ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
-        voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull())
+        voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull(),
+        alternateScale = alternateScale.takeIf { presetOrNull()?.hasAlternateScale == true })
 }
 
 /** A piece the person kept, in the Listening Room's Saved list. */

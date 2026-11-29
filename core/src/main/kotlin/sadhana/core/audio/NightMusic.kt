@@ -5,7 +5,7 @@ package sadhana.core.audio
  * chords on soft saw pads with a quiet bass, and one to three pentatonic bells per bar falling
  * at random, all in a large reverb. The progression changes after each cycle.
  */
-class NightMusic(private val sr: Int, seed: Long) : Music {
+class NightMusic(private val sr: Int, seed: Long, dorian: Boolean = false) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     /** Chooses what energy adds or leaves out, so the main sequence of random numbers is undisturbed. */
@@ -22,13 +22,19 @@ class NightMusic(private val sr: Int, seed: Long) : Music {
     private val sus4 = intArrayOf(0, 5, 7, 12)
     private val sus2 = intArrayOf(0, 2, 7, 12)
 
+    // In Dorian the raised sixth colours the major IV and its seventh and ninth chords.
+    private val sixth = if (dorian) Chord(5, add9) else Chord(8, maj7)
+    private val sixthAdd9 = if (dorian) Chord(5, add9) else Chord(8, add9)
+    private val fourth7 = Chord(5, if (dorian) intArrayOf(0, 4, 7, 10) else m7)
+    private val fourth9 = Chord(5, if (dorian) intArrayOf(0, 4, 7, 10, 14) else m9)
+
     /** i–VI–III–VII is the original; the others are its relatives. */
     private val progressions = listOf(
-        listOf(Chord(0, m9), Chord(8, maj7), Chord(3, maj7), Chord(10, sus4)),
-        listOf(Chord(0, m9), Chord(5, m7), Chord(8, maj7), Chord(7, sus4)),
-        listOf(Chord(0, m9), Chord(3, maj7), Chord(8, maj7), Chord(10, add9)),
-        listOf(Chord(0, m9), Chord(10, sus2), Chord(8, maj7), Chord(5, m9)),
-        listOf(Chord(0, m7), Chord(8, add9), Chord(5, m9), Chord(7, sus4)),
+        listOf(Chord(0, m9), sixth, Chord(3, maj7), Chord(10, sus4)),
+        listOf(Chord(0, m9), fourth7, sixth, Chord(7, sus4)),
+        listOf(Chord(0, m9), Chord(3, maj7), sixth, Chord(10, add9)),
+        listOf(Chord(0, m9), Chord(10, sus2), sixth, fourth9),
+        listOf(Chord(0, m7), sixthAdd9, fourth9, Chord(7, sus4)),
     )
     private var progression = rng.pick(progressions)
 

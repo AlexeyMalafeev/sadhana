@@ -117,12 +117,28 @@ class BackupTest {
         assertEquals(o, flute.options())
         assertEquals(false, MusicPiece(MusicPreset.TANPURA, 1, o).memory)
         assertEquals("MORNING", MusicPiece(MusicPreset.TANPURA, 1, o).dayPart)
-        assertEquals(MusicPiece("KALIMBA", 1, dynamics = true), MusicPiece(MusicPreset.KALIMBA, 1, o))
+        assertEquals(MusicPiece("KALIMBA", 1, dynamics = true), MusicPiece(MusicPreset.KALIMBA, 1, o.copy(alternateScale = false)))
         // Switched off, and in pieces from before v1.8.0, nothing changes.
         val off = Settings(melodies = false, ragaByTime = false).musicOptions(hour = 7)
         assertEquals(sadhana.core.audio.MusicOptions(dynamics = true), off)
         assertEquals(sadhana.core.audio.MusicOptions(), MusicPiece("BANSURI", 1).options())
         assertEquals(null, MusicPiece("BANSURI", 1, dayPart = "A_TIME_FROM_THE_FUTURE").options().dayPart)
+    }
+
+    @Test fun oldAndNewScaleChoicesSurviveReplayAndBackup() {
+        for (preset in listOf(MusicPreset.NIGHT, MusicPreset.KALIMBA)) {
+            val options = Settings().musicOptions(9)
+            val pieces = (1L..64L).map { MusicPiece(preset, it, options) }
+            assertEquals(setOf(false, true), pieces.map { it.alternateScale }.toSet())
+            val oldJson = """{"preset":"${preset.name}","seed":${pieces.first { it.alternateScale }.seed}}"""
+            val old = kotlinx.serialization.json.Json.decodeFromString<MusicPiece>(oldJson)
+            assertEquals(false, preset.usesAlternateScale(old.seed, old.options()))
+            val saved = pieces.map { SavedMusic(it, 1) }
+            val backup = Backup.create(Settings(), Preferences(), emptyList(), "test", savedMusic = saved)
+            val restored = Backup.decode(Backup.encode(backup)).savedMusic
+            assertEquals(saved, restored)
+            for ((piece) in restored) assertEquals(piece, MusicPiece(preset, piece.seed, piece.options()))
+        }
     }
 
     @Test fun customMixSurvivesBackupAndKeepsItsLayers() {
