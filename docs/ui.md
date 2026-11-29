@@ -51,7 +51,7 @@ Back on the practice screen asks whether to end the practice.
 - **Style**: Hatha / Yin, with a one-line description.
 - **Focus**: Full body is selected when Home opens. Choose any focus
   available for the current style. Switching style returns to Full body if
-  the chosen focus is unavailable.
+  the chosen focus is unavailable. Digestion is available in Yin and favours reclining twists, gentle backbends and folds.
 - **Length**: the sliders in the table below, for the selected style.
 - "About N min": `Timing.estimate` (`generator.md`).
 
@@ -170,6 +170,8 @@ setting keeps the screen on during practice and for up to a minute on
 the summary screen.
 
 ## History
+
+Guided practices starting before 03:00 local time appear on the previous date. Home, History and the default date in Add practice all use the same practice day, including when displaying old history.
 
 **Add practice** opens a form to log a practice done outside the app.
 Choose today or a past date, Hatha or Yin, and a duration in minutes.

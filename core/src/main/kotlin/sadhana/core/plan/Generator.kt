@@ -208,6 +208,7 @@ class Generator(
                 else -> 1.0
             }
         }
+        if (focus == Focus.DIGESTION && a.id in Templates.digestionPoses) w *= 6.0
         if (focus == Focus.GENTLE) {
             if (a.position == Position.STANDING) w *= 0.4
             if (a.targets.any { it == Target.LEGS || it == Target.CORE || it == Target.ARMS }) w *= 0.3

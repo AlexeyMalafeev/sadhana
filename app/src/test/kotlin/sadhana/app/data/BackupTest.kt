@@ -41,7 +41,7 @@ class BackupTest {
         val today = LocalDate.of(2026, 11, 19)
         val systemZone = ZoneId.systemDefault()
         val guided = listOf(today, today.minusDays(2)).map { date ->
-            rec(date.atStartOfDay(systemZone).toInstant().toEpochMilli())
+            rec(date.atTime(3, 0).atZone(systemZone).toInstant().toEpochMilli())
         }
         val yesterday = today.minusDays(1)
         val manual = rec(5, emptyList()).copy(manualDate = yesterday.toString(), sunRounds = 0)
@@ -54,6 +54,22 @@ class BackupTest {
         val history = Backup.mergeHistory(guided, listOf(restored, manual))
         assertEquals(3, history.size)
         assertEquals(3, Store.streak(history, today))
+    }
+
+    @Test fun earlyMorningHistoryUsesTheStartTimeAndSurvivesRestore() {
+        val date = LocalDate.of(2026, 11, 30)
+        val times = listOf(date.atTime(0, 0), date.atTime(2, 0), date.atTime(2, 59, 59), date.atTime(3, 0))
+        val records = times.map { rec(it.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()) }
+        val backup = Backup.create(Settings(), Preferences(), records, "old")
+        val restored = Backup.decode(Backup.encode(backup)).history.map { it.toRecord() }
+        assertEquals(records, restored)
+        assertEquals(List(3) { date.minusDays(1) } + date, restored.map(Store::dayOf))
+        assertEquals(2, Store.streak(restored, date))
+
+        // London skips an hour in spring. At 03:00 local the new practice day has begun.
+        val spring = LocalDate.of(2026, 3, 29)
+        assertEquals(spring.minusDays(1), Store.practiceDay(spring.atTime(2, 59).atZone(zone)))
+        assertEquals(spring, Store.practiceDay(spring.atTime(3, 0).atZone(zone)))
     }
 
     @Test fun mergeSkipsDuplicatesAndSorts() {

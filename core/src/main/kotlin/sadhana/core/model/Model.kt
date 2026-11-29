@@ -65,6 +65,7 @@ enum class Focus(val label: String, val styles: Set<Style>, val targets: Set<Tar
     SHOULDERS("Shoulders & chest", setOf(Style.HATHA, Style.YIN), setOf(Target.SHOULDERS, Target.CHEST, Target.UPPER_BACK, Target.NECK, Target.ARMS)),
     LEGS("Legs & strength", setOf(Style.HATHA), setOf(Target.LEGS, Target.QUADS, Target.GLUTES, Target.CALVES)),
     BALANCE_CORE("Balance & core", setOf(Style.HATHA), setOf(Target.BALANCE, Target.CORE)),
+    DIGESTION("Digestion", setOf(Style.YIN), emptySet()),
     GENTLE("Gentle", setOf(Style.HATHA, Style.YIN), emptySet()),
     SURPRISE("Surprise me", setOf(Style.HATHA, Style.YIN), emptySet());
 

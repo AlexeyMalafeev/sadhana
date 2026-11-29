@@ -56,6 +56,24 @@ class RunnerTest {
     }
 
     @Test
+    fun spokenTransitionsMatchThePractice() {
+        for (style in Style.entries) for (sav in listOf(0, 20)) {
+            val params = SessionParams(style, Focus.BALANCED, 8, 1.0, 10, sav)
+            val plan = Generator(random = Random(7)).generate(params)
+            val speech = mutableListOf<String>()
+            val runner = SessionRunner(plan) { if (it is Cue.Say) speech += it.text }
+            runner.start()
+            runner.advance(plan.totalSec * 1000L)
+            assertTrue(runner.isDone)
+            val recovery = speech.filter { "move your fingers and toes" in it }
+            assertEquals(if (sav > 0) 1 else 0, recovery.size)
+            assertTrue(speech.last().endsWith("Namaste"))
+            assertTrue(speech.none { "ease out slowly" in it.lowercase() })
+            if (style == Style.YIN) assertTrue(speech.any { it.startsWith("Rebound. Next:") })
+        }
+    }
+
+    @Test
     fun biharLungesAlternateTheReturningFoot() {
         val round = SunSalutation.round
         for ((i, words) in listOf(3 to "right leg back", 8 to "left foot forward", 15 to "left leg back", 20 to "right foot forward"))

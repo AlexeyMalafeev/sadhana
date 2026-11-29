@@ -93,6 +93,18 @@ class GeneratorTest {
     }
 
     @Test
+    fun digestionFavoursThePublishedPosesAndIsOnlyOfferedForYin() {
+        assertTrue(Focus.DIGESTION in Focus.forStyle(Style.YIN))
+        assertTrue(Focus.DIGESTION !in Focus.forStyle(Style.HATHA))
+        fun matches(focus: Focus) = (0 until 100).sumOf { seed ->
+            Generator(random = Random(seed)).generate(params(Style.YIN, focus, 5)).poses.count {
+                it.asana.id in Templates.digestionPoses
+            }
+        }
+        assertTrue(matches(Focus.DIGESTION) > matches(Focus.BALANCED) * 1.5)
+    }
+
+    @Test
     fun focusShiftsTheMix() {
         fun share(focus: Focus, roles: Set<Role>): Double {
             var hits = 0; var total = 0

@@ -38,7 +38,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.delay
+import sadhana.app.data.Store
+import java.time.LocalDate
 import kotlin.math.roundToInt
+
+/** Refresh at the minute boundary even when Home or History stays open past 03:00. */
+@Composable
+fun currentPracticeDay(): LocalDate = produceState(Store.practiceDay()) {
+    while (true) {
+        value = Store.practiceDay()
+        delay(60_000L - System.currentTimeMillis() % 60_000L)
+    }
+}.value
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

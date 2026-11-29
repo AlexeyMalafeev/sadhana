@@ -240,11 +240,12 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
     var open by remember { mutableStateOf<Long?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
     val fmt = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+    val today = currentPracticeDay()
     val ordered = remember(history) {
         history.sortedWith(compareByDescending<SessionRecord>(Store::dayOf).thenByDescending { it.startedAt })
     }
     if (adding) {
-        AddPracticeDialog(vm.store, fmt, onClose = { adding = false })
+        AddPracticeDialog(vm.store, fmt, today, onClose = { adding = false })
     }
     Screen("History", onBack = onBack, actions = {
         TextButton(onClick = { adding = true }) {
@@ -254,9 +255,8 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
     }) { pad ->
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = 24.dp)) {
             item {
-                val today = LocalDate.now()
                 val week = history.filter { Store.dayOf(it) in today.minusDays(6)..today }
-                Text("Streak: ${Store.streak(history)} days · Last 7 days: ${week.size} sessions, ${week.sumOf { it.durationSec } / 60} min",
+                Text("Streak: ${Store.streak(history, today)} days · Last 7 days: ${week.size} sessions, ${week.sumOf { it.durationSec } / 60} min",
                     color = Palette.gold, modifier = Modifier.padding(vertical = 8.dp))
                 if (history.isEmpty()) Text("No practices yet.", color = Palette.textDim)
             }
@@ -290,8 +290,7 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AddPracticeDialog(store: Store, fmt: DateTimeFormatter, onClose: () -> Unit) {
-    val today = LocalDate.now()
+private fun AddPracticeDialog(store: Store, fmt: DateTimeFormatter, today: LocalDate, onClose: () -> Unit) {
     val todayMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     var dateMillis by rememberSaveable { mutableStateOf(todayMillis) }
     val date = Instant.ofEpochMilli(dateMillis).atOffset(ZoneOffset.UTC).toLocalDate()

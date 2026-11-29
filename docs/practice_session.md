@@ -47,15 +47,15 @@ right side" for bilateral poses (", right side first" when announcing).
 | Practice starts immediately with a pose | start | pose name and starting side if applicable |
 | Practice starts (with get-ready) | — | "Get ready. *first item*" |
 | A pose starts | start (one bowl) | the pose name, only if it wasn't just announced (no get-ready, or a rest shorter than 4 s) |
-| Right side ends | switch (small bright bell) | "Switch sides" in Hatha. Yin cues a slow exit and, with manual side changes, asks the practitioner to resume |
+| Right side ends | switch (small bright bell) | "Switch sides", or “Resume when ready for the left side” for a manual Yin side change |
 | Left side starts (after a switch phase) | start | — |
 | A pose ends | end (a softer, lower bowl) | — |
-| A rest starts | — | "Rest. Next: *name*" or, in Yin, "Ease out slowly. Rebound. Next: …"; before savasana, "Rest. Then, savasana" |
+| A rest starts | — | "Rest. Next: *name*" or, in Yin, "Rebound. Next: …"; before savasana, the same rest or rebound cue ends with "Then, savasana" |
 | Sun Salutation starts | start | first movement, e.g. "Round 1. Exhale. Prayer pose" (the round number only with 2+ rounds) |
 | Each Sun Salutation movement | tick, only when the voice is off | "Inhale. Raised arms", "Eight-point salute. Pause if comfortable" |
 | Sun Salutation ends | end | — |
 | Savasana starts | start | "Savasana. Lie down, close your eyes, and let the whole body relax" |
-| Practice ends | after savasana, with Settings › Chimes › Gong after savasana on (the default): one deep gong. Otherwise (the setting off, or no savasana) finish: three bowls, 2.8 s apart | "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste" |
+| Practice ends | after savasana, with Settings › Chimes › Gong after savasana on (the default): one deep gong. Otherwise (the setting off, or no savasana) finish: three bowls, 2.8 s apart | After savasana, "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste". With savasana off, only "Namaste". |
 
 The finish chime and the gong play even with chimes turned off, so the end of savasana is
 always audible. `SessionRunner` takes the choice as `gong` and sends
@@ -140,7 +140,7 @@ and that an uninterrupted practice lasts exactly `Timing.total`. Time spent paus
 soon as the practice begins, and holds a partial wake lock (released when
 the service stops, or after 3 hours at the latest). Its notification channel
 "Practice" is low importance and silent. The notification shows what
-`describe()` gives (title: the pose, "Rest", "Switch sides" in Hatha. Yin cues a slow exit and, with manual side changes, asks the practitioner to resume…; text: the side
+`describe()` gives (title: the pose, "Rest", "Switch sides"; text: the side
 or what's next) and counts down with the system chronometer, so it only
 needs rebuilding when the text, the pause state or the 5-second bucket of
 the remaining time changes. Android 13+ needs the notification permission,
@@ -187,7 +187,7 @@ the practice's music; opened, it shows a line that plays that piece again
 that keeps it in the Listening Room's Saved list (`ui.md`). The summary
 after a practice shows the same line with only the star. The generator's
 variety penalty uses the last three guided practices of the selected style.
-The streak counts consecutive days with a practice ending today or yesterday.
+A guided practice belongs to the local practice day on which it started. Each day runs from 03:00 until just before 03:00 the next morning. History derives this date from the saved start time, including for older entries and restored backups. Manually chosen dates take precedence. The streak counts consecutive practice days ending on the current or previous practice day.
 
 Custom mix follows the same handover and history rules as presets. A new
 practice carries the Listening Room's current layer options (including a

@@ -1,6 +1,6 @@
 package sadhana.core.audio
 
-/** Slow Dorian harmonies and bowed-glass calls, with no pulse or percussive onset. */
+/** Slow minor-mode harmonies and bowed-glass calls, with no pulse or percussive onset. */
 internal class MysticalMusic(private val sr: Int, seed: Long) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
@@ -9,9 +9,11 @@ internal class MysticalMusic(private val sr: Int, seed: Long) : Music {
     private val ground = listOf(OscSpec(Wave.SINE, 1.0, 1f), OscSpec(Wave.TRIANGLE, cents(-5.0), 0.35f))
     private val glass = listOf(OscSpec(Wave.SINE, 1.0, 1f), OscSpec(Wave.SINE, cents(6.0), 0.4f),
         OscSpec(Wave.SINE, 2.0, 0.20f), OscSpec(Wave.SINE, 3.01, 0.08f))
-    private val harmonies = arrayOf(intArrayOf(3, 7, 12), intArrayOf(5, 9, 14), intArrayOf(2, 7, 10))
-    private val calls = arrayOf(intArrayOf(19, 21, 15), intArrayOf(21, 24, 19), intArrayOf(17, 19, 14))
-    private var harmony = 0
+    private val mode = rng.pick(MODES.take(3)) // Dorian, Aeolian or Phrygian.
+    // Zero-based scale degrees. The low tonic continues through each change.
+    private val harmonies = arrayOf(intArrayOf(2, 4, 7), intArrayOf(3, 5, 8),
+        intArrayOf(1, 4, 6), intArrayOf(2, 6, 8), intArrayOf(3, 4, 7))
+    private var harmony = rng.int(harmonies.size)
     private var next = 0L
     private var time = 0L
 
@@ -20,7 +22,7 @@ internal class MysticalMusic(private val sr: Int, seed: Long) : Music {
             val seconds = rng.range(13.0, 19.0)
             schedule((next - time).toInt(), seconds)
             next += samples(seconds)
-            harmony = if (harmony == 0) 1 + rng.int(2) else 0
+            harmony = (harmony + 1 + rng.int(harmonies.size - 1)) % harmonies.size
         }
         voices.renderAll(b, n)
         time += n
@@ -31,19 +33,22 @@ internal class MysticalMusic(private val sr: Int, seed: Long) : Music {
         val length = samples(seconds + 1.0)
         val gain = eGain(0.7, 1.15)
         swell(0, 0f, 0.09f * gain, at, length, ground)
-        swell(chord[1], -0.3f, 0.047f * gain, at, length, ground)
+        swell(pitch(chord[1]), -0.3f, 0.047f * gain, at, length, ground)
         if (!atHome) {
-            swell(chord[0], 0.32f, 0.042f * gain, at + samples(1.2), length, ground)
-            if (atPeak) swell(chord[2], -0.42f, 0.025f, at + samples(2.0), length, glass)
-            val call = rng.pick(calls.asList())
-            val spacing = rng.range(2.0, 2.8)
-            val pan = rng.range(0.2, 0.5).toFloat()
-            for (i in 0 until if (energy < 0.35f) 1 else call.size) {
-                swell(call[i], if (i == 1) -pan else pan, 0.033f * gain,
-                    at + samples(3.0 + spacing * i), samples(2.4), glass)
+            swell(pitch(chord[0]), 0.32f, 0.042f * gain, at + samples(1.2), length, ground)
+            if (atPeak) swell(pitch(chord[2]), -0.42f, 0.025f, at + samples(2.0), length, glass)
+            val call = glassPhrase(rng, chord, sparse = energy < 0.35f)
+            var onset = rng.range(1.5, 4.0)
+            var pan = rng.range(-0.5, 0.5).toFloat()
+            for (degree in call) {
+                swell(pitch(degree), pan, 0.033f * gain, at + samples(onset), samples(rng.range(1.6, 3.0)), glass)
+                onset += rng.range(1.6, 3.1)
+                pan = -pan
             }
         }
     }
+
+    private fun pitch(degree: Int) = mode[degree % mode.size] + 12 * (degree / mode.size)
 
     private fun swell(note: Int, pan: Float, level: Float, delay: Int, hold: Int, sound: List<OscSpec>) {
         voices += PadVoice(sr, midiToHz((root + note).toDouble()), sound, level = level, pan = pan, send = 0.68f,
@@ -51,4 +56,25 @@ internal class MysticalMusic(private val sr: Int, seed: Long) : Music {
     }
 
     private fun samples(seconds: Double) = (seconds * sr).toInt()
+}
+
+/** Walk through the mode above the drone, then land on a nearby tone of the current chord. */
+internal fun glassPhrase(rng: Rng, chord: IntArray, sparse: Boolean): IntArray {
+    val count = if (sparse) 1 else 2 + rng.int(4)
+    var degree = chord[rng.int(chord.size)] + 7
+    var direction = if (rng.chance(0.5)) 1 else -1
+    val phrase = IntArray(count)
+    phrase[0] = degree
+    for (i in 1 until count) {
+        val stride = if (rng.chance(0.55)) 1 else 2 + rng.int(2)
+        if (rng.chance(0.35)) direction = -direction
+        if (degree + direction * stride !in 6..17) direction = -direction
+        degree += direction * stride
+        if (i == count - 1) {
+            degree = (6..17).filter { it != phrase[i - 1] && chord.any { tone -> tone % 7 == it % 7 } }
+                .minBy { kotlin.math.abs(it - degree) }
+        }
+        phrase[i] = degree
+    }
+    return phrase
 }

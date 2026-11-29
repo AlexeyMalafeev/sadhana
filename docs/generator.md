@@ -32,6 +32,8 @@ Surprise me picks uniformly among the style's other foci (Full body
 included). **Gentle** also caps difficulty at beginner for this practice;
 Swap applies the same cap.
 
+For Yin **Digestion**, the first slots go to twist, backbend, opening, forward fold, closing and hips, still performed in the usual Yin block order. Within each block the eight poses in `Templates.digestionPoses` have six times their usual selection weight. This lets Reclining Twist or Sphinx come up more often while leaving room for other choices and respecting exclusions, difficulty and recency.
+
 ### 2. Allocate slots to blocks (`allocate`)
 
 Each block (role) gets a cap: `Templates.cap(role)` (for example 8 standing

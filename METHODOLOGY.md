@@ -63,6 +63,8 @@ Within a block, Yin poses move from standing to seated, kneeling, prone and fina
 
 Clark suggests choosing hold time according to the person, pose and sensations that day. The countdown gives a planned duration, and you can leave early. [Holding for time](https://yinyoga.com/yinsights/holding-for-time/)
 
+**Digestion** is a Yin focus. Short practices give priority to a twist and a backbend. Longer ones make room for folds, hip poses and a quiet close. The generator favours poses such as Reclining Twist, Sphinx, Supported Bridge and Child’s Pose, drawn from Janice Quirt’s digestion practice and Nancy Nelson’s stomach-meridian sequence. The pose choices and their weights are Sadhana’s adaptation. [Quirt’s sequence](https://yogainternational.com/article/view/yin-yoga-for-digestion/) · [Nelson’s sequence](https://www.nancynelsonyoga.com/blog/2018/04/17/yin-yoga-video-written-sequence-for-the-stomach-meridian)
+
 ## Length, focus and variety
 
 - **Number of poses** is the requested length. A heavily restricted library can produce fewer poses. The first slots go to a skeleton of the most important blocks for the chosen focus, so short practices concentrate on the selected focus. The remaining slots are spread at random across the blocks, with diminishing returns so no block swells.

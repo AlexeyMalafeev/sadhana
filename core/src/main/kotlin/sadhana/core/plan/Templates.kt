@@ -51,6 +51,7 @@ internal object Templates {
             Focus.SPINE -> listOf(YIN_BACKBEND, YIN_FORWARD, YIN_TWIST, YIN_HIPS, YIN_OPENING, YIN_BACKBEND, YIN_TWIST)
             Focus.HAMSTRINGS -> listOf(YIN_FORWARD, YIN_HIPS, YIN_TWIST, YIN_FORWARD, YIN_BACKBEND, YIN_OPENING, YIN_CLOSING)
             Focus.SHOULDERS -> listOf(YIN_UPPER, YIN_HIPS, YIN_TWIST, YIN_BACKBEND, YIN_UPPER, YIN_FORWARD, YIN_OPENING)
+            Focus.DIGESTION -> listOf(YIN_TWIST, YIN_BACKBEND, YIN_OPENING, YIN_FORWARD, YIN_CLOSING, YIN_HIPS)
             Focus.GENTLE -> listOf(YIN_OPENING, YIN_HIPS, YIN_TWIST, YIN_CLOSING, YIN_FORWARD, YIN_BACKBEND)
             else -> listOf(YIN_HIPS, YIN_TWIST, YIN_BACKBEND, YIN_FORWARD, YIN_OPENING, YIN_HIPS, YIN_CLOSING)
         }
@@ -74,6 +75,7 @@ internal object Templates {
                 YIN_UPPER to 4.0, YIN_BACKBEND to 1.3, YIN_HIPS to 0.6)
             Focus.LEGS -> mapOf(STANDING to 2.2, BALANCE to 1.5, CORE to 1.2, SEATED to 0.6, COOLDOWN to 0.7)
             Focus.BALANCE_CORE -> mapOf(BALANCE to 2.6, CORE to 3.0, STANDING to 0.8, SEATED to 0.7)
+            Focus.DIGESTION -> mapOf(YIN_OPENING to 1.4, YIN_BACKBEND to 1.5, YIN_TWIST to 1.8, YIN_HIPS to 0.6)
             Focus.GENTLE -> mapOf(WARMUP to 1.6, STANDING to 0.4, BALANCE to 0.3, CORE to 0.2, BACKBEND to 0.8,
                 SEATED to 1.4, TWIST to 1.2, INVERSION to 0.8, COOLDOWN to 2.0,
                 YIN_CLOSING to 2.0, YIN_OPENING to 1.5, YIN_BACKBEND to 0.6)
@@ -81,6 +83,10 @@ internal object Templates {
         }
         return base.mapValues { (role, w) -> w * (tilt[role] ?: 1.0) }
     }
+
+    // Poses shared with the digestion-themed Yin sequences cited in METHODOLOGY.md.
+    val digestionPoses = setOf("y_childs_pose", "y_squat", "y_dangling", "y_swan", "y_butterfly",
+        "y_sphinx", "y_supported_bridge", "y_reclining_twist")
 
     /** No block grows beyond this, however long the practice. */
     fun cap(role: Role): Int = when (role) {

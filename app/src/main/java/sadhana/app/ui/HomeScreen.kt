@@ -73,7 +73,7 @@ fun HomeScreen(
                     Text("A practice is in progress — tap to return", modifier = Modifier.padding(16.dp))
                 }
             }
-            Text(streakLine(history), style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
+            Text(streakLine(history, currentPracticeDay()), style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
                 modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
             // Music plays from the start now, so a quiet line rather than a card.
             if (listening != null) {
@@ -107,6 +107,7 @@ fun HomeScreen(
                 }
             }
 
+            if (vm.focus == Focus.DIGESTION) Text("Favours reclining twists, gentle backbends and folds such as Child’s Pose.")
             if (vm.focus == Focus.GENTLE) Text("Gentle favours easier poses. Some standing and strength work can still appear.")
             Section("Length") {
                 val maxPoses = if (s.style == Style.HATHA) 24 else 10
@@ -140,11 +141,12 @@ fun HomeScreen(
     }
 }
 
-private fun streakLine(history: List<sadhana.app.data.SessionRecord>): String {
+private fun streakLine(history: List<sadhana.app.data.SessionRecord>, today: LocalDate): String {
     if (history.isEmpty()) return "Welcome. Create a practice to begin."
-    val streak = Store.streak(history)
+    val streak = Store.streak(history, today)
     val last = history.maxOf(Store::dayOf)
-    val days = ChronoUnit.DAYS.between(last, LocalDate.now())
+    if (last > today) return "Last practice logged for $last"
+    val days = ChronoUnit.DAYS.between(last, today)
     val lastText = when (days) { 0L -> "today"; 1L -> "yesterday"; else -> "$days days ago" }
     return if (streak >= 2) "$streak days in a row · last practice $lastText" else "Last practice $lastText"
 }

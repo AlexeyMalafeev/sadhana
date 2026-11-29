@@ -113,7 +113,7 @@ class Store(context: Context) {
     fun addSession(r: SessionRecord) = saveHistory { (it + r).sortedByDescending { record -> record.startedAt } }
 
     fun addManualSession(date: LocalDate, style: Style, minutes: Int) {
-        require(date <= LocalDate.now() && minutes in 1..1440)
+        require(date <= practiceDay() && minutes in 1..1440)
         saveHistory { history ->
             // Keep the chosen day in startedAt as well, for backups read by older versions.
             val now = ZonedDateTime.now()
@@ -166,12 +166,15 @@ class Store(context: Context) {
         _history.value.filter { it.style == style && it.manualDate == null }.take(n).map { it.poseIds.toSet() }
 
     companion object {
+        fun practiceDay(time: ZonedDateTime = ZonedDateTime.now()): LocalDate =
+            if (time.hour < 3) time.toLocalDate().minusDays(1) else time.toLocalDate()
+
         fun dayOf(record: SessionRecord): LocalDate =
             record.manualDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                ?: Instant.ofEpochMilli(record.startedAt).atZone(ZoneId.systemDefault()).toLocalDate()
+                ?: practiceDay(Instant.ofEpochMilli(record.startedAt).atZone(ZoneId.systemDefault()))
 
         /** Consecutive days with practice, ending today (or yesterday, if today is still open). */
-        fun streak(history: List<SessionRecord>, today: LocalDate = LocalDate.now()): Int {
+        fun streak(history: List<SessionRecord>, today: LocalDate = practiceDay()): Int {
             val days = history.map { dayOf(it) }.toSet()
             var d = today
             if (d !in days) d = d.minusDays(1)

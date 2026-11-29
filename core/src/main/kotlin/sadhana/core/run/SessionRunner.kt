@@ -169,9 +169,9 @@ class SessionRunner(
                     if (p.waitForSide) {
                         enter(Phase.SWITCH, 0)
                         paused = true
-                        say("Come out slowly. Resume when ready for the left side.")
+                        say("Resume when ready for the left side.")
                     } else {
-                        say(if (p.style == Style.YIN) "Ease out slowly and switch sides" else "Switch sides")
+                        say("Switch sides")
                         if (p.switchSec > 0) enter(Phase.SWITCH, p.switchSec) else holdLeft(pose)
                     }
                 } else {
@@ -236,7 +236,7 @@ class SessionRunner(
         if (atEnd && p.savasanaSec == 0) return finish()
         if (p.restSec == 0) return beginItem(next)
         enter(Phase.REST, p.restSec)
-        val word = if (p.style == Style.YIN) "Ease out slowly. Rebound" else "Rest"
+        val word = if (p.style == Style.YIN) "Rebound" else "Rest"
         say(if (atEnd) "$word. Then, savasana" else "$word. Next: ${introFor(next)}")
     }
 
@@ -253,7 +253,7 @@ class SessionRunner(
         remaining = 0
         phaseLen = 0
         sound(if (gong && fromSavasana) Chime.GONG else Chime.FINISH)
-        say("Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste")
+        say(if (fromSavasana) "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste" else "Namaste")
     }
 
     private fun sound(c: Chime) = onCue(Cue.Sound(c))

@@ -620,13 +620,7 @@ sargam for reading).
 
 ### Mystical (`MysticalMusic.kt`)
 
-A low tonic holds together slow Dorian harmonies, alternating the minor
-home chord with one of two suspended or sixth-coloured chords. High
-bowed-glass tones swell in short phrases and reply from the other side.
-Chord lengths vary from 13 to 19 seconds and the entrances have soft
-attacks, keeping the texture free of a beat. With Ebb and flow on, lower
-energy pares back the phrases, and at home only the tonic and fifth
-remain. At peak energy a high sustained voice joins.
+Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place as the harmony moves between five chords, each lasting 13–19 seconds. Like the Bansuri, the high bowed-glass voice moves by scale steps and occasional leaps. Its phrases start and finish on chord tones, with two to five notes, variable spacing and soft attacks. At low energy the phrase becomes a single note. At the lowest energy only the tonic and fifth remain, and at peak energy a high sustained voice joins. The new composition changes the melody of previously saved Mystical seeds.
 
 ## Ambience (`Ambience.kt`)
 
@@ -751,9 +745,7 @@ trims above. Anything that changes the reverb needs this again.
 
 Santoor and Loops (v1.9.0) were measured the same way and given their
 trims; the others were left as they were (each within 0.2 LU of its
-suggestion), and the spread across the measured presets was 0.5 LU. Mystical
-measured −23.2 LUFS before trimming, averaged over six seeds. Its
-−1.5 dB trim brings that to about −24.7 LUFS.
+suggestion), and the spread across the measured presets was 0.5 LU. The revised Mystical phrases averaged −24.7 LUFS over six seeds with the existing −1.5 dB trim, within 0.1 LU of the measured median.
 
 What the trims can't even out:
 
@@ -796,7 +788,7 @@ one render is within about 2 LU of the preset's mean.
 | Handpan grooves | −11.5 dBFS | −27 dBFS | −25 LUFS | 8 / 79 / 11 / 2% |
 | Santoor | −5.5 dBFS | −30.5 dBFS | −24 LUFS | 4 / 33 / 38 / 26% |
 | Loops | −10 dBFS | −28.5 dBFS | −25.5 LUFS | 6 / 78 / 12 / 3% |
-| Mystical | −11.9 dBFS | −24.8 dBFS | −22.7 LUFS | 16 / 81 / 3 / 1% |
+| Mystical | −10.2 dBFS | −24.8 dBFS | −22.8 LUFS | 15 / 81 / 3 / 1% |
 | Rain (ambience) | −20.5 dBFS | −36.5 dBFS | −31.5 LUFS | 2 / 18 / 29 / 51% |
 | Stream (ambience) | −20 dBFS | −36.5 dBFS | −33 LUFS | 3 / 42 / 33 / 22% |
 | Wind (ambience) | −20 dBFS | −38 dBFS | −36 LUFS | 19 / 60 / 16 / 5% |

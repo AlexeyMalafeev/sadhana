@@ -2,6 +2,7 @@ package sadhana.core.audio
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 
 /** "Play this one again" rests on this: a preset, a seed and the options decide every sample. */
@@ -24,6 +25,17 @@ class ReplayTest {
             val b = render(preset, 1234567L, mixerSeed = 2, o)
             assertContentEquals(a, b, "$preset $o")
         }
+    }
+
+    @Test
+    fun mysticalVariesIntervalsEvenWithTheSameChordAndKey() {
+        val chord = intArrayOf(2, 4, 7)
+        val contours = (1L..64L).map { seed ->
+            val degrees = glassPhrase(Rng(seed), chord, sparse = false)
+            assertTrue(degrees.last() % 7 in chord.map { it % 7 })
+            degrees.toList().zipWithNext { from, to -> to - from }
+        }
+        assertTrue(contours.distinct().size >= 32)
     }
 
     @Test

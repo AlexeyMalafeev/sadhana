@@ -17,6 +17,7 @@ fun main() {
         SessionParams(Style.YIN, Focus.BALANCED, 5, 0.8, 30, 300),
         SessionParams(Style.YIN, Focus.HIPS, 6, 0.8, 30, 300),
         SessionParams(Style.YIN, Focus.SHOULDERS, 5, 0.8, 30, 300),
+        SessionParams(Style.YIN, Focus.DIGESTION, 6, 0.8, 30, 300),
     )
     for ((i, p) in cases.withIndex()) {
         val plan = Generator(random = Random(i * 31 + 5)).generate(p)

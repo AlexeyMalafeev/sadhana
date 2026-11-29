@@ -6,6 +6,11 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Yin now says “Rebound” between poses and gives a shorter side-change cue. Hatha and Yin say only “Namaste” at the end when savasana is off.
+- Practice days begin at 03:00 local time. History, streaks and weekly totals use that boundary for existing and restored guided practices. Manually logged dates stay as chosen.
+- Added a Digestion focus for Yin, favouring reclining twists, folds and gentle backbends.
+- Mystical now composes bowed-glass phrases in three minor modes. Previously saved Mystical pieces play the new arrangement when replayed.
+
 ## [v2.1.0] — 2026-11-24
 
 - Headstand, Shoulderstand, Plough and Yin Snail each have an opt-in on their pose library page. Enable the poses you have already learned. Difficulty and blocks still apply.
