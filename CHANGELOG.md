@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.2.0] — 2026-11-30
+
 - Night now draws from six scales, Kalimba from eleven, and both Handpan variants from five. Previously saved pieces keep the scales they were played in.
 - The Listening Room, home screen, practice screen and listening notification show the scale, raga, chord or drone tones of the piece playing.
 - Yin now says “Rebound” between poses and gives a shorter side-change cue. Hatha and Yin end with “This practice is over. Namaste.” when savasana is off.
