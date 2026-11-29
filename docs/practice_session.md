@@ -55,7 +55,7 @@ right side" for bilateral poses (", right side first" when announcing).
 | Each Sun Salutation movement | tick, only when the voice is off | "Inhale. Raised arms", "Eight-point salute. Pause if comfortable" |
 | Sun Salutation ends | end | — |
 | Savasana starts | start | "Savasana. Lie down, close your eyes, and let the whole body relax" |
-| Practice ends | after savasana, with Settings › Chimes › Gong after savasana on (the default): one deep gong. Otherwise (the setting off, or no savasana) finish: three bowls, 2.8 s apart | After savasana, "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste". With savasana off, only "Namaste". |
+| Practice ends | after savasana, with Settings › Chimes › Gong after savasana on (the default): one deep gong. Otherwise (the setting off, or no savasana) finish: three bowls, 2.8 s apart | After savasana, "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste". With savasana off, “This practice is over. Namaste.” |
 
 The finish chime and the gong play even with chimes turned off, so the end of savasana is
 always audible. `SessionRunner` takes the choice as `gong` and sends

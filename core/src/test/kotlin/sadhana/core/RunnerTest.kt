@@ -67,7 +67,8 @@ class RunnerTest {
             assertTrue(runner.isDone)
             val recovery = speech.filter { "move your fingers and toes" in it }
             assertEquals(if (sav > 0) 1 else 0, recovery.size)
-            assertTrue(speech.last().endsWith("Namaste"))
+            if (sav == 0) assertEquals("This practice is over. Namaste.", speech.last())
+            else assertEquals(recovery.single(), speech.last())
             assertTrue(speech.none { "ease out slowly" in it.lowercase() })
             if (style == Style.YIN) assertTrue(speech.any { it.startsWith("Rebound. Next:") })
         }

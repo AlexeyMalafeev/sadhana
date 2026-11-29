@@ -253,7 +253,7 @@ class SessionRunner(
         remaining = 0
         phaseLen = 0
         sound(if (gong && fromSavasana) Chime.GONG else Chime.FINISH)
-        say(if (fromSavasana) "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste" else "Namaste")
+        say(if (fromSavasana) "Slowly deepen the breath, move your fingers and toes, and gently come back. Namaste" else "This practice is over. Namaste.")
     }
 
     private fun sound(c: Chime) = onCue(Cue.Sound(c))
