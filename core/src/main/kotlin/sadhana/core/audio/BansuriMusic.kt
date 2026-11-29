@@ -19,6 +19,7 @@ class BansuriMusic(
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { harmony?.root ?: it }
     private val padSeed = rng.nextLong()
     private val raga = rng.pick(o.dayPart?.let { Ragas.at(it) } ?: Ragas.original).let { harmony?.raga ?: it }
+    override val scaleName = raga.name
     /** The raga's name, for the tests and the demo renderer. */
     internal val ragaName get() = raga.name
     override var energy = Energy.NEUTRAL

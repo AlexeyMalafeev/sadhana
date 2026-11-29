@@ -45,7 +45,7 @@ Back on the practice screen asks whether to end the practice.
 - The line under the title: "Welcome…" on first use, then "N days in a row
   · last practice today/yesterday/N days ago" (the streak only from 2 days).
 - A card "A practice is in progress — tap to return" while one runs.
-- A quiet gold line under that one, "Choir · rain" with an equaliser
+- A quiet gold line under that one, "Choir · Dorian · rain" with an equaliser
   icon, while music plays outside a practice; tapping it opens the
   Listening Room.
 - **Style**: Hatha / Yin, with a one-line description.
@@ -93,12 +93,12 @@ starts it is a new instance, so a new key.
   from the Listening Room. From other screens, music and nature sounds
   pause when the app is hidden and resume on return. The listening timer
   pauses with them.
-- A now-playing card: the preset and the nature sound playing (a lavender
+- A now-playing card shows the preset, its current scale and the nature sound (a lavender
   "SHUFFLE" above it when Shuffle chose it, "PLAYING AGAIN" for a piece
   replayed from Saved or History), "Playing · m:ss" (and "· stops in m:ss"
   with a timer), a star and a large Play / Stop button. The **star** keeps
   the piece that is playing (preset, seed and Music lab switches, a
-  `MusicPiece`) in the Saved list, or lets it go.
+  `MusicPiece`) in the Saved list, or lets it go. For raga-based music the card names the raga. Loops names the chord, and the bowls and plain Shruti box name their tones. The home and practice music lines show the same selection.
 - **Nature sounds**: Off, Rain, Stream, Forest, Wind, Ocean, Crickets,
   Fire and Shuffle. Shuffle picks a sound for each piece and skips the one currently playing. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
@@ -151,7 +151,7 @@ starts it is a new instance, so a new key.
   Room from the practice screen pauses the practice clock. Back returns to
   the paused practice, where Play resumes it.
 - Stopping fades out over 3 s, then releases the audio.
-- Its notification: the preset's name, "Listening Room · with rain, stops at
+- Its notification: the preset's name, "Listening Room · Dorian, with rain, stops at
   21:30" as applicable, and Stop; tapping it opens the screen.
 
 ## Practice screen

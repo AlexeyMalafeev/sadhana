@@ -1,12 +1,15 @@
 package sadhana.app.data
 
 import kotlinx.serialization.Serializable
-import sadhana.core.audio.Ground
-import sadhana.core.audio.MixVoice
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.DayPart
+import sadhana.core.audio.Ground
+import sadhana.core.audio.MixVoice
 import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
+import sadhana.core.audio.PitchSet
+import sadhana.core.audio.chosenScale
+import sadhana.core.audio.scales
 import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
@@ -108,20 +111,23 @@ data class MusicPiece(
     val memory: Boolean = false, val dayPart: String? = null,
     val ground: String? = null, val voice: String? = null,
     val alternateScale: Boolean = false,
+    val scale: String? = null,
 ) {
     /** Pure tuning, memory and the time of day are recorded only for the presets they change, so the label never claims them for the others. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
         this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics,
             options.memory && preset in MusicPreset.withMemory && (preset != MusicPreset.CUSTOM || options.voice == MixVoice.BANSURI), options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased },
             options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM },
-            preset.usesAlternateScale(seed, options))
+            options.alternateScale == true,
+            if (options.alternateScale == null) preset.chosenScale(seed, options)?.name else null)
     fun presetOrNull(): MusicPreset? = (MusicPreset.playable + MusicPreset.CUSTOM).find { it.name == preset }?.takeIf {
         it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
     fun options() = MusicOptions(ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
         voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull(),
-        alternateScale = alternateScale.takeIf { presetOrNull()?.hasAlternateScale == true })
+        alternateScale = alternateScale.takeIf { scale == null && !presetOrNull()?.scales.isNullOrEmpty() },
+        scale = PitchSet.entries.find { it.name == scale })
 }
 
 /** A piece the person kept, in the Listening Room's Saved list. */

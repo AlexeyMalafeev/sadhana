@@ -6,6 +6,8 @@ import kotlin.math.pow
 interface Music {
     /** MIDI note of the tonic, used to tune the chimes to the music. */
     val root: Int
+    /** The scale, raga or fixed tones this instance actually uses. */
+    val scaleName: String
     /** How full the music is, 0–1 ([Energy]). Set by the audio thread between renders; untouched, it stays neutral. */
     var energy: Float
     fun render(b: Bus, n: Int)
@@ -38,14 +40,6 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
-    val hasAlternateScale get() = this == NIGHT || this == KALIMBA
-
-    /** A separate draw keeps the original pieces and the auditioned rhythms reproducible. */
-    fun usesAlternateScale(seed: Long, options: MusicOptions): Boolean {
-        if (!hasAlternateScale) return false
-        return options.alternateScale ?: Rng(seed xor 0x6A09E667F3BCC909L).chance(if (this == NIGHT) 0.5 else 0.25)
-    }
-
     companion object {
         val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
@@ -56,15 +50,6 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
         val ragaBased = listOf(CUSTOM, TANPURA, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, SANTOOR)
     }
 }
-
-/** Modes with a calm or mysterious colour, as semitone offsets. */
-internal val MODES = listOf(
-    intArrayOf(0, 2, 3, 5, 7, 9, 10), // Dorian
-    intArrayOf(0, 2, 3, 5, 7, 8, 10), // Aeolian
-    intArrayOf(0, 1, 3, 5, 7, 8, 10), // Phrygian
-    intArrayOf(0, 2, 4, 6, 7, 9, 11), // Lydian
-    intArrayOf(0, 2, 4, 5, 7, 9, 10), // Mixolydian
-)
 
 /** The preset Shuffle picks for [seed]; any other preset is itself. */
 internal fun MusicPreset.resolved(seed: Long) =
@@ -78,6 +63,7 @@ internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptio
 
 /** Scales a preset's whole output, dry and reverb send alike, by its loudness trim. */
 private class Trimmed(private val m: Music, private val gain: Float) : Music {
+    override val scaleName get() = m.scaleName
     override val root get() = m.root
     override var energy: Float
         get() = m.energy
@@ -91,7 +77,7 @@ private class Trimmed(private val m: Music, private val gain: Float) : Music {
 private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions): Music = when (preset) {
     MusicPreset.CUSTOM -> CustomMusic(sr, seed, o)
     MusicPreset.DRONE -> DroneMusic(sr, seed, o.pureTuning)
-    MusicPreset.NIGHT -> NightMusic(sr, seed, dorian = preset.usesAlternateScale(seed, o))
+    MusicPreset.NIGHT -> NightMusic(sr, seed, tonality = preset.chosenScale(seed, o) ?: PitchSet.AEOLIAN)
     MusicPreset.TANPURA -> TanpuraMusic(sr, seed, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.BOWLS -> BowlsMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.BOWLS_PAD -> BowlsMusic(sr, seed, pad = true, pure = o.pureTuning)
@@ -101,9 +87,9 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.BANSURI_SOLO -> BansuriMusic(sr, seed, o, accompaniment = false, closerPhrases = true)
     MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true, pure = o.pureTuning)
-    MusicPreset.KALIMBA -> KalimbaMusic(sr, seed, minorWithFlatSixth = preset.usesAlternateScale(seed, o))
-    MusicPreset.HANDPAN -> HandpanMusic(sr, seed)
-    MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = true)
+    MusicPreset.KALIMBA -> KalimbaMusic(sr, seed, tonality = preset.chosenScale(seed, o))
+    MusicPreset.HANDPAN -> HandpanMusic(sr, seed, tonality = preset.chosenScale(seed, o))
+    MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = true, tonality = preset.chosenScale(seed, o))
     MusicPreset.SANTOOR -> SantoorMusic(sr, seed, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.LOOPS -> LoopsMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.MYSTICAL -> MysticalMusic(sr, seed)

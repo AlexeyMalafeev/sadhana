@@ -2,8 +2,9 @@ package sadhana.core.audio
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** "Play this one again" rests on this: a preset, a seed and the options decide every sample. */
 class ReplayTest {
@@ -28,13 +29,53 @@ class ReplayTest {
     }
 
     @Test
-    fun nightAndKalimbaReplayTheScaleChosenForANewPiece() {
-        for (preset in listOf(MusicPreset.NIGHT, MusicPreset.KALIMBA)) {
+    fun expandedPresetsReplayTheNamedScaleAndKeepLegacyTunings() {
+        val night = setOf(PitchSet.AEOLIAN, PitchSet.DORIAN, PitchSet.CELTIC_MINOR, PitchSet.PHRYGIAN, PitchSet.LYDIAN, PitchSet.INTEGRAL)
+        val handpan = night - PitchSet.DORIAN
+        val kalimba = night + PitchSet.MIXOLYDIAN + originalKalimba + PitchSet.FLAT_SIXTH
+        val expectedScales = mapOf(MusicPreset.NIGHT to night, MusicPreset.KALIMBA to kalimba,
+            MusicPreset.HANDPAN to handpan, MusicPreset.HANDPAN_GROOVES to handpan)
+        for ((preset, approved) in expectedScales) {
+            assertEquals(approved, preset.scales.toSet())
+            assertEquals(approved.size, preset.scales.size)
             val options = MusicOptions()
-            val seed = (1L..64L).first { preset.usesAlternateScale(it, options) }
-            val fresh = render(preset, seed, 1, options)
-            assertContentEquals(fresh, render(preset, seed, 2, options.copy(alternateScale = true)))
-            assertFalse(fresh.contentEquals(render(preset, seed, 2, options.copy(alternateScale = false))))
+            val seed = 10L
+            val chosen = preset.chosenScale(seed, options)!!
+            assertContentEquals(render(preset, seed, 1), render(preset, seed, 2, options.copy(scale = chosen)))
+            assertEquals(preset.scales.toSet(), (1L..256L).map { preset.chosenScale(it, options) }.toSet())
+            for (scale in preset.scales) {
+                val expected = if (preset in listOf(MusicPreset.HANDPAN, MusicPreset.HANDPAN_GROOVES) && scale == PitchSet.AEOLIAN)
+                    "Natural minor (Kurd)" else scale.label
+                assertEquals(expected, createMusic(preset, sr, seed, options.copy(scale = scale)).scaleName)
+            }
+            val old = options.copy(alternateScale = false)
+            val legacy = when (preset) {
+                MusicPreset.NIGHT -> NightMusic(sr, seed)
+                MusicPreset.KALIMBA -> KalimbaMusic(sr, seed)
+                else -> HandpanMusic(sr, seed, grooves = preset == MusicPreset.HANDPAN_GROOVES)
+            }
+            assertEquals(legacy.scaleName, createMusic(preset, sr, seed, old).scaleName)
+        }
+        assertEquals("Dorian", createMusic(MusicPreset.NIGHT, sr, 10, MusicOptions(alternateScale = true)).scaleName)
+        assertEquals(PitchSet.FLAT_SIXTH.label, createMusic(MusicPreset.KALIMBA, sr, 10, MusicOptions(alternateScale = true)).scaleName)
+    }
+
+    @Test
+    fun mixerReportsTheIncomingScaleForEveryPresetAndOptionChange() {
+        val silent = MusicOptions(ground = Ground.NONE, voice = MixVoice.NONE)
+        assertEquals("No pitched layers", createMusic(MusicPreset.CUSTOM, sr, 10, silent).scaleName)
+        var label = ""
+        val mixer = Mixer(sr, 1) { _, _, _, name -> label = name }
+        val buf = FloatArray(512)
+        for (preset in MusicPreset.entries) {
+            for (part in listOf(null, DayPart.NIGHT)) {
+                val options = MusicOptions(dayPart = part)
+                label = ""
+                if (part == null) mixer.startMusic(preset, options = options, seed = 10) else mixer.setOptions(options)
+                mixer.render(buf, 256)
+                assertTrue(label.isNotBlank())
+                assertEquals(createMusic(preset, sr, 10, options).scaleName, label)
+            }
         }
     }
 

@@ -1,16 +1,17 @@
 package sadhana.app.data
 
-import sadhana.core.audio.MusicPreset
-import sadhana.core.library.PosePlacement
-import sadhana.core.model.Focus
-import sadhana.core.model.Style
-import sadhana.core.plan.Preferences
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import sadhana.core.audio.MusicPreset
+import sadhana.core.audio.scales
+import sadhana.core.library.PosePlacement
+import sadhana.core.model.Focus
+import sadhana.core.model.Style
+import sadhana.core.plan.Preferences
 
 class BackupTest {
     private val zone = ZoneId.of("Europe/London")
@@ -126,14 +127,17 @@ class BackupTest {
     }
 
     @Test fun oldAndNewScaleChoicesSurviveReplayAndBackup() {
-        for (preset in listOf(MusicPreset.NIGHT, MusicPreset.KALIMBA)) {
+        for (preset in MusicPreset.playable.filter { it.scales.isNotEmpty() }) {
             val options = Settings().musicOptions(9)
-            val pieces = (1L..64L).map { MusicPiece(preset, it, options) }
-            assertEquals(setOf(false, true), pieces.map { it.alternateScale }.toSet())
-            val oldJson = """{"preset":"${preset.name}","seed":${pieces.first { it.alternateScale }.seed}}"""
+            val pieces = (1L..256L).map { MusicPiece(preset, it, options) }
+            assertEquals(preset.scales.map { it.name }.toSet(), pieces.map { it.scale }.toSet())
+            val oldJson = """{"preset":"${preset.name}","seed":10}"""
             val old = kotlinx.serialization.json.Json.decodeFromString<MusicPiece>(oldJson)
-            assertEquals(false, preset.usesAlternateScale(old.seed, old.options()))
-            val saved = pieces.map { SavedMusic(it, 1) }
+            assertEquals(false, old.options().alternateScale)
+            assertEquals(old, MusicPiece(preset, old.seed, old.options()))
+            val legacy = if (preset in listOf(MusicPreset.NIGHT, MusicPreset.KALIMBA))
+                listOf(old, old.copy(alternateScale = true)) else listOf(old)
+            val saved = (pieces + legacy).map { SavedMusic(it, 1) }
             val backup = Backup.create(Settings(), Preferences(), emptyList(), "test", savedMusic = saved)
             val restored = Backup.decode(Backup.encode(backup)).savedMusic
             assertEquals(saved, restored)

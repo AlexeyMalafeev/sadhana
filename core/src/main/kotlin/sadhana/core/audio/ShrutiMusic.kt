@@ -46,13 +46,15 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
 
     // The bell melody (only with [bells]).
     private val bellRng = Rng(seed xor 0x6A09E667F3BCC909L)
-    private val bellScale = bellRng.pick(when (dayPart) {
-        null -> listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 2, 5, 7, 9), intArrayOf(0, 2, 5, 7, 10))
-        DayPart.MORNING -> listOf(intArrayOf(0, 2, 4, 7, 9))                             // Deshkar
-        DayPart.AFTERNOON -> listOf(intArrayOf(0, 2, 5, 7, 10))                          // Madhmad Sarang
-        DayPart.EVENING -> listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 2, 4, 7, 11)) // Bhupali, Hamsadhwani
-        DayPart.NIGHT -> listOf(intArrayOf(0, 2, 5, 7, 9))                               // Durga
-    }).let { harmony?.scale ?: it }
+    private val bellRaga = bellRng.pick(when (dayPart) {
+        null -> listOf(PitchSet.BHUPALI, PitchSet.DURGA, PitchSet.MADHMAD_SARANG)
+        DayPart.MORNING -> listOf(PitchSet.DESHKAR)
+        DayPart.AFTERNOON -> listOf(PitchSet.MADHMAD_SARANG)
+        DayPart.EVENING -> listOf(PitchSet.BHUPALI, PitchSet.HAMSADHWANI)
+        DayPart.NIGHT -> listOf(PitchSet.DURGA)
+    })
+    override val scaleName = harmony?.raga?.name ?: if (bells) bellRaga.label else "Sa–Pa drone with occasional Ma"
+    private val bellScale = harmony?.scale ?: bellRaga.notes
     /** From Pa below the bells' Sa (two octaves above the drone's) to Pa above. */
     private val bellPitches = (root + 19..root + 31).filter { Math.floorMod(it - root, 12) in bellScale }.toIntArray()
     private val bellHome = bellPitches.indexOf(root + 24)

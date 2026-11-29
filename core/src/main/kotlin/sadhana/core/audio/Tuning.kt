@@ -13,8 +13,9 @@ import kotlin.math.pow
 data class MusicOptions(
     val ground: Ground = Ground.TANPURA, val voice: MixVoice = MixVoice.BANSURI,
     val pureTuning: Boolean = false, val dynamics: Boolean = false, val memory: Boolean = false, val dayPart: DayPart? = null,
-    /** Null lets a new Night or Kalimba piece choose. Replay uses its recorded choice. */
+    /** Older saved pieces use the original tuning draw or their recorded alternative. */
     val alternateScale: Boolean? = null,
+    val scale: PitchSet? = null,
 )
 
 /** Five-limit just intonation: the ratio of each semitone above the tonic. */

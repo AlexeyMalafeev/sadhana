@@ -57,6 +57,7 @@ class SessionController(private val context: Context, private val store: Store, 
     data class Music(
         val preset: MusicPreset, val choice: MusicPreset, val ambience: Ambience,
         val seed: Long, val options: MusicOptions, val replay: Boolean = false,
+        val scaleLabel: String? = null,
     ) {
         val piece get() = MusicPiece(preset, seed, options)
     }
@@ -67,6 +68,12 @@ class SessionController(private val context: Context, private val store: Store, 
     /** The record of the session that just ended, for the summary screen. */
     private val _lastRecord = MutableStateFlow<SessionRecord?>(null)
     val lastRecord: StateFlow<SessionRecord?> = _lastRecord.asStateFlow()
+
+    private fun showScale(preset: MusicPreset, seed: Long, options: MusicOptions, label: String) {
+        val cur = _music.value
+        if (cur != null && cur.preset == preset && cur.seed == seed && cur.options == options)
+            _music.value = cur.copy(scaleLabel = label)
+    }
 
     init {
         speaker.onSpeaking = { audio?.mixer?.ducked = it }
@@ -86,7 +93,7 @@ class SessionController(private val context: Context, private val store: Store, 
         val seed = again?.seed ?: Random.nextLong()
         val options = again?.options() ?: carriedOptions ?: s.newMusicOptions(s.music)
         val nature = s.nature.resolve(null)
-        val out = AudioOutput().also { audio = it }
+        val out = AudioOutput(::showScale).also { audio = it }
         out.mixer.apply {
             musicVolume = s.musicVolume
             natureVolume = s.natureVolume
@@ -193,7 +200,7 @@ class SessionController(private val context: Context, private val store: Store, 
     }
 
     private fun change(next: Music) {
-        val m = next.copy(ambience = store.settings.value.nature.resolve(next.ambience))
+        val m = next.copy(scaleLabel = null, ambience = store.settings.value.nature.resolve(next.ambience))
         audio?.mixer?.startMusic(m.preset, fadeSec = 5.0, ambience = m.ambience, options = m.options, seed = m.seed)
         _music.value = m
         setMusicOn(true)
@@ -214,9 +221,9 @@ class SessionController(private val context: Context, private val store: Store, 
         val cur = _music.value ?: return
         // The piece keeps the raga of the hour it began.
         val o = options.copy(ground = cur.options.ground, voice = cur.options.voice,
-            alternateScale = cur.options.alternateScale, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
+            scale = cur.options.scale, alternateScale = cur.options.alternateScale, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
-        _music.value = cur.copy(options = o)
+        _music.value = cur.copy(options = o, scaleLabel = null)
     }
 
     /** Ends the session early from the UI. */

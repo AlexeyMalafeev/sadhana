@@ -14,6 +14,7 @@ class BowlsMusic(private val sr: Int, seed: Long, private val pad: Boolean = fal
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52, 53)).let { harmony?.root ?: it }
     /** With pure tuning the bowls are a chain of pure fifths (root, fifth, second, sixth), so any two still blend. */
+    override val scaleName = harmony?.raga?.name ?: "Bowl tones (1, 2, 5, 6)"
     private val tuning = Tuning(root, pure, sixth = if (harmony == null) 27.0 / 16 else 5.0 / 3)
 
     /** Root, second, fifth, sixth and octave: no semitones, so any two bowls blend. */

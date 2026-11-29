@@ -21,7 +21,9 @@ class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPa
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(50, 51, 52, 53, 54))
     private val tuning = Tuning(root, pure)
-    private val scale = rng.pick(pentatonicRagas(dayPart))
+    private val chosen = rng.pick(pentatonicRagas(dayPart))
+    override val scaleName = chosen.label
+    private val scale = chosen.notes
     /** From Pa below Sa to two octaves above it. */
     private val pitches = (root - 5..root + 24).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
     private val home = pitches.indexOf(root)

@@ -1,7 +1,7 @@
 package sadhana.core.audio
 
 /**
- * A kalimba played freely in a pentatonic scale over a faint drone that moves to another note
+ * A kalimba played freely in the chosen scale over a faint drone that moves to another note
  * of the scale every minute or so and back, with no beat and no
  * pattern: gestures of the thumbs (a single note, a quick pair, a little run of neighbouring
  * tines, two notes together, a low note) at irregular times, separated by uneven pauses. The
@@ -10,13 +10,15 @@ package sadhana.core.audio
  * place in the stereo field.
  */
 class KalimbaMusic(private val sr: Int, seed: Long, harmony: MixHarmony? = null, private val accompaniment: Boolean = true, pure: Boolean = false,
-    minorWithFlatSixth: Boolean = false,
+    tonality: PitchSet? = null,
 ) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(55, 56, 57, 58, 60)).let { harmony?.root?.plus(12) ?: it }
-    private val originalScale = rng.pick(listOf(intArrayOf(0, 2, 4, 7, 9), intArrayOf(0, 3, 5, 7, 10), intArrayOf(0, 2, 5, 7, 9)))
-    private val scale = harmony?.scale ?: if (minorWithFlatSixth) intArrayOf(0, 2, 3, 7, 8) else originalScale
+    // Keep the tuning draw in the original random stream even when replay specifies a scale.
+    private val chosen = rng.pick(originalKalimba).let { tonality ?: it }
+    private val scale = harmony?.scale ?: chosen.notes
+    override val scaleName = harmony?.raga?.name ?: chosen.label
     private val tuning = Tuning(root, pure)
     private val keys = (root..root + 24).filter { Math.floorMod(it - root, 12) in scale }.toIntArray()
 

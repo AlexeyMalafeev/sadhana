@@ -39,6 +39,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
         val options: MusicOptions,
         /** A piece played again from history or the Saved list, rather than a new one. */
         val replay: Boolean = false,
+        val scaleLabel: String? = null,
     ) {
         val piece get() = MusicPiece(preset, seed, options)
     }
@@ -69,12 +70,22 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
         return true
     }
 
+    private fun showScale(preset: MusicPreset, seed: Long, options: MusicOptions, label: String) {
+        val cur = _state.value
+        if (cur != null && cur.preset == preset && cur.seed == seed && cur.options == options)
+            _state.value = cur.copy(scaleLabel = label)
+        pausedForBackground?.let { (paused, time) ->
+            if (paused.preset == preset && paused.seed == seed && paused.options == options)
+                pausedForBackground = paused.copy(scaleLabel = label) to time
+        }
+    }
+
     private fun begin(preset: MusicPreset, choice: MusicPreset, seed: Long, options: MusicOptions, replay: Boolean) {
         val s = store.settings.value
         pausedForBackground = null
         release?.cancel(); release = null
         val cur = _state.value
-        val out = audio ?: AudioOutput().also { audio = it }
+        val out = audio ?: AudioOutput(::showScale).also { audio = it }
         out.start()
         val nature = s.nature.resolve(cur?.ambience)
         out.mixer.musicVolume = s.musicVolume
@@ -163,9 +174,9 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     fun setOptions(options: MusicOptions) {
         val cur = _state.value ?: return
         val o = options.copy(ground = cur.options.ground, voice = cur.options.voice,
-            alternateScale = cur.options.alternateScale, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
+            scale = cur.options.scale, alternateScale = cur.options.alternateScale, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
-        _state.value = cur.copy(options = o)
+        _state.value = cur.copy(options = o, scaleLabel = null)
     }
 
     /** Minutes until the music fades out and stops; 0 for no timer. Restarts the count. */

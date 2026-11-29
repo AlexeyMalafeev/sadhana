@@ -8,7 +8,9 @@ import kotlin.math.abs
  * Everything audible except speech: the music, the chimes, a shared reverb and a limiter.
  * [render] runs on the audio thread; every other method may be called from any thread.
  */
-class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
+class Mixer(private val sr: Int, private val seed: Long = System.nanoTime(),
+    private val onScale: ((MusicPreset, Long, MusicOptions, String) -> Unit)? = null,
+) {
     @Volatile var musicVolume = 0.7f
     @Volatile var natureVolume = 0.7f
     private var natureLevel = 0f
@@ -83,7 +85,10 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime()) {
     private fun begin(preset: MusicPreset, seed: Long, options: MusicOptions, fadeSec: Double) {
         outgoing = music
         outgoingGain = musicGain
-        music = createMusic(preset, sr, seed, options).also { musicRoot = it.root }
+        music = createMusic(preset, sr, seed, options).also {
+            musicRoot = it.root
+            onScale?.invoke(preset, seed, options, it.scaleName)
+        }
         // The outgoing music keeps the energy it had.
         wave = if (options.dynamics) EnergyWave(seed) else null
         // One reverb serves the music, the nature sound and the chimes: its room follows the preset.

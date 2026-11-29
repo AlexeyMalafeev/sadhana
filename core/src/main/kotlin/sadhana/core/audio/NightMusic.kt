@@ -1,16 +1,18 @@
 package sadhana.core.audio
 
 /**
- * After the "Night" theme of the Everlasting Summer text RPG: a slow cycle of four rich minor-key
+ * After the "Night" theme of the Everlasting Summer text RPG: a slow cycle of four rich
  * chords on soft saw pads with a quiet bass, and one to three pentatonic bells per bar falling
  * at random, all in a large reverb. The progression changes after each cycle.
  */
-class NightMusic(private val sr: Int, seed: Long, dorian: Boolean = false) : Music {
+class NightMusic(private val sr: Int, seed: Long, tonality: PitchSet = PitchSet.AEOLIAN) : Music {
+    override val scaleName = tonality.label
+    private val dorian = tonality == PitchSet.DORIAN
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     /** Chooses what energy adds or leaves out, so the main sequence of random numbers is undisturbed. */
     private val dyn = Rng(seed xor 0x3C6EF372FE94F82BL)
-    /** Tonic of the minor key, in the octave below A4 (A3 = 57). */
+    /** Tonic, in the octave below A4 (A3 = 57). */
     override val root: Int = 57 + rng.pick(listOf(-5, -3, -2, 0, 2))
 
     private class Chord(val offset: Int, val intervals: IntArray)
@@ -29,13 +31,20 @@ class NightMusic(private val sr: Int, seed: Long, dorian: Boolean = false) : Mus
     private val fourth9 = Chord(5, if (dorian) intArrayOf(0, 4, 7, 10, 14) else m9)
 
     /** i–VI–III–VII is the original; the others are its relatives. */
-    private val progressions = listOf(
+    private val originalProgressions = listOf(
         listOf(Chord(0, m9), sixth, Chord(3, maj7), Chord(10, sus4)),
         listOf(Chord(0, m9), fourth7, sixth, Chord(7, sus4)),
         listOf(Chord(0, m9), Chord(3, maj7), sixth, Chord(10, add9)),
         listOf(Chord(0, m9), Chord(10, sus2), sixth, fourth9),
         listOf(Chord(0, m7), sixthAdd9, fourth9, Chord(7, sus4)),
     )
+    private val progressions = when (tonality) {
+        PitchSet.CELTIC_MINOR -> listOf(Chord(0, m9), Chord(10, add9), Chord(3, maj7), Chord(5, intArrayOf(0, 2, 7, 10)))
+        PitchSet.INTEGRAL -> listOf(Chord(0, m9), Chord(8, maj7), Chord(3, maj7), Chord(10, intArrayOf(0, 2, 4, 9)))
+        PitchSet.PHRYGIAN -> listOf(Chord(0, m7), Chord(1, maj7), Chord(5, m7), Chord(8, maj7))
+        PitchSet.LYDIAN -> listOf(Chord(0, intArrayOf(0, 4, 7, 18)), Chord(2, add9), Chord(9, m7), Chord(7, maj7))
+        else -> null
+    }?.let { listOf(it, listOf(it[0], it[3], it[1], it[2])) } ?: originalProgressions
     private var progression = rng.pick(progressions)
 
     private val bpm = 52.0
@@ -44,7 +53,12 @@ class NightMusic(private val sr: Int, seed: Long, dorian: Boolean = false) : Mus
     private var nextBar = (0.2 * sr).toLong()
     private var t = 0L
     private val voices = mutableListOf<Voice>()
-    private val penta = intArrayOf(0, 3, 5, 7, 10, 12, 15).map { root + 12 + it }
+    private val penta = when (tonality) {
+        PitchSet.PHRYGIAN -> intArrayOf(0, 1, 3, 7, 10, 12, 13)
+        PitchSet.LYDIAN -> intArrayOf(0, 2, 4, 6, 9, 12, 16)
+        PitchSet.INTEGRAL -> intArrayOf(0, 2, 3, 7, 8, 12, 15)
+        else -> intArrayOf(0, 3, 5, 7, 10, 12, 15)
+    }.map { root + 12 + it }
 
     override fun render(b: Bus, n: Int) {
         while (nextBar < t + n) {

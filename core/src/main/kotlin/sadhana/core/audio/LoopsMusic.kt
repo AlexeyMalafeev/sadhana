@@ -15,13 +15,10 @@ class LoopsMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52, 53))
     private val tuning = Tuning(root, pure)
-    private val chord = rng.pick(listOf(
-        intArrayOf(0, 2, 4, 7, 11),  // major ninth
-        intArrayOf(0, 2, 4, 7, 9),   // major, sixth and ninth
-        intArrayOf(0, 2, 3, 7, 10),  // minor ninth
-        intArrayOf(0, 3, 5, 7, 10),  // minor eleventh
-        intArrayOf(0, 2, 5, 7, 10),  // suspended
-    ))
+    private val chosen = rng.pick(listOf(PitchSet.MAJOR_NINTH, PitchSet.SIX_NINE, PitchSet.MINOR_NINTH,
+        PitchSet.MINOR_ELEVENTH, PitchSet.SUSPENDED))
+    override val scaleName = chosen.label
+    private val chord = chosen.notes
 
     /**
      * One loop: every [length] samples it plays [notes] (MIDI) at [offsets] samples from its start.

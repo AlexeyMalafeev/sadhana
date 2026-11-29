@@ -9,7 +9,9 @@ class DroneMusic(private val sr: Int, seed: Long, pure: Boolean = false, private
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(38, 40, 41, 43, 45)).let { harmony?.root?.minus(12) ?: it }
-    private val mode = rng.pick(MODES).let { harmony?.scale ?: it }
+    private val chosen = rng.pick(MODES)
+    override val scaleName = harmony?.raga?.name ?: chosen.label
+    private val mode = harmony?.scale ?: chosen.notes
     /** Chords are tuned against the ground they stand on, the ground against the tonic. */
     private val tuning = Tuning(root, pure)
 

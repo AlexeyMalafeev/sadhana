@@ -263,8 +263,7 @@ concert at any hour, and Dhani has no fixed time.
 
 ## The presets
 
-Each is a `Music` class: `render(bus, n)` plus `root`, the MIDI note of its
-tonic. Every practice starts a new instance with a new random seed, so key,
+Each `Music` instance renders its notes, supplies the tonic for the chimes and reports its own scale, raga, chord or drone tones to the player when it starts. Every practice starts a new instance with a new random seed, so key,
 mode and details change each time. `MusicPreset.SHUFFLE` picks one of the
 playable presets at random each time the music starts (`resolveMusic` in
 `app/listen/ListeningPlayer.kt`, avoiding the one playing); Shuffle is the
@@ -280,7 +279,7 @@ unchanged: any change to how a preset draws its random numbers (a new
 voice, a different order of decisions) turns every saved piece of that
 preset into a different piece, usually in another key. Changes after the
 preset (the reverb, the loudness trim) alter the sound but not the notes.
-Night and Kalimba record the alternate-scale choice with the piece. Older records default to the original scale selection, so their seeds keep their notes. Document any release that changes the notes of a saved piece in the changelog. `./gradlew :core:fingerprint` shows which
+Night, Kalimba and both Handpans draw one named scale per new piece, independently of the random choices that shape the performance. Saved music and history record that scale. Older pieces still use the original seeded tuning or the Night and Kalimba alternative they recorded. Document any release that changes the notes of a saved piece in the changelog. `./gradlew :core:fingerprint` shows which
 presets a change touched.
 
 ### Deep drone (`DroneMusic.kt`)
@@ -313,16 +312,15 @@ presets a change touched.
 After the "Night" theme of the user's Everlasting Summer text RPG
 (`~/code/everlasting-summer-textrpg-cl/js/audio.js`, `T.night`).
 
-- Each new piece has an equal chance of natural minor or Dorian on E3–B3; 52 bpm; an 8-bar cycle with one chord every 2 bars.
-- Five progressions: i–VI–III–VII (the original: Am9, Fmaj7, Cmaj7, Gsus4 in
+- Each new piece chooses equally among natural minor (Aeolian), Dorian, Celtic minor, Phrygian, Lydian and Integral. The tonic is in E3–B3. At 52 bpm, four chords each last two bars.
+- Aeolian has five progressions: i–VI–III–VII (the original: Am9, Fmaj7, Cmaj7, Gsus4 in
   A minor), i–iv–VI–v, i–III–VI–VII, i–VII–VI–iv, i–VI–iv–v, with m9, m7,
   maj7, add9, sus2 and sus4 colours. The seed picks the opening progression. Each subsequent cycle picks a different one.
-- In Dorian, the flat-VI chords become major IV add9, and the minor iv chords become dominant sevenths or ninths on IV. The bells keep their minor-pentatonic notes.
+- In Dorian, the flat-VI chords become major IV add9, and the minor iv chords become dominant sevenths or ninths on IV. Celtic minor, Phrygian, Lydian and Integral each have a four-chord progression in two orders.
 - Each chord: four pad notes of three detuned saws whose filter opens from
   700 to 1500 Hz over the first 60% of the chord (1.4 s attack, 2.2 s
   release), and a triangle-and-sine bass an octave below.
-- Every bar: one to three bells from the minor pentatonic an octave above
-  the tonic, on random eighth notes.
+- One to three bells per bar play on random eighth notes above the tonic. Aeolian, Dorian and Celtic minor share the minor-pentatonic bells. Phrygian uses degrees 1, ♭2, ♭3, 5, ♭7. Lydian uses 1, 2, 3, ♯4, 6. Integral uses 1, 2, ♭3, 5, ♭6.
 
 ### Tanpura (`TanpuraMusic.kt`)
 
@@ -522,7 +520,7 @@ sargam for reading).
 
 ### Kalimba (`KalimbaMusic.kt`)
 
-- Each new piece chooses one of four equally likely five-note tunings over two octaves above G3–C4: major pentatonic, minor pentatonic, suspended, or degrees 1, 2, ♭3, 5 and ♭6 (A–B–C–E–F in A).
+- Each piece chooses one of eleven tunings with equal probability. Four are five-note tunings: major pentatonic, minor pentatonic, suspended (1, 2, 4, 5, 6), or flat-sixth minor (1, 2, ♭3, 5, ♭6). The other seven are Dorian, Celtic minor, natural minor, Phrygian, Lydian, Mixolydian and Integral. The tines span two octaves from a tonic on G3–C4.
 - Played freely, with no beat and no pattern (the user found the earlier
   repeating two-bar patterns, with low notes always on the downbeat, too
   predictable). Each gesture of the thumbs is one of: a single note (42%),
@@ -544,8 +542,7 @@ sargam for reading).
 
 ### Handpan (`HandpanMusic.kt`)
 
-- A central low ding on C3–E3 and eight tone fields in a minor scale, one
-  per practice: Kurd, Celtic minor or Integral.
+- Both Handpan variants choose equally among natural minor (Kurd), Celtic minor, Integral, Phrygian and Lydian. Each has a central low ding on C3–E3 and eight tone fields drawn from that tuning, starting a fifth above the ding.
 - 66–76 bpm in sixteenth notes, in two-bar grooves: the ding on the first
   beat of each bar, the fields on about 60% of the eighth notes in a line of
   small steps, and 30% of the time a quiet ghost note just before a beat.
@@ -744,7 +741,7 @@ trims above. Anything that changes the reverb needs this again.
 
 Santoor and Loops (v1.9.0) were measured the same way and given their
 trims; the others were left as they were (each within 0.2 LU of its
-suggestion), and the spread across the measured presets was 0.5 LU. Across the same six seeds, Aeolian and Dorian Night averaged −25.1 and −25.0 LUFS. Kalimba’s original pool and its fourth tuning averaged −24.9 and −25.0 LUFS. Both presets retain their existing trims. The revised Mystical phrases averaged −24.7 LUFS over six seeds with the existing −1.5 dB trim, within 0.1 LU of the measured median.
+suggestion), and the spread across the measured presets was 0.5 LU. Across the same six seeds, Aeolian and Dorian Night averaged −25.1 and −25.0 LUFS. Kalimba’s original pool and its fourth tuning averaged −24.9 and −25.0 LUFS. With the expanded scale pools, six-seed means are −25.1 LUFS for Night, −25.0 for Kalimba, −24.7 for Handpan and −24.9 for Handpan grooves. All four retain their trims. The revised Mystical phrases averaged −24.7 LUFS over six seeds with the existing −1.5 dB trim, within 0.1 LU of the measured median.
 
 What the trims can't even out:
 
@@ -772,7 +769,7 @@ one render is within about 2 LU of the preset's mean.
 | Render | Peak | RMS | Loudness | Energy split |
 |---|---|---|---|---|
 | Deep drone | −13 dBFS | −27 dBFS | −25 LUFS | 16 / 70 / 11 / 3% |
-| Night | −12.6 dBFS | −27.2 dBFS | −25.1 LUFS | 25 / 62 / 10 / 3% |
+| Night | −14.2 dBFS | −27.2 dBFS | −25.2 LUFS | 28 / 59 / 11 / 3% |
 | Tanpura | −8.5 dBFS | −29 dBFS | −24.5 LUFS | 3 / 34 / 38 / 25% |
 | Singing bowls | −8 dBFS | −29.5 dBFS | −24.5 LUFS | 11 / 79 / 8 / 2% |
 | Singing bowls and pad | −7.5 dBFS | −28 dBFS | −25.5 LUFS | 12 / 77 / 9 / 2% |
@@ -782,9 +779,9 @@ one render is within about 2 LU of the preset's mean.
 | Solo Bansuri | −15 dBFS | −28 dBFS | −24.5 LUFS | 5 / 85 / 8 / 2% |
 | Choir | −11 dBFS | −27.5 dBFS | −25 LUFS | 3 / 68 / 23 / 6% |
 | Choir, uplifting | −12 dBFS | −27 dBFS | −24.5 LUFS | 1 / 61 / 31 / 7% |
-| Kalimba | −8.2 dBFS | −28.0 dBFS | −23.7 LUFS | 4 / 71 / 20 / 5% |
-| Handpan | −9.5 dBFS | −27.5 dBFS | −24.5 LUFS | 11 / 79 / 8 / 2% |
-| Handpan grooves | −11.5 dBFS | −27 dBFS | −25 LUFS | 8 / 79 / 11 / 2% |
+| Kalimba | −8.7 dBFS | −28.1 dBFS | −24.0 LUFS | 4 / 72 / 19 / 5% |
+| Handpan | −9.3 dBFS | −27.3 dBFS | −24.6 LUFS | 11 / 79 / 8 / 2% |
+| Handpan grooves | −11.3 dBFS | −27.1 dBFS | −24.8 LUFS | 8 / 79 / 11 / 2% |
 | Santoor | −5.5 dBFS | −30.5 dBFS | −24 LUFS | 4 / 33 / 38 / 26% |
 | Loops | −10 dBFS | −28.5 dBFS | −25.5 LUFS | 6 / 78 / 12 / 3% |
 | Mystical | −10.2 dBFS | −24.8 dBFS | −22.8 LUFS | 15 / 81 / 3 / 1% |

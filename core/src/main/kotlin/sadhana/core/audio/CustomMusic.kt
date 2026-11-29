@@ -17,6 +17,7 @@ class MixHarmony(seed: Long, part: DayPart?) {
 internal class CustomMusic(sr: Int, seed: Long, o: MusicOptions) : Music {
     private val harmony = MixHarmony(seed, o.dayPart)
     override val root = harmony.root
+    override val scaleName = if (o.ground == Ground.NONE && o.voice == MixVoice.NONE) "No pitched layers" else harmony.raga.name
     private val ground: Music? = when (o.ground) {
         Ground.NONE -> null
         Ground.DRONE -> DroneMusic(sr, seed, o.pureTuning, harmony)

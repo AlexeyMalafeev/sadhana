@@ -12,6 +12,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import sadhana.app.MainActivity
 import sadhana.app.R
@@ -46,11 +48,15 @@ class ListeningService : LifecycleService() {
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sadhana:listening")
                 .apply { acquire(4 * 60 * 60 * 1000L) }
             lifecycleScope.launch {
-                player.state.collect { s ->
+                player.state.collectLatest { s ->
                     if (s == null) {
                         ServiceCompat.stopForeground(this@ListeningService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                         stopSelf()
-                    } else getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, build(s))
+                    } else if (s.scaleLabel != null) {
+                        // Android drops rapid notification updates when skipping through presets.
+                        delay(300)
+                        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, build(s))
+                    }
                 }
             }
         }
@@ -63,6 +69,7 @@ class ListeningService : LifecycleService() {
         val open = PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(MainActivity.EXTRA_OPEN, "listen"), PendingIntent.FLAG_IMMUTABLE)
         val parts = mutableListOf<String>()
+        st?.scaleLabel?.let { parts += it }
         if (st != null && st.ambience != Ambience.NONE) parts += "with ${st.ambience.label.lowercase()}"
         st?.endsAt?.let { parts += "stops at " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) }
         return NotificationCompat.Builder(this, CHANNEL)

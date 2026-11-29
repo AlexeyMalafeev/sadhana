@@ -9,7 +9,9 @@ internal class MysticalMusic(private val sr: Int, seed: Long) : Music {
     private val ground = listOf(OscSpec(Wave.SINE, 1.0, 1f), OscSpec(Wave.TRIANGLE, cents(-5.0), 0.35f))
     private val glass = listOf(OscSpec(Wave.SINE, 1.0, 1f), OscSpec(Wave.SINE, cents(6.0), 0.4f),
         OscSpec(Wave.SINE, 2.0, 0.20f), OscSpec(Wave.SINE, 3.01, 0.08f))
-    private val mode = rng.pick(MODES.take(3)) // Dorian, Aeolian or Phrygian.
+    private val chosen = rng.pick(MODES.take(3))
+    override val scaleName = chosen.label
+    private val mode = chosen.notes
     // Zero-based scale degrees. The low tonic continues through each change.
     private val harmonies = arrayOf(intArrayOf(2, 4, 7), intArrayOf(3, 5, 8),
         intArrayOf(1, 4, 6), intArrayOf(2, 6, 8), intArrayOf(3, 4, 7))

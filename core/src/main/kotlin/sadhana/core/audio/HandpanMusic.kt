@@ -1,8 +1,8 @@
 package sadhana.core.audio
 
 /**
- * A handpan: a central low "ding" and eight tone fields in a minor scale (Kurd, Celtic minor or
- * Integral), played in slow grooves. The ding marks the start of each bar; the fields answer in
+ * A handpan: a central low "ding" and eight tone fields in the chosen tuning, played in slow grooves.
+ * The ding marks the start of each bar; the fields answer in
  * a rising-and-falling line with the odd quiet ghost note just before a beat. A groove repeats
  * four to eight times, shifting a note now and then, before a new one; sometimes a bar of ding
  * alone lets it breathe. Each note rings with the instrument's tuned partials: the fundamental,
@@ -14,17 +14,15 @@ package sadhana.core.audio
  * neighbour, a note left out, an extra ghost note), then a new groove takes over. No bars of
  * ding alone.
  */
-class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean = false) : Music {
+class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean = false, tonality: PitchSet? = null) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     /** Chooses what energy adds, so the main sequence of random numbers is undisturbed. */
     private val dyn = Rng(seed xor 0x510E527FADE682D1L)
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52))
-    private val fields = rng.pick(listOf(
-        intArrayOf(7, 8, 10, 12, 14, 15, 17, 19),  // Kurd
-        intArrayOf(7, 10, 12, 14, 15, 17, 19, 22), // Celtic minor
-        intArrayOf(7, 8, 10, 12, 14, 15, 19, 20),  // Integral
-    )).map { root + it }.toIntArray()
+    private val chosen = rng.pick(originalHandpan).let { tonality ?: it }
+    override val scaleName = if (chosen == PitchSet.AEOLIAN) "Natural minor (Kurd)" else chosen.label
+    private val fields = (7..26).filter { it % 12 in chosen.notes }.take(8).map { root + it }.toIntArray()
 
     /** Steps are sixteenth notes; a bar is 16 of them. */
     private val stepLen = (60.0 / rng.range(66.0, 76.0) / 4 * sr).toLong()

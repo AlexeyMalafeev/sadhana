@@ -80,7 +80,7 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onListen).padding(start = 4.dp, top = 2.dp, bottom = 6.dp)) {
                     Icon(Icons.Filled.GraphicEq, null, tint = Palette.goldDim, modifier = Modifier.size(18.dp))
-                    Text(listening, style = MaterialTheme.typography.bodyMedium, color = Palette.goldDim, maxLines = 1,
+                    Text(listening, style = MaterialTheme.typography.bodyMedium, color = Palette.goldDim, maxLines = 3,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
                 }
             }

@@ -15,7 +15,9 @@ class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(if (uplifting) listOf(48, 49, 50, 51, 53) else listOf(45, 46, 47, 48, 50))
-    private val mode = if (uplifting) rng.pick(listOf(intArrayOf(0, 2, 4, 5, 7, 9, 11), intArrayOf(0, 2, 4, 6, 7, 9, 11))) else rng.pick(MODES)
+    private val chosen = rng.pick(if (uplifting) listOf(PitchSet.MAJOR, PitchSet.LYDIAN) else MODES)
+    override val scaleName = chosen.label
+    private val mode = chosen.notes
 
     /** Each chord is tuned against its own root, the root against the tonic. */
     private val tuning = Tuning(root, pure)

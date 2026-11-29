@@ -4,13 +4,20 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import sadhana.core.audio.Mixer
+import sadhana.core.audio.MusicOptions
+import sadhana.core.audio.MusicPreset
 
 /** Streams the [Mixer] to the speaker from a dedicated audio thread. */
-class AudioOutput {
+class AudioOutput(onScale: ((MusicPreset, Long, MusicOptions, String) -> Unit)? = null) {
     val sampleRate: Int = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC).takeIf { it in 22050..96000 } ?: 48000
-    val mixer = Mixer(sampleRate)
+    private val main = Handler(Looper.getMainLooper())
+    val mixer = Mixer(sampleRate, onScale = onScale?.let { notify ->
+        { preset, seed, options, label -> main.post { notify(preset, seed, options, label) } }
+    })
 
     @Volatile private var running = false
     private var thread: Thread? = null

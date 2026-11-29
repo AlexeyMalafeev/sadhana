@@ -114,6 +114,9 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             else if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
                                 Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
                             Text(piece?.let { pieceLabel(it) } ?: shown.label, style = MaterialTheme.typography.headlineSmall)
+                            val scale = if (inPractice) practiceMusic?.scaleLabel else room?.scaleLabel
+                            if (playing != null && scale != null)
+                                Text(scale, style = MaterialTheme.typography.bodyMedium, color = Palette.textDim)
                             val nature = if (inPractice) practiceMusic?.ambience else room?.ambience
                             if (playing != null && nature != null && nature != Ambience.NONE)
                                 Text(nature.label, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
@@ -298,8 +301,8 @@ fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Bo
 }
 
 /** "Choir · rain", for the practice screen and Settings. */
-fun musicLabel(preset: MusicPreset, nature: Ambience): String =
-    if (nature == Ambience.NONE) preset.label else "${preset.label} · ${nature.label.lowercase()}"
+fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null): String =
+    listOfNotNull(preset.label, scale, nature.label.lowercase().takeIf { nature != Ambience.NONE }).joinToString(" · ")
 
 @Composable
 private fun <T> LayerPicker(title: String, selected: T, choices: List<T>, label: (T) -> String, choose: (T) -> Unit) {
