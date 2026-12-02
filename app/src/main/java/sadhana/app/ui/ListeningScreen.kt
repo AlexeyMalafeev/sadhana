@@ -40,6 +40,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,13 +53,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import sadhana.app.data.MusicPiece
 import sadhana.app.data.SavedMusic
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.Ground
 import sadhana.core.audio.MixVoice
 import sadhana.core.audio.MusicPreset
+import sadhana.core.audio.replayScaleName
 import sadhana.core.run.Phase
 
 private val TIMERS = listOf(0 to "Off", 15 to "15 min", 30 to "30 min", 45 to "45 min", 60 to "1 h")
@@ -115,7 +120,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                                 Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
                             Text(piece?.let { pieceLabel(it) } ?: shown.label, style = MaterialTheme.typography.headlineSmall)
                             val scale = if (inPractice) practiceMusic?.scaleLabel else room?.scaleLabel
-                            if (playing != null && scale != null)
+                            if (scale != null)
                                 Text(scale, style = MaterialTheme.typography.bodyMedium, color = Palette.textDim)
                             val nature = if (inPractice) practiceMusic?.ambience else room?.ambience
                             if (playing != null && nature != null && nature != Ambience.NONE)
@@ -187,23 +192,24 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 val chosen = s.music == p
                 val sounding = playing == p
                 val skipped = p.name in s.shuffleSkip
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    // Tapping the one that sounds does nothing, unless it is a piece played again: then a new one starts.
-                    modifier = Modifier.fillMaxWidth().clickable { if (!(chosen && sounding) || replay) choose(p) }.padding(vertical = 4.dp, horizontal = 4.dp)) {
-                    Icon(when { sounding -> Icons.Filled.GraphicEq; p == MusicPreset.SHUFFLE -> Icons.Filled.Shuffle; else -> Icons.Filled.PlayArrow }, null,
-                        tint = if (chosen || sounding) Palette.gold else Palette.textDim, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(p.label, style = MaterialTheme.typography.bodyLarge, color = if (chosen) Palette.gold else Palette.text)
-                        if (skipped) Text("Left out of Shuffle", style = MaterialTheme.typography.bodySmall, color = Palette.lavender)
-                    }
-                    HelpButton(p.label, if (p == MusicPreset.SHUFFLE) "A different preset each time; tap again for another. The mark beside a preset leaves it out"
+                // Tapping the one that sounds does nothing, unless it is a piece played again: then a new one starts.
+                Column(Modifier.fillMaxWidth().clickable { if (!(chosen && sounding) || replay) choose(p) }
+                    .padding(vertical = 4.dp, horizontal = 4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(when { sounding -> Icons.Filled.GraphicEq; p == MusicPreset.SHUFFLE -> Icons.Filled.Shuffle; else -> Icons.Filled.PlayArrow }, null,
+                            tint = if (chosen || sounding) Palette.gold else Palette.textDim, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(14.dp))
+                        Text(p.label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (chosen) Palette.gold else Palette.text)
+                        HelpButton(p.label, if (p == MusicPreset.SHUFFLE) "A different preset each time; tap again for another. The mark beside a preset leaves it out"
                             else p.description)
-                    if (p == MusicPreset.SHUFFLE || p == MusicPreset.CUSTOM) Spacer(Modifier.size(48.dp))
-                    else IconButton(onClick = { vm.setShuffleSkip(p, !skipped) }) {
-                        Icon(Icons.Filled.Shuffle, if (skipped) "Include in Shuffle" else "Leave out of Shuffle",
-                            tint = if (skipped) Palette.textDim.copy(alpha = 0.3f) else Palette.lavender, modifier = Modifier.size(20.dp))
+                        if (p == MusicPreset.SHUFFLE || p == MusicPreset.CUSTOM) Spacer(Modifier.size(48.dp))
+                        else IconButton(onClick = { vm.setShuffleSkip(p, !skipped) }) {
+                            Icon(Icons.Filled.Shuffle, if (skipped) "Include in Shuffle" else "Leave out of Shuffle",
+                                tint = if (skipped) Palette.textDim.copy(alpha = 0.3f) else Palette.lavender, modifier = Modifier.size(20.dp))
+                        }
                     }
+                    if (skipped) Text("Left out of Shuffle", modifier = Modifier.padding(start = 38.dp),
+                        style = MaterialTheme.typography.bodySmall, color = Palette.lavender)
                 }
             }
             item {
@@ -259,10 +265,33 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
 
 private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
 
-/** "Bansuri · evening raga · with memory · pure tuning · ebb and flow"; null if the piece's preset no longer exists. */
-fun pieceLabel(piece: MusicPiece): String? = piece.presetOrNull()?.let {
-    (if (it == MusicPreset.CUSTOM) "Custom mix · ${piece.options().ground.label} + ${piece.options().voice.label}" else it.label) + (piece.dayPartOrNull()?.let { part -> " · ${part.label} raga" } ?: "") + (if (piece.memory) " · with memory" else "") +
-        (if (piece.pureTuning) " · pure tuning" else "") + (if (piece.dynamics) " · ebb and flow" else "")
+/** Null if a removed preset or mix layer prevents replay. */
+private fun pieceLabel(piece: MusicPiece, scale: String? = null): String? {
+    val preset = piece.presetOrNull() ?: return null
+    return buildList {
+        add(preset.label)
+        if (preset == MusicPreset.CUSTOM) {
+            val options = piece.options()
+            add("${options.ground.label} + ${options.voice.label}")
+        }
+        scale?.let { add(it) }
+        piece.dayPartOrNull()?.let { add("${it.label} raga") }
+        if (piece.memory) add("with memory")
+        if (piece.pureTuning) add("pure tuning")
+        if (piece.dynamics) add("ebb and flow")
+    }.joinToString(" · ")
+}
+
+/** Resolve only visible recordings, off the UI thread, using their saved replay options. */
+@Composable
+fun recordedPieceLabel(piece: MusicPiece): String? {
+    val preset = piece.presetOrNull() ?: return null
+    return key(piece) {
+        val scale by produceState<String?>(null) {
+            value = withContext(Dispatchers.Default) { preset.replayScaleName(piece.seed, piece.options()) }
+        }
+        pieceLabel(piece, scale)
+    }
 }
 
 /** The star that keeps a piece of music, or lets it go. */
@@ -281,7 +310,7 @@ fun KeepButton(vm: MainViewModel, piece: MusicPiece, saved: List<SavedMusic>) {
  */
 @Composable
 fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Boolean = true) {
-    val label = pieceLabel(piece) ?: return
+    val label = recordedPieceLabel(piece) ?: return
     val saved by vm.store.savedMusic.collectAsState()
     val room by vm.listening.state.collectAsState()
     val practiceMusic by vm.controller.music.collectAsState()

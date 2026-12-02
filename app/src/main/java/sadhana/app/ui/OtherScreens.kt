@@ -271,7 +271,7 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                     Text("$weekday, ${fmt.format(date)} · ${r.style.label}$focus", style = MaterialTheme.typography.titleMedium)
                     val summary = if (r.manualDate != null) "${r.durationSec / 60} min · Logged manually" else
                         "${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}" +
-                            (r.music?.let { pieceLabel(it) }?.let { " · $it" } ?: "")
+                            (r.music?.takeIf { open != r.startedAt }?.let { recordedPieceLabel(it) }?.let { " · $it" } ?: "")
                     Text(summary, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                     if (open == r.startedAt) {
                         r.music?.let { MusicPieceRow(vm, it, "Play this music again") }

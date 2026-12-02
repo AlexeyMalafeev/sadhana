@@ -74,7 +74,7 @@ class ReplayTest {
                 if (part == null) mixer.startMusic(preset, options = options, seed = 10) else mixer.setOptions(options)
                 mixer.render(buf, 256)
                 assertTrue(label.isNotBlank())
-                assertEquals(createMusic(preset, sr, 10, options).scaleName, label)
+                assertEquals(preset.replayScaleName(10, options), label)
             }
         }
     }

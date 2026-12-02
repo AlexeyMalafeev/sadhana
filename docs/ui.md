@@ -98,7 +98,7 @@ starts it is a new instance, so a new key.
   replayed from Saved or History), "Playing · m:ss" (and "· stops in m:ss"
   with a timer), a star and a large Play / Stop button. The **star** keeps
   the piece that is playing (preset, seed and Music lab switches, a
-  `MusicPiece`) in the Saved list, or lets it go. For raga-based music the card names the raga. Loops names the chord, and the bowls and plain Shruti box name their tones. The home and practice music lines show the same selection.
+  `MusicPiece`) in the Saved list, or lets it go. For raga-based music the card names the raga. Loops names the chord, and the bowls and plain Shruti box name their tones. The home and practice music lines show the same selection. The practice summary, History and Saved list also show the pitch description. They recover it from the piece’s saved seed and replay options, including for older recordings.
 - **Nature sounds**: Off, Rain, Stream, Forest, Wind, Ocean, Crickets,
   Fire and Shuffle. Shuffle picks a sound for each piece and skips the one currently playing. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
@@ -321,4 +321,4 @@ Settings add `mixGround`, `mixVoice` and `shuffleMixes`; MusicPiece adds
 nullable text fields `ground` and `voice`, used only by CUSTOM. Old settings
 and music records retain their previous behaviour.
 
-The outlined information icons beside style, settings and presets open their explanations. Close or Back returns to the same control.
+The outlined information icons beside style, settings and presets are vertically centred on their labels, including when a preset has a subtitle. They open the corresponding explanation. Close or Back returns to the same control.

@@ -55,6 +55,10 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
 internal fun MusicPreset.resolved(seed: Long) =
     if (this == MusicPreset.SHUFFLE) MusicPreset.playable[Rng(seed).int(MusicPreset.playable.size)] else this
 
+/** The same pitch description replay will report. Only initialise the preset, without rendering samples. */
+fun MusicPreset.replayScaleName(seed: Long, options: MusicOptions): String =
+    createMusic(this, 24000, seed, options).scaleName
+
 internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions = MusicOptions()): Music {
     if (preset == MusicPreset.SHUFFLE) return createMusic(preset.resolved(seed), sr, seed + 1, o)
     val m = createUntrimmed(preset, sr, seed, o)

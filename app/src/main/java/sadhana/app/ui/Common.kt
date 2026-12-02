@@ -95,9 +95,9 @@ fun HelpButton(title: String, detail: String) {
 @Composable
 fun Section(title: String, modifier: Modifier = Modifier, help: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.padding(vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = Palette.gold,
-            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
+                fontWeight = FontWeight.SemiBold)
             if (help != null) HelpButton(title, help)
         }
         Card(

@@ -6,6 +6,11 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.2.1] — 2026-12-02
+
+- The practice summary, History and the Listening Room’s Saved list now show the same scale, raga, chord or drone tones as playback, including for previously saved pieces.
+- Centred the information icons beside section headings and music preset names, including presets left out of Shuffle.
+
 ## [v2.2.0] — 2026-11-30
 
 - Night now draws from six scales, Kalimba from eleven, and both Handpan variants from five. Previously saved pieces keep the scales they were played in.
