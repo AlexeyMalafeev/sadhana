@@ -13,6 +13,7 @@ import sadhana.core.audio.scales
 import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
+import sadhana.core.run.SpokenInstructions
 import sadhana.core.run.SpokenNames
 
 @Serializable
@@ -34,6 +35,7 @@ data class Settings(
     val prepSec: Int = 10,
     val maxLevel: Int = 2,
     val voiceOn: Boolean = true,
+    val spokenInstructions: SpokenInstructions = SpokenInstructions.OFF,
     val spokenNames: SpokenNames = SpokenNames.ENGLISH,
     val speechRate: Float = 0.9f,
     val chimesOn: Boolean = true,

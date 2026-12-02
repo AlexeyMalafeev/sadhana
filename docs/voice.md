@@ -2,8 +2,7 @@
 
 Spoken cues use the phone's own text-to-speech engine through
 `app/.../voice/Speaker.kt`. What is said and when is decided by the practice
-clock (`practice_session.md`); this file covers how it is spoken. Described
-as implemented in v0.1.0.
+clock (`practice_session.md`).
 
 ## Choosing the voice
 
@@ -39,6 +38,29 @@ applied when a practice starts and when "Test voice" is pressed.
   to 45% (`audio.md`).
 - The voice's loudness is the phone's media volume; the app has no separate
   speech volume yet.
+
+## Spoken pose instructions
+
+The level defaults to **Off**. **Limited** reads the pose description from
+“How to”. **Full** follows it with the bullet points in order. The voice
+button at the top right of the practice screen and Settings › Voice change
+the same saved choice. The Spoken cues switch controls all practice speech.
+
+The clock waits for the engine to finish the pose announcement before it
+offers the description. It starts near the end of get-ready or the rest,
+starting earlier if Full needs more time than the first hold provides.
+With no transition it starts after the pose name. Each bullet must fit in
+the time left before the next pose or side change. The estimate allows
+420 ms per word at normal speed, scaled by the chosen speaking speed,
+plus 600 ms per line. The engine reports completion before another line
+can start. A timed cue can interrupt speech if the engine runs long.
+
+Changing levels during a pose applies to the remaining instructions.
+Off cuts an instruction short. Limited lets the main description finish
+and stops any bullet in progress. New lines wait while the clock is paused.
+The left side uses the usual side-change cue. Sun Salutations have a single
+movement instruction, spoken at either enabled level if it fits after the
+breath and movement name. Savasana has its own guided entry and closing cues.
 
 ## Names
 

@@ -29,7 +29,10 @@ enum class Chime {
 
 enum class SpokenNames { ENGLISH, SANSKRIT, BOTH }
 
+enum class SpokenInstructions(val label: String) { OFF("Off"), LIMITED("Limited"), FULL("Full") }
+
 sealed interface Cue {
+    data object StopSpeech : Cue
     data class Sound(val chime: Chime) : Cue
     data class Say(val text: String) : Cue
 }
@@ -59,9 +62,12 @@ data class RunnerState(
 class SessionRunner(
     plan: SessionPlan,
     private val names: SpokenNames = SpokenNames.ENGLISH,
-    private val voiceOn: Boolean = true,
+    voiceOn: Boolean = true,
     /** End Savasana with [Chime.GONG] instead of [Chime.FINISH]. */
     private val gong: Boolean = false,
+    instructions: SpokenInstructions = SpokenInstructions.OFF,
+    private val speechRate: Float = 0.9f,
+    private val voiceIdle: () -> Boolean = { true },
     private val onCue: (Cue) -> Unit,
 ) {
     var plan: SessionPlan = plan
@@ -77,6 +83,24 @@ class SessionRunner(
     private var sunStep = 0
     private var sunRound = 0
     private var elapsed = 0L
+
+    private var voiceOn = voiceOn
+    private var instructions = instructions
+    // 0 is the How to description, followed by its bullets. Carry the cursor from rest into hold.
+    private var nextLine = 0
+    private var speakingInstruction = false
+
+    fun setVoice(on: Boolean, level: SpokenInstructions) {
+        val detailDisabled = level == SpokenInstructions.LIMITED && nextLine > 1
+        val cancelInstruction = speakingInstruction && (level == SpokenInstructions.OFF || detailDisabled)
+        if ((voiceOn && !on) || cancelInstruction) {
+            if (speakingInstruction && !voiceIdle()) nextLine--
+            onCue(Cue.StopSpeech)
+            speakingInstruction = false
+        }
+        voiceOn = on
+        instructions = level
+    }
 
     /** Items practised at least partly (indices into the plan). */
     val completed = sortedSetOf<Int>()
@@ -110,6 +134,7 @@ class SessionRunner(
             dt -= step
             if (remaining <= 0) onPhaseEnd()
         }
+        offerInstruction()
     }
 
     fun togglePause() {
@@ -145,6 +170,7 @@ class SessionRunner(
 
     /** Swap in a new plan where item [replaceableIndex] changed. Restarts that pose if it was being held. */
     fun applyReplacement(newPlan: SessionPlan) {
+        nextLine = 0
         plan = newPlan
         val a = (plan.items[index] as PlanItem.Pose).asana
         if (phase == Phase.HOLD || phase == Phase.SWITCH) {
@@ -216,7 +242,7 @@ class SessionRunner(
                 side = if (item.sides) Side.RIGHT else null
                 enter(Phase.HOLD, item.holdSec)
                 sound(Chime.START)
-                if (!announced) say(nameWithSide(item.asana))
+                if (!announced && nextLine == 0) say(nameWithSide(item.asana))
             }
             is PlanItem.Sun -> {
                 side = null
@@ -230,6 +256,7 @@ class SessionRunner(
     }
 
     private fun rest(next: Int) {
+        nextLine = 0
         index = next
         side = null
         val atEnd = next >= plan.items.size
@@ -259,8 +286,46 @@ class SessionRunner(
     private fun sound(c: Chime) = onCue(Cue.Sound(c))
 
     private fun say(text: String) {
+        speakingInstruction = false
         if (voiceOn) onCue(Cue.Say(text))
     }
+
+    /** Offer one line after the preceding utterance finishes. The clock never waits for speech. */
+    private fun offerInstruction() {
+        if (!voiceOn || instructions == SpokenInstructions.OFF || paused || !voiceIdle()) return
+        val available: Long
+        val line: String
+        if (phase == Phase.SUN) {
+            if (nextLine != 0) return
+            available = remaining
+            line = SunSalutation.round[sunStep].cue
+        } else {
+            val pose = plan.items.getOrNull(index) as? PlanItem.Pose ?: return
+            available = when (phase) {
+                Phase.PREPARE, Phase.REST -> remaining + pose.holdSec * 1000L
+                Phase.HOLD -> if (side != Side.LEFT) remaining else return
+                else -> return
+            }
+            line = if (nextLine == 0) pose.asana.description else {
+                if (instructions != SpokenInstructions.FULL) return
+                pose.asana.cues.getOrNull(nextLine - 1) ?: return
+            }
+            if (nextLine == 0 && (phase == Phase.PREPARE || phase == Phase.REST)) {
+                // Start near the hold, or earlier if a short hold needs more of the transition.
+                val setupMs = speechMs(line)
+                val detailMs = if (instructions == SpokenInstructions.FULL) pose.asana.cues.sumOf(::speechMs) else 0L
+                if (remaining > maxOf(setupMs, setupMs + detailMs - pose.holdSec * 1000L)) return
+            }
+        }
+        // Always offer the main setup. Optional details must fit before the next timed cue.
+        if ((nextLine > 0 || phase == Phase.SUN) && speechMs(line) > available) return
+        onCue(Cue.Say(line))
+        speakingInstruction = true
+        nextLine++
+    }
+
+    // Roughly 145 words per minute at normal speed, with a margin for pauses and engine latency.
+    private fun speechMs(line: String) = 600L + ((1 + line.count { it == ' ' }) * 420 / speechRate).toLong()
 
     private fun enter(ph: Phase, sec: Int) {
         phase = ph
@@ -269,6 +334,7 @@ class SessionRunner(
     }
 
     private fun sunCue(sun: PlanItem.Sun) {
+        nextLine = 0
         val step = SunSalutation.round[sunStep]
         if (voiceOn) {
             val prefix = if (sunStep == 0 && sun.rounds > 1) "Round ${sunRound + 1}. " else ""

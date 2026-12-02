@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Hatha and Yin can read the main pose instructions aloud and add detailed cues when time allows. Choose Off, Limited or Full in Settings under Voice or from the voice button during practice.
+
 ## [v2.2.1] — 2026-12-02
 
 - The practice summary, History and the Listening Room’s Saved list now show the same scale, raga, chord or drone tones as playback, including for previously saved pieces.

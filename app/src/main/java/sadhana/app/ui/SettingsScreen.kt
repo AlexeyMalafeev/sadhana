@@ -47,6 +47,7 @@ import sadhana.app.SadhanaApp
 import sadhana.app.data.Backup
 import sadhana.core.library.Library
 import sadhana.core.run.Chime
+import sadhana.core.run.SpokenInstructions
 import sadhana.core.run.SpokenNames
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -88,7 +89,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
     Screen("Settings", onBack = onBack, snackbar = snackbar) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Section("Voice") {
-                SwitchRow("Spoken cues", s.voiceOn, "Announces the next pose, sides and savasana") { v -> vm.updateSettings { it.copy(voiceOn = v) } }
+                PracticeVoiceControls(s.voiceOn, s.spokenInstructions, vm.controller::setVoice)
                 Text("Pose names", style = MaterialTheme.typography.bodyLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     val opts = listOf(SpokenNames.ENGLISH to "English", SpokenNames.SANSKRIT to "Sanskrit", SpokenNames.BOTH to "Both")
@@ -229,3 +230,19 @@ private val SOURCES = listOf(
     "Bernie Clark, The Complete Guide to Yin Yoga (2nd ed. 2019)",
     "Sarah Powers, Insight Yoga (2008)",
 )
+
+@Composable
+fun PracticeVoiceControls(voiceOn: Boolean, instructions: SpokenInstructions, onChange: (Boolean, SpokenInstructions) -> Unit) {
+    SwitchRow("Spoken cues", voiceOn, "Announces the next pose, sides and savasana") { onChange(it, instructions) }
+    Text("Spoken pose instructions", style = MaterialTheme.typography.bodyLarge)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        SpokenInstructions.entries.forEachIndexed { i, level ->
+            SegmentedButton(instructions == level, { onChange(voiceOn, level) },
+                SegmentedButtonDefaults.itemShape(i, SpokenInstructions.entries.size), enabled = voiceOn) {
+                Text(level.label)
+            }
+        }
+    }
+    Text("Limited reads the main instructions. Full adds the detailed cues when time allows.",
+        style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+}

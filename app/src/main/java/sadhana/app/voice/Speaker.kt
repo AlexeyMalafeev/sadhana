@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
@@ -27,8 +26,11 @@ class Speaker(context: Context) {
         .setAudioAttributes(attributes)
         .build()
     private var ready = false
+    private var rate = 0.9f
     private var pending: String? = null
-    private var speakingCount = 0
+    private var sequence = 0L
+    private var currentId: String? = null
+    private var speaking = false
 
     var onSpeaking: (Boolean) -> Unit = {}
 
@@ -40,6 +42,7 @@ class Speaker(context: Context) {
         if (status == TextToSpeech.SUCCESS) setUp() else _voiceName.value = "Text-to-speech is not available"
     }
 
+    @Synchronized
     private fun setUp() {
         tts.setAudioAttributes(attributes)
         val voices: Set<Voice> = runCatching { tts.voices }.getOrNull().orEmpty()
@@ -54,36 +57,63 @@ class Speaker(context: Context) {
                 _voiceName.value = "English (${tts.voice?.locale?.displayName ?: "default"}) — install an Indian English voice in the phone's text-to-speech settings for the accent"
             }
         }
+        tts.setSpeechRate(rate)
         tts.setPitch(0.95f)
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) = changed(+1)
-            override fun onDone(id: String?) = changed(-1)
+            override fun onStart(id: String?) = started(id)
+            override fun onDone(id: String?) = ended(id)
             @Deprecated("Deprecated in Java")
-            override fun onError(id: String?) = changed(-1)
-            override fun onStop(id: String?, interrupted: Boolean) = changed(-1)
+            override fun onError(id: String?) = ended(id)
+            override fun onStop(id: String?, interrupted: Boolean) = ended(id)
         })
         ready = true
         pending?.let { pending = null; say(it) }
     }
 
     @Synchronized
-    private fun changed(delta: Int) {
-        val was = speakingCount > 0
-        speakingCount = maxOf(0, speakingCount + delta)
-        val now = speakingCount > 0
-        if (was == now) return
+    private fun started(id: String?) {
+        if (id == currentId) setSpeaking(true)
+    }
+
+    @Synchronized
+    private fun ended(id: String?) {
+        if (id != currentId) return
+        currentId = null
+        setSpeaking(false)
+    }
+
+    private fun setSpeaking(now: Boolean) {
+        if (speaking == now) return
+        speaking = now
         if (now) audio.requestAudioFocus(focus) else audio.abandonAudioFocusRequest(focus)
         onSpeaking(now)
     }
 
-    fun setRate(rate: Float) { tts.setSpeechRate(rate) }
+    @Synchronized
+    fun isIdle() = ready && currentId == null
 
-    fun say(text: String) {
-        if (!ready) { pending = text; return }
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), text.hashCode().toString())
+    @Synchronized
+    fun setRate(rate: Float) {
+        this.rate = rate
+        if (ready) tts.setSpeechRate(rate)
     }
 
-    fun stop() { if (ready) tts.stop() }
+    @Synchronized
+    fun say(text: String) {
+        if (!ready) { pending = text; return }
+        // Track from submission through completion, including the gap before onStart.
+        val id = (++sequence).toString()
+        currentId = id
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR) ended(id)
+    }
+
+    @Synchronized
+    fun stop() {
+        pending = null
+        currentId = null
+        if (ready) tts.stop()
+        setSpeaking(false)
+    }
 
     fun shutdown() = tts.shutdown()
 }

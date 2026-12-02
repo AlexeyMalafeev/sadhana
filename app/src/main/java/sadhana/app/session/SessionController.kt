@@ -29,6 +29,7 @@ import sadhana.core.plan.SessionPlan
 import sadhana.core.run.Chime
 import sadhana.core.run.Cue
 import sadhana.core.run.RunnerState
+import sadhana.core.run.SpokenInstructions
 import sadhana.core.run.SessionRunner
 import sadhana.core.run.practiceEnergy
 import kotlin.random.Random
@@ -110,7 +111,8 @@ class SessionController(private val context: Context, private val store: Store, 
         recorded = false
         endedWithGong = false
         _lastRecord.value = null
-        val r = SessionRunner(plan, s.spokenNames, s.voiceOn, gong = s.savasanaGong) { cue -> onCue(cue) }
+        val r = SessionRunner(plan, s.spokenNames, s.voiceOn, gong = s.savasanaGong,
+            instructions = s.spokenInstructions, speechRate = s.speechRate, voiceIdle = speaker::isIdle, onCue = ::onCue)
         synchronized(lock) { runner = r; r.start() }
         publish()
         ContextCompat.startForegroundService(context, Intent(context, SessionService::class.java).setAction(SessionService.ACTION_START))
@@ -135,6 +137,7 @@ class SessionController(private val context: Context, private val store: Store, 
         val s = store.settings.value
         when (cue) {
             is Cue.Sound -> if (s.chimesOn || cue.chime == Chime.FINISH || cue.chime == Chime.GONG) audio?.mixer?.chime(cue.chime)
+            Cue.StopSpeech -> speaker.stop()
             is Cue.Say -> speaker.say(cue.text)
         }
         if (cue == Cue.Sound(Chime.GONG)) endedWithGong = true
@@ -145,6 +148,11 @@ class SessionController(private val context: Context, private val store: Store, 
         _state.value = st
         // The music follows the practice (it listens only when Ebb and flow is on).
         if (st != null) audio?.mixer?.energy = practiceEnergy(st)
+    }
+
+    fun setVoice(on: Boolean, instructions: SpokenInstructions) {
+        synchronized(lock) { runner?.setVoice(on, instructions) }
+        store.update { it.copy(voiceOn = on, spokenInstructions = instructions) }
     }
 
     fun togglePause() { synchronized(lock) { runner?.togglePause() }; publish() }

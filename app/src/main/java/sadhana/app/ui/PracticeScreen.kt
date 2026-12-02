@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.MusicOff
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
@@ -68,6 +69,8 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
     val state by vm.controller.state.collectAsState()
     val musicOn by vm.controller.musicOn.collectAsState()
     val music by vm.controller.music.collectAsState()
+    val settings by vm.store.settings.collectAsState()
+    var showVoice by rememberSaveable { mutableStateOf(false) }
     var confirmEnd by remember { mutableStateOf(false) }
     var showHow by rememberSaveable { mutableStateOf(false) }
 
@@ -88,6 +91,19 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
             text = { Text("The poses you've done so far are saved to your history.") },
             confirmButton = { TextButton(onClick = { confirmEnd = false; vm.controller.stop() }) { Text("End") } },
             dismissButton = { TextButton(onClick = { confirmEnd = false }) { Text("Continue") } },
+        )
+    }
+
+    if (showVoice) {
+        AlertDialog(
+            onDismissRequest = { showVoice = false },
+            title = { Text("Practice voice") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PracticeVoiceControls(settings.voiceOn, settings.spokenInstructions, vm.controller::setVoice)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showVoice = false }) { Text("Done") } },
         )
     }
 
@@ -121,7 +137,10 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
                 style = MaterialTheme.typography.bodyMedium, color = Palette.textDim, textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
             )
             Text(formatTime((st.totalRemainingMs / 1000).toInt()), style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
-                modifier = Modifier.padding(end = 12.dp))
+                modifier = Modifier.padding(end = 4.dp))
+            IconButton(onClick = { showVoice = true }) {
+                Icon(Icons.Outlined.RecordVoiceOver, "Spoken pose instructions")
+            }
         }
         LinearProgressIndicator(progress = { elapsedFraction }, modifier = Modifier.fillMaxWidth().height(3.dp),
             color = Palette.goldDim, trackColor = Palette.surfaceHigh)

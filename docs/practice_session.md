@@ -60,8 +60,11 @@ right side" for bilateral poses (", right side first" when announcing).
 The finish chime and the gong play even with chimes turned off, so the end of savasana is
 always audible. `SessionRunner` takes the choice as `gong` and sends
 `Chime.GONG` in place of `Chime.FINISH` only when the practice ends from
-savasana. The voice, name and speed settings are fixed when the
-practice starts.
+savasana. The pose name language and speaking speed are set at the start.
+With spoken pose instructions enabled, the voice adds the main “How to”
+description once per pose and, at Full, the bullet points that fit before
+the next side or pose. Instructions can start in get-ready or rest and
+continue into the first hold. See `voice.md` for timing and Sun Salutations.
 
 ## The music follows the practice
 
@@ -117,6 +120,7 @@ energy where it is; Skip moves it with the clock.
   music on; a nature sound crossfades over about 4 s; the volume changes
   straight away) and are saved for next time. Opening the room pauses
   the practice clock. Back returns to the paused practice.
+- **Practice voice** (top right) changes spoken cues and the instruction level during a running or paused practice and saves both for next time.
 - **How to** pauses the practice clock and opens a dialogue with the pose
   instructions. Close the dialogue and press Play to continue.
 - **End** (the ✕, or Back) asks for confirmation, then stops and records the

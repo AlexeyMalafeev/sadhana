@@ -9,6 +9,7 @@ import sadhana.core.plan.SessionParams
 import sadhana.core.run.Chime
 import sadhana.core.run.Cue
 import sadhana.core.run.Phase
+import sadhana.core.run.SpokenInstructions
 import sadhana.core.run.SessionRunner
 import kotlin.random.Random
 import kotlin.test.Test
@@ -71,6 +72,102 @@ class RunnerTest {
             else assertEquals(recovery.single(), speech.last())
             assertTrue(speech.none { "ease out slowly" in it.lowercase() })
             if (style == Style.YIN) assertTrue(speech.any { it.startsWith("Rebound. Next:") })
+        }
+    }
+
+    @Test
+    fun bothStylesReadTheSelectedHowToTextOnceAcrossGetReadyAndBothSides() {
+        for (style in Style.entries) for (level in SpokenInstructions.entries) {
+            val base = Generator(random = Random(7)).generate(SessionParams(style, Focus.BALANCED, 8, 1.0, 0, 0))
+            val pose = base.poses.first { it.sides }.copy(holdSec = 60)
+            val plan = base.copy(items = listOf(pose))
+            val speech = mutableListOf<String>()
+            val runner = SessionRunner(plan, instructions = level) { if (it is Cue.Say) speech += it.text }
+            runner.start()
+            repeat(plan.totalSec * 10) { runner.advance(100) }
+            val lines = listOf(pose.asana.description) + pose.asana.cues
+            val expected = when (level) {
+                SpokenInstructions.OFF -> emptyList()
+                SpokenInstructions.LIMITED -> lines.take(1)
+                SpokenInstructions.FULL -> lines
+            }
+            assertEquals(expected, speech.filter { it in lines }, "$style / $level")
+            assertTrue(runner.isDone)
+        }
+    }
+
+    @Test
+    fun timingUsesTheRestTheFirstHoldAndTheActualEndOfThePreviousUtterance() {
+        val base = plan(savasana = 0, rest = 4)
+        val pose = base.poses.first().let { it.copy(holdSec = 4, asana = it.asana.copy(description = "Settle here.",
+            cues = listOf("Breathe in slowly.", "Keep the shoulders soft and feel the floor under your feet."))) }
+        val plan = base.copy(params = base.params.copy(prepSec = 0), items = listOf(pose, pose))
+        val speech = mutableListOf<String>()
+        var idle = false
+        val runner = SessionRunner(plan, instructions = SpokenInstructions.FULL, voiceIdle = { idle }) {
+            if (it is Cue.Say) speech += it.text
+        }
+        runner.start()
+        runner.skip()
+        runner.advance(3000)
+        assertEquals(2, speech.size) // Name, then rest announcement. The engine is still busy.
+        idle = true
+        runner.advance(100)
+        assertEquals(pose.asana.description, speech.last())
+        runner.advance(1000)
+        assertEquals(pose.asana.cues.first(), speech.last())
+        runner.advance(2000)
+        assertTrue(pose.asana.cues.last() !in speech)
+        assertEquals(1, speech.count { it == pose.asana.description })
+    }
+
+    @Test
+    fun changingInstructionLevelOnlyInterruptsSpeechThatWasTurnedOff() {
+        val base = plan()
+        val pose = base.poses.first().copy(holdSec = 60)
+        val cues = mutableListOf<Cue>()
+        var idle = false
+        val runner = SessionRunner(base.copy(params = base.params.copy(prepSec = 0), items = listOf(pose)),
+            voiceIdle = { idle }) { cues += it; if (it is Cue.Say) idle = false }
+        runner.start()
+        runner.setVoice(true, SpokenInstructions.FULL)
+        runner.advance(100)
+        assertEquals(2, cues.size) // The pose name is still playing.
+        idle = true
+        runner.advance(100)
+        assertEquals(Cue.Say(pose.asana.description), cues.last())
+        runner.setVoice(true, SpokenInstructions.LIMITED)
+        assertTrue(Cue.StopSpeech !in cues)
+        runner.setVoice(true, SpokenInstructions.FULL)
+        idle = true
+        runner.advance(100)
+        assertEquals(Cue.Say(pose.asana.cues.first()), cues.last())
+        runner.setVoice(true, SpokenInstructions.OFF)
+        assertEquals(Cue.StopSpeech, cues.last())
+        idle = true
+        runner.advance(100)
+        runner.setVoice(false, SpokenInstructions.FULL)
+        val count = cues.size
+        runner.advance(100)
+        assertEquals(count, cues.size)
+        runner.setVoice(true, SpokenInstructions.FULL)
+        runner.applyReplacement(base.copy(items = listOf(pose.copy(asana = pose.asana.copy(description = "New setup.")))))
+        idle = true
+        runner.advance(100)
+        assertEquals(Cue.Say("New setup."), cues.last())
+    }
+
+    @Test
+    fun sunMovementInstructionFitsAtTheFasterSpeechRateOnly() {
+        val base = plan(sun = 1)
+        val plan = base.copy(params = base.params.copy(prepSec = 0), items = listOf(PlanItem.Sun(1, 8)))
+        val step = SunSalutation.round.first()
+        for (rate in listOf(0.6f, 1.2f)) {
+            val cues = mutableListOf<Cue>()
+            val runner = SessionRunner(plan, instructions = SpokenInstructions.LIMITED, speechRate = rate) { cues += it }
+            runner.start()
+            runner.advance(2000) // Six seconds remain after the breath and movement name.
+            assertEquals(rate == 1.2f, Cue.Say(step.cue) in cues)
         }
     }
 

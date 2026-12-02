@@ -11,6 +11,7 @@ import sadhana.core.audio.scales
 import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
+import sadhana.core.run.SpokenInstructions
 import sadhana.core.plan.Preferences
 
 class BackupTest {
@@ -19,7 +20,7 @@ class BackupTest {
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)
 
     @Test fun roundTrip() {
-        val settings = Settings(music = MusicPreset.BANSURI_SOLO, sunRounds = 3,
+        val settings = Settings(music = MusicPreset.BANSURI_SOLO, sunRounds = 3, spokenInstructions = SpokenInstructions.FULL,
             posePlacements = mapOf("triangle" to PosePlacement.COPY))
         val prefs = Preferences(excluded = setOf("headstand"), favorites = setOf("triangle"))
         val piece = MusicPiece(MusicPreset.BANSURI_SOLO, -42L, settings.musicOptions(7).copy(pureTuning = true))
@@ -88,13 +89,15 @@ class BackupTest {
 
     @Test fun backupsFromBeforeSavedMusicStillRestore() {
         val old = Backup.encode(Backup.create(Settings(), Preferences(), listOf(rec(5)), "1.4.0", zone = zone))
+            .replace(Regex("""\s*"spokenInstructions": "OFF","""), "")
             .replace(Regex(""",\s*"savedMusic": \[]"""), "").replace(Regex(""",\s*"music": null"""), "")
             .replace(Regex(""",\s*"manualDate": null"""), "")
             .replace(Regex("""\s*"shuffleSkip": \[],"""), "")
             .replace(Regex(""",\s*"posePlacements": \{\}"""), "")
-        assertTrue("savedMusic" !in old && "\"music\": null" !in old && "shuffleSkip" !in old, old)
+        assertTrue("spokenInstructions" !in old && "savedMusic" !in old && "\"music\": null" !in old && "shuffleSkip" !in old, old)
         val b = Backup.decode(old)
         assertEquals(emptyList(), b.savedMusic)
+        assertEquals(SpokenInstructions.OFF, b.settings.spokenInstructions)
         assertEquals(emptyMap(), b.settings.posePlacements)
         assertEquals(null, b.history.single().music)
     }

@@ -156,8 +156,10 @@ starts it is a new instance, so a new key.
 
 ## Practice screen
 
-Top: end (✕), "Pose k of n" (or "Sun Salutation", "Savasana"), time left,
-and a thin progress bar. Then the photo (letterboxed, never cropped; a moon
+The top row shows End (✕), "Pose k of n" (or "Sun Salutation", "Savasana"),
+time left and the Practice voice button. This button opens spoken cues and
+the instruction level without pausing the clock. Changes also apply to future
+practices. A thin progress bar sits below the row. Then the photo (letterboxed, never cropped; a moon
 drawing during savasana) with a gold "NEXT" tag during get-ready and rests;
 the phase line in lavender ("RIGHT SIDE", "REST · NEXT", "INHALE · ROUND
 2"…); the English and Sanskrit names (during Sun Salutations, the step's
@@ -193,6 +195,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Savasana | `savasanaSec` | 0–15 min | 5 min |
 | Sun Salutations (Hatha) | `sunRounds` | 0 (off)–6 rounds | off |
 | Spoken cues | `voiceOn` | on/off | on |
+| Spoken pose instructions | `spokenInstructions` | Off, Limited (main instructions), Full (adds the bullets that fit) | Off |
 | Pose names | `spokenNames` | English, Sanskrit, Both | English |
 | Speaking speed | `speechRate` | ×0.6–×1.2 | ×0.9 |
 | Singing-bowl chimes | `chimesOn` | on/off | on |
