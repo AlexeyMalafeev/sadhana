@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.3.0] — 2026-12-03
+
 - Hatha and Yin can read the main pose instructions aloud and add detailed cues when time allows. Choose Off, Limited or Full in Settings under Voice or from the voice button during practice.
 
 ## [v2.2.1] — 2026-12-02
