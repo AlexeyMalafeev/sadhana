@@ -114,7 +114,7 @@ energy where it is; Skip moves it with the clock.
   If nothing fits, nothing happens.
 - **Music** (the note icon) turns this practice's music off or on without
   changing the setting. It fades over about a second.
-- **What plays** (the dim line beside the note icon, "Choir · rain", or
+- **What plays** (the dim line beside the note icon, "Choir · Cello · Dorian · rain", or
   "Music off") opens the Listening Room. Choices made there apply to the
   running practice at once (a new preset crossfades over 5 s and turns the
   music on; a nature sound crossfades over about 4 s; the volume changes
@@ -192,6 +192,11 @@ that keeps it in the Listening Room's Saved list (`ui.md`). The summary
 after a practice shows the same line with only the star. The generator's
 variety penalty uses the last three guided practices of the selected style.
 A guided practice belongs to the local practice day on which it started. Each day runs from 03:00 until just before 03:00 the next morning. History derives this date from the saved start time, including for older entries and restored backups. Manually chosen dates take precedence. The streak counts consecutive practice days ending on the current or previous practice day.
+
+A new Choir practice keeps a fixed arrangement. With Shuffle arrangements
+it draws a different one, including when a choir was already playing in
+the Listening Room. Replaying a saved piece keeps its arrangement and seed.
+History records the arrangement actually playing when the practice ends.
 
 Custom mix follows the same handover and history rules as presets. A new
 practice carries the Listening Room's current layer options (including a

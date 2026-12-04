@@ -92,7 +92,10 @@ class SessionController(private val context: Context, private val store: Store, 
         val again = replay?.takeIf { it.presetOrNull() != null }
         val music = again?.presetOrNull() ?: preset ?: resolveMusic(s.music, skip = s.shuffleSkip, mixes = s.shuffleMixes)
         val seed = again?.seed ?: Random.nextLong()
-        val options = again?.options() ?: carriedOptions ?: s.newMusicOptions(s.music)
+        // A fresh shuffled choir changes arrangement, including when a practice starts.
+        val options = again?.options() ?: carriedOptions?.takeUnless { music == MusicPreset.ENSEMBLE }
+            ?: store.newMusicOptions(s.music, music)
+        store.rememberChoir(options)
         val nature = s.nature.resolve(null)
         val out = AudioOutput(::showScale).also { audio = it }
         out.mixer.apply {
@@ -195,8 +198,9 @@ class SessionController(private val context: Context, private val store: Store, 
     fun setMusic(choice: MusicPreset) {
         val cur = _music.value ?: return
         val s = store.settings.value
-        change(cur.copy(preset = resolveMusic(choice, avoid = cur.preset, skip = s.shuffleSkip, mixes = s.shuffleMixes), choice = choice,
-            seed = Random.nextLong(), options = s.newMusicOptions(choice), replay = false))
+        val preset = resolveMusic(choice, avoid = cur.preset, skip = s.shuffleSkip, mixes = s.shuffleMixes)
+        change(cur.copy(preset = preset, choice = choice, seed = Random.nextLong(),
+            options = store.newMusicOptions(choice, preset), replay = false))
     }
 
     /** Crossfades to [piece], played again as it was heard. False if its preset no longer exists or no practice runs. */
@@ -209,6 +213,7 @@ class SessionController(private val context: Context, private val store: Store, 
 
     private fun change(next: Music) {
         val m = next.copy(scaleLabel = null, ambience = store.settings.value.nature.resolve(next.ambience))
+        store.rememberChoir(m.options)
         audio?.mixer?.startMusic(m.preset, fadeSec = 5.0, ambience = m.ambience, options = m.options, seed = m.seed)
         _music.value = m
         setMusicOn(true)
@@ -228,7 +233,7 @@ class SessionController(private val context: Context, private val store: Store, 
     fun setMusicOptions(options: MusicOptions) {
         val cur = _music.value ?: return
         // The piece keeps the raga of the hour it began.
-        val o = options.copy(ground = cur.options.ground, voice = cur.options.voice,
+        val o = options.copy(arrangement = cur.options.arrangement, ground = cur.options.ground, voice = cur.options.voice,
             scale = cur.options.scale, alternateScale = cur.options.alternateScale, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
         _music.value = cur.copy(options = o, scaleLabel = null)

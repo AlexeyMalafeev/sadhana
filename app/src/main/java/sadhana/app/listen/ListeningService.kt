@@ -74,7 +74,7 @@ class ListeningService : LifecycleService() {
         st?.endsAt?.let { parts += "stops at " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) }
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_lotus)
-            .setContentTitle(st?.preset?.label ?: "Listening Room")
+            .setContentTitle(st?.let { it.preset.title(it.options.arrangement) } ?: "Listening Room")
             .setContentText(if (parts.isEmpty()) "Listening Room" else "Listening Room · " + parts.joinToString(", "))
             .setContentIntent(open)
             .setOngoing(true)

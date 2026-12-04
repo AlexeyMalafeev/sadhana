@@ -2,12 +2,14 @@ package sadhana.app.data
 
 import kotlinx.serialization.Serializable
 import sadhana.core.audio.Ambience
+import sadhana.core.audio.ChoirArrangement
 import sadhana.core.audio.DayPart
 import sadhana.core.audio.Ground
 import sadhana.core.audio.MixVoice
 import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
 import sadhana.core.audio.PitchSet
+import sadhana.core.audio.choirFor
 import sadhana.core.audio.chosenScale
 import sadhana.core.audio.scales
 import sadhana.core.library.PosePlacement
@@ -46,6 +48,8 @@ data class Settings(
     // New names in v1.2.0 (the old musicPreset, ambience and listen* fields are ignored), so
     // everyone starts from Shuffle without nature sounds.
     val music: MusicPreset = MusicPreset.SHUFFLE,
+    // Null shuffles the arrangements each time a new choir piece begins.
+    val choirArrangement: ChoirArrangement? = null,
     val mixGround: Ground = Ground.TANPURA,
     val mixVoice: MixVoice = MixVoice.BANSURI,
     val shuffleMixes: Boolean = false,
@@ -74,8 +78,17 @@ data class Settings(
     /** The Music lab switches for a piece that starts at [hour] (0–23). */
     fun musicOptions(hour: Int = java.time.LocalTime.now().hour) = MusicOptions(
         ground = mixGround, voice = mixVoice, pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
-    fun newMusicOptions(choice: MusicPreset): MusicOptions {
+    /** Only settings migrate. A saved CHOIR or CHOIR_UPLIFTING still plays the original voices. */
+    fun currentMusicChoices(): Settings {
+        val old = setOf(MusicPreset.CHOIR.name, MusicPreset.CHOIR_UPLIFTING.name)
+        val skips = if (shuffleSkip.containsAll(old)) shuffleSkip + MusicPreset.ENSEMBLE.name else shuffleSkip
+        return copy(music = if (music.name in old) MusicPreset.ENSEMBLE else music, shuffleSkip = skips - old)
+    }
+
+    fun newMusicOptions(choice: MusicPreset, preset: MusicPreset, previous: ChoirArrangement?): MusicOptions {
         val o = musicOptions()
+        if (preset == MusicPreset.ENSEMBLE) return o.copy(arrangement = choirArrangement
+            ?: ChoirArrangement.entries.filter { it != previous }.random())
         return if (choice == MusicPreset.SHUFFLE && shuffleMixes) o.copy(
             ground = Ground.entries.filter { it != Ground.NONE }.random(),
             voice = MixVoice.entries.filter { it != MixVoice.NONE }.random()) else o
@@ -114,6 +127,7 @@ data class MusicPiece(
     val ground: String? = null, val voice: String? = null,
     val alternateScale: Boolean = false,
     val scale: String? = null,
+    val arrangement: String? = null,
 ) {
     /** Pure tuning, memory and the time of day are recorded only for the presets they change, so the label never claims them for the others. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
@@ -121,12 +135,15 @@ data class MusicPiece(
             options.memory && preset in MusicPreset.withMemory && (preset != MusicPreset.CUSTOM || options.voice == MixVoice.BANSURI), options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased },
             options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM },
             options.alternateScale == true,
-            if (options.alternateScale == null) preset.chosenScale(seed, options)?.name else null)
-    fun presetOrNull(): MusicPreset? = (MusicPreset.playable + MusicPreset.CUSTOM).find { it.name == preset }?.takeIf {
+            if (options.alternateScale == null) preset.chosenScale(seed, options)?.name else null,
+            if (preset == MusicPreset.ENSEMBLE) options.choirFor(seed).name else null)
+    fun arrangementOrNull() = ChoirArrangement.entries.find { it.name == arrangement }
+    fun presetOrNull(): MusicPreset? = MusicPreset.entries.find { it.name == preset && it != MusicPreset.SHUFFLE }?.takeIf {
+        if (it == MusicPreset.ENSEMBLE) return@takeIf arrangementOrNull() != null
         it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
-    fun options() = MusicOptions(ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
+    fun options() = MusicOptions(arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
         voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull(),
         alternateScale = alternateScale.takeIf { scale == null && !presetOrNull()?.scales.isNullOrEmpty() },
         scale = PitchSet.entries.find { it.name == scale })

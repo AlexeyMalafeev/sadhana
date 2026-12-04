@@ -112,8 +112,23 @@ class BansuriMusic(
         phrasePos = 0
     }
 
+    // The choir supplies one phrase at a time, tuned to its current chord.
+    private var suppliedHz: DoubleArray? = null
+
+    internal fun accompany(notes: DoubleArray, lengths: DoubleArray, delay: Int) {
+        require(notes.size in 1..phraseDur.size && notes.size == lengths.size)
+        suppliedHz = notes
+        phrasePos = 0
+        phraseLen = notes.size
+        nextEvent = t + delay
+        for (i in notes.indices) {
+            phraseDur[i] = sec(lengths[i])
+            phraseGlide[i] = rng.chance(0.35)
+        }
+    }
+
     private fun playNote(k: Int) {
-        targetHz = tuning.hz(phraseNote[k])
+        targetHz = suppliedHz?.get(k) ?: tuning.hz(phraseNote[k])
         if (k == 0) {
             // A breathy onset with a small scoop up into the note.
             hz = targetHz * cents(-60.0)
@@ -159,7 +174,7 @@ class BansuriMusic(
                             answer -> rng.range(1.8, 3.5)
                             else -> rng.range(5.0, 14.0) * eScale(2.2, 0.6)
                         }
-                        nextEvent = now + sec(gap)
+                        nextEvent = if (suppliedHz == null) now + sec(gap) else Long.MAX_VALUE
                     }
                 }
             }

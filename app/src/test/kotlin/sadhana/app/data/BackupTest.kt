@@ -6,6 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import sadhana.app.listen.resolveMusic
+import sadhana.core.audio.ChoirArrangement
 import sadhana.core.audio.MusicPreset
 import sadhana.core.audio.scales
 import sadhana.core.library.PosePlacement
@@ -18,6 +20,47 @@ class BackupTest {
     private val zone = ZoneId.of("Europe/London")
     private fun rec(t: Long, poses: List<String> = listOf("triangle")) =
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)
+
+    @Test fun choirIsOneShuffleChoiceAndNeverRepeatsTheLastArrangement() {
+        val choir = MusicPreset.ENSEMBLE
+        assertEquals(1, MusicPreset.playable.count { it == choir })
+        val skip = (MusicPreset.playable - choir).map { it.name }.toSet()
+        assertEquals(choir, resolveMusic(MusicPreset.SHUFFLE, skip = skip))
+        for (a in ChoirArrangement.entries) {
+            for (choice in listOf(choir, MusicPreset.SHUFFLE)) {
+                val fixed = Settings(choirArrangement = a)
+                assertEquals(a, fixed.newMusicOptions(choice, choir, a).arrangement)
+                repeat(40) {
+                    val next = Settings().newMusicOptions(choice, choir, a).arrangement
+                    assertTrue(next != null && next != a)
+                }
+            }
+        }
+    }
+
+    @Test fun choirBackupsKeepTheActualArrangementAndBothOriginalPerformances() {
+        val choir = MusicPreset.ENSEMBLE
+        val old = listOf(MusicPreset.CHOIR, MusicPreset.CHOIR_UPLIFTING)
+        for (preset in old) {
+            assertTrue(preset !in MusicPreset.playable)
+            val migrated = Settings(music = preset, shuffleSkip = old.map { it.name }.toSet()).currentMusicChoices()
+            assertEquals(choir, migrated.music)
+            assertEquals(setOf(choir.name), migrated.shuffleSkip)
+            assertEquals(preset, MusicPiece(preset.name, 42).presetOrNull())
+        }
+        val settings = Settings(music = choir, choirArrangement = ChoirArrangement.CELESTIAL)
+        val pieces = ChoirArrangement.entries.map { a ->
+            MusicPiece(choir, 42, settings.musicOptions().copy(arrangement = a))
+        } + old.map { MusicPiece(it.name, 42) }
+        val history = pieces.mapIndexed { i, piece -> rec(i.toLong()).copy(music = piece) }
+        val saved = pieces.map { SavedMusic(it, 1) }
+        val restored = Backup.decode(Backup.encode(Backup.create(settings, Preferences(), history, "test", savedMusic = saved)))
+        assertEquals(settings, restored.settings)
+        assertEquals(saved, restored.savedMusic)
+        assertEquals(history, restored.history.map { it.toRecord() })
+        for (piece in pieces) assertEquals(piece, MusicPiece(piece.presetOrNull()!!, piece.seed, piece.options()))
+        assertEquals(null, MusicPiece(choir.name, 42, arrangement = "UNKNOWN").presetOrNull())
+    }
 
     @Test fun roundTrip() {
         val settings = Settings(music = MusicPreset.BANSURI_SOLO, sunRounds = 3, spokenInstructions = SpokenInstructions.FULL,

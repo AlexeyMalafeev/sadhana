@@ -113,6 +113,8 @@ class BellVoice(
     private val strike: Float = 0f,
     delaySamples: Int = 0,
     rng: Rng = Rng(1),
+    attackSec: Double = 0.004,
+    pairedAttack: Boolean = false,
 ) : Voice(delaySamples) {
     private val count = ratios.size * (if (beats != null) 2 else 1)
     private val phase = FloatArray(count) { rng.f() }
@@ -121,7 +123,7 @@ class BellVoice(
     private val decay = FloatArray(count)
     private val gl: Float
     private val gr: Float
-    private val attackLen = (sr * 0.004).toInt()
+    private val attackLen = (sr * attackSec).toInt()
     private var age = 0
     private val noise = Rng(rng.nextLong())
     private var noiseLp = 0f
@@ -136,6 +138,8 @@ class BellVoice(
                 inc[p] = (hz * ratios[p] / sr).toFloat(); amp[p] = amps[p]; decay[p] = d
             } else {
                 val j = p * 2
+                // A hammer sets both piano strings moving together before their pitches drift apart.
+                if (pairedAttack) phase[j + 1] = phase[j]
                 inc[j] = (hz * ratios[p] / sr).toFloat(); amp[j] = amps[p] * 0.5f; decay[j] = d
                 inc[j + 1] = ((hz * ratios[p] + beats[p]) / sr).toFloat(); amp[j + 1] = amps[p] * 0.5f; decay[j + 1] = d
             }

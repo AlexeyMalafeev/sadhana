@@ -59,6 +59,7 @@ import kotlinx.coroutines.withContext
 import sadhana.app.data.MusicPiece
 import sadhana.app.data.SavedMusic
 import sadhana.core.audio.Ambience
+import sadhana.core.audio.ChoirArrangement
 import sadhana.core.audio.Ground
 import sadhana.core.audio.MixVoice
 import sadhana.core.audio.MusicPreset
@@ -118,7 +119,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             if (replay) Text("PLAYING AGAIN", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
                             else if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
                                 Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
-                            Text(piece?.let { pieceLabel(it) } ?: shown.label, style = MaterialTheme.typography.headlineSmall)
+                            Text(piece?.let { pieceLabel(it) } ?: shown.title(s.choirArrangement), style = MaterialTheme.typography.headlineSmall)
                             val scale = if (inPractice) practiceMusic?.scaleLabel else room?.scaleLabel
                             if (scale != null)
                                 Text(scale, style = MaterialTheme.typography.bodyMedium, color = Palette.textDim)
@@ -188,12 +189,12 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     LayerPicker("Voice", s.mixVoice, MixVoice.entries, { it.label }) { vm.setMix(s.mixGround, it) }
                 }
             }
-            items(MusicPreset.entries.sortedBy { when (it) { MusicPreset.SHUFFLE -> 0; MusicPreset.CUSTOM -> 1; else -> 2 } }) { p ->
+            items(listOf(MusicPreset.SHUFFLE, MusicPreset.CUSTOM) + MusicPreset.playable) { p ->
                 val chosen = s.music == p
                 val sounding = playing == p
                 val skipped = p.name in s.shuffleSkip
-                // Tapping the one that sounds does nothing, unless it is a piece played again: then a new one starts.
-                Column(Modifier.fillMaxWidth().clickable { if (!(chosen && sounding) || replay) choose(p) }
+                // Tapping Choir again always starts a new piece.
+                Column(Modifier.fillMaxWidth().clickable { if (!(chosen && sounding) || replay || p == MusicPreset.ENSEMBLE) choose(p) }
                     .padding(vertical = 4.dp, horizontal = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(when { sounding -> Icons.Filled.GraphicEq; p == MusicPreset.SHUFFLE -> Icons.Filled.Shuffle; else -> Icons.Filled.PlayArrow }, null,
@@ -207,6 +208,17 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             Icon(Icons.Filled.Shuffle, if (skipped) "Include in Shuffle" else "Leave out of Shuffle",
                                 tint = if (skipped) Palette.textDim.copy(alpha = 0.3f) else Palette.lavender, modifier = Modifier.size(20.dp))
                         }
+                    }
+                    if (p == MusicPreset.ENSEMBLE && (chosen || sounding)) {
+                        piece?.arrangementOrNull()?.takeIf { sounding }?.let {
+                            Text("Playing · ${it.label}", color = Palette.gold, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        LayerPicker("Arrangement", s.choirArrangement, listOf(null) + ChoirArrangement.entries,
+                            { it?.label ?: "Shuffle arrangements" }) { arrangement ->
+                            vm.store.update { it.copy(choirArrangement = arrangement) }
+                            choose(p)
+                        }
+                        Text("Tap Choir again for a new piece.", color = Palette.textDim, style = MaterialTheme.typography.bodySmall)
                     }
                     if (skipped) Text("Left out of Shuffle", modifier = Modifier.padding(start = 38.dp),
                         style = MaterialTheme.typography.bodySmall, color = Palette.lavender)
@@ -269,7 +281,7 @@ private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(se
 private fun pieceLabel(piece: MusicPiece, scale: String? = null): String? {
     val preset = piece.presetOrNull() ?: return null
     return buildList {
-        add(preset.label)
+        add(preset.title(piece.arrangementOrNull()))
         if (preset == MusicPreset.CUSTOM) {
             val options = piece.options()
             add("${options.ground.label} + ${options.voice.label}")
@@ -330,8 +342,8 @@ fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Bo
 }
 
 /** "Choir · rain", for the practice screen and Settings. */
-fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null): String =
-    listOfNotNull(preset.label, scale, nature.label.lowercase().takeIf { nature != Ambience.NONE }).joinToString(" · ")
+fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null, arrangement: ChoirArrangement? = null): String =
+    listOfNotNull(preset.title(arrangement), scale, nature.label.lowercase().takeIf { nature != Ambience.NONE }).joinToString(" · ")
 
 @Composable
 private fun <T> LayerPicker(title: String, selected: T, choices: List<T>, label: (T) -> String, choose: (T) -> Unit) {

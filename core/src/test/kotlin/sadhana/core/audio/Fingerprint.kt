@@ -9,7 +9,10 @@ package sadhana.core.audio
 fun main() {
     val sr = 24000
     val frames = sr * 120
-    for (preset in MusicPreset.playable) for (o in listOf(MusicOptions(), MusicOptions(pureTuning = true))) {
+    val originals = listOf(MusicPreset.CHOIR, MusicPreset.CHOIR_UPLIFTING)
+    val pieces = (MusicPreset.playable - MusicPreset.ENSEMBLE + originals).map { it to MusicOptions() } +
+        ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) }
+    for ((preset, options) in pieces) for (o in listOf(options, options.copy(pureTuning = true))) {
         if (o.pureTuning && preset !in MusicPreset.pureTunable) continue
         val mixer = Mixer(sr, seed = 1)
         mixer.startMusic(preset, fadeSec = 0.5, options = o, seed = 20261113L)
@@ -17,6 +20,6 @@ fun main() {
         mixer.render(out, frames)
         var h = 1125899906842597L
         for (v in out) h = 31 * h + v.toRawBits()
-        println("%-16s %-5s %016x".format(preset.name, if (o.pureTuning) "pure" else "", h))
+        println("%-16s %-5s %016x".format(o.arrangement?.let { "CHOIR/${it.name}" } ?: preset.name, if (o.pureTuning) "pure" else "", h))
     }
 }

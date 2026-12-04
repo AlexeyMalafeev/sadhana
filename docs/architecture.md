@@ -46,7 +46,9 @@ them for the life of the process:
   `setMusicVolume`; `MainViewModel.chooseMusic`, `setNature` and
   `setMusicVolume` save the choice and route it to whichever is playing.
   `resolveMusic` (same file) turns Shuffle into a preset, passing over
-  those left out of Shuffle. Both players choose the seed of every piece
+  those left out of Shuffle. Choir has one entry. After resolving the preset,
+  both players use `Store.newMusicOptions` to resolve the fixed or shuffled
+  arrangement. Replay uses the recorded options directly. Both players choose the seed of every piece
   they start and keep it in their state, which is how a practice's music
   gets into its `SessionRecord` and how the star saves it;
   `play(MusicPiece)` and `SessionController.setMusic(MusicPiece)` start a
@@ -108,6 +110,7 @@ controller's lock.
 | Settings | SharedPreferences `sadhana`, key `settings` | JSON of `Settings` (`app/data/Models.kt`), decoded with `ignoreUnknownKeys` |
 | Pose placements | In the settings JSON, field `posePlacements` | map from original pose ID to `COPY` or `MOVE` |
 | Starred and blocked poses | SharedPreferences `sadhana`, keys `favorites` and `excluded` | string sets of pose ids |
+| Last choir arrangement | SharedPreferences `sadhana`, key `lastChoir`. Both players remember the last arrangement heard so the next shuffled choir can avoid it. |
 | Saved music | SharedPreferences `sadhana`, key `savedMusic` | JSON list of `SavedMusic` (`app/data/Models.kt`), newest first |
 | History | the file named by the `historyFile` preference (defaults to `history.json`) | JSON list of `SessionRecord`, newest first |
 | Backup | a file the person picks | settings, stars, blocks, saved music and history in one JSON file (`ui.md`, Backup) |

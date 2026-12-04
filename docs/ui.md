@@ -45,7 +45,7 @@ Back on the practice screen asks whether to end the practice.
 - The line under the title: "Welcome…" on first use, then "N days in a row
   · last practice today/yesterday/N days ago" (the streak only from 2 days).
 - A card "A practice is in progress — tap to return" while one runs.
-- A quiet gold line under that one, "Choir · Dorian · rain" with an equaliser
+- A quiet gold line under that one, "Choir · Cello · Dorian · rain" with an equaliser
   icon, while music plays outside a practice; tapping it opens the
   Listening Room.
 - **Style**: Hatha / Yin, with a one-line description.
@@ -124,6 +124,14 @@ starts it is a new instance, so a new key.
   (the mark dims and "Left out of Shuffle" appears) or brings it back. The
   preset can still be chosen by hand. If every preset is left out, Shuffle
   ignores the marks.
+- **Choir** has one row and one exclusion mark in the main Shuffle. Tap
+  Choir to play it and reveal the arrangement menu. Tap Choir again or
+  choose an arrangement to start a fresh piece. A fixed choice also applies
+  when the main Shuffle picks Choir. **Shuffle arrangements** draws from
+  all 13 except the last one heard. The device remembers that last choice
+  across stops, other presets and restarts. Changing a Music lab switch
+  keeps the current arrangement. The player, notification, Saved list,
+  practice and history name the actual arrangement.
 - **Music lab**: switches that sit beside the original sound; with all
   four off the music is exactly as it was before they existed. Flipping one
   saves it and, if music plays (here or in a practice), starts the same
@@ -201,7 +209,8 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Gong after savasana | `savasanaGong` | on/off | on |
-| Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Choir, Choir uplifting, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical | Shuffle |
+| Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Solo Bansuri, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical | Shuffle |
+| Choir arrangement | `choirArrangement` | One of the 13 arrangements in `audio.md`, or null to shuffle | Shuffle arrangements |
 | Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire, Shuffle | Off |
 | Music volume (Listening Room) | `musicVolume` | 0–100% | 60% |
 | Nature volume (Listening Room) | `natureVolume` | 0–100% | Existing music volume, otherwise 60% |
@@ -276,6 +285,12 @@ misread.
   setting returns to its default.
 - **Stars and blocks**: the same file, string sets `favorites` and
   `excluded`. Starring a pose unblocks it and vice versa.
+- **Choir upgrades**. Loading settings or restoring a backup maps either
+  original choir choice to the new Choir. If both originals were excluded
+  from Shuffle, Choir stays excluded. Existing recordings keep their old
+  identifiers and appear as “voices only”. New recordings store the actual
+  `arrangement` name alongside the seed. The local `lastChoir` preference
+  only prevents repeats and is outside the backup.
 - **Saved music**: the same file, key `savedMusic`, a JSON list of
   `SavedMusic` (a `MusicPiece` and the time it was saved), newest first. A
   `MusicPiece` names its preset as text, not as the enum, so a preset

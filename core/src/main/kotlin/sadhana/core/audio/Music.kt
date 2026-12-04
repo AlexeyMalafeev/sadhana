@@ -29,8 +29,10 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above", trimDb = -0.5),
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a soft celestial pad", trimDb = -1.0),
     BANSURI_SOLO("Solo Bansuri", "Bamboo flute on its own, with shorter pauses between phrases", trimDb = -1.0),
-    CHOIR("Choir", "Wordless voices on aah and ooh holding slow, shifting chords"),
-    CHOIR_UPLIFTING("Choir, uplifting", "The same voices in a major key, moving through bright, hymn-like chords", trimDb = 0.5),
+    ENSEMBLE("Choir", "Wordless voices with instruments. Choose an arrangement or shuffle them. Tap Choir again for a new piece."),
+    // Replay only. Both original identifiers are stored in history and backups.
+    CHOIR("Choir (voices only)", "Wordless voices on aah and ooh holding slow, shifting chords"),
+    CHOIR_UPLIFTING("Choir, uplifting (voices only)", "The same voices in a major key, moving through bright, hymn-like chords", trimDb = 0.5),
     KALIMBA("Kalimba", "A thumb piano played freely, notes and little runs at irregular times, over a faint drone", trimDb = 2.0, room = 0.78f),
     HANDPAN("Handpan", "Slow grooves on a steel handpan around its deep central note", trimDb = 1.5, room = 0.8f),
     HANDPAN_GROOVES("Handpan grooves", "A fuller groove played eight times with small changes, then a new one", trimDb = 0.5, room = 0.75f),
@@ -40,10 +42,13 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
+    fun title(arrangement: ChoirArrangement?): String =
+        if (this == ENSEMBLE && arrangement != null) "$label · ${arrangement.label}" else label
+
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, ENSEMBLE, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
-        val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
+        val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, ENSEMBLE, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
         val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO)
         /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
@@ -89,6 +94,11 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.BANSURI -> BansuriMusic(sr, seed, o)
     MusicPreset.BANSURI_SOLO -> BansuriMusic(sr, seed, o, accompaniment = false, closerPhrases = true)
+    MusicPreset.ENSEMBLE -> {
+        val arrangement = o.choirFor(seed)
+        val choir = ChoirMusic(sr, seed, arrangement.uplifting, o.pureTuning, arrangement)
+        Trimmed(choir, 10.0.pow(arrangement.trimDb / 20).toFloat())
+    }
     MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true, pure = o.pureTuning)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed, tonality = preset.chosenScale(seed, o))

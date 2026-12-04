@@ -60,7 +60,8 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
      */
     fun play(choice: MusicPreset) {
         val s = store.settings.value
-        begin(resolveMusic(choice, avoid = _state.value?.preset, skip = s.shuffleSkip, mixes = s.shuffleMixes), choice, Random.nextLong(), s.newMusicOptions(choice), replay = false)
+        val preset = resolveMusic(choice, avoid = _state.value?.preset, skip = s.shuffleSkip, mixes = s.shuffleMixes)
+        begin(preset, choice, Random.nextLong(), store.newMusicOptions(choice, preset), replay = false)
     }
 
     /** Plays [piece] again from its beginning, as it was heard: same key, same notes. False if its preset no longer exists. */
@@ -90,6 +91,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
         val nature = s.nature.resolve(cur?.ambience)
         out.mixer.musicVolume = s.musicVolume
         out.mixer.natureVolume = s.natureVolume
+        store.rememberChoir(options)
         out.mixer.startMusic(preset, fadeSec = if (cur != null) 5.0 else 3.0, ambience = nature, options = options, seed = seed)
         _state.value = State(preset, choice, nature, cur?.startedAt ?: System.currentTimeMillis(), null, seed, options, replay)
         if (cur == null) {
@@ -173,7 +175,7 @@ class ListeningPlayer(private val context: Context, private val store: Store) {
     /** A Music lab switch changed: the same music starts again under the new options, in the raga of the hour it began. */
     fun setOptions(options: MusicOptions) {
         val cur = _state.value ?: return
-        val o = options.copy(ground = cur.options.ground, voice = cur.options.voice,
+        val o = options.copy(arrangement = cur.options.arrangement, ground = cur.options.ground, voice = cur.options.voice,
             scale = cur.options.scale, alternateScale = cur.options.alternateScale, dayPart = options.dayPart?.let { cur.options.dayPart ?: it })
         audio?.mixer?.setOptions(o)
         _state.value = cur.copy(options = o, scaleLabel = null)

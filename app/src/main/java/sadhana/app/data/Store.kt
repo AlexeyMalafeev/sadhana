@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import sadhana.core.audio.ChoirArrangement
+import sadhana.core.audio.MusicOptions
+import sadhana.core.audio.MusicPreset
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Preferences
@@ -22,7 +25,7 @@ class Store(context: Context) {
     private val directory = context.filesDir
     private val historyFile get() = File(directory, sp.getString("historyFile", null) ?: "history.json")
 
-    private val _settings = MutableStateFlow(load())
+    private val _settings = MutableStateFlow(load().currentMusicChoices())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
 
     private val _prefs = MutableStateFlow(Preferences(
@@ -55,6 +58,16 @@ class Store(context: Context) {
     private fun load(): Settings = sp.getString("settings", null)?.let {
         runCatching { json.decodeFromString(Settings.serializer(), it) }.getOrNull()
     } ?: Settings()
+
+    /** Remember the last choir across stops, other presets, practices and app restarts. */
+    fun newMusicOptions(choice: MusicPreset, preset: MusicPreset): MusicOptions {
+        val last = sp.getString("lastChoir", null)
+        return settings.value.newMusicOptions(choice, preset, ChoirArrangement.entries.find { it.name == last })
+    }
+
+    fun rememberChoir(options: MusicOptions) {
+        options.arrangement?.let { sp.edit().putString("lastChoir", it.name).apply() }
+    }
 
     @Synchronized
     fun update(f: (Settings) -> Settings) {
@@ -145,7 +158,8 @@ class Store(context: Context) {
             .putString("historyFile", file.name)
 
         // Publish the new history pointer and all four preference values in one disk commit.
-        val change = edit(b.settings, prefs, saved, destination)
+        val settings = b.settings.currentMusicChoices()
+        val change = edit(settings, prefs, saved, destination)
         writeHistory(destination, history)
         if (!change.commit()) {
             // SharedPreferences changes its in-memory map even when the disk commit fails.
@@ -153,7 +167,7 @@ class Store(context: Context) {
             throw java.io.IOException("Could not write preferences.")
         }
         val added = history.size - _history.value.size
-        _settings.value = b.settings
+        _settings.value = settings
         _prefs.value = prefs
         _savedMusic.value = saved
         _history.value = history

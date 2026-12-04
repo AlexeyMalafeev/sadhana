@@ -16,7 +16,11 @@ data class MusicOptions(
     /** Older saved pieces use the original tuning draw or their recorded alternative. */
     val alternateScale: Boolean? = null,
     val scale: PitchSet? = null,
+    val arrangement: ChoirArrangement? = null,
 )
+
+/** Direct core callers can also request a seeded choice. Saved pieces always name the result. */
+fun MusicOptions.choirFor(seed: Long) = arrangement ?: Rng(seed).pick(ChoirArrangement.entries)
 
 /** Five-limit just intonation: the ratio of each semitone above the tonic. */
 private val PURE = doubleArrayOf(1.0, 16.0 / 15, 9.0 / 8, 6.0 / 5, 5.0 / 4, 4.0 / 3, 45.0 / 32, 3.0 / 2, 8.0 / 5, 5.0 / 3, 9.0 / 5, 15.0 / 8)

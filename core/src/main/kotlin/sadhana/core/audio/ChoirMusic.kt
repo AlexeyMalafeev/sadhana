@@ -11,7 +11,10 @@ package sadhana.core.audio
  * higher, chords that move the way hymns do (I, IV, V, vi and ii, with V leading home), the
  * soprano opened up higher, mostly the bright "aah" vowel, and a new chord every 12–18 s.
  */
-class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean = false, pure: Boolean = false) : Music {
+class ChoirMusic(
+    private val sr: Int, seed: Long, private val uplifting: Boolean = false, pure: Boolean = false,
+    arrangement: ChoirArrangement? = null,
+) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(if (uplifting) listOf(48, 49, 50, 51, 53) else listOf(45, 46, 47, 48, 50))
@@ -21,6 +24,7 @@ class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean
 
     /** Each chord is tuned against its own root, the root against the tonic. */
     private val tuning = Tuning(root, pure)
+    private val instruments = arrangement?.let { ChoirParts(sr, seed, it, tuning, root, mode) }
 
     /** A vowel: any of the three, or mostly "aah" when [uplifting]; the dark "ooh" at low energy, "aah" at the peak. */
     private fun pickVowel(): Int = if (energy < 0.25f) 2 else if (atPeak) 0 else if (!uplifting) rng.int(3) else rng.d().let { if (it < 0.55) 0 else if (it < 0.9) 1 else 2 }
@@ -120,7 +124,12 @@ class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean
 
     override fun render(b: Bus, n: Int) {
         if (atHome && chordDegree != 0) nextChord = t
-        if (t >= nextChord) { nextChord(); nextChord = t + sec((if (uplifting) rng.range(12.0, 18.0) else rng.range(14.0, 22.0)) * eScale(1.6, 0.8)) }
+        if (t >= nextChord) {
+            nextChord()
+            val duration = (if (uplifting) rng.range(12.0, 18.0) else rng.range(14.0, 22.0)) * eScale(1.6, 0.8)
+            nextChord = t + sec(duration)
+            instruments?.chord(chordDegree, duration, energy)
+        }
         for (part in 0 until 4) if (t >= pendingAt[part]) { startNote(part, pendingNote[part]); pendingAt[part] = Long.MAX_VALUE }
         // The upper parts thin out as the energy falls: the sopranos first, then the altos.
         for (part in 0 until 4) {
@@ -132,6 +141,7 @@ class ChoirMusic(private val sr: Int, seed: Long, private val uplifting: Boolean
         for (v in fading) v.render(sections[v.tag].bus, n)
         fading.removeAll { it.done }
         for (s in sections) s.render(b, n)
+        instruments?.render(b, n, energy)
         t += n
     }
 

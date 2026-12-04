@@ -496,7 +496,41 @@ sargam for reading).
 - Loudness: 0.3 LU above the plain flute over six seeds, within the spread
   between seeds, so the trim is shared.
 
-### Choir (`ChoirMusic.kt`)
+### Choir (`ChoirMusic.kt`, `ChoirParts.kt`, `ChoirVoices.kt`)
+
+The Listening Room offers one Choir preset (`ENSEMBLE`). The app chooses
+an arrangement once per piece and saves it in `MusicPiece`. Both original
+voices-only presets remain available to replay old pieces. Their seeds,
+tuning and level corrections are unchanged.
+
+| Voices | Arrangements |
+|---|---|
+| Original | Soft piano, Cello and harp, Contemplative (cello and sparse piano), Celestial (harp and high strings), String ensemble, Bansuri, Cello, Harp |
+| Uplifting | Organ and harp, Cathedral (organ and low bells), Uplifting (strings, harp and rising cello), Pipe organ, Low bells |
+
+At each chord change the singers pass the chord, duration and energy to
+the instrumental parts. These use separate random numbers so the same
+seed gives the same singers across arrangements of that choir. The
+instruments follow the current chord in the choir’s scale, including its
+tuning against the bass with Pure tuning on. Short melodic shapes recur
+with varied timing. Sometimes the instruments sit out a whole chord.
+Ebb and flow reduces their level as the practice quietens and stops
+starting phrases at the lowest energy.
+
+The piano uses paired, slightly mistuned strings. Harp notes ring singly.
+Both use decaying partials, with the upper ones fading first. Low bells
+have a longer attack and slowly beating partials. Organ pipes combine
+sine harmonics. Each bowed player has a table of one period of the string,
+its own envelope and vibrato. Five players make a section. Solo cello
+adds body resonances and bow noise. The bansuri uses the existing flute
+sound with phrases supplied by the choir in place of the raga composer.
+
+`DEMO_ONLY=choir- ./gradlew :core:renderDemos` renders each arrangement
+with seed 3 for the original choir and 2 for the uplifting choir. These
+match the singers in the listening studies. The app composes fresh
+instrumental parts throughout playback.
+
+The vocal writing is shared with the original recordings.
 
 - Four parts (bass on the root of the chord, tenor, alto, soprano in
   overlapping ranges up to two and a half octaves above a tonic on A2–D3),
@@ -713,14 +747,18 @@ reverb send alike), so nothing in the presets themselves changed:
 | Singing bowls | +0.5 dB |
 | Shruti box and bells | −0.5 dB |
 | Bansuri and Solo Bansuri | −1 dB |
-| Choir, uplifting | +0.5 dB |
+| Choir, uplifting (original recordings) | +0.5 dB |
 | Kalimba | +2 dB |
 | Handpan | +1.5 dB |
 | Handpan grooves | +0.5 dB |
 | Santoor | +0.5 dB |
 | Loops | −0.5 dB |
 | Mystical | −1.5 dB |
-| the other four | 0 |
+| All remaining fixed presets | 0 |
+
+Choir applies a separate correction for each arrangement, listed in
+`ChoirArrangement.trimDb`. The loudness report measures all 13 individually
+and counts the family once when computing the overall median.
 
 Loudness is measured after ITU-R BS.1770 (LUFS, the broadcast standard):
 a filter that weights the bands roughly as the ear hears them, then the

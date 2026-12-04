@@ -6,6 +6,9 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Choir now has 13 live arrangements. Choose one in the Listening Room or shuffle them without repeating the last one. Tap Choir again for fresh music. The main Shuffle counts Choir once.
+- Playback, Saved and History show which arrangement played. The two original voices-only choirs have left the music list and Shuffle. Their saved pieces still play as before.
+
 ## [v2.3.0] — 2026-12-03
 
 - Hatha and Yin can read the main pose instructions aloud and add detailed cues when time allows. Choose Off, Limited or Full in Settings under Voice or from the voice button during practice.
