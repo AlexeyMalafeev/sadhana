@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.5.0] — 2026-12-07
+
 - Tap the Saved heading in the Listening Room to hide or show your saved music.
 - The Pose library's Transfers tab shows copies and moves between Hatha and Yin. Revert a transfer from its three-dot menu and keep its star on the original pose.
 - Set a custom hold for a transferred pose from its three-dot menu. The editor shows how long the pose will be held at the destination style's current hold scale.
