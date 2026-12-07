@@ -58,8 +58,11 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
     val draft: StateFlow<SessionPlan?> = _draft.asStateFlow()
     init { _draft.value?.let { focus = it.params.focus } }
 
-    private fun generator(planStyle: Style) = Generator(store.prefs.value, store.recentPoseSets(planStyle),
-        Random(System.nanoTime()), Library.withPlacements(store.settings.value.posePlacements), store.settings.value.learnedInversions)
+    private fun generator(planStyle: Style): Generator {
+        val settings = store.settings.value
+        return Generator(store.prefs.value, store.recentPoseSets(planStyle),
+            Random(System.nanoTime()), settings.poseLibrary(), settings.learnedInversions)
+    }
 
     fun refreshBlocked(): String? {
         var plan = _draft.value ?: return null
@@ -125,7 +128,14 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
 
     fun placePose(id: String, placement: PosePlacement?) = store.update { s ->
         val source = Library.sourceId(id)
-        s.copy(posePlacements = if (placement == null) s.posePlacements - source else s.posePlacements + (source to placement))
+        if (placement == null) s.copy(posePlacements = s.posePlacements - source, transferHoldSec = s.transferHoldSec - source)
+        else s.copy(posePlacements = s.posePlacements + (source to placement))
+    }
+
+    fun setTransferHold(sourceId: String, seconds: Int?) = store.update { s ->
+        val source = Library[sourceId] ?: return@update s
+        if (sourceId !in s.posePlacements || (seconds != null && !Library.isValidTransferHold(source.style.other, seconds))) return@update s
+        s.copy(transferHoldSec = if (seconds == null) s.transferHoldSec - sourceId else s.transferHoldSec + (sourceId to seconds))
     }
 
     fun remove(index: Int) {

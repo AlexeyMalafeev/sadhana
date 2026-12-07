@@ -27,6 +27,7 @@ import sadhana.core.model.Target
 enum class PosePlacement { COPY, MOVE }
 
 object Library {
+    const val MAX_TRANSFER_HOLD_SEC = 600
     val loadedInversions = setOf("headstand", "shoulderstand", "plough", "y_snail")
 
     /** Source IDs also apply when a pose has been copied into the other style. */
@@ -56,12 +57,19 @@ object Library {
     fun sourceId(id: String): String = sources[id] ?: id
     fun forStyle(style: Style) = all.filter { it.style == style }
 
-    fun withPlacements(placements: Map<String, PosePlacement>): List<Asana> = if (placements.isEmpty()) all else
-        all.flatMap { pose ->
-            when (placements[pose.id]) {
-                PosePlacement.COPY -> listOf(pose, transfers.getValue(transferId(pose.id, pose.style.other)))
-                PosePlacement.MOVE -> listOf(transfers.getValue(transferId(pose.id, pose.style.other)))
-                null -> listOf(pose)
+    fun isValidTransferHold(style: Style, seconds: Int): Boolean =
+        seconds in style.minHoldSec..MAX_TRANSFER_HOLD_SEC && seconds % style.holdStepSec == 0
+
+    fun withPlacements(placements: Map<String, PosePlacement>, transferHoldSec: Map<String, Int> = emptyMap()): List<Asana> =
+        if (placements.isEmpty()) all else all.flatMap { pose ->
+            val placement = placements[pose.id] ?: return@flatMap listOf(pose)
+            val destination = pose.style.other
+            val transfer = transfers.getValue(transferId(pose.id, destination))
+            val seconds = transferHoldSec[pose.id]?.takeIf { isValidTransferHold(destination, it) }
+            val placed = if (seconds == null) transfer else transfer.copy(hold = seconds, holdStyle = destination)
+            when (placement) {
+                PosePlacement.COPY -> listOf(pose, placed)
+                PosePlacement.MOVE -> listOf(placed)
             }
         }
 

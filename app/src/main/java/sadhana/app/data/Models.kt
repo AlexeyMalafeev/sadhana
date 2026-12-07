@@ -12,6 +12,7 @@ import sadhana.core.audio.PitchSet
 import sadhana.core.audio.choirFor
 import sadhana.core.audio.chosenScale
 import sadhana.core.audio.scales
+import sadhana.core.library.Library
 import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
@@ -74,6 +75,7 @@ data class Settings(
     val learnedInversions: Set<String> = emptySet(),
     val manualYinSides: Boolean = false,
     val posePlacements: Map<String, PosePlacement> = emptyMap(),
+    val transferHoldSec: Map<String, Int> = emptyMap(),
 ) {
     /** The Music lab switches for a piece that starts at [hour] (0–23). */
     fun musicOptions(hour: Int = java.time.LocalTime.now().hour) = MusicOptions(
@@ -95,6 +97,7 @@ data class Settings(
     }
     fun forStyle(s: Style) = if (s == Style.HATHA) hatha else yin
     fun withStyle(s: Style, v: StyleSettings) = if (s == Style.HATHA) copy(hatha = v) else copy(yin = v)
+    fun poseLibrary() = Library.withPlacements(posePlacements, transferHoldSec)
 }
 
 @Serializable

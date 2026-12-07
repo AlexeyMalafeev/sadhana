@@ -64,7 +64,7 @@ class BackupTest {
 
     @Test fun roundTrip() {
         val settings = Settings(music = MusicPreset.BANSURI_SOLO, sunRounds = 3, spokenInstructions = SpokenInstructions.FULL,
-            posePlacements = mapOf("triangle" to PosePlacement.COPY))
+            posePlacements = mapOf("triangle" to PosePlacement.COPY), transferHoldSec = mapOf("triangle" to 90))
         val prefs = Preferences(excluded = setOf("headstand"), favorites = setOf("triangle"))
         val piece = MusicPiece(MusicPreset.BANSURI_SOLO, -42L, settings.musicOptions(7).copy(pureTuning = true))
         val history = listOf(rec(2_000_000_000_000).copy(music = piece), rec(1_900_000_000_000, listOf("y_from_triangle", "y_butterfly", "no_such_pose")))
@@ -137,11 +137,13 @@ class BackupTest {
             .replace(Regex(""",\s*"manualDate": null"""), "")
             .replace(Regex("""\s*"shuffleSkip": \[],"""), "")
             .replace(Regex(""",\s*"posePlacements": \{\}"""), "")
+            .replace(Regex(""",\s*"transferHoldSec": \{\}"""), "")
         assertTrue("spokenInstructions" !in old && "savedMusic" !in old && "\"music\": null" !in old && "shuffleSkip" !in old, old)
         val b = Backup.decode(old)
         assertEquals(emptyList(), b.savedMusic)
         assertEquals(SpokenInstructions.OFF, b.settings.spokenInstructions)
         assertEquals(emptyMap(), b.settings.posePlacements)
+        assertEquals(emptyMap(), b.settings.transferHoldSec)
         assertEquals(null, b.history.single().music)
     }
 

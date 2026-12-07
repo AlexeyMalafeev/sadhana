@@ -195,6 +195,33 @@ class GeneratorTest {
     }
 
     @Test
+    fun customTransferHoldsUseDestinationTimingOnlyForPlacedPoses() {
+        val placements = mapOf("triangle" to PosePlacement.COPY, "y_sphinx" to PosePlacement.MOVE)
+        val holds = mapOf("triangle" to 90, "y_sphinx" to 25, "tree" to 90)
+        val poses = Library.withPlacements(placements, holds).associateBy { it.id }
+        val triangle = poses.getValue("y_from_triangle")
+        val sphinx = poses.getValue("h_from_y_sphinx")
+        assertEquals(Library.require(triangle.id).copy(hold = 90, holdStyle = Style.YIN), triangle)
+        assertEquals(Library.require(sphinx.id).copy(hold = 25, holdStyle = Style.HATHA), sphinx)
+        assertEquals(Library.require("triangle"), poses["triangle"])
+        assertEquals(Library.require("tree"), poses["tree"])
+        assertEquals(null, poses["y_sphinx"])
+        assertEquals(20, Timing.holdFor(sphinx, 0.8))
+        assertEquals(Library.require(triangle.id), Library.withPlacements(placements, mapOf("triangle" to 91)).find { it.id == triangle.id })
+        assertEquals(Library.all, Library.withPlacements(emptyMap(), holds))
+
+        val p = params(Style.YIN, Focus.BALANCED, 1).copy(holdScale = 0.8, restSec = 0, savasanaSec = 0)
+        val generator = Generator(library = listOf(triangle))
+        val plan = generator.generate(p)
+        assertEquals(75, plan.poses.single().holdSec)
+        assertEquals(p.prepSec + 75 * 2 + p.switchSec, plan.totalSec)
+        assertEquals(plan.totalSec, Timing.estimate(p, listOf(triangle)))
+        val before = plan.copy(items = listOf(PlanItem.Pose(Library.require("y_butterfly"), Role.YIN_HIPS, 180)))
+        val swapped = assertNotNull(generator.replace(before, 0, triangle.id))
+        assertEquals(75, swapped.poses.single().holdSec)
+    }
+
+    @Test
     fun bowPreparationSurvivesEditsAndSkippingItBypassesBow() {
         val p = params(Style.HATHA, Focus.SPINE, 4).copy(prepSec = 0, restSec = 0)
         val poses = listOf("locust", "bow", "crocodile", "easy_pose").map { PlanItem.Pose(Library.require(it), Role.BACKBEND, 20) }

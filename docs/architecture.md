@@ -109,6 +109,7 @@ controller's lock.
 |---|---|---|
 | Settings | SharedPreferences `sadhana`, key `settings` | JSON of `Settings` (`app/data/Models.kt`), decoded with `ignoreUnknownKeys` |
 | Pose placements | In the settings JSON, field `posePlacements` | map from original pose ID to `COPY` or `MOVE` |
+| Custom transfer holds | In the settings JSON, field `transferHoldSec` | map from original pose ID to base seconds for the destination entry |
 | Starred and blocked poses | SharedPreferences `sadhana`, keys `favorites` and `excluded` | string sets of pose ids |
 | Last choir arrangement | SharedPreferences `sadhana`, key `lastChoir`. Both players remember the last arrangement heard so the next shuffled choir can avoid it. |
 | Saved music | SharedPreferences `sadhana`, key `savedMusic` | JSON list of `SavedMusic` (`app/data/Models.kt`), newest first |

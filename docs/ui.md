@@ -80,6 +80,14 @@ in either style. Changes affect future practices and keep past entries
 readable. See [the pose library](pose_library.md#moving-and-copying-poses)
 for how transferred poses fit into a practice.
 
+Choose **Hold time in Hatha** or **Hold time in Yin** from a transfer's
+three-dot menu to set its base hold in the destination style. The value is
+in seconds at ×1.0 and applies to each side of a two-sided pose. The dialogue
+shows the planned hold at your current scale for that style. Custom base
+holds are 10–600 s in steps of 5 s for Hatha and 30–600 s in steps of 15 s
+for Yin. **Use original timing** clears the custom hold and keeps the
+transfer. Reverting the transfer also clears its custom hold.
+
 ## Listening Room
 
 Titled "Sadhana Listening Room". The one place to choose the music: the
@@ -258,7 +266,7 @@ provider). The file, `sadhana-backup-YYYY-MM-DD.json`, is built by
 
 - `format` (`"sadhana-backup"`), `version` (now 1), `exportedAt`,
   `appVersion`;
-- `settings` (including pose placements), `favorites` and `excluded` (pose ids);
+- `settings` (including pose placements and their custom holds), `favorites` and `excluded` (pose ids);
 - `savedMusic`: the Listening Room's Saved list (absent in backups made
   before v1.5.0);
 - `history`: each `SessionRecord`'s fields plus `date` (local time,

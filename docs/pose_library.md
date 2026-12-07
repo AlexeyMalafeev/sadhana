@@ -125,9 +125,12 @@ a single plan item, not poses: they don't count towards the number of poses.
 The pose library menu changes which tab offers a pose and which style can
 generate it. A copy appears in both styles, and a move appears only in the
 destination style. A transferred pose gets roles in the destination style
-and keeps its original instructions, level, base hold and timing rules.
+and keeps its original instructions and level. It uses the original base
+hold, minimum and rounding by default. A custom hold applies to the
+destination entry and uses that style's hold scale, minimum and rounding.
+The custom hold carries over when changing between a copy and a move.
 The Transfers tab shows each copy or move once. **Revert transfer** restores
-the default placement, with the pose available only in its original style.
+the default placement and clears the custom hold.
 Both entries share stars, blocks and photos through the original pose ID,
 so a star given to the destination entry stays with the original when
 reverted. The destination entry uses a stable ID derived from the original,

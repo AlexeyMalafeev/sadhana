@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import sadhana.app.data.Store
 import sadhana.core.model.Focus
-import sadhana.core.library.Library
 import sadhana.core.model.Style
 import sadhana.core.plan.Timing
 import java.time.LocalDate
@@ -56,7 +55,6 @@ fun HomeScreen(
     val s by vm.store.settings.collectAsState()
     val history by vm.store.history.collectAsState()
     val st = s.forStyle(s.style)
-    val library = remember(s.posePlacements) { Library.withPlacements(s.posePlacements) }
 
     Screen("Sadhana", actions = {
         IconButton(onClick = onListen) { Icon(Icons.Outlined.Headphones, "Listening Room") }
@@ -64,6 +62,7 @@ fun HomeScreen(
         IconButton(onClick = onHistory) { Icon(Icons.Outlined.History, "History") }
         IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, "Settings") }
     }) { pad ->
+        val library = remember(s.posePlacements, s.transferHoldSec) { s.poseLibrary() }
         Column(
             Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),

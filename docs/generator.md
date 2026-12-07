@@ -17,7 +17,7 @@ maximum difficulty. The generator itself is built with:
 - `recent`: the pose ids of the last three practices of the same style,
   newest first (`Store.recentPoseSets`);
 - a `Random` (seeded in tests, fresh for every practice in the app);
-- the pose library with the current Hatha and Yin placements applied.
+- the pose library with the current transfers and their custom holds applied.
 
 The output is a `SessionPlan`: the params, the **resolved** focus (Surprise
 me replaced by a concrete one) and a list of `PlanItem`s, each either a
@@ -116,8 +116,10 @@ the number of poses.
 `Timing` (`Plan.kt`):
 
 - **Hold**: base hold × scale, rounded to 5 s with a 10 s minimum (Hatha) or
-  to 15 s with a 30 s minimum (Yin). Moved or copied poses keep the
-  rounding and minimum of their original style.
+  to 15 s with a 30 s minimum (Yin). Transferred poses use the practice
+  style's scale. Their base hold, rounding and minimum come from the
+  original entry by default. A custom base hold uses the destination
+  style's rounding and minimum.
 - **Item time**: hold, or hold × 2 + side-switch time for a bilateral pose;
   rounds × 24 movements × pace for Sun Salutations.
 - **Rests**: one after every item, including the last when there is a

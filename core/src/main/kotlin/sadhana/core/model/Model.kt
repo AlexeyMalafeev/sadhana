@@ -2,8 +2,8 @@ package sadhana.core.model
 
 import kotlinx.serialization.Serializable
 
-enum class Style(val label: String) {
-    HATHA("Hatha"), YIN("Yin");
+enum class Style(val label: String, val minHoldSec: Int, val holdStepSec: Int) {
+    HATHA("Hatha", 10, 5), YIN("Yin", 30, 15);
 
     val other get() = if (this == HATHA) YIN else HATHA
 }

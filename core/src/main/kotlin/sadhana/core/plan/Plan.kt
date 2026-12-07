@@ -74,10 +74,10 @@ data class SessionPlan(
 }
 
 object Timing {
-    fun holdFor(asana: Asana, scale: Double): Int {
-        val (min, step) = if (asana.holdStyle == Style.YIN) 30 to 15.0 else 10 to 5.0
-        return maxOf(min, (asana.hold * scale / step).roundToInt() * step.toInt())
-    }
+    fun holdFor(asana: Asana, scale: Double): Int = holdFor(asana.hold, asana.holdStyle, scale)
+
+    fun holdFor(baseSec: Int, style: Style, scale: Double): Int =
+        maxOf(style.minHoldSec, (baseSec * scale / style.holdStepSec).roundToInt() * style.holdStepSec)
 
     fun itemSec(item: PlanItem, p: SessionParams): Int = when (item) {
         is PlanItem.Pose -> if (item.sides) item.holdSec * 2 + p.timedSwitchSec else item.holdSec

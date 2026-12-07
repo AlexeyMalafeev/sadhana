@@ -71,6 +71,7 @@ import sadhana.core.library.Library
 import sadhana.core.library.PosePlacement
 import sadhana.core.model.Asana
 import sadhana.core.model.Style
+import sadhana.core.plan.Timing
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
@@ -109,17 +110,30 @@ fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
 fun LibraryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
+    var editingHoldFor by rememberSaveable { mutableStateOf<String?>(null) }
     val prefs by vm.store.prefs.collectAsState()
     val settings by vm.store.settings.collectAsState()
     Screen("Pose library", onBack = onBack) { pad ->
         val placements = settings.posePlacements
+        val library = remember(placements, settings.transferHoldSec) { settings.poseLibrary() }
         val style = Style.entries.getOrNull(tab)
         val listState = key(tab) { rememberLazyListState() }
-        val poses = remember(style, query, placements) {
-            Library.withPlacements(placements).filter { pose ->
+        val poses = remember(style, query, library) {
+            library.filter { pose ->
                 val inTab = if (style == null) Library.sourceId(pose.id) != pose.id else pose.style == style
                 inTab && pose.matchesSearch(query)
             }.sortedBy { it.english }
+        }
+        editingHoldFor?.takeIf { it in placements }?.let { sourceId ->
+            val source = Library.require(sourceId)
+            TransferHoldDialog(
+                source, settings.transferHoldSec[sourceId], settings.forStyle(source.style.other).holdScale,
+                onClose = { editingHoldFor = null },
+                onSave = { seconds ->
+                    vm.setTransferHold(sourceId, seconds)
+                    editingHoldFor = null
+                },
+            )
         }
         Column(Modifier.padding(pad)) {
             TabRow(selectedTabIndex = tab, containerColor = Palette.bg) {
@@ -154,9 +168,16 @@ fun LibraryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                                 Text("$action from ${origin.label} to ${origin.other.label}",
                                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                             }
+                            if (!original && a.holdStyle == a.style) {
+                                val perSide = if (a.sides) " per side" else ""
+                                Text("Custom hold · ${secLabel(a.hold)}$perSide at ×1.0",
+                                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                            }
                         }
                         PrefButtons(vm, sourceId, prefs.favorites, prefs.excluded)
-                        PosePlacementMenu(a, original, placement) { vm.placePose(sourceId, it) }
+                        PosePlacementMenu(a, original, placement, onEditHold = { editingHoldFor = sourceId }) {
+                            vm.placePose(sourceId, it)
+                        }
                     }
                 }
             }
@@ -169,7 +190,9 @@ internal fun Asana.matchesSearch(query: String) =
         targets.any { it.label.contains(query, true) }
 
 @Composable
-private fun PosePlacementMenu(pose: Asana, original: Boolean, placement: PosePlacement?, onChange: (PosePlacement?) -> Unit) {
+private fun PosePlacementMenu(
+    pose: Asana, original: Boolean, placement: PosePlacement?, onEditHold: () -> Unit, onChange: (PosePlacement?) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     val otherStyle = pose.style.other.label
     Box {
@@ -188,6 +211,11 @@ private fun PosePlacementMenu(pose: Asana, original: Boolean, placement: PosePla
                 })
             }
             if (placement != null) {
+                val destination = if (original) otherStyle else pose.style.label
+                DropdownMenuItem(text = { Text("Hold time in $destination") }, onClick = {
+                    open = false
+                    onEditHold()
+                })
                 DropdownMenuItem(text = { Text("Revert transfer") }, onClick = {
                     open = false
                     onChange(null)
@@ -195,6 +223,42 @@ private fun PosePlacementMenu(pose: Asana, original: Boolean, placement: PosePla
             }
         }
     }
+}
+
+@Composable
+private fun TransferHoldDialog(source: Asana, customSec: Int?, scale: Double, onClose: () -> Unit, onSave: (Int?) -> Unit) {
+    val destination = source.style.other
+    val originalSec = Timing.holdFor(source, 1.0)
+    val startSec = customSec?.takeIf { Library.isValidTransferHold(destination, it) }
+        ?: Timing.holdFor(originalSec, destination, 1.0)
+    var input by rememberSaveable(source.id) { mutableStateOf(startSec.toString()) }
+    val seconds = input.toIntOrNull()?.takeIf { Library.isValidTransferHold(destination, it) }
+    val perSide = if (source.sides) " per side" else ""
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Hold time in ${destination.label}") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("${source.english} · original hold ${secLabel(originalSec)}$perSide at ×1.0")
+                OutlinedTextField(
+                    value = input, onValueChange = { input = it }, modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Seconds$perSide at ×1.0") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = input.isNotEmpty() && seconds == null,
+                    supportingText = { Text("${destination.minHoldSec}–${Library.MAX_TRANSFER_HOLD_SEC} seconds in steps of ${destination.holdStepSec}") },
+                )
+                if (seconds != null) {
+                    val plannedSec = Timing.holdFor(seconds, destination, scale)
+                    Text("At your ${destination.label} scale of ×$scale, the hold is ${secLabel(plannedSec)}$perSide.")
+                }
+                if (customSec != null) {
+                    TextButton(onClick = { onSave(null) }) { Text("Use original timing") }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { seconds?.let(onSave) }, enabled = seconds != null) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -212,12 +276,14 @@ fun levelLabel(level: Int) = when (level) { 1 -> "beginner"; 2 -> "intermediate"
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
-    val a: Asana = Library[id] ?: return
+    val base = Library[id] ?: return
     val prefs by vm.store.prefs.collectAsState()
     val settings by vm.store.settings.collectAsState()
     val context = LocalContext.current
     val credit = remember(id) { PoseImages.credit(context, id) }
-    Screen(a.english, onBack = onBack, actions = { PrefButtons(vm, Library.sourceId(id), prefs.favorites, prefs.excluded) }) { pad ->
+    Screen(base.english, onBack = onBack, actions = { PrefButtons(vm, Library.sourceId(id), prefs.favorites, prefs.excluded) }) { pad ->
+        val library = remember(settings.posePlacements, settings.transferHoldSec) { settings.poseLibrary() }
+        val a = library.find { it.id == id } ?: base
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PoseImage(id, Modifier.fillMaxWidth().aspectRatio(4f / 3f), corner = 20.dp, contentScale = androidx.compose.ui.layout.ContentScale.Fit)
             if (credit != null) {
@@ -235,7 +301,11 @@ fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
                 for (t in a.targets) AssistChip(onClick = {}, label = { Text(t.label) })
             }
             val source = Library.sourceId(id)
-            if (source != id) Text("Personal addition from ${Library.require(source).style.label}. Uses the original instructions and hold time.")
+            if (source != id) {
+                val origin = Library.require(source).style.label
+                val timing = if (a.holdStyle == a.style) "Uses a custom hold in ${a.style.label}." else "Uses the original hold time."
+                Text("Personal addition from $origin. $timing")
+            }
             if (source in Library.loadedInversions) {
                 SwitchRow("Include in practices", source in settings.learnedInversions,
                     "Enable once you have learned this inversion with a teacher. Difficulty and blocks still apply.") { enabled ->
@@ -244,7 +314,6 @@ fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
             }
             HowTo(a)
             if (a.counter.isNotEmpty()) {
-                val library = remember(settings.posePlacements) { Library.withPlacements(settings.posePlacements) }
                 Text("Always followed by " + a.counter.mapNotNull { Library[it]?.english }.joinToString(" or "),
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                 if (library.none { it.id in a.counter }) {
