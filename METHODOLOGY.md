@@ -74,7 +74,7 @@ Clark suggests choosing hold time according to the person, pose and sensations t
 - **Swap** replaces a pose with a random one from the same block that works similar areas, preferring the same body position so you don't have to get up from the floor. A counterpose can only be swapped for another valid counterpose.
 - **Remove** keeps required counterposes with the pose they follow. The preview names the linked poses and asks before removing them together.
 - **Choose a replacement** in the preview to pick a pose manually. The picker considers all roles in your practice style and respects difficulty, blocks and required counterposes.
-- **Move or copy a pose** from the pose library to make it available in the other style. It appears as a personal addition with the original style’s instructions and hold rules. If it needs a counterpose, that counterpose must be available in the same style.
+- **Move or copy a pose** from the pose library to make it available in the other style. It appears under Transfers and keeps the original style’s instructions and hold rules. If it needs a counterpose, that counterpose must be available in the same style.
 
 ## Changing the rules
 

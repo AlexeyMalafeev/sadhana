@@ -72,11 +72,13 @@ pose updates its hold and the total practice time immediately.
 
 Open the three-dot menu beside a pose to copy or move it to the other
 style. Copy keeps the pose in both tabs. Move keeps it in the destination
-tab. To reverse the change, use the menu there to move it back or remove
-the other copy. Both entries share stars, blocks and photos. Style changes
-affect future practices and keep past entries readable. See
-[the pose library](pose_library.md#moving-and-copying-poses) for how
-transferred poses fit into a practice.
+tab. The Transfers tab lists all copies and moves, with the original and
+destination styles. Search works there too. Choose **Revert transfer** in
+the pose's three-dot menu to restore it to its original style only. Both
+entries share stars, blocks and photos, so the original keeps a star given
+in either style. Changes affect future practices and keep past entries
+readable. See [the pose library](pose_library.md#moving-and-copying-poses)
+for how transferred poses fit into a practice.
 
 ## Listening Room
 

@@ -126,9 +126,12 @@ The pose library menu changes which tab offers a pose and which style can
 generate it. A copy appears in both styles, and a move appears only in the
 destination style. A transferred pose gets roles in the destination style
 and keeps its original instructions, level, base hold and timing rules.
-Both entries share stars, blocks and photos. The destination entry uses a
-stable ID derived from the original, so history can still display either
-entry after another move.
+The Transfers tab shows each copy or move once. **Revert transfer** restores
+the default placement, with the pose available only in its original style.
+Both entries share stars, blocks and photos through the original pose ID,
+so a star given to the destination entry stays with the original when
+reverted. The destination entry uses a stable ID derived from the original,
+so history can still display it after a reversion.
 
 A pose that requires a counterpose can only be generated when at least
 one of its compatible counterposes is available in the same style. Copy

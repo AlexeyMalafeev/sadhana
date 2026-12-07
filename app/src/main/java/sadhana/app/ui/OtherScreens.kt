@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -53,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -109,34 +111,52 @@ fun LibraryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
     var query by rememberSaveable { mutableStateOf("") }
     val prefs by vm.store.prefs.collectAsState()
     val settings by vm.store.settings.collectAsState()
-    val placements = settings.posePlacements
-    val style = Style.entries[tab]
-    val poses = remember(style, query, placements) {
-        Library.withPlacements(placements).filter { it.style == style && it.matchesSearch(query) }.sortedBy { it.english }
-    }
     Screen("Pose library", onBack = onBack) { pad ->
+        val placements = settings.posePlacements
+        val style = Style.entries.getOrNull(tab)
+        val listState = key(tab) { rememberLazyListState() }
+        val poses = remember(style, query, placements) {
+            Library.withPlacements(placements).filter { pose ->
+                val inTab = if (style == null) Library.sourceId(pose.id) != pose.id else pose.style == style
+                inTab && pose.matchesSearch(query)
+            }.sortedBy { it.english }
+        }
         Column(Modifier.padding(pad)) {
             TabRow(selectedTabIndex = tab, containerColor = Palette.bg) {
                 Style.entries.forEachIndexed { i, s -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(s.label) }) }
+                Tab(selected = style == null, onClick = { tab = Style.entries.size }, text = { Text("Transfers") })
             }
             OutlinedTextField(query, { query = it }, placeholder = { Text("Search names or body areas") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp))
             Text("Star a pose to see it more often; block it to never get it.", style = MaterialTheme.typography.bodySmall,
                 color = Palette.textDim, modifier = Modifier.padding(horizontal = 16.dp))
-            LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp)) {
+            LazyColumn(state = listState, contentPadding = PaddingValues(16.dp, 8.dp)) {
+                if (poses.isEmpty()) {
+                    item {
+                        Text(if (style == null && query.isBlank()) "No transferred poses." else "No matching poses.",
+                            style = MaterialTheme.typography.bodyMedium, color = Palette.textDim)
+                    }
+                }
                 items(poses, key = { it.id }) { a ->
                     val sourceId = Library.sourceId(a.id)
+                    val original = sourceId == a.id
+                    val placement = placements[sourceId]
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onPose(a.id) }.padding(vertical = 6.dp)) {
                         PoseImage(a.id, Modifier.size(52.dp), corner = 12.dp)
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(a.english, style = MaterialTheme.typography.titleMedium,
                                 color = if (sourceId in prefs.excluded) Palette.textDim else Palette.text)
                             Text(listOfNotNull(a.sanskrit, levelLabel(a.level),
-                                if (sourceId != a.id) "Personal addition" else null,
                                 if (sourceId in Library.loadedInversions && sourceId !in settings.learnedInversions) "Opt in to include" else null).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                            if (placement != null) {
+                                val origin = if (original) a.style else a.style.other
+                                val action = if (placement == PosePlacement.COPY) "Copied" else "Moved"
+                                Text("$action from ${origin.label} to ${origin.other.label}",
+                                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                            }
                         }
                         PrefButtons(vm, sourceId, prefs.favorites, prefs.excluded)
-                        PosePlacementMenu(a, sourceId == a.id, placements[sourceId]) { vm.placePose(sourceId, it) }
+                        PosePlacementMenu(a, original, placement) { vm.placePose(sourceId, it) }
                     }
                 }
             }
@@ -151,24 +171,26 @@ internal fun Asana.matchesSearch(query: String) =
 @Composable
 private fun PosePlacementMenu(pose: Asana, original: Boolean, placement: PosePlacement?, onChange: (PosePlacement?) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val destination = pose.style.other.label
+    val otherStyle = pose.style.other.label
     Box {
-        IconButton(onClick = { open = true }) { Icon(Icons.Outlined.MoreVert, "Move or copy ${pose.english}") }
+        IconButton(onClick = { open = true }) { Icon(Icons.Outlined.MoreVert, "Transfer options for ${pose.english}") }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (placement != PosePlacement.COPY) {
-                DropdownMenuItem(text = { Text("Copy to $destination") }, onClick = {
+                DropdownMenuItem(text = { Text("Copy to $otherStyle") }, onClick = {
                     open = false
                     onChange(PosePlacement.COPY)
                 })
             }
-            DropdownMenuItem(text = { Text("Move to $destination") }, onClick = {
-                open = false
-                onChange(if (original) PosePlacement.MOVE else null)
-            })
-            if (placement == PosePlacement.COPY) {
-                DropdownMenuItem(text = { Text("Remove from $destination") }, onClick = {
+            if (original || placement == PosePlacement.COPY) {
+                DropdownMenuItem(text = { Text(if (original) "Move to $otherStyle" else "Keep only in ${pose.style.label}") }, onClick = {
                     open = false
-                    onChange(if (original) null else PosePlacement.MOVE)
+                    onChange(PosePlacement.MOVE)
+                })
+            }
+            if (placement != null) {
+                DropdownMenuItem(text = { Text("Revert transfer") }, onClick = {
+                    open = false
+                    onChange(null)
                 })
             }
         }
