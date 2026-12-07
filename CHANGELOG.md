@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Tap the Saved heading in the Listening Room to hide or show your saved music.
+
 ## [v2.4.0] — 2026-12-04
 
 - Choir now has 13 live arrangements. Choose one in the Listening Room or shuffle them without repeating the last one. Tap Choir again for fresh music. The main Shuffle counts Choir once.

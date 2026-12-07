@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
@@ -41,12 +44,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Instant
@@ -81,6 +89,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
     val practiceMusic by vm.controller.music.collectAsState()
     val practiceMusicOn by vm.controller.musicOn.collectAsState()
     val saved by vm.store.savedMusic.collectAsState()
+    var savedExpanded by rememberSaveable { mutableStateOf(true) }
     val inPractice = practice != null && practice?.phase != Phase.DONE && practiceMusic != null
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(room != null) { while (room != null) { now = System.currentTimeMillis(); delay(1000) } }
@@ -171,10 +180,22 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }
             if (saved.isNotEmpty()) {
-                item {
-                    Text("SAVED", style = MaterialTheme.typography.labelMedium, color = Palette.gold,
-                        modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
+                item(key = "saved-header") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .semantics { stateDescription = if (savedExpanded) "Expanded" else "Collapsed" }
+                            .clickable(role = Role.Button) { savedExpanded = !savedExpanded }
+                            .padding(horizontal = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("SAVED", style = MaterialTheme.typography.labelMedium, color = Palette.gold)
+                        Icon(if (savedExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            contentDescription = null, tint = Palette.gold)
+                    }
                 }
+            }
+            if (savedExpanded) {
                 items(saved, key = { it.piece.toString() }) { m ->
                     MusicPieceRow(vm, m.piece, "Saved " + savedFmt.format(Instant.ofEpochMilli(m.savedAt).atZone(ZoneId.systemDefault())))
                 }

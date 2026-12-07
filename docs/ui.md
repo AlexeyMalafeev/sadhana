@@ -103,9 +103,10 @@ starts it is a new instance, so a new key.
   Fire and Shuffle. Shuffle picks a sound for each piece and skips the one currently playing. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
 - **Volume**: Independent music and nature sliders, each 0–100%, shared with practices.
-- **Saved** (shown once something is kept): the kept pieces, newest first,
-  each with the time it was saved and its star. Tapping one plays that
-  piece again from its beginning with the Music lab
+- **Saved** (shown once something is kept): the list opens expanded on a new
+  visit. Tap the Saved heading to hide or show the pieces. The list shows
+  the newest first, each with the time it was saved and its star. Tapping
+  one plays that piece again from its beginning with the Music lab
   switches it was heard with, note for note unless it was heard in a
   practice with Ebb and flow (then the same key and scale, moving with the
   room's wave; `audio.md`, Ebb and flow) (whatever the switches say now; flipping a
