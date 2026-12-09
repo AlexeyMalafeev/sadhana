@@ -1,5 +1,7 @@
 package sadhana.core.audio
 
+import kotlin.math.abs
+
 /**
  * After the "Night" theme of the Everlasting Summer text RPG: a slow cycle of four rich
  * chords on soft saw pads with a quiet bass, and one to three pentatonic bells per bar falling
@@ -60,6 +62,10 @@ class NightMusic(private val sr: Int, seed: Long, tonality: PitchSet = PitchSet.
         else -> intArrayOf(0, 3, 5, 7, 10, 12, 15)
     }.map { root + 12 + it }
 
+    // Integral's flat sixth sits beside the fifth in every chord. Give it a higher octave
+    // as a fallback without changing the seeded draw or the usual register of the other notes.
+    private val harmony = NightHarmony(sr, if (tonality == PitchSet.INTEGRAL) penta + (root + 12 + 20) else penta)
+
     override fun render(b: Bus, n: Int) {
         while (nextBar < t + n) {
             scheduleBar((nextBar - t).toInt().coerceAtLeast(0))
@@ -71,6 +77,7 @@ class NightMusic(private val sr: Int, seed: Long, tonality: PitchSet = PitchSet.
     }
 
     private fun scheduleBar(offset: Int) {
+        harmony.startBar(nextBar)
         val i = bar % 8
         val cycle = bar / 8
         if (i == 0 && cycle > 0) progression = rng.pick(progressions.filter { it !== progression })
@@ -80,10 +87,13 @@ class NightMusic(private val sr: Int, seed: Long, tonality: PitchSet = PitchSet.
             val base = root + chord.offset - (if (chord.offset > 7) 12 else 0)
             val saws = listOf(OscSpec(Wave.SAW, cents(-9.0), 1f), OscSpec(Wave.SAW, 1.0, 1f), OscSpec(Wave.SAW, cents(8.0), 1f))
             val dur = (beat * 8).toInt()
-            for ((k, iv) in chord.intervals.take(if (energy < 0.25f) 2 else if (atPeak) 5 else 4).withIndex()) {
-                voices += PadVoice(sr, midiToHz(base + 12.0 + iv), saws, level = 0.022f * eGain(0.6, 1.2), pan = (k - 1.5f) * 0.25f, send = 0.65f,
+            val notes = chord.intervals.take(if (energy < 0.25f) 2 else if (atPeak) 5 else 4).map { base + 12 + it }
+            val release = 2.2
+            harmony.chord(notes, nextBar + dur + (release * sr).toLong())
+            for ((k, note) in notes.withIndex()) {
+                voices += PadVoice(sr, midiToHz(note.toDouble()), saws, level = 0.022f * eGain(0.6, 1.2), pan = (k - 1.5f) * 0.25f, send = 0.65f,
                     cutoff = 700.0, cutoffEnd = 1500.0 * eScale(0.6, 1.4), sweepSamples = (dur * 0.6).toInt(), attackSec = 1.4,
-                    holdSamples = dur, autoReleaseSec = 2.2, delaySamples = offset, rng = rng)
+                    holdSamples = dur, autoReleaseSec = release, delaySamples = offset, rng = rng)
             }
             val bass = listOf(OscSpec(Wave.TRIANGLE, 1.0, 1f), OscSpec(Wave.SINE, 1.0, 0.6f))
             voices += PadVoice(sr, midiToHz(base - 12.0), bass, level = 0.11f * eGain(0.6, 1.05), pan = 0f, send = 0.3f, cutoff = 520.0,
@@ -91,15 +101,51 @@ class NightMusic(private val sr: Int, seed: Long, tonality: PitchSet = PitchSet.
         }
         repeat(1 + rng.int(3)) {
             val at = offset + (rng.int(8) * beat / 2).toInt()
-            val v = bell(sr, midiToHz(rng.pick(penta).toDouble()), 0.06f, rng.range(-0.6, 0.6).toFloat(), 0.7f, rng, delay = at)
-            // Below neutral some bells are left out, at home all of them.
-            if (energy >= Energy.NEUTRAL || (!atHome && dyn.chance(energy * 2.0))) voices += v
+            val preferred = rng.pick(penta)
+            val play = energy >= Energy.NEUTRAL || (!atHome && dyn.chance(energy * 2.0))
+            scheduleBell(at, preferred, 0, 0.06f, rng, play)
         }
         // Above neutral there are more, at the peak some of them an octave higher.
         if (energy > Energy.NEUTRAL) repeat(((energy - Energy.NEUTRAL) * 4f + dyn.f()).toInt()) {
             val at = offset + (dyn.int(8) * beat / 2).toInt()
-            val m = dyn.pick(penta) + if (atPeak && dyn.chance(0.5)) 12 else 0
-            voices += bell(sr, midiToHz(m.toDouble()), 0.05f, dyn.range(-0.6, 0.6).toFloat(), 0.7f, dyn, delay = at)
+            val preferred = dyn.pick(penta)
+            scheduleBell(at, preferred, if (atPeak && dyn.chance(0.5)) 12 else 0, 0.05f, dyn, true)
         }
+    }
+
+    private fun scheduleBell(delay: Int, preferred: Int, shift: Int, level: Float, random: Rng, play: Boolean) {
+        val note = if (play) harmony.choose(t + delay, preferred, shift) else null
+        // Even a silent bell consumes its original pan and phase draws, keeping later bars in sync.
+        val voice = bell(sr, midiToHz((note ?: preferred).toDouble()), level, random.range(-0.6, 0.6).toFloat(), 0.7f, random, delay)
+        if (note != null) voices += voice
+    }
+}
+
+/** Times are absolute sample positions. Bells within a bar can be scheduled in any order. */
+internal class NightHarmony(sr: Int, private val pitches: List<Int>) {
+    private val ring = (2.8 * sr).toLong() // Time for the bell fundamental to fall by 60 dB.
+    private data class Note(val pitch: Int, val time: Long)
+    private val pads = mutableListOf<Note>()
+    private val bells = mutableListOf<Note>()
+
+    fun startBar(at: Long) {
+        pads.removeAll { it.time <= at }
+        bells.removeAll { it.time + ring <= at }
+    }
+
+    fun chord(notes: List<Int>, until: Long) {
+        for (pitch in notes) pads += Note(pitch, until)
+    }
+
+    fun choose(at: Long, preferred: Int, shift: Int): Int? {
+        fun fits(pitch: Int) = pads.none { it.time > at && abs(it.pitch - pitch) == 1 } &&
+            bells.none { abs(it.time - at) < ring && abs(it.pitch - pitch) == 1 }
+
+        val wanted = preferred + shift
+        val note = if (fits(wanted)) wanted else pitches.map { it + shift }.filter { fits(it) }
+            .minWithOrNull(compareBy<Int> { abs(it - wanted) % 12 != 0 }.thenBy { abs(it - wanted) })
+            ?: return null
+        bells += Note(note, at)
+        return note
     }
 }

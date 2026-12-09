@@ -321,6 +321,8 @@ After the "Night" theme of the user's Everlasting Summer text RPG
   700 to 1500 Hz over the first 60% of the chord (1.4 s attack, 2.2 s
   release), and a triangle-and-sine bass an octave below.
 - One to three bells per bar play on random eighth notes above the tonic. Aeolian, Dorian and Celtic minor share the minor-pentatonic bells. Phrygian uses degrees 1, ♭2, ♭3, 5, ♭7. Lydian uses 1, 2, 3, ♯4, 6. Integral uses 1, 2, ♭3, 5, ♭6.
+- Night keeps the seeded bell pitch unless it is one semitone from a sounding pad note or another bell. It checks the actual octave, including extra bells at peak energy, the previous chord’s 2.2 s release and bells struck less than 2.8 s apart (the main tone’s 60 dB decay). The check uses strike times across bar lines, including simultaneous bells scheduled in either order. It does not predict the next chord or track reverb tails.
+- On a clash, Night tries the same note in another available octave, then the nearest safe note in the scale. Integral also allows its flat sixth an octave higher so it can sound above the fifth that appears in every chord. If no note fits, the bell rests. Even a silent bell consumes the usual random draws so later chords and strike times stay the same. Saved Night pieces use these rules on replay.
 
 ### Tanpura (`TanpuraMusic.kt`)
 

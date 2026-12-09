@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Night avoids bells a semitone away from the current chord or another ringing bell. All six scales remain available. Saved Night pieces keep their chords and rhythm, but some bell notes change on replay.
+
 ## [v2.5.0] — 2026-12-07
 
 - Tap the Saved heading in the Listening Room to hide or show your saved music.
