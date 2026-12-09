@@ -603,7 +603,7 @@ The vocal writing is shared with the original recordings.
   day with that switch). Strings from the Pa below Sa to two octaves
   above it.
 - The two drone notes keep their original balance. Compared with v2.5.0,
-  the strings are 2.1 dB quieter and both drone notes are 3.9 dB louder
+  the strings are 6.1 dB quieter and both drone notes are 6.9 dB louder
   after the preset trim. Saved pieces keep their notes, timing and dynamics.
 - Played freely, with no beat. Each gesture of the hammers is one of: a
   single strike (40%); a hammer left to bounce on one note, five to nine
@@ -785,19 +785,18 @@ Santoor and Loops (v1.9.0) were measured the same way and given their
 trims; the others were left as they were (each within 0.2 LU of its
 suggestion), and the spread across the measured presets was 0.5 LU. Across the same six seeds, Aeolian and Dorian Night averaged −25.1 and −25.0 LUFS. Kalimba’s original pool and its fourth tuning averaged −24.9 and −25.0 LUFS. With the expanded scale pools, six-seed means are −25.1 LUFS for Night, −25.0 for Kalimba, −24.7 for Handpan and −24.9 for Handpan grooves. All four retain their trims. The revised Mystical phrases averaged −24.7 LUFS over six seeds with the existing −1.5 dB trim, within 0.1 LU of the measured median.
 
-With the softer strings and stronger drone, Santoor averages −28.5 LUFS
-over six seeds, down from −24.9 LUFS. Matching the median would require
-a +5.2 dB trim and make the strings louder than in v2.5.0. The +1.5 dB
-trim keeps the intended reduction. The spread across presets is now 4.2 LU.
+With the softer strings and stronger drone, Santoor averages −31.3 LUFS
+over six seeds, down from −24.9 LUFS in v2.5.0. Keep the +1.5 dB trim.
+Matching the median would raise the hammer strikes by 6.5 dB and undo
+the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
 
 What the trims can't even out:
 
-- **Seeds.** Santoor ranged from −30.5 to −27.1 LUFS across the six
+- **Seeds.** Santoor ranged from −31.9 to −30.7 LUFS across the six
   pieces. The key, mode and number of strikes all affect the reading.
-- **Phone speakers.** With the bass removed, Night reads about 3 LU below
-  the others (a third of its energy is below 150 Hz) and the drones and
-  bowls about 1 LU below; the spread is 3.8 LU. The trims match full-range
-  playback (headphones, a speaker).
+- **Phone speakers.** Removing bass below 150 Hz brings Santoor down to
+  −32.5 LUFS. Night loses about 3 LU. The spread across presets reaches
+  8.1 LU in this test. The trims target full-range playback.
 
 Add a new preset with trim 0, run `measureLoudness` and set the suggested
 trim, rounded to 0.5 dB.
@@ -827,7 +826,7 @@ one render is within about 2 LU of the preset's mean.
 | Kalimba | −8.7 dBFS | −28.1 dBFS | −24.0 LUFS | 4 / 72 / 19 / 5% |
 | Handpan | −9.3 dBFS | −27.3 dBFS | −24.6 LUFS | 11 / 79 / 8 / 2% |
 | Handpan grooves | −11.3 dBFS | −27.1 dBFS | −24.8 LUFS | 8 / 79 / 11 / 2% |
-| Santoor | −7.7 dBFS | −31.9 dBFS | −27.8 LUFS | 9 / 37 / 33 / 22% |
+| Santoor | −11.4 dBFS | −33.4 dBFS | −30.7 LUFS | 23 / 46 / 19 / 12% |
 | Loops | −10 dBFS | −28.5 dBFS | −25.5 LUFS | 6 / 78 / 12 / 3% |
 | Mystical | −10.2 dBFS | −24.8 dBFS | −22.8 LUFS | 15 / 81 / 3 / 1% |
 | Rain (ambience) | −20.5 dBFS | −36.5 dBFS | −31.5 LUFS | 2 / 18 / 29 / 51% |
@@ -841,7 +840,7 @@ one render is within about 2 LU of the preset's mean.
 | Gong (music off) | −12.5 dBFS | −32.5 dBFS | −25.5 LUFS | 44 / 54 / 1 / 0% |
 
 
-The Santoor strikes peak 6.7 dB below the limiter in this render. Nearly half of the gong's energy
+The Santoor strikes peak 10.4 dB below the limiter in this render. Nearly half of the gong's energy
 is below 150 Hz, which a phone speaker loses; its partials from the
 octave up (140–1200 Hz) are what a phone plays.
 
@@ -856,9 +855,9 @@ as they drift. The limiter's ceiling (−1 dBFS) is still far off.
 points, the same largest jump.
 
 No NaNs, no sample-to-sample jumps over 0.2 in the music. The largest
-Santoor jumps are 0.12 in equal tuning and 0.14 in pure tuning. The Fire reaches 0.21: its
-loud snaps are clicks by design. The ambiences sit 8–15 dB below the presets, so they stay
-underneath (7–12 LU quieter). The bowls are the sparsest preset and have near-silent
+Santoor jumps are 0.07 in equal tuning and 0.09 in pure tuning. The Fire reaches 0.21: its
+loud snaps are clicks by design. The ambiences generally sit below the music.
+They can be more prominent with the quieter Santoor mix. The bowls are the sparsest preset and have near-silent
 stretches between strikes; every other preset is continuous. On a Mac the JVM renders 100–265× faster than real time
 (the drifting combs cost about a fifth of the speed there was before);
 the user has practised with it on their phone with no playback problems

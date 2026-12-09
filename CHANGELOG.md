@@ -6,7 +6,7 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
-- Santoor has softer hammer strikes and a fuller background drone. Saved pieces use the new balance and keep the same melody and timing.
+- Santoor plays more quietly overall, with softer hammer strikes and a fuller background drone. Saved pieces use the new balance and keep the same melody and timing.
 - Night avoids bells a semitone away from the current chord or another ringing bell. All six scales remain available. Saved Night pieces keep their chords and rhythm, but some bell notes change on replay.
 
 ## [v2.5.0] — 2026-12-07
