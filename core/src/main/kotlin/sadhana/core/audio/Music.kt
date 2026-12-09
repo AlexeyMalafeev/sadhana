@@ -36,7 +36,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     KALIMBA("Kalimba", "A thumb piano played freely, notes and little runs at irregular times, over a faint drone", trimDb = 2.0, room = 0.78f),
     HANDPAN("Handpan", "Slow grooves on a steel handpan around its deep central note", trimDb = 1.5, room = 0.8f),
     HANDPAN_GROOVES("Handpan grooves", "A fuller groove played eight times with small changes, then a new one", trimDb = 0.5, room = 0.75f),
-    SANTOOR("Santoor", "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", trimDb = 0.5, room = 0.8f),
+    SANTOOR("Santoor", "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", trimDb = 1.5, room = 0.8f),
     LOOPS("Loops", "A few held notes and short piano phrases on loops of unequal length, falling together differently each time", trimDb = -0.5),
     MYSTICAL("Mystical", "Slowly shifting minor harmonies with high, bowed-glass phrases and no beat", trimDb = -1.5),
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),

@@ -36,9 +36,9 @@ class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPa
     }
 
     private val droneSa = PadVoice(sr, midiToHz(root - 12.0), listOf(OscSpec(Wave.SAW, 1.0, 0.5f), OscSpec(Wave.SAW, cents(5.0), 0.5f)),
-        level = 0.03f, pan = 0f, send = 0.45f, cutoff = 480.0, attackSec = 12.0, rng = rng)
+        level = 0.042f, pan = 0f, send = 0.45f, cutoff = 480.0, attackSec = 12.0, rng = rng)
     private val dronePa = PadVoice(sr, tuning.hz(root - 5), listOf(OscSpec(Wave.SAW, 1.0, 0.5f), OscSpec(Wave.TRIANGLE, 2.0, 0.2f)),
-        level = 0.016f, pan = 0.2f, send = 0.45f, cutoff = 560.0, attackSec = 16.0, rng = rng)
+        level = 0.0224f, pan = 0.2f, send = 0.45f, cutoff = 560.0, attackSec = 16.0, rng = rng)
     private val droneSwell = Lfo(rng.range(22.0, 34.0), rng.d())
 
     // Strikes still to come, by sample time: a fixed pool, so scheduling never allocates.
@@ -231,5 +231,5 @@ private class StruckString(private val sr: Int, hz: Double, pan: Float, private 
         sinceStrike += n
     }
 
-    private companion object { const val LEVEL = 0.5f }
+    private companion object { const val LEVEL = 0.35f }
 }
