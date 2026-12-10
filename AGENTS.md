@@ -234,13 +234,13 @@ Release steps (ask first):
    debug build hides).
 4. Commit `RELEASE: vX.Y.Z`, tag `vX.Y.Z` (annotated), push with tags.
 5. Copy `app/build/outputs/apk/release/app-release.apk` to
-   `sadhana-X.Y.Z.apk`. Use `Sadhana X.Y.Z` as the GitHub release title.
-   Whenever the major version increases, choose a new codename and append
-   it after an em dash, as in `Sadhana 1.0.0 — Singing Bowls`. Choose a
-   new codename for v2.0.0. Publish with
-   `gh release create vX.Y.Z sadhana-X.Y.Z.apk --verify-tag --latest --title "<release title>" --notes-file <notes>`,
-   where the notes are the released changelog section plus the two-line
-   install instructions from `README.md`.
+   `sadhana-X.Y.Z.apk`. Use `Sadhana vX.Y.Z — "Codename"` for every GitHub
+   release title, for example `Sadhana v1.0.0 — "Singing Bowls"`. Choose a
+   new codename whenever the major version increases. Publish with
+   `gh release create vX.Y.Z sadhana-X.Y.Z.apk --verify-tag --latest --title 'Sadhana vX.Y.Z — "Codename"' --notes-file <notes>`.
+   Replace `X.Y.Z`, `Codename` and `<notes>` with the release version,
+   codename and path to the notes file. The notes are the released changelog
+   section plus the two-line install instructions from `README.md`.
 
 ## Licences
 
