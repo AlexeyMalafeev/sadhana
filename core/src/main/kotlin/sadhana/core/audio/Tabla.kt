@@ -37,9 +37,7 @@ internal class WithTabla(
         music.render(b, n)
         while (next < time + n) {
             if (tick == 0) {
-                val cue = flute?.tablaCue(next, beat)
-                val ending = if (cue == FluteCue.ENDING) flute.endingForTabla() else null
-                phrases.beginBeat(cycle, step, energy, cue, ending)
+                phrases.beginBeat(cycle, step, energy, flute?.holdsThroughBeat(next, beat))
             }
             if (!resting && energy > 0.18f) play((next - time).toInt())
             if (++tick == TablaPhrases.TICKS) {

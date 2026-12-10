@@ -6,7 +6,7 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
-- Turn on Tabla in the Listening Room’s Music lab to add Indian hand drums to Bansuri, Shruti box and Night. Night uses eight-beat Keharwa. Bansuri and Shruti box use six-beat Dadra. The drums build up and ease off, with breaks and quick runs across the beat. In Bansuri they also answer the flute’s phrases. They follow the practice with Ebb and flow and fall silent for savasana. Tabla is off by default. Saved pieces remember their own setting and use the new rhythms if tabla is on.
+- Turn on Tabla in the Listening Room’s Music lab to add Indian hand drums to Bansuri, Shruti box and Night. Night uses eight-beat Keharwa. Bansuri and Shruti box use six-beat Dadra. Each piece keeps one of eight patterns for its rhythm. The drums build up and ease off, adding short endings and extra taps under sustained flute notes. They follow the practice with Ebb and flow and fall silent for savasana. Tabla is off by default. Saved pieces remember their own setting and use the new rhythms if tabla is on.
 - Santoor plays more quietly overall, with softer hammer strikes and a fuller background drone. Saved pieces use the new balance and keep the same melody and timing.
 - Night avoids bells a semitone away from the current chord or another ringing bell. All six scales remain available. Saved Night pieces keep their chords and rhythm, but some bell notes change on replay.
 

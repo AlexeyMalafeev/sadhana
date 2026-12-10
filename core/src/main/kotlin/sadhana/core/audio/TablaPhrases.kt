@@ -11,134 +11,74 @@ internal enum class Tala(private vararg val pattern: Bol) {
     operator fun get(step: Int) = pattern[step]
 }
 
-/** Compress the spacing of three flute notes into three quarters of a beat. */
-internal class FluteEnding(first: Long, second: Long, rises: Boolean, landsHigher: Boolean) {
-    private val middle = ((9 * first + (first + second) / 2) / (first + second)).toInt().coerceIn(2, 7)
-    private val turn = if (rises) 'n' else 'k'
-    private val landing = if (landsHigher) 'I' else 'G'
+/**
+ * Each word spans one beat, divided equally. X plays the tala stroke. Capitals carry the
+ * rhythm even at low energy. Lower case adds light strokes. Digits reserve quiet taps
+ * (1 ti, 2 ke) for sustained flute notes. A 3 adds a regular light Na with flute.
+ * A dot is a rest.
+ *
+ * The two endings develop the last beat of the same line. Keep its accent in place so
+ * the listener can anticipate the next Dha even on the busiest pass.
+ */
+private class Groove(score: String, val turn: String, val close: String) {
+    val beats = score.split(' ')
 
-    fun symbol(tick: Int, downbeat: Boolean) = when (tick) {
-        0 -> if (downbeat) 'D' else 't'
-        middle -> turn
-        9 -> landing
-        else -> '.'
+    init {
+        require((beats + turn + close).all { word ->
+            word.isNotEmpty() && TablaPhrases.TICKS % word.length == 0 &&
+                word.all { it in ".XDGKNITgknit123" }
+        })
     }
 }
 
-internal enum class FluteCue { ENTRY, MOVING, RISING, FALLING, ENDING, BREATH }
+private val dadra = arrayOf(
+    Groove("X13t .K1t X.2t X13t .I2t X..k", "X.tk", "Xntk"),
+    Groove("X1t X32t .Nt X1t X32k .Nk", "..N.kn", "..Ntkn"),
+    Groove("X..ktn .N X13k X.31tn ..I2.. X..t", "X.kt", "Xnkt"),
+    Groove("X2n .I1k X3t X2n .N1t X.k", "Xtk", "Xtn.k."),
+    Groove("X31t Xk1t .N X31t Xn2t .N", "..Nt", "...Ntn"),
+    Groove("X..1kn X3t .Nk X..1tn X3k .Nt", "..N.tn", "..Nktn"),
+    Groove("X13k ..N2t. X..n X13k ..I2t. X..n", "X.tn", "Xktn"),
+    Groove("X.2n .K1t X3tn X.2n .I3t X..t", "X.nt", "Xknt"),
+)
 
-/**
- * Twelve positions per beat let a phrase move between two, three, four and six subdivisions.
- * Each string divides one beat equally. A dot leaves space, X takes the underlying tala stroke,
- * and lower case plays a lighter stroke. Read neighbouring strings together, across the beat.
- */
+private val keharwa = arrayOf(
+    Groove("X..n .K X.t Xk X..t .N X.k X..n", "X.tn", "Xktn"),
+    Groove("X Xkt .N X..t X Xtn .K X.k", "Xtk", "Xtn.k."),
+    Groove("X..ktn .N X X.t X..tnk .N X X.t", "Xkt", "Xkn.t."),
+    Groove("Xn .K.t X..n .t Xk .N.t X..k .N", "..Nt", "...Ntn"),
+    Groove("X.t .Nk Xk X X.k .Nt Xn X", "X..t", "X..ktn"),
+    Groove("X.kt .N X..k Xn X.nt .K X..t Xk", "X.kt", "Xnkt"),
+    Groove("X..t X .Nkt X X..n X .Ktn X", "X.t", "Xkt"),
+    Groove("Xkt X .N X..t Xtn X .K X..n", "X.kn", "Xtkn"),
+)
+
 internal class TablaPhrases(private val tala: Tala, seed: Long) {
-    private val rng = Rng(seed xor 0x36D2B57A41E90C13L)
-    private var theme = rng.int(couplets.size)
-    private var reply = 0
-    private var breakCycle = 6
-    private var surge = 0
-    private var cadence = 0
-    private var density = 0
+    private val groove = (if (tala == Tala.DADRA) dadra else keharwa).let {
+        it[Rng(seed xor 0x36D2B57A41E90C13L).int(it.size)]
+    }
     private var step = 0
+    private var density = 0
+    private var flute = false
+    private var held = false
     private var line = "."
-    private var cadenceBeat = -1
-    private var previousFlute: FluteCue? = null
-    private var ending: FluteEnding? = null
-    private var echo: FluteEnding? = null
 
-    fun beginBeat(cycle: Int, beat: Int, energy: Float, flute: FluteCue?, heldEnding: FluteEnding? = null) {
-        val justReleased = previousFlute == FluteCue.ENDING && flute == FluteCue.BREATH
-        if (flute == FluteCue.ENDING) ending = heldEnding
-        previousFlute = flute
+    fun beginBeat(cycle: Int, beat: Int, energy: Float, fluteHeld: Boolean?) {
         step = beat
+        flute = fluteHeld != null
+        held = fluteHeld == true
         val section = cycle % arc.size
-        if (beat == 0) {
-            density = minOf(arc[section], ceiling(energy))
-            if (section == 0) {
-                theme = otherThan(theme)
-                cadence = rng.int(endings.size)
-                breakCycle = 5 + rng.int(2)
-                surge = rng.int(surges.size)
-            }
-            reply = otherThan(theme)
-        }
-        // The last full cycle closes with a tihai. Its third Dha is the next cycle's downbeat.
-        cadenceBeat = if (density == 4 && section == 8) beat - (tala.beats - 4) else -1
-        echo = if (justReleased && density >= 2 && cadenceBeat < 0) ending else null
-        if (cadenceBeat >= 0 || echo != null) return
+        if (beat == 0) density = minOf(arc[section], ceiling(energy))
         val half = tala.beats / 2
-        val pos = beat % half
-        val first = beat < half
-        // Present a two-beat idea, move it to the other half, then bring it back with a new ending.
-        val motif = when (section) {
-            4, 6 -> if (first) theme else reply
-            5 -> if (first) reply else theme
-            else -> if (first) reply else (reply + 1) % couplets.size
+        line = when {
+            density < 0 -> "."
+            density == 0 -> if (beat == 0) "G" else "."
+            density == 1 && beat % half == 0 -> "X"
+            density == 1 && (energy < 0.32f || beat % half != half - 1) -> "."
+            density == 4 && beat == tala.beats - 1 && section == 6 -> groove.turn
+            density == 4 && beat == tala.beats - 1 && section == 8 -> groove.close
+            else -> groove.beats[beat]
         }
-        val turn = (motif + cycle + beat) % 4
-        line = when (density) {
-            -1 -> "."
-            0 -> when {
-                beat == 0 -> "G"
-                energy >= 0.32f && section == 0 && pos == 2 && flute?.isHeld == true -> ".tN"
-                else -> "."
-            }
-            1 -> when {
-                pos == 0 -> "X"
-                energy >= 0.32f && section == 1 && flute?.isHeld == true -> lightAnswers[turn]
-                energy >= 0.32f && section == 1 && beat == tala.beats - 1 -> "...ktn"
-                else -> "."
-            }
-            2 -> when {
-                flute?.isHeld == true && pos != 0 -> if (section == 2 && energy >= 0.40f) runs[turn] else lightAnswers[turn]
-                section == 10 && pos == 1 -> if (first) ".N" else "."
-                beat == tala.beats - 1 && section == 2 -> "X..t"
-                else -> "X"
-            }
-            // Suspend the pulse after the returning theme. A pickup points to the next downbeat.
-            else -> when {
-                density == 4 && section == breakCycle && !first && flute == null -> when (pos) {
-                    0 -> "X"
-                    half - 1 -> "...ktn"
-                    else -> "."
-                }
-                density == 4 && section == breakCycle + 1 && !first && flute == null -> surges[surge][pos]
-                else -> decorate(motif, pos, turn, flute, justReleased)
-            }
-        }
-    }
-
-    private fun decorate(motif: Int, pos: Int, turn: Int, flute: FluteCue?, justReleased: Boolean): String {
-        val base = when {
-            density == 3 && pos == 0 -> "X"
-            density == 3 -> lightAnswers[turn]
-            pos < 2 -> couplets[motif][pos]
-            pos == tala.beats / 2 - 1 -> turns[turn]
-            else -> links[turn]
-        }
-        return when {
-            flute == null -> base
-            justReleased -> if (step == 0) "X..ktn" else ".Nkt"
-            else -> answer(flute, base, turn, pos)
-        }
-    }
-
-    private fun otherThan(index: Int) = (index + 1 + rng.int(couplets.size - 1)) % couplets.size
-
-    private val FluteCue.isHeld get() = this == FluteCue.RISING || this == FluteCue.FALLING || this == FluteCue.ENDING
-
-    private fun answer(cue: FluteCue, base: String, turn: Int, pos: Int): String = when {
-        // Let the breath attack through. Keep the cycle audible even when the flute moves quickly.
-        cue == FluteCue.ENTRY -> if (step == 0) "X" else if (pos == 0) ".tk" else "...t"
-        cue == FluteCue.MOVING -> base
-        cue == FluteCue.BREATH -> if (pos == 0) "X" else if (pos == 1) "." else "...ktn"
-        density == 3 -> if (pos == 0) "X..t" else runs[turn]
-        // Displace a reply into the middle of a held note. Keep the first beat of each half.
-        pos != 0 && turn == 2 -> ".tn.Kt"
-        cue == FluteCue.ENDING -> finishes[turn]
-        cue == FluteCue.RISING -> runs[turn]
-        else -> answers[turn]
     }
 
     fun stroke(tick: Int): Bol? = when (symbol(tick).uppercaseChar()) {
@@ -160,15 +100,19 @@ internal class TablaPhrases(private val tala: Tala, seed: Long) {
     }
 
     private fun symbol(tick: Int): Char {
-        if (cadenceBeat >= 0) {
-            // Three one-beat phrases, half a beat of air between them. The shared final
-            // downbeat is played by the next cycle, never doubled.
-            val offset = (cadenceBeat * TICKS + tick) % 18
-            return endings[cadence].getOrNull(offset) ?: '.'
-        }
-        echo?.let { return it.symbol(tick, step == 0) }
         val spacing = TICKS / line.length
-        return if (tick % spacing == 0) line[tick / spacing] else '.'
+        if (tick % spacing != 0) return '.'
+        val mark = line[tick / spacing]
+        if (mark.isUpperCase()) return mark
+        if (density < 2) return '.'
+        // Let the last beat of each half introduce the lighter strokes before the full line.
+        if (density == 2 && !flute && (step + 1) % (tala.beats / 2) != 0) return '.'
+        return when (mark) {
+            '1' -> if (held && density >= 3) 't' else '.'
+            '2' -> if (held && density >= 3) 'k' else '.'
+            '3' -> if (flute && density >= 3) 'n' else '.'
+            else -> mark
+        }
     }
 
     private fun ceiling(energy: Float) = when {
@@ -182,28 +126,5 @@ internal class TablaPhrases(private val tala: Tala, seed: Long) {
     companion object {
         const val TICKS = 12
         private val arc = intArrayOf(0, 1, 2, 3, 4, 4, 4, 4, 4, 3, 2, 1, 0, -1)
-        private val couplets = arrayOf(
-            arrayOf("X..n", "..K."),      // 3 + 3 + 2 across two beats
-            arrayOf("X", ".gN.t."),
-            arrayOf("X.kt", ".N.."),
-            arrayOf("X.t", "K..n"),
-            arrayOf("X..tkn", ".G"),
-            arrayOf("Xk", ".tnK"),
-            arrayOf("X", "...ktn"),
-            arrayOf("Xtn", "..K."),
-        )
-        private val surges = arrayOf(
-            arrayOf("X.tkN.", "Tkn.tn", ".Nk", "T..ktn"),
-            arrayOf("X..ktn", "T.k.Nt", "Knt..n", ".tNk"),
-            arrayOf("Xkn", ".tNktn", "K..t", "Nkt.nk"),
-        )
-        private val links = arrayOf("X..k", ".N.t", "X", "Xkt")
-        private val turns = arrayOf(".tKn", "X..ktn", "X", ".Nk")
-        private val lightAnswers = arrayOf("X..t", ".N", "X", "X.k")
-        private val runs = arrayOf("X.tkN.", "X.kn", "X.tknI", "Xkt.Nt")
-        private val answers = arrayOf("Xn.kGt", "X..ntk", "Xktg", "X.nKt.")
-        private val finishes = arrayOf("X.tkn.", "Xkn.tn", "X..k", "XtnK")
-        // One character per tick, including the landing on tick twelve.
-        private val endings = arrayOf("N..t..k.....D", "T.k.n...G...D", "N.....t.k...D")
     }
 }

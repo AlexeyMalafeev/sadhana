@@ -34,60 +34,51 @@ class TablaTest {
         return result
     }
 
-    private fun score(tala: Tala, seed: Long, cue: FluteCue? = null, energy: Float = Energy.NEUTRAL): List<List<Bol?>> {
+    private fun score(tala: Tala, seed: Long, held: Boolean? = null, energy: Float = Energy.NEUTRAL): List<List<Bol?>> {
         val player = TablaPhrases(tala, seed)
-        return List(14) { cycle ->
+        return List(28) { cycle ->
             buildList {
                 repeat(tala.beats) { beat ->
-                    player.beginBeat(cycle, beat, energy, cue)
+                    player.beginBeat(cycle, beat, energy, held)
                     repeat(TablaPhrases.TICKS) { add(player.stroke(it)) }
                 }
             }
         }
     }
 
-    @Test fun phrasesDisplaceBeatsLeaveSpaceAndResolveOnTheNextDownbeat() {
-        val ticks = TablaPhrases.TICKS
-        for (tala in Tala.entries) for (seed in 1L..40L) {
-            val cycles = score(tala, seed)
-            val full = cycles.slice(4..8)
-            assertTrue(full.all { it.first() == Bol.DHA })
-            val hits = full.flatten().mapIndexedNotNull { i, bol -> i.takeIf { bol != null } }
-            val gaps = hits.zipWithNext { a, b -> b - a }
-            assertTrue(gaps.distinct().size >= 5)
-            assertTrue(gaps.min() <= ticks / 4 && gaps.max() >= 2 * ticks)
-            assertTrue(hits.size > 5 * tala.beats * 1.5)
-            // The last four beats and the next downbeat contain three matching statements.
-            val ending = cycles[8].takeLast(4 * ticks) + cycles[9].first()
-            val phrase = ending.take(ticks + 1)
-            assertEquals(Bol.DHA, phrase.last())
-            assertEquals(phrase, ending.drop(18).take(ticks + 1))
-            assertEquals(phrase, ending.takeLast(ticks + 1))
-            assertTrue(cycles.last().all { it == null })
-            assertEquals(1, cycles[12].count { it != null })
+    @Test fun eachPieceKeepsItsRhythmAndOnlyVariesTheLastBeat() {
+        for (tala in Tala.entries) {
+            val patterns = mutableSetOf<List<Boolean>>()
+            for (seed in 1L..128L) {
+                val cycles = score(tala, seed)
+                val home = cycles[4]
+                patterns += home.map { it != null }
+                assertEquals(cycles.take(14), cycles.drop(14))
+                assertEquals(Bol.DHA, home.first())
+                assertEquals(home, cycles[5])
+                assertEquals(home, cycles[7])
+                assertEquals(home, cycles[9])
+                for (turn in listOf(cycles[6], cycles[8])) {
+                    assertEquals(home.dropLast(12), turn.dropLast(12))
+                    assertTrue(turn != home)
+                    assertTrue(home.indices.all { home[it] == null || home[it] == turn[it] }, "$tala $seed")
+                }
+                assertTrue(cycles[2].indices.all { cycles[2][it] == null || cycles[2][it] == home[it] })
+                assertTrue(cycles[13].all { it == null })
+                assertEquals(1, cycles[12].count { it != null })
+            }
+            assertEquals(8, patterns.size)
         }
     }
 
-    @Test fun heldNotesInviteRunsAndBreathsLeaveSpace() {
-        fun hits(cue: FluteCue) = score(Tala.DADRA, 42, cue).slice(4..7).flatten().filterNotNull()
-        assertTrue(hits(FluteCue.RISING).size > hits(FluteCue.MOVING).size)
-        assertTrue(hits(FluteCue.ENDING).size > hits(FluteCue.BREATH).size)
-        assertTrue(hits(FluteCue.RISING) != hits(FluteCue.FALLING))
-        assertTrue(hits(FluteCue.ENTRY).size < hits(FluteCue.MOVING).size)
-        assertTrue(score(Tala.DADRA, 42, FluteCue.ENDING, 0.25f).all { it.filterNotNull().size <= 2 })
-    }
-
-    @Test fun theAnswerCopiesTheSpacingAndDirectionOfTheLastThreeFluteNotes() {
-        fun reply(ending: FluteEnding): Map<Int, Bol> {
-            val player = TablaPhrases(Tala.DADRA, 42)
-            player.beginBeat(4, 0, Energy.NEUTRAL, FluteCue.ENDING, ending)
-            player.beginBeat(4, 1, Energy.NEUTRAL, FluteCue.BREATH)
-            return (0 until TablaPhrases.TICKS).mapNotNull { tick ->
-                player.stroke(tick)?.let { tick to it }
-            }.toMap()
+    @Test fun heldNotesOnlyAddStrokesAndNeverDisplaceTheGroove() {
+        for (seed in 1L..64L) {
+            val moving = score(Tala.DADRA, seed, false).flatten()
+            val held = score(Tala.DADRA, seed, true).flatten()
+            assertTrue(held.filterNotNull().size > moving.filterNotNull().size)
+            assertTrue(moving.indices.all { moving[it] == null || moving[it] == held[it] })
         }
-        assertEquals(mapOf(0 to Bol.TI, 3 to Bol.NA, 9 to Bol.GE), reply(FluteEnding(1, 2, true, false)))
-        assertEquals(mapOf(0 to Bol.TI, 6 to Bol.KE, 9 to Bol.TIN), reply(FluteEnding(2, 1, false, true)))
+        assertTrue(score(Tala.DADRA, 42, true, 0.25f).all { it.filterNotNull().size <= 2 })
     }
 
     @Test fun readingThePhraseNeverChangesTheFlute() {
@@ -96,19 +87,17 @@ class TablaTest {
             val observed = BansuriMusic(sr, 42, options.copy(memory = memory))
             val a = Bus(256)
             val b = Bus(256)
-            val cues = mutableSetOf<FluteCue>()
+            val cues = mutableSetOf<Boolean>()
             repeat(sr * 90 / 256) { block ->
                 a.clear(256)
                 b.clear(256)
                 plain.render(a, 256)
                 observed.render(b, 256)
-                val cue = observed.tablaCue(block * 256L, sr.toLong())
-                cues += cue
-                if (cue == FluteCue.ENDING) observed.endingForTabla()
+                cues += observed.holdsThroughBeat(block * 256L, sr.toLong())
                 assertTrue(a.l.contentEquals(b.l) && a.r.contentEquals(b.r))
                 assertTrue(a.sl.contentEquals(b.sl) && a.sr.contentEquals(b.sr))
             }
-            assertTrue(FluteCue.ENDING in cues && FluteCue.BREATH in cues && FluteCue.ENTRY in cues)
+            assertEquals(setOf(false, true), cues)
         }
     }
 

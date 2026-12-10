@@ -141,31 +141,27 @@ Each syllable names a stroke. A slash marks the halfway point.
   43–50 bpm. Shruti box starts the drums after 12 seconds at 34–41 bpm.
   Shruti box and bells stays unchanged.
 
-The beat stays steady while the spacing between strikes changes.
-`TablaPhrases` divides each beat into twelve positions, so the drummer
-can move between pairs, triplets, groups of four and quick sixes without
-losing the first beat of the cycle. Some phrases start late, stretch
-across a beat or leave it empty. A two-beat idea returns in the other
-half of the cycle and comes back with a different ending.
+**One rhythm per piece.** The seed chooses one of eight written patterns
+for the cycle length. That choice lasts for the whole piece, including
+later rises and falls and saved replays. Each pattern has its own rests,
+accents and two short endings. The twelve positions in a beat allow
+pairs, triplets and quicker groups within the same pulse.
 
-Each rise and fall spans fourteen cycles. Four build up, five allow the
-fullest playing, four thin out and one rests. Night and Shruti box leave
-a gap in the middle, use three quick strokes to lead back in, then play
-a faster answer. The seed varies the phrases and where the break falls.
-The last full cycle closes with a [tihai](https://books.openbookpublishers.com/10.11647/obp.0313.pdf#page=179),
-a phrase played three times. Each statement lasts one beat, with half a
-beat of space between statements. The final Dha lands on the first beat
-of the next cycle, called *sam*.
+Each rise and fall lasts fourteen cycles. The bass marks the first beat,
+then the two halves become audible. The main accents come in before
+the lighter taps. Once established, the pattern repeats. In cycles
+seven and nine the drummer adds a few strokes to the last beat, leading
+back to the familiar first beat. Both endings keep the original strokes
+in place. The pattern then thins out and rests for one cycle. Strike
+strength and timing still vary slightly from one stroke to the next.
 
-**Following the flute.** Bansuri keeps its own notes and clock. At each
-drum beat the player reads the flute’s existing phrase, looking half a
-beat ahead. It leaves room for a breath or a new phrase, uses quicker
-runs under held notes and varies the answer with the direction of the
-melody. When a phrase of at least three notes ends with room to answer,
-the drums can echo its last three attacks. They compress the two gaps
-into three quarters of a beat and use higher or lower strokes to follow
-the two pitch changes. A short breath before a new entry or a tihai can
-take precedence. Reading the phrase consumes no flute random numbers.
+**Following the flute.** Bansuri keeps its own notes and clock. Its
+accompaniment includes extra light strokes in fixed places. A sustained
+note can invite a few more taps, also written into the pattern. The
+whole drum beat must fit under the note, starting at least a quarter
+of a beat after its attack. A new flute phrase or a breath leaves the
+underlying rhythm intact. Reading the note consumes no flute random
+numbers.
 
 The rise and fall continues with Ebb and flow off. With it on, energy
 also controls strike strength and limits how busy the next cycle can be.
@@ -180,7 +176,7 @@ new strikes even with Ebb and flow off. Existing strokes decay naturally.
 sequence. The lead keeps its original notes and timing. Saved pieces
 record `tabla` only for the three supported presets. Older pieces default
 to off. Across six seeds, adding tabla raised mean loudness by about
-0.2 LU for Bansuri and Shruti box and 0.3 LU for Night. The trims stay
+0.2 LU for each of the three presets. The trims stay
 the same. `TablaTest` subtracts the lead and checks the level of the drums
 alone, since the full mix changes very little even when the drums are faint.
 Run
