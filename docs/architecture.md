@@ -2,7 +2,6 @@
 
 How the app is put together: the two modules, the threads, how a practice
 flows from the home screen to the history, and what is stored where.
-Described as implemented in v1.1.0.
 
 ## Two modules
 
@@ -13,9 +12,9 @@ Described as implemented in v1.1.0.
 
 The split exists so that everything with rules or numbers in it can be
 tested with ordinary JVM unit tests, and so that the music can be rendered to
-WAV files on a Mac (`./gradlew :core:renderDemos`). The app module is thin
-glue: it owns no logic that the tests should cover, apart from storage and
-the session lifecycle.
+WAV files on a Mac (`./gradlew :core:renderDemos`). The app module owns
+Android-specific behaviour such as navigation, storage and the session and
+listening lifecycles.
 
 ## Objects that live for the whole process
 
@@ -39,35 +38,38 @@ them for the life of the process:
   `MainActivity.onStop` suspends standalone playback, preserving the
   mixer and remaining timer, and silences the practice music bed.
   `onResume` restores the applicable music. Beginning a practice hands the music
-  over: the practice starts the preset that was playing (a new instance, so
-  a new key) while the player fades out over 4 s, the two `AudioOutput`s
-  overlapping briefly. During a practice the Listening Room changes the
+  over. The practice starts a fresh piece of the preset that was playing,
+  or restarts the same piece if it was a replay, while the player fades
+  out over 4 s. During a practice the Listening Room changes the
   practice's music through `SessionController.setMusic`, `setNature` and
   `setMusicVolume`; `MainViewModel.chooseMusic`, `setNature` and
   `setMusicVolume` save the choice and route it to whichever is playing.
   `resolveMusic` (same file) turns Shuffle into a preset, passing over
   those left out of Shuffle. Choir has one entry. After resolving the preset,
   both players use `Store.newMusicOptions` to resolve the fixed or shuffled
-  arrangement. Replay uses the recorded options directly. Both players choose the seed of every piece
-  they start and keep it in their state, which is how a practice's music
-  gets into its `SessionRecord` and how the star saves it;
+  arrangement for a new Choir piece. Replay uses the recorded seed and
+  options directly. Both players keep the current seed in their state.
+  That lets the star save the piece and the controller record it in
+  `SessionRecord`;
   `play(MusicPiece)` and `SessionController.setMusic(MusicPiece)` start a
   recorded piece again (`MainViewModel.playAgain` routes to whichever is
   playing).
 
-`MainViewModel` (`app/ui/MainViewModel.kt`) sits between the screens and
-these. It holds the state that belongs to one visit to the app: the
-chosen focus (defaults to Full body), the
-draft practice (stored in Android saved state so edits survive process recreation), and the chime previews of the settings screen, which play on
-their own `AudioOutput` over any Listening Room music.
+`MainViewModel` (`app/ui/MainViewModel.kt`) holds the chosen focus and
+draft practice. The focus starts at Full body or takes the requested
+focus of a restored draft. Android saved state lets draft edits survive
+process recreation. Settings chime previews use their own `AudioOutput`
+and play over any Listening Room music.
 
 ## A practice from start to finish
 
-1. **Home** (`HomeScreen`): style, focus and length are edited straight into
-   `Store.settings`. "Create practice" calls `MainViewModel.createPlan()`.
-2. **Generate**: a new `Generator` uses the current pose placements, stars
-   and blocks, the pose IDs of the last three practices of that style and
-   a fresh random seed. It produces a `SessionPlan` from the
+1. **Home** (`HomeScreen`): style and length go into `Store.settings`.
+   Focus is held by `MainViewModel`. "Create practice" calls
+   `MainViewModel.createPlan()`.
+2. **Generate**: a new `Generator` uses the current pose transfers and
+   custom holds, learned inversions, stars and blocks, the pose IDs of the
+   last three guided practices of that style and a fresh random seed.
+   It produces a `SessionPlan` from the
    `SessionParams` (see `generator.md`).
 3. **Preview** (`PreviewScreen`): random and chosen replacements call
    `Generator.replace`. Removals edit the plan's item list. "Shuffle all"
@@ -84,17 +86,18 @@ their own `AudioOutput` over any Listening Room music.
    `togglePause()`, `skip()`, `replace()`, `setMusicOn()` and `stop()` on the
    controller. The notification's buttons reach the same methods through the
    service.
-6. **End**: when the runner reaches `DONE`, or the person ends early, the
-   controller writes a `SessionRecord` to history and the UI moves to the
-   summary. After a natural end, the bowls ring out, the music fades and
-   the audio stops about 13 s later (19 s after the gong); then the service stops.
+6. **End**: the controller creates a summary record and adds it to history
+   if at least one pose was completed or the clock ran for at least one
+   minute. Both ways of ending open the summary. After a natural end,
+   the bowls or gong ring out and the music fades. The audio and service
+   stop about 13 s after the final bowls start, or 19 s after the gong.
 
 ## Threads
 
 | Thread | Runs | Talks to others through |
 |---|---|---|
-| Main | Compose UI, the view model, `Store` writes, `SessionController.start/stop` | `StateFlow`s |
-| Ticker (a coroutine on `Dispatchers.Default`) | `SessionRunner.advance` every 100 ms, publishes state | `synchronized(lock)` around the runner; UI calls take the same lock |
+| Main | Compose UI, the view model, interactive settings changes and practice controls | `StateFlow`s |
+| Ticker (a coroutine on `Dispatchers.Default`) | `SessionRunner.advance` every 100 ms, state publication and history recording on natural completion | `synchronized(lock)` around the runner; UI calls take the same lock |
 | `sadhana-audio` | `Mixer.render` in 1024-frame chunks into a blocking `AudioTrack.write` | `Mixer` setters are `@Volatile` fields or commands posted to a lock-free queue that the audio thread drains at the start of each chunk |
 | TTS engine callbacks | utterance start and end | set `Mixer.ducked` (volatile) and request or abandon audio focus |
 | Service | the notification, rebuilt when the visible text changes | collects the controller's state flow |
@@ -111,15 +114,16 @@ controller's lock.
 | Pose placements | In the settings JSON, field `posePlacements` | map from original pose ID to `COPY` or `MOVE` |
 | Custom transfer holds | In the settings JSON, field `transferHoldSec` | map from original pose ID to base seconds for the destination entry |
 | Starred and blocked poses | SharedPreferences `sadhana`, keys `favorites` and `excluded` | string sets of pose ids |
-| Last choir arrangement | SharedPreferences `sadhana`, key `lastChoir`. Both players remember the last arrangement heard so the next shuffled choir can avoid it. |
+| Last choir arrangement | SharedPreferences `sadhana`, key `lastChoir` | arrangement name, used to avoid an immediate repeat during Choir shuffle |
 | Saved music | SharedPreferences `sadhana`, key `savedMusic` | JSON list of `SavedMusic` (`app/data/Models.kt`), newest first |
 | History | the file named by the `historyFile` preference (defaults to `history.json`) | JSON list of `SessionRecord`, newest first |
 | Backup | a file the person picks | settings, stars, blocks, saved music and history in one JSON file (`ui.md`, Backup) |
 | Photos and credits | `assets/images/<id>.jpg`, `assets/credits.json` | bundled in the APK |
 
-Nothing else is persisted: a practice in progress lives only in memory
-(⚠️ BACKLOG, Needs a decision 5). The app has no network permission and
-sends nothing anywhere.
+Android saved state keeps the draft preview. A practice in progress lives
+only in memory (⚠️ BACKLOG, Needs a decision 5). The app has no internet
+permission. The system file picker can hand a backup to a provider the
+person chooses.
 
 ## Build variants
 

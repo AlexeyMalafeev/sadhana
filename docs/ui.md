@@ -1,8 +1,7 @@
 # Screens, settings and storage
 
 The Compose UI in `app/src/main/java/sadhana/app/ui/`, every setting with
-its range and default, and the on-device storage format. Described as
-implemented in v1.3.0.
+its range and default, and the on-device storage format.
 
 ## Look
 
@@ -49,18 +48,20 @@ Back on the practice screen asks whether to end the practice.
   icon, while music plays outside a practice; tapping it opens the
   Listening Room.
 - **Style**: Hatha / Yin, with a one-line description.
-- **Focus**: Full body is selected when Home opens. Choose any focus
-  available for the current style. Switching style returns to Full body if
-  the chosen focus is unavailable. Digestion is available in Yin and favours reclining twists, gentle backbends and folds.
+- **Focus** starts at Full body, or the focus requested in a draft Android
+  restored. Choose any focus available for the current style. Switching
+  style returns to Full body if the chosen focus is unavailable. Yin's
+  Digestion focus favours reclining twists, gentle backbends and folds.
 - **Length**: the sliders in the table below, for the selected style.
 - "About N min": `Timing.estimate` (`generator.md`).
 
 ## Practice preview
 
 Android saves the draft with the task, including swaps, removals and the
-resolved Surprise focus. Returning from pose details checks current blocks.
-A blocked pose gets a similar replacement where possible. If none fits, its
-linked group is removed. A message names each change.
+resolved Surprise focus. The preview checks current blocks and inversion
+opt-ins again before beginning. A newly unavailable pose gets a similar
+replacement where possible. If none fits, its linked group is removed.
+The preview reports changes made while it is open.
 
 Each pose has a shuffle button for a random similar pose and a list button
 to choose a replacement. The picker searches English and Sanskrit names
@@ -91,13 +92,13 @@ transfer. Reverting the transfer also clears its custom hold.
 ## Listening Room
 
 Titled "Sadhana Listening Room". The one place to choose the music: the
-choice plays when the app opens, here, and in practices. Each time a preset
-starts it is a new instance, so a new key.
+choice plays when the app opens, here, and in practices. Starting a fresh
+piece draws a new seed. It can pick the same key again.
 
 - **Music on opening.** A fresh start of the app (not returning to it while
   it still runs in the background) plays the chosen music, unless a
   practice is running, something already plays, or "When the app opens" is
-  off. On Android 13+ it asks once for notification permission, since the
+  off. On Android 13+ it requests notification permission if needed, since the
   notification's Stop button is how to stop the music with the screen off.
   Standalone music keeps playing in the background when you leave the app
   from the Listening Room. From other screens, music and nature sounds
@@ -116,17 +117,16 @@ starts it is a new instance, so a new key.
 - **Saved** (shown once something is kept): the list opens expanded on a new
   visit. Tap the Saved heading to hide or show the pieces. The list shows
   the newest first, each with the time it was saved and its star. Tapping
-  one plays that piece again from its beginning with the Music lab
-  switches it was heard with, note for note unless it was heard in a
-  practice with Ebb and flow (then the same key and scale, moving with the
-  room's wave; `audio.md`, Ebb and flow) (whatever the switches say now; flipping a
-  switch then applies it as usual). It doesn't change the saved choice, so
+  one replays the piece from its beginning with its recorded seed and
+  Music lab options. The current nature choice and volume settings apply.
+  With Ebb and flow on, standalone playback uses the room's energy wave.
+  Changing a lab switch after starting playback can change the sound.
+  Replay leaves the default music choice in place, so
   the next start of the app plays the chosen music again. A practice begun
   while a replayed piece plays starts that same piece from its beginning;
   begun during any other music it starts a new piece of that preset. A
-  piece stays the same only as long as its preset's code does: a release
-  that changes how a preset composes gives its saved pieces new notes
-  (`audio.md`, The presets).
+  release that changes the synthesiser can change how saved pieces sound.
+  See [playing a piece again](audio.md#the-presets).
 - **Music**: Shuffle first, then every playable preset. The chosen one's
   name is gold; the one sounding has an equaliser icon. Tapping one saves it
   and starts it, or crossfades to it over 5 s if something is playing.
@@ -143,8 +143,9 @@ starts it is a new instance, so a new key.
   across stops, other presets and restarts. Changing a Music lab switch
   keeps the current arrangement. The player, notification, Saved list,
   practice and history name the actual arrangement.
-- **Music lab** saves each switch. Changing one restarts the affected
-  music in the same key with a short crossfade, here or during practice.
+- **Music lab** saves each switch. Changing a setting can restart the
+  current piece with the same seed and a short crossfade, here or during
+  practice. Switching Raga by time of day can change the raga.
   **Tabla** (off by default) adds soft Indian hand drums to Bansuri,
   Shruti box and Night. Other presets continue uninterrupted. For a
   supported piece the switch shows its actual accompaniment, including
@@ -155,10 +156,12 @@ starts it is a new instance, so a new key.
   the closing 45 seconds.
   **Ebb and flow** (on by default): the
   music thins and fills, following the practice or, in this room, a slow
-  wave. **Melodies with memory** (on by default; Bansuri only): the flute
+  wave. **Melodies with memory** (on by default; Bansuri, Solo Bansuri
+  and the Bansuri flute layer in Custom mix): the flute
   follows each raga's ascent and descent, its phrases return, and it opens
   as an alap does (`audio.md`, Bansuri). **Raga by time of day** (on by
-  default; Bansuri, Tanpura, Shruti box and bells, Santoor): the raga is one for
+  default; Bansuri, Solo Bansuri, Tanpura, Shruti box and bells, Santoor
+  and Custom mix): the raga is one for
   the hour the piece starts (`audio.md`, Raga by time of day); a piece
   that is playing keeps its part of the day when a switch is flipped,
   except that turning this switch off returns it to its original raga.
@@ -226,7 +229,10 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Gong after savasana | `savasanaGong` | on/off | on |
-| Music (Listening Room) | `music` | Shuffle, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Solo Bansuri, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical | Shuffle |
+| Music (Listening Room) | `music` | Shuffle, Custom mix, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Solo Bansuri, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical | Shuffle |
+| Custom mix ground | `mixGround` | None, Deep drone, Shruti box, Tanpura | Tanpura |
+| Custom mix voice | `mixVoice` | None, Bansuri flute, Kalimba, Soft bells, Singing bowls | Bansuri flute |
+| Shuffle also tries new combinations | `shuffleMixes` | on/off | off |
 | Choir arrangement | `choirArrangement` | One of the 13 arrangements in `audio.md`, or null to shuffle | Shuffle arrangements |
 | Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire, Shuffle | Off |
 | Music volume (Listening Room) | `musicVolume` | 0–100% | 60% |
@@ -258,7 +264,8 @@ nature sound and volume (`musicPreset`, `ambience`, `listenPreset`,
 
 Settings also has "Test voice", "Phone voice settings" and four chime
 preview buttons (Start, Switch, End, Gong), which wrap onto another row as needed. Chime previews never play during a practice, play over any
-Listening Room music, and release their audio 12 s after the last one.
+Listening Room music, and release their audio 12 s after the last bowl or
+bell, or 20 s after the Gong preview.
 
 ### Backup
 
@@ -323,8 +330,8 @@ misread.
   next practice can't overwrite it. The app doesn't read that file again;
   recovering it needs a debuggable build signed with the release key and
   `run-as`.
-- Neither has a version field yet (BACKLOG, Engineering 5); the backup file
-  has one.
+- Settings and history have no schema version field (BACKLOG, Engineering
+  5). The backup file has one.
 
 To seed settings in the **debug** build for a quick test (see `AGENTS.md`),
 write the preferences file through `run-as`; for example a three-minute

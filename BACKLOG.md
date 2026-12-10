@@ -16,31 +16,20 @@ The ⚠️ marks in `docs/*.md` point at the same items.
    in Settings › Display and is stored in `Settings` (a new field with a
    default is safe, see `docs/ui.md`).
 2. **Replace the images that show a variation.** Every pose has an image
-   now, but nine show a variation rather than the exact pose (the notes in
+   now, and ten entries show a variation (the notes in
    `credits.json`, listed in `docs/images.md`). Two generated images,
    Twisted Roots and Eye of the Needle, are close recreations of reference
    photos of unknown origin; regenerate them from the description alone if
    the app is ever shared beyond personal use.
-3. **A "bowel health" focus.** Traditional sources do have a digestive
-   group: Satyananda's *Asana Pranayama Mudra Bandha* describes the
-   Pawanmuktasana part 2 series ("digestive/abdominal group": leg lock,
-   rocking and rolling, the sleeping abdominal twist, boat) and the five
-   Shankhaprakshalana asanas (Tadasana with the arms up, Swaying Palm Tree,
-   Waist Rotating, Twisting Cobra, Abdominal Massage squat), and recommends
-   Vajrasana after meals. Design: a new `Target` (abdomen) tagged on the
-   relevant existing poses (twists, Knees to Chest, Garland, prone
-   backbends, forward folds; for Yin, twists, Child's Pose, Caterpillar,
-   Squat, Happy Baby), the missing poses added to the library, a skeleton
-   and weights in `Templates.kt` that favour twists, compression and
-   gentle prone backbends, and a caution that the practice is for an empty
-   stomach. Describe it as traditional; make no medical claims. Decide the
-   label ("Bowel health", "Digestion") and whether it exists for Yin too.
-4. **Music controls.** The six new presets and the ambience layers are
-   built (`docs/audio.md`) but untested by ear: tune them from the user's
-   feedback on `docs/samples/`. Possible controls still open: a fixed key
-   instead of a random one, a sparse/dense setting, a default preset per
-   style and a separate volume for the nature sounds (now tied to the music
-   volume).
+3. **Consider a Hatha Digestion focus.** Yin Digestion shipped in v2.2.0.
+   A Hatha version could draw on Satyananda's Pawanmuktasana part 2
+   (the digestive or abdominal group) and the Shankhaprakshalana series.
+   Consider an abdomen target, missing poses and a template that favours
+   twists, folds and gentle prone backbends. Present the sequence as
+   traditional practice and avoid medical claims.
+4. **Music controls.** Music and nature already have separate volumes.
+   Open controls include a fixed key, a sparse/dense setting and a default
+   preset per style.
 5. **A softer voice.** The current voice is the highest-quality installed
    Indian English voice at pitch 0.95 and the chosen speed (`docs/voice.md`),
    and the user finds it harsh. Options, cheapest first: let the user pick
@@ -94,26 +83,6 @@ won or lost after a few weeks is retired and the losing code deleted, so
 the number of combinations to render and maintain stays small. New presets,
 layers and nature sounds are additions and need no switch.
 
-**Order of work** (the numbers are the items below, which stay ranked by
-effect). One at a time, since they all touch the same synthesiser and
-Listening Room files; a new session each, except the two pairs.
-
-1. Item 9, even loudness: measured and trimmed (`docs/audio.md`, Even
-   loudness); the by-ear check and the phone question are open.
-2. Item 5, keep what you loved: built (history, Saved list, Shuffle
-   skips); the per-style choice is left.
-3. Item 6, the reverb: everything passes through it, so settle it before
-   judging new sounds.
-4. Items 1 and 4 together, following the practice and slow change: both
-   need the same "energy" input on each preset, driven by the practice
-   clock in a practice and by a slow wave in the Listening Room.
-5. Items 2 and 10 together, melodies with memory (Bansuri first) and raga
-   by time of day: built, awaiting the verdict (see each item).
-6. Item 8, new presets and nature sounds: built (v1.9.0), awaiting the
-   verdict.
-7. Item 7, layers: last, because it restructures every ground and voice;
-   cheaper once the voices have settled and some switches are retired.
-
 1. **Music that follows the practice: awaiting the user's verdict.** Built
    (`docs/audio.md`, Ebb and flow; `docs/practice_session.md`, The music
    follows the practice): every preset has an energy input, the practice
@@ -151,20 +120,13 @@ Listening Room files; a new session each, except the two pairs.
    12–25 minutes; registers shift with it. Left: rare events with material
    of their own (now a bloom only pushes a preset to its peak layer), and
    anything like form (sections, a return).
-5. **Keep what you loved.** Built: each practice's music (preset, seed,
-   Music lab switches) is in history and can be played again, a star keeps
-   a piece in the Listening Room's Saved list, and Shuffle passes over
-   presets marked to be left out (`docs/ui.md`, Listening Room). Left:
-   a music choice per style (Hatha, Yin), which undoes v1.2.0's "one
-   choice everywhere" and needs a design; names or the key ("Bansuri in
-   D") to tell saved pieces of one preset apart, now only the time saved
-   does; making a saved piece the standing choice for the app's start and
-   practices. ⚠️ Saved pieces break silently when a preset's code changes
-   (`docs/audio.md`, Playing a piece again): items 2 and 10 below
-   will each do that to the presets they touch. Item 1 avoided it by
-   leaving every preset untouched at neutral energy (checked with
-   `./gradlew :core:fingerprint`); items 2 and 10 still need the decision:
-   accept it, or keep the old composing code per preset version.
+5. **Keep what you loved.** Saved and History show the scale, raga, chord
+   or drone tones for each playable piece. Open ideas include a music
+   choice per style, custom names for saved pieces and using a saved
+   piece by default. ⚠️ Saved pieces can sound different after a
+   synthesiser update. The changelog records affected presets. Keeping
+   older composing code for each preset version is still an open decision
+   (`docs/audio.md`, The presets).
 6. **A better reverb: awaiting the user's verdict.** Built (`docs/audio.md`,
    The reverb): a 20 ms pre-delay, a stereo input, slowly drifting comb
    lengths and a smaller room for Kalimba and the two Handpans; loudness
@@ -193,20 +155,18 @@ Listening Room files; a new session each, except the two pairs.
    ending than three bowls (Settings › Chimes switches back); whether
    the ocean's waves break or merely swell, the crickets are piercing at
    high volume, and the fire's crackles sound like wood or like vinyl.
-   Not built: any further presets or sounds.
-9. **Even loudness.** Done by measurement: each preset has a trim that
-   brings its BS.1770 loudness to the median (spread 3.4 LU before, 0.4
-   after; `docs/audio.md`, Even loudness). Open: check by ear, and decide
-   whether to match for a phone speaker instead, where Night still sounds
-   about 3.5 LU quieter than the rest because its bass is lost.
+9. **Even loudness.** Preset trims target similar full-range loudness.
+   Santoor is deliberately quieter as of v2.6.0. Check the balance by
+   ear and decide whether to adjust for playback on small speakers.
+   Night loses about 3 loudness units in the bass-filtered measurement.
+   See [Even loudness](docs/audio.md#even-loudness).
 10. **Raga by time of day: awaiting the user's verdict.** Built for
-    Bansuri, Tanpura and Shruti box and bells (`docs/audio.md`, Raga by
-    time of day; a Music lab switch, on by default). Open: the hours (5,
+    Bansuri, Solo Bansuri, Tanpura, Shruti box and bells, Santoor and Custom
+    mix (`docs/audio.md`, Raga by time of day). Open: the hours (5,
     11, 17, 21) are fixed, not tied to sunrise; a practice that crosses a
     boundary keeps its raga; the bells have one scale for most parts of
-    the day, so they vary less than before; showing the raga's name
-    ("Bansuri · Yaman") would need the name in `MusicPiece` or the label
-    computed from the seed.
+    the day, so they vary less than before. The app shows the chosen raga
+    during playback and on playable saved pieces.
 
 ## Bugs / known issues
 
@@ -245,9 +205,9 @@ None open.
 2. **No CI.** A GitHub Actions workflow running `./gradlew :core:test`
    (and `:app:assembleDebug`) on every push would catch broken rules
    without the emulator.
-3. **Few tests for `app/`**: only the backup format has unit tests; the
-   controller, service, storage and screens are only checked by hand on
-   the emulator. A Robolectric test for
+3. **Few tests for `app/`**: the unit tests cover backup, replay metadata
+   and practice dates. The controller, service, on-device storage and
+   screens are checked by hand on the emulator. A Robolectric test for
    `Store` and `SessionController.record` would cover the riskiest parts
    (history and settings persistence).
 4. **Show the version** (`versionName`) on the About screen, so bug reports

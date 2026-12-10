@@ -32,10 +32,9 @@ applied when a practice starts and when "Test voice" is pressed.
 - Cues requested before the engine is ready are held, and only the latest
   one is spoken once it is.
 - Audio attributes: usage "navigation guidance", content type "speech". While
-  speaking, the speaker requests transient audio focus with ducking, so music
-  from another app (when the user plays their own) dips under the voice
-  instead of stopping, and it tells the `Mixer` to duck the app's own music
-  to 45% (`audio.md`).
+  speaking, the speaker requests transient audio focus that allows other
+  apps to lower their volume. The practice `Mixer` lowers its own music
+  and nature sounds to 45% of their current volume (`audio.md`).
 - The voice's loudness is the phone's media volume; the app has no separate
   speech volume yet.
 
@@ -46,8 +45,9 @@ The level defaults to **Off**. **Limited** reads the pose description from
 button at the top right of the practice screen and Settings › Voice change
 the same saved choice. The Spoken cues switch controls all practice speech.
 
-The clock waits for the engine to finish the pose announcement before it
-offers the description. It starts near the end of get-ready or the rest,
+The runner waits for the engine to finish the pose announcement before it
+offers the description. The countdown continues while the engine speaks.
+Instructions can start near the end of get-ready or the rest,
 starting earlier if Full needs more time than the first hold provides.
 With no transition it starts after the pose name. Each bullet must fit in
 the time left before the next pose or side change. The estimate allows

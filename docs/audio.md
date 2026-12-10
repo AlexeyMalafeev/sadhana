@@ -3,7 +3,6 @@
 Everything audible except speech is synthesised in real time by plain
 Kotlin code in `core/src/main/kotlin/sadhana/core/audio/`; there are no audio
 files in the app. `app/.../audio/AudioOutput.kt` streams it to the speaker.
-Described as implemented in v1.0.0.
 
 ## Signal path
 
@@ -19,13 +18,13 @@ chimes × chime volume ────────────────┘      
   current music, an outgoing one while crossfading between presets, and the
   active chimes, through one shared reverb, then a peak limiter (instant
   attack, about 300 ms release, ceiling 0.9) and a hard clip at ±1.
-- Music gain is the product of: the preset fade (in over 8 s at the start
-  of a practice, out over 8 s at the end), music on/off, ducking (×0.45 while
-  the voice speaks, reached in 0.3 s and released over 1.2 s) and the music
-  volume setting (60% by default). With the music off the preset isn't
-  rendered at all once its level has faded, which saves battery.
+- The preset fade lasts 8 s in and out of a practice. Music and nature have
+  separate volume settings. Both pass through the same on/off and speech
+  ducking controls (×0.45 while speech plays, reached in 0.3 s and released
+  over 1.2 s). Once those levels reach silence, the mixer stops rendering
+  the corresponding layers.
 - `AudioOutput` uses the device's native sample rate (typically 48 kHz;
-  48 kHz if the device reports something outside 22–96 kHz), opens a stereo
+  48 kHz if the device reports something outside 22.05–96 kHz), opens a stereo
   32-bit float `AudioTrack` (usage media, content type music) and runs
   `Mixer.render` in 1024-frame chunks on a dedicated thread at audio
   priority. Any exception there is logged and ends the audio without
@@ -89,7 +88,8 @@ passed through four allpasses. Around that core:
   | Kalimba | 0.78 | about 2.6 s |
   | Handpan | 0.8 | about 2.8 s |
   | Handpan grooves | 0.75 | about 2.3 s |
-  | the other ten | 0.9 | about 4.5 s |
+  | Santoor, Custom mix | 0.8 | about 2.8 s |
+  | All other presets | 0.9 | about 4.5 s |
 
   `Mixer` sets the room when a preset starts (Shuffle is resolved first)
   and the reverb glides there over up to four seconds, so nothing clicks
@@ -279,10 +279,10 @@ start of each block. Three values matter (`Energy`):
   `energyScale(e, lo, hi)`, which is `lo` at 0, exactly 1 at 0.5 and `hi`
   at 1, or a condition that is false at 0.5, and at 0.5 no extra random
   number is drawn. So with the switch off (the mixer then never sets
-  `energy`) the output is the same sample for sample, and saved pieces
-  from before v1.7.0 play as they were heard. `./gradlew :core:fingerprint`
-  prints a checksum per preset to prove it: run it before and after a
-  change in `audio/` and compare (same machine only).
+  `energy`) the preset stays at its neutral setting. Pieces saved before
+  v1.7.0 default to this setting. `./gradlew :core:fingerprint` prints a
+  checksum per preset. Run it before and after a change in `audio/` and
+  compare on the same machine.
 - below `HOME` (0.1): the preset comes home. The harmony returns to the
   tonic and stays; the melody rests.
 - above `PEAK` (0.85): the preset adds something it plays at no other time.
@@ -348,7 +348,7 @@ Hindustani ragas belong to hours of the day. With the switch on (the
 default), the app turns the hour at which a piece starts into a `DayPart`
 (`DayPart.of`: morning from 5:00, afternoon from 11:00, evening from 17:00,
 night from 21:00) and passes it in `MusicOptions.dayPart`; `core` never
-reads the clock. The four raga-based presets (`MusicPreset.ragaBased`)
+reads the clock. The raga-based presets (`MusicPreset.ragaBased`)
 then pick their raga from those of that part of the day. Off (`dayPart`
 null), each picks from its original list at any hour, as before. A playing
 piece keeps its part of the day: flipping another switch at 17:05 doesn't
@@ -358,7 +358,7 @@ night is still the morning piece.
 
 | | Morning | Afternoon | Evening | Night |
 |---|---|---|---|---|
-| Bansuri | Bhairav, Ahir Bhairav, Bhairavi, Alhaiya Bilawal, Deshkar | Brindavani Sarang, Madhmad Sarang, Bhimpalasi, Dhani | Yaman, Bhupali, Hamsadhwani, Shuddh Kalyan | Durga, Khamaj, Desh, Bageshri, Malkauns |
+| Bansuri, Solo Bansuri, Custom mix | Bhairav, Ahir Bhairav, Bhairavi, Alhaiya Bilawal, Deshkar | Brindavani Sarang, Madhmad Sarang, Bhimpalasi, Dhani | Yaman, Bhupali, Hamsadhwani, Shuddh Kalyan | Durga, Khamaj, Desh, Bageshri, Malkauns |
 | Tanpura, Santoor | Deshkar, Bibhas, Gunkali | Madhmad Sarang, Dhani | Bhupali, Hamsadhwani | Durga, Shivaranjani |
 | Shruti box and bells | Deshkar | Madhmad Sarang | Bhupali, Hamsadhwani | Durga |
 
@@ -371,22 +371,22 @@ concert at any hour, and Dhani has no fixed time.
 
 ## The presets
 
-Each `Music` instance renders its notes, supplies the tonic for the chimes and reports its own scale, raga, chord or drone tones to the player when it starts. Every practice starts a new instance with a new random seed, so key,
-mode and details change each time. `MusicPreset.SHUFFLE` picks one of the
-playable presets at random each time the music starts (`resolveMusic` in
-`app/listen/ListeningPlayer.kt`, avoiding the one playing); Shuffle is the
-default choice. A practice begun while music plays keeps that preset.
+Each `Music` instance renders its notes, supplies the tonic for the chimes
+and reports its scale, raga, chord or drone tones. Shuffle is the default.
+It draws from 16 fixed presets, plus Custom mix if enabled, and prefers an
+eligible preset other than the one already playing. A practice begun while
+music plays keeps that preset and uses a fresh seed. If a saved piece
+was playing again, it restarts from the same seed and options instead.
 
-**Playing a piece again.** A preset, a seed and the `MusicOptions` decide
-every sample: `Mixer.startMusic(..., seed = …)` with the same three plays
-the same piece from its beginning (`ReplayTest` renders each preset twice
-and compares the samples). The app chooses the seeds, stores them in
-history and in the Saved list, and passes them back to replay a piece
-(`ui.md`, Listening Room). This holds only while a preset's code is
-unchanged: any change to how a preset draws its random numbers (a new
-voice, a different order of decisions) turns every saved piece of that
-preset into a different piece, usually in another key. Changes after the
-preset (the reverb, the loudness trim) alter the sound but not the notes.
+**Playing a piece again.** The app stores the preset, seed and replay
+options in Saved and History. `ReplayTest` checks that identical inputs
+produce the same samples under the same render conditions. Playback also
+depends on live inputs. With Ebb and flow enabled, a standalone replay
+uses its own energy wave, while a practice replay follows the new practice.
+The current nature choice and volume settings apply. A new release can
+change the sound of an old piece. For example, v2.6.0 changed some Night
+bell notes while keeping the chords and rhythm, and lowered Santoor's
+strikes while strengthening its drone.
 Night, Kalimba and both Handpans draw one named scale per new piece, independently of the random choices that shape the performance. Saved music and history record that scale. Older pieces still use the original seeded tuning or the Night and Kalimba alternative they recorded. Document any release that changes the notes of a saved piece in the changelog. `./gradlew :core:fingerprint` shows which
 presets a change touched.
 
@@ -911,69 +911,52 @@ trim, rounded to 0.5 dB.
 
 ### Measurements
 
-`./gradlew :core:renderDemos` measures each preset over three minutes (one
-seed, trims applied) and each ambience over 90 s (on its own, through the
-reverb). At the mixer's own default music volume, 0.7 (the app's setting
-defaults to 0.6, 1.3 dB lower); energy split of the mid signal below 150 Hz
-/ 150–1000 Hz / 1–3 kHz / above 3 kHz. With a single seed the loudness of
-one render is within about 2 LU of the preset's mean.
+These v2.6.0 measurements come from `./gradlew :core:renderDemos` at
+44.1 kHz. The fixed presets use one seeded three-minute render each,
+with trims applied and the Music lab switches off. The mixer uses its
+default music volume of 0.7. The app defaults to 0.6, which is 1.3 dB
+lower. The 90-second ambience renders use the reverb without the mixer.
+The energy split is measured in the combined left and right signal
+below 150 Hz, from 150 to 1,000 Hz, from 1 to 3 kHz and above 3 kHz.
 
 | Render | Peak | RMS | Loudness | Energy split |
 |---|---|---|---|---|
-| Deep drone | −13 dBFS | −27 dBFS | −25 LUFS | 16 / 70 / 11 / 3% |
+| Deep drone | −12.9 dBFS | −27.0 dBFS | −24.9 LUFS | 16 / 70 / 11 / 3% |
 | Night | −14.2 dBFS | −27.2 dBFS | −25.2 LUFS | 28 / 59 / 11 / 3% |
-| Tanpura | −8.5 dBFS | −29 dBFS | −24.5 LUFS | 3 / 34 / 38 / 25% |
-| Singing bowls | −8 dBFS | −29.5 dBFS | −24.5 LUFS | 11 / 79 / 8 / 2% |
-| Singing bowls and pad | −7.5 dBFS | −28 dBFS | −25.5 LUFS | 12 / 77 / 9 / 2% |
-| Shruti box | −15 dBFS | −27 dBFS | −25 LUFS | 15 / 67 / 13 / 4% |
-| Shruti box and bells | −14 dBFS | −27.5 dBFS | −25 LUFS | 15 / 67 / 14 / 5% |
-| Bansuri | −13.6 dBFS | −28 dBFS | −25.8 LUFS | 9 / 83 / 7 / 2% |
-| Solo Bansuri | −15 dBFS | −28 dBFS | −24.5 LUFS | 5 / 85 / 8 / 2% |
-| Choir | −11 dBFS | −27.5 dBFS | −25 LUFS | 3 / 68 / 23 / 6% |
-| Choir, uplifting | −12 dBFS | −27 dBFS | −24.5 LUFS | 1 / 61 / 31 / 7% |
+| Tanpura | −8.7 dBFS | −29.2 dBFS | −24.6 LUFS | 3 / 34 / 38 / 25% |
+| Singing bowls | −7.9 dBFS | −29.3 dBFS | −24.6 LUFS | 11 / 79 / 8 / 2% |
+| Singing bowls and pad | −7.4 dBFS | −27.8 dBFS | −25.7 LUFS | 12 / 77 / 9 / 2% |
+| Shruti box | −14.8 dBFS | −27.2 dBFS | −25.0 LUFS | 15 / 67 / 13 / 4% |
+| Shruti box and bells | −13.8 dBFS | −27.5 dBFS | −25.2 LUFS | 15 / 67 / 14 / 5% |
+| Bansuri | −13.6 dBFS | −28.0 dBFS | −25.8 LUFS | 9 / 83 / 7 / 2% |
+| Solo Bansuri | −15.1 dBFS | −28.0 dBFS | −24.5 LUFS | 5 / 85 / 8 / 2% |
+| Choir (one seeded arrangement) | −11.2 dBFS | −27.8 dBFS | −25.4 LUFS | 4 / 69 / 22 / 6% |
 | Kalimba | −8.7 dBFS | −28.1 dBFS | −24.0 LUFS | 4 / 72 / 19 / 5% |
 | Handpan | −9.3 dBFS | −27.3 dBFS | −24.6 LUFS | 11 / 79 / 8 / 2% |
 | Handpan grooves | −11.3 dBFS | −27.1 dBFS | −24.8 LUFS | 8 / 79 / 11 / 2% |
 | Santoor | −11.4 dBFS | −33.4 dBFS | −30.7 LUFS | 23 / 46 / 19 / 12% |
-| Loops | −10 dBFS | −28.5 dBFS | −25.5 LUFS | 6 / 78 / 12 / 3% |
+| Loops | −9.9 dBFS | −28.7 dBFS | −25.6 LUFS | 6 / 78 / 12 / 3% |
 | Mystical | −10.2 dBFS | −24.8 dBFS | −22.8 LUFS | 15 / 81 / 3 / 1% |
-| Rain (ambience) | −20.5 dBFS | −36.5 dBFS | −31.5 LUFS | 2 / 18 / 29 / 51% |
-| Stream (ambience) | −20 dBFS | −36.5 dBFS | −33 LUFS | 3 / 42 / 33 / 22% |
-| Wind (ambience) | −20 dBFS | −38 dBFS | −36 LUFS | 19 / 60 / 16 / 5% |
-| Forest (ambience) | −22 dBFS | −40 dBFS | −34.5 LUFS | 0 / 6 / 25 / 69% |
+| Rain (ambience) | −20.6 dBFS | −36.6 dBFS | −31.7 LUFS | 2 / 18 / 29 / 51% |
+| Stream (ambience) | −20.0 dBFS | −36.5 dBFS | −33.0 LUFS | 3 / 42 / 33 / 22% |
+| Forest (ambience) | −21.8 dBFS | −40.2 dBFS | −34.6 LUFS | 0 / 6 / 25 / 69% |
+| Wind (ambience) | −20.2 dBFS | −38.0 dBFS | −36.1 LUFS | 19 / 60 / 16 / 5% |
 | Ocean (ambience) | −17.4 dBFS | −36.6 dBFS | −34.1 LUFS | 25 / 52 / 12 / 11% |
-| Crickets (ambience) | −31 dBFS | −48.7 dBFS | −42.6 LUFS | 0 / 2 / 15 / 84% |
+| Crickets (ambience) | −31.0 dBFS | −48.7 dBFS | −42.6 LUFS | 0 / 2 / 15 / 84% |
 | Fire (ambience) | −18.1 dBFS | −40.4 dBFS | −38.5 LUFS | 27 / 54 / 7 / 11% |
-| Chimes (sequence, music off) | −12 dBFS | −31 dBFS | −25 LUFS | 4 / 79 / 13 / 4% |
-| Gong (music off) | −12.5 dBFS | −32.5 dBFS | −25.5 LUFS | 44 / 54 / 1 / 0% |
+| Chimes (sequence, music off) | −11.9 dBFS | −30.9 dBFS | −25.1 LUFS | 4 / 79 / 13 / 4% |
+| Gong (music off) | −12.5 dBFS | −32.7 dBFS | −25.6 LUFS | 44 / 54 / 1 / 0% |
 
+The full render also covers each of the 13 Choir arrangements, the
+original voices-only Choir presets with pure tuning, the three tabla
+accompaniments, Custom mixes, Ebb and flow and time-of-day raga variants.
+All 98 outputs contained zero NaN samples. The largest adjacent-sample
+jump among the fixed preset renders was 0.13 (Tanpura). Fire reached 0.21
+during a crackle. The gong puts 44% of its measured energy below 150 Hz,
+which helps explain why it can sound thinner on a small speaker.
 
-The Santoor strikes peak 10.4 dB below the limiter in this render. Nearly half of the gong's energy
-is below 150 Hz, which a phone speaker loses; its partials from the
-octave up (140–1200 Hz) are what a phone plays.
-
-The bowls and the chimes peak about 2 dB higher and the chimes read 1 LU
-louder than with the plain Freeverb: a held, pure tone used to sit
-between the fixed combs' resonances most of the time, and now meets them
-as they drift. The limiter's ceiling (−1 dBFS) is still far off.
-
-`renderDemos` also renders the pure-tunable presets with pure tuning
-(`music-<name>-pure.wav`, same seeds): RMS within 0.5 dB and peak within
-1 dB of the equal-tempered render, the same energy split within a few
-points, the same largest jump.
-
-No NaNs, no sample-to-sample jumps over 0.2 in the music. The largest
-Santoor jumps are 0.07 in equal tuning and 0.09 in pure tuning. The Fire reaches 0.21: its
-loud snaps are clicks by design. The ambiences generally sit below the music.
-They can be more prominent with the quieter Santoor mix. The bowls are the sparsest preset and have near-silent
-stretches between strikes; every other preset is continuous. On a Mac the JVM renders 100–265× faster than real time
-(the drifting combs cost about a fifth of the speed there was before);
-the user has practised with it on their phone with no playback problems
-reported.
-
-Keep new presets near these levels, check them on a phone speaker (which
-loses everything below about 150 Hz), and send the user samples: nobody on
-the dev side can judge the sound.
+These are signal measurements. Use the phone and headphones to judge
+the sound and balance.
 
 ## Adding a preset
 
@@ -1014,9 +997,8 @@ to 55% before adding the voice; the shared reverb room is 0.8. These initial
 balances need a listening verdict on the phone. None/None is silent music,
 with nature and practice chimes still available.
 
-The existing preset constructors retain their original defaults and random
-number consumption; their fingerprints are unchanged. Custom mix stays
-outside `MusicPreset.playable`, the fixed-preset Shuffle pool. The app may
+Custom mix stays outside `MusicPreset.playable`, the fixed-preset Shuffle
+pool. The app may
 add CUSTOM to that pool with `shuffleMixes`; when chosen through Shuffle,
 it generates a non-empty ground/voice pair. Lab changes keep that pair,
 and practice handover carries its options. The single editable mix slot

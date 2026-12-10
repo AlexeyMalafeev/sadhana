@@ -3,21 +3,22 @@
 How `Generator` (`core/src/main/kotlin/sadhana/core/plan/Generator.kt`) turns
 the home screen's settings into a practice, and how Swap works. The block
 shapes and numbers live in `Templates.kt`; the rules and sources are
-explained for the user in `METHODOLOGY.md`. Described as implemented in
-v0.1.0; ⚠️ marks behaviour that looks unintended (each one is also in
-`BACKLOG.md`).
+explained in [METHODOLOGY.md](../METHODOLOGY.md). The ⚠️ marks refer to
+open items in `BACKLOG.md`.
 
 ## Inputs and output
 
 `SessionParams` (`Plan.kt`): style, focus, number of poses, hold scale, rest,
 savasana, Sun Salutation rounds and pace, side-switch time, get-ready time,
-maximum difficulty. The generator itself is built with:
+maximum difficulty and the option to start the second Yin side manually.
+The generator itself is built with:
 
 - `Preferences`: starred (`favorites`) and blocked (`excluded`) pose ids;
-- `recent`: the pose ids of the last three practices of the same style,
+- `recent`: the pose ids of the last three guided practices of the same style,
   newest first (`Store.recentPoseSets`);
 - a `Random` (seeded in tests, fresh for every practice in the app);
-- the pose library with the current transfers and their custom holds applied.
+- the pose library with the current transfers and their custom holds applied;
+- learned inversion IDs from the pose library opt-ins.
 
 The output is a `SessionPlan`: the params, the **resolved** focus (Surprise
 me replaced by a concrete one) and a list of `PlanItem`s, each either a
@@ -38,7 +39,8 @@ For Yin **Digestion**, the first slots go to twist, backbend, opening, forward f
 
 Each block (role) gets a cap: `Templates.cap(role)` (for example 8 standing
 poses, 3 twists, 2 Yin twists), lowered to the number of poses actually
-allowed in that block (not blocked, not above the difficulty limit).
+eligible for that role after applying pose exclusions, difficulty and
+inversion opt-ins.
 
 1. **Skeleton**: `Templates.skeleton(style, focus)` is an ordered list of
    blocks, most important first; a block may appear twice. The first N
@@ -75,8 +77,9 @@ Blocks are filled in practice order. For each block, poses are drawn one
   - starred: ×1.8;
   - recency: ×0.12 if the pose was in the last practice, ×0.35 if in the
     one before, ×0.65 if in the one before that (multiplied if it was in
-    several). Only practices of the same style count, since Hatha and Yin
-    share no poses.
+    several). Only guided practices of the same style count. Recency
+    matches the exact entry ID. Stars, blocks and learned inversions use
+    the original pose ID across styles.
 - **The first warm-up pose** of a Hatha practice is drawn only from poses
   with `order` ≤ 2 (seated, supine, all fours, Child's Pose), if any are
   allowed.
@@ -94,9 +97,8 @@ Chest fills either the warm-up or the cool-down), or all remaining
 candidates need counterposes that don't fit. The missing slots go, one group
 at a time, to the heaviest block that can still provide a pose (⚠️ BACKLOG,
 Needs a decision 4: this ignores the block caps). If nothing anywhere can
-fill a slot, the practice is shorter than asked; with the current library
-that only happens when many poses are blocked (the tests cover every length
-and difficulty level with nothing blocked).
+fill a slot, the practice is shorter than requested. Blocks and moves can
+reduce the number of poses available.
 
 ### 5. Order
 
@@ -120,8 +122,10 @@ the number of poses.
   style's scale. Their base hold, rounding and minimum come from the
   original entry by default. A custom base hold uses the destination
   style's rounding and minimum.
-- **Item time**: hold, or hold × 2 + side-switch time for a bilateral pose;
-  rounds × 24 movements × pace for Sun Salutations.
+- **Item time**: hold, or hold × 2 plus the timed side change for a
+  bilateral pose. With manual Yin side changes, the second hold starts on
+  Resume and the waiting time is outside the planned duration. Sun
+  Salutations take rounds × 24 movements × pace.
 - **Rests**: one after every item, including the last when there is a
   savasana; none after the last item without one.
 - **Total** (`Timing.total`): get-ready + items + rests + savasana. The
@@ -144,7 +148,9 @@ For the pose at index *i*:
 - **Otherwise**, candidates are poses of the same style that aren't already
   in the practice, are unblocked, meet the difficulty limit (beginner for
   Gentle), and can be picked on their own. If a candidate needs a
-  counterpose, the following slot must already contain a compatible pose.
+  counterpose or preparation, the adjacent slot must already contain it.
+  A candidate replacing a preparation must still prepare the next pose.
+  Learned inversions still require opt-in.
   The manual picker shows all eligible choices. The random swap prefers
   poses in the same block and otherwise considers poses that share at
   least two targets with the old one. It weights each candidate by
@@ -157,16 +163,17 @@ For the pose at index *i*:
 
 ## Removing a pose (preview only)
 
-Remove deletes a single independent item. For adjacent poses connected by a
-required counterpose, the preview names the whole chain and asks before
-removing it. Manual removal must leave at least one item.
+Remove deletes a single independent item. For adjacent poses connected by
+required preparation or recovery, the preview names the whole chain and
+asks before removing it. Manual removal must leave at least one item.
 
 ## Tests
 
 `core/src/test/kotlin/sadhana/core/GeneratorTest.kt` generates practices for
-every style × focus × length (1, 3, 5, 8, 12, 16, 20; Yin up to 12) × 40 seeds
-across the difficulty levels and checks, for each: exact pose count, blocks
-never going backwards, every counterpose in place, no over-level pose, no
+every style and available focus at lengths of 1, 3, 5, 8, 12, 16 and 20
+poses (up to 12 for Yin), with 40 seeds per combination. The tests cycle
+through difficulty levels and alternate inversion opt-ins. They check
+exact pose count, blocks in order, every counterpose in place, no over-level pose, no
 duplicate leads. Other tests cover exclusions, the recency penalty (under 3
 repeats in a 12-pose practice on average), that a focus raises its blocks'
 share by at least 10 percentage points, Sun Salutation placement, swaps, and

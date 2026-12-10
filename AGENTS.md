@@ -35,15 +35,16 @@ private; the APK is delivered through GitHub Releases.
 Run after every change to `core/`:
 
 - `./gradlew :core:test` — the generator and the practice clock. The tests
-  generate thousands of practices (every style, focus and length, 40 seeds
-  each, cycling through the difficulty levels) and check the rules: exact
+  generate thousands of practices (every style and available focus at
+  several lengths, 40 seeds each, cycling through difficulty levels and
+  inversion opt-ins) and check the rules: exact
   pose count, blocks in order, every counterpose in place, no blocked or
   over-level poses, no duplicates. They also check swaps, exclusions, the variety penalty, that a
   focus really shifts the mix, that Sun Salutations follow the warm-up, and
   that a whole practice runs exactly as long as planned with the countdown
   correct at every step. Library consistency (unique ids, valid
   counterposes) is checked too. `ReplayTest` checks that a preset and a
-  seed always render the same samples, which saved music relies on.
+  seed produce the same samples under the same options, which saved music relies on.
 - `./gradlew :core:fingerprint` prints a checksum of what each preset plays
   for a fixed seed. Run it before and after any change in `core/.../audio/`:
   with every Music lab switch off a preset must play exactly as before (saved pieces
@@ -55,11 +56,14 @@ Run after every change to `core/`:
 - `./gradlew :core:samples` prints a handful of generated practices. Read
   them after any change to the library or the templates: the tests catch
   broken rules, not awkward practices.
-- `./gradlew :core:renderDemos` renders three minutes of each music preset
-  , 90 s of each ambience and a chime sequence to WAV in `core/build/demos/`
-  (`DEMO_MINUTES=2` for shorter, `DEMO_ONLY=santoor` for only the files whose name contains it), printing peak and RMS levels, the largest
-  sample-to-sample jump (clicks), the energy per frequency band, the share
-  of near-silent stretches, render speed and NaN count. Run it
+- `./gradlew :core:renderDemos` renders the fixed music presets, Music lab
+  variants, Choir arrangements, Custom mixes, nature sounds and chimes to
+  WAV in `core/build/demos/`. The base preset renders are three minutes and
+  the nature sounds are 90 s by default. Use `DEMO_MINUTES=2` for shorter
+  base renders and `DEMO_ONLY=santoor` to select files by name. The report
+  includes peak and RMS levels, adjacent-sample jumps, energy per frequency
+  band, near-silent stretches, render speed and counts of invalid samples
+  (NaN). Run it
   after any change in `core/.../audio/` and compare the levels with
   `docs/audio.md`. If a change alters a preset's loudness, run
   `./gradlew :core:measureLoudness` (six seeds per preset; about 90 s) and
@@ -72,8 +76,8 @@ Run after every change to `core/`:
   it to the same URL, https://claude.ai/artifact/5i15zNa4VNcZ39vNw9y4Kn,
   when samples change.
 
-`./gradlew :app:testDebugUnitTest` checks the backup format and merge;
-run it after changing `app/.../data/`.
+`./gradlew :app:testDebugUnitTest` checks the backup format, merge, music
+replay metadata and practice dates. Run it after changing `app/.../data/`.
 
 For anything in `app/` (screens, the session service, audio output, the
 voice), check it on the emulator:
@@ -116,18 +120,23 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   audio/Alap.kt               the ragas (ascent, descent, catch phrase, time of day) and the flute's melodies with memory
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
         ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt,
-        HandpanMusic.kt, SantoorMusic.kt, LoopsMusic.kt   the music presets (sixteen, four of them variants)
+        HandpanMusic.kt, SantoorMusic.kt, LoopsMusic.kt,
+        MysticalMusic.kt     the sixteen fixed music presets
+  audio/ChoirParts.kt, ChoirVoices.kt, CustomMusic.kt, PitchSet.kt
+                             choir arrangements, mix layers and saved scales
+  audio/Tabla.kt, TablaPhrases.kt   optional tabla synthesis and rhythms
   audio/Ambience.kt           the nature sounds (rain, stream, forest, wind, ocean, crickets, fire) that play under any preset
   audio/Music.kt              the Music interface, presets, modes, bowl and bell recipes
   audio/Mixer.kt              music + chimes + reverb + limiter, thread-safe controls
-  src/test/                   GeneratorTest, RunnerTest, EnergyTest, TuningTest, AlapTest, Samples, AlapSamples, RenderDemos, Fingerprint, ExportPoses
+  src/test/                   generator, clock and audio tests; practice and audio render tools
 app/                          the Android app
-  SadhanaApp.kt               application: owns Store and SessionController
+  SadhanaApp.kt               application: owns Store, SessionController and ListeningPlayer
   MainActivity.kt             edge-to-edge Compose host and navigation graph
   data/                       Settings and SessionRecord models; Store (settings, preferences, history); Backup (the backup file)
   src/test/                   BackupTest (plain JVM, no Android)
   session/SessionController.kt  runs a practice: clock, audio, voice, history
   session/SessionService.kt   foreground service: notification, wake lock
+  listen/                     standalone player, timer and foreground service
   audio/AudioOutput.kt        AudioTrack thread rendering the Mixer
   voice/Speaker.kt            text-to-speech with the Indian English voice preference
   ui/                         Compose screens, theme, shared components, MainViewModel
@@ -185,13 +194,14 @@ looks unintended (each ⚠️ is also a `BACKLOG.md` item):
 - **Pose ids are permanent.** History, stars, blocks and photo file names
   refer to them. Never rename or reuse an id; Yin ids start with `y_`.
 - **Saved data.** Settings are JSON decoded with `ignoreUnknownKeys`, so
-  adding a field with a default is safe. Renaming a field, or renaming an
-  enum value (`Style`, `Focus`, `MusicPreset`, `Ambience`, `SpokenNames`), breaks saved
-  settings and history: there is no migration step. Saved music and the
-  music in history name their preset as text (`MusicPiece`), so they
-  survive a removed preset; but changing how a preset composes changes
-  what its saved seeds play (`docs/audio.md`, The presets): note it in
-  the changelog. `DayPart` values are saved as text in `MusicPiece` too.
+  adding a field with a default is safe. Renaming a field loses its saved
+  value without a migration. An unknown enum value can prevent the
+  containing settings or history from loading. The legacy Choir upgrade
+  keeps the old enum values and maps the old settings choices at load time.
+  Saved music and music in history use text identifiers for their preset
+  and choices such as scale and arrangement. A missing preset makes its
+  pieces unplayable. Note changes that affect saved pieces in the changelog
+  (see `docs/audio.md`, The presets).
 - **Writing.** British spelling (centre, practise as a verb, synthesise).
   Pose descriptions are one or two sentences on getting into the pose;
   cues are short imperatives; cautions name who should skip or modify. The
@@ -244,9 +254,9 @@ Release steps (ask first):
 
 ## Licences
 
-The photos are from Wikimedia Commons under CC BY, CC BY-SA, CC0 or public
-domain; `assets/credits.json` records author, licence and source page for
-each, and the About screen shows them, which is what CC BY and BY-SA
-require. Keep it that way when adding photos. The music, chimes, pose texts
-and code are original. Keep the repository private unless the user decides
-otherwise.
+The bundled images include Wikimedia Commons photos and generated
+illustrations. `assets/credits.json` records their provenance, including
+the author, licence and source page for Commons photos. Keep the credits
+complete when adding images. See [Pose photos](docs/images.md). The music,
+chimes, pose texts and code are original. Keep the repository private
+unless the user decides otherwise.

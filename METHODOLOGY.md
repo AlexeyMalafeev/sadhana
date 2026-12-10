@@ -70,10 +70,10 @@ Clark suggests choosing hold time according to the person, pose and sensations t
 - **Number of poses** is the requested length. A heavily restricted library can produce fewer poses. The first slots go to a skeleton of the most important blocks for the chosen focus, so short practices concentrate on the selected focus. The remaining slots are spread at random across the blocks, with diminishing returns so no block swells.
 - **Hold time scale** multiplies every pose's base hold. Hatha holds round to 5 seconds (minimum 10), Yin holds to 15 seconds (minimum 30). Bilateral poses are held for that time on each side.
 - **Focus** tilts both the block sizes and the choice of poses within a block: a pose whose main target matches the focus is six times as likely to be picked. *Gentle* also caps difficulty at beginner and reduces the chance of standing and strength poses. *Surprise me* picks a focus at random.
-- **Variety**: poses from your last three practices of the same style are 8×, 3× and 1.5× less likely respectively. Starred poses are 1.8× more likely; blocked poses never appear.
+- **Variety**: the selection weights for poses from your last three guided practices of the same style are multiplied by 0.12, 0.35 and 0.65, most recent first. A star multiplies a pose's weight by 1.8. Blocked poses never appear.
 - **Swap** replaces a pose with a random one from the same block that works similar areas, preferring the same body position so you don't have to get up from the floor. A counterpose can only be swapped for another valid counterpose.
-- **Remove** keeps required counterposes with the pose they follow. The preview names the linked poses and asks before removing them together.
-- **Choose a replacement** in the preview to pick a pose manually. The picker considers all roles in your practice style and respects difficulty, blocks and required counterposes.
+- **Remove** keeps required preparations, peak poses and counterposes together. The preview names the linked poses and asks before removing them together.
+- **Choose a replacement** in the preview to pick a pose manually. The picker considers all roles in your practice style and respects difficulty, blocks, learned inversion opt-ins and required preparation and recovery.
 - **Move or copy a pose** from the pose library to make it available in the other style. It appears under Transfers and keeps the original instructions and timing by default. You can set a custom base hold for the transferred entry. The practice style's hold scale still applies, and a custom hold uses that style's rounding and minimum. If the pose needs a counterpose, that counterpose must be available in the same style.
 
 ## Changing the rules

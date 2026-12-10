@@ -2,8 +2,7 @@
 
 What happens between "Begin" and the summary: the practice clock, what is
 chimed and spoken when, skip, swap and pause, the foreground service, and
-what goes into history. Described as implemented in v0.1.0; ⚠️ marks
-behaviour that looks unintended (each one is also in `BACKLOG.md`).
+what goes into history.
 
 ## The pieces
 
@@ -25,7 +24,7 @@ behaviour that looks unintended (each one is also in `BACKLOG.md`).
 |---|---|---|
 | `PREPARE` | get-ready time (Settings › Timing, 10 s by default) | before the first item; skipped entirely if set to 0 |
 | `HOLD` | the pose's hold | a pose, on its right side, its left side, or once |
-| `SWITCH` | side-change time (5 s by default) | between sides. With manual Yin side changes the clock pauses here until Resume, even at 0 s. Planned time excludes that wait |
+| `SWITCH` | side-change time (5 s by default), or until Resume with manual Yin side changes | between sides. Manual mode starts the wait immediately and leaves it out of the planned time |
 | `SUN` | the pace (4 s by default) | one Sun Salutation movement; 24 per round |
 | `REST` | rest time | after each item; called "Rebound" in Yin |
 | `SAVASANA` | savasana time | after the last rest; skipped if 0 |
@@ -88,7 +87,7 @@ the final 45 seconds. Strokes already sounding fade naturally.
 | Gentle focus | everything ×0.75 |
 | A rest | 0.85 of the coming item's energy; 0.15 before savasana |
 | Savasana | 0.12 |
-| The last 45 s of the practice | 0: the music comes home to its tonic before the three closing bowls |
+| The last 45 s of the practice | 0: the music comes home to its tonic before the closing gong or bowls |
 
 So Yin and Gentle practices stay below the neutral 0.5 throughout: their
 music is always sparser than the same preset with the switch off. The
@@ -182,7 +181,7 @@ stop (about 13 s in all; about 19 s after the gong, which rings longer). The Lis
 | `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
 | `finished` | false if ended early |
 | `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
-| `music` | the `MusicPiece` playing when the practice ended (preset name, seed, Music lab switches, and the part of the day whose raga it played); null if the music was muted then, and in records from before v1.5.0. Replayed with Ebb and flow, it keeps its key and scale but follows the Listening Room's wave, not this practice (`audio.md`, Ebb and flow) |
+| `music` | the `MusicPiece` selected when the practice ended, if its music toggle was on. It stores the preset name, seed and applicable replay options such as lab switches, a named scale, a Choir arrangement or Custom mix layers. Records predating v1.5.0 have no piece. A standalone replay with Ebb and flow follows the Listening Room's energy wave (`audio.md`, Ebb and flow) |
 
 A guided practice is saved after at least one pose or one minute on the
 clock. **Add practice** logs a practice by calendar date, style and

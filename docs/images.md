@@ -7,8 +7,8 @@ add or replace one.
 
 `app/src/main/assets/images/` holds 125 JPEGs (about 5 MB): all 117 poses, the
 seven distinct Sun Salutation positions (`sun_1` … `sun_7`) and `savasana`.
-Most are photos from Wikimedia Commons. Sixteen pose entries use AI-generated images.
-Each is at most 720 px on its long side, quality 82, with near-white margins
+There are 109 Wikimedia Commons photo entries and 16 AI-generated image
+entries. Each is at most 720 px on its long side, quality 82, with near-white margins
 trimmed. File names are pose ids, so a pose shows a photo simply when
 `<id>.jpg` exists; a pose added without one shows a placeholder icon.
 
@@ -27,9 +27,9 @@ with the hands holding the foot).
 
 ## AI-generated images
 
-Fifteen poses that Commons had no usable photo of have images the user
-generated with Codex's built-in `image_gen` tool (the underlying model isn't
-exposed), in a consistent studio style: a plain warm off-white background,
+Sixteen pose entries use 13 distinct illustrations generated with Codex's
+built-in `image_gen` tool. The illustrations use a consistent studio style
+with a plain warm off-white background,
 a grey mat, one adult woman in a fitted top and charcoal leggings, a
 different model per pose. They came as `yoga-realistic-set-v3.zip` and
 `yoga-three-images-v2.zip`; each credit's `file` names the PNG in them, `author` is "Generated with Codex
@@ -113,8 +113,8 @@ Commons has nothing usable: Half Split only as full splits, Frog only as
 Bhekasana (a different, prone pose), Half Saddle only as full Supta Virasana,
 and no hits at all for most Yin names (Banana, Cat Pulling Its Tail, Twisted
 Roots, Toe Squat, Deer). Openverse returned almost nothing for these
-queries and timed out on many. Those poses need another source (BACKLOG,
-Features 2).
+queries and timed out on many. Generated images filled the remaining gaps.
+The backlog tracks the variations and reference images that still need attention.
 
 Wikipedia's list has an odd image here and there (Setu Bandha's is a
 historical manuscript drawing), so don't take its images on trust.

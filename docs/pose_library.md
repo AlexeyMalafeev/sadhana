@@ -15,13 +15,14 @@ around it. Seated Eagle Arms uses the arm position only.
 |---|---|
 | `id` | Permanent identifier, snake_case; Yin ids start with `y_`. History, stars, blocks and photo file names use it: never rename or reuse one. |
 | `english`, `sanskrit` | Display names. `sanskrit` is null for Yin poses with no traditional equivalent (Deer, Toe Squat, Banana...). For Yin poses it is the nearest yang pose's name. |
-| `style` | `HATHA` or `YIN`. A practice only ever uses poses of its own style, so a pose that exists in both (Child's Pose, Happy Baby, Legs Up the Wall) has two entries with different holds and texts. |
+| `style` | `HATHA` or `YIN`. A practice uses entries assigned to its style, including transfers. Poses supplied in both styles, such as Child's Pose, have separate built-in entries. |
 | `roles` | The blocks of a practice the pose can fill (below). A pose can have several (Knees to Chest is both warm-up and cool-down). An empty set means the pose is never picked on its own and only appears as a counterpose (Crocodile). |
 | `position` | `STANDING`, `ALL_FOURS`, `KNEELING`, `PRONE`, `SEATED`, `SUPINE` or `INVERTED`. Used to order Yin blocks, to make Swap prefer poses you don't have to get up for, and to reduce the chance of standing poses in Gentle practices. |
 | `targets` | Body areas the pose works, **most important first**. The first target decides most of how strongly a focus pulls the pose in (see `generator.md`). |
 | `level` | 1 beginner, 2 intermediate, 3 advanced. Poses above the person's difficulty setting are never used. Hatha: 58 / 20 / 2 (Headstand and Wheel are the only advanced ones). Yin: 31 / 6. |
 | `sides` | True for poses held once per side, right first. 38 Hatha and 17 Yin poses. |
 | `hold` | Hold time **per side** in seconds at hold scale ×1.0. |
+| `holdStyle` | Style used for hold rounding and the minimum. A transfer keeps its original hold style until it has a custom base hold. |
 | `order` | Position inside its block: lower comes first. Values only matter relative to other poses of the same block. |
 | `description` | One or two sentences on getting into the pose. |
 | `cues` | Two or three short alignment cues, shown under "How to". |
@@ -43,7 +44,8 @@ works them.
 ## Roles (blocks)
 
 A practice runs through its style's roles in this order (`Role` declaration
-order). Counts are poses that can fill each role.
+order). Counts cover the built-in entries that can fill each role before
+transfers and practice filters such as difficulty.
 
 | Hatha role | Poses | | Yin role | Poses |
 |---|---|---|---|---|
