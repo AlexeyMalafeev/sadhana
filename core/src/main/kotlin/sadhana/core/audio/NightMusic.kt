@@ -49,10 +49,13 @@ class NightMusic(private val sr: Int, seed: Long, tonality: PitchSet = PitchSet.
     }?.let { listOf(it, listOf(it[0], it[3], it[1], it[2])) } ?: originalProgressions
     private var progression = rng.pick(progressions)
 
-    private val bpm = 52.0
-    private val beat = (60.0 / bpm * sr).toLong()
+    internal companion object {
+        fun beatSamples(sr: Int) = (60.0 / 52.0 * sr).toLong()
+        fun firstBar(sr: Int) = (0.2 * sr).toLong()
+    }
+    private val beat = beatSamples(sr)
     private var bar = 0
-    private var nextBar = (0.2 * sr).toLong()
+    private var nextBar = firstBar(sr)
     private var t = 0L
     private val voices = mutableListOf<Voice>()
     private val penta = when (tonality) {

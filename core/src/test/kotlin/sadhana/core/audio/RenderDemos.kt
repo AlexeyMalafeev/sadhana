@@ -22,6 +22,11 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0)
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "music-${preset.name.lowercase()}.wav"), sr)
     }
+    for (preset in MusicPreset.withTabla) {
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(tabla = true, memory = true), seed = 42L)
+        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "tabla-${preset.name.lowercase()}.wav"), sr)
+    }
     for (a in ChoirArrangement.entries) {
         val mixer = Mixer(sr, seed = 42)
         mixer.startMusic(MusicPreset.ENSEMBLE, fadeSec = 3.0, options = MusicOptions(arrangement = a),

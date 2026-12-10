@@ -62,6 +62,24 @@ class BackupTest {
         assertEquals(null, MusicPiece(choir.name, 42, arrangement = "UNKNOWN").presetOrNull())
     }
 
+    @Test fun tablaBelongsOnlyToPiecesThatPlayItAndSurvivesBackup() {
+        assertEquals(false, Settings().tabla)
+        assertEquals(false, MusicPiece("BANSURI", 42).options().tabla)
+        val settings = Settings(tabla = true)
+        val saved = MusicPreset.playable.map { preset ->
+            val piece = MusicPiece(preset, 42, settings.musicOptions())
+            assertEquals(preset in MusicPreset.withTabla, piece.options().tabla)
+            assertEquals(piece, MusicPiece(preset, 42, piece.options()))
+            SavedMusic(piece, 1)
+        }
+        val history = listOf(rec(1).copy(music = saved.first { it.piece.tabla }.piece))
+        val backup = Backup.create(settings, Preferences(), history, "test", savedMusic = saved)
+        val restored = Backup.decode(Backup.encode(backup))
+        assertTrue(restored.settings.tabla)
+        assertEquals(saved, restored.savedMusic)
+        assertEquals(history, restored.history.map { it.toRecord() })
+    }
+
     @Test fun roundTrip() {
         val settings = Settings(music = MusicPreset.BANSURI_SOLO, sunRounds = 3, spokenInstructions = SpokenInstructions.FULL,
             posePlacements = mapOf("triangle" to PosePlacement.COPY), transferHoldSec = mapOf("triangle" to 90))

@@ -51,6 +51,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
         val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, ENSEMBLE, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
         val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO)
+        val withTabla = listOf(BANSURI, SHRUTI, NIGHT)
         /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
         val ragaBased = listOf(CUSTOM, TANPURA, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, SANTOOR)
     }
@@ -67,7 +68,8 @@ fun MusicPreset.replayScaleName(seed: Long, options: MusicOptions): String =
 internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions = MusicOptions()): Music {
     if (preset == MusicPreset.SHUFFLE) return createMusic(preset.resolved(seed), sr, seed + 1, o)
     val m = createUntrimmed(preset, sr, seed, o)
-    return if (preset.trimDb == 0.0) m else Trimmed(m, 10.0.pow(preset.trimDb / 20).toFloat())
+    val lead = if (preset.trimDb == 0.0) m else Trimmed(m, 10.0.pow(preset.trimDb / 20).toFloat())
+    return if (o.tabla && preset in MusicPreset.withTabla) WithTabla(lead, preset, sr, seed, m as? BansuriMusic) else lead
 }
 
 /** Scales a preset's whole output, dry and reverb send alike, by its loudness trim. */

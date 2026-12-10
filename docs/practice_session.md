@@ -72,7 +72,10 @@ With **Ebb and flow** on (Listening Room › Music lab; on by default), the
 practice tells the music how full to be. Ten times a second
 `SessionController` passes `practiceEnergy(state)` (`core/run/PracticeEnergy.kt`),
 a number from 0 to 1, to the mixer; what each preset does with it is in
-`audio.md`, Ebb and flow. With the switch off the number is ignored.
+`audio.md`, Ebb and flow. With the switch off the music stays at
+neutral energy. Optional tabla follows the same rise and fall. Regardless
+of the switch, new drum strokes stop during preparation, savasana and
+the final 45 seconds. Strokes already sounding fade naturally.
 
 | Moment | Energy |
 |---|---|

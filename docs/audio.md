@@ -107,19 +107,53 @@ summed to mono, fixed combs, room 0.9 for everything.
 
 ## Tuning and the Music lab (`Tuning.kt`)
 
-`MusicOptions` carries the Music lab's switches into `createMusic`. There
-are four: pure tuning, described here; Ebb and flow, in the next section;
-Melodies with memory (`memory`; Bansuri, below); and Raga by time of day
-(`dayPart`; Raga by time of day, below). With all four at their defaults
-in `MusicOptions` (off, no time of day) every preset plays exactly as it
-did before the switches existed, which `./gradlew :core:fingerprint`
-checks. Pure tuning changes how a preset sounds without changing what it
+`MusicOptions` carries five Music lab switches into `createMusic`. They are
+Pure tuning, Ebb and flow, Tabla, Melodies with memory and Raga by time of
+day. All default to off in the core API. The app defaults are in `ui.md`.
+Pure tuning changes how a preset sounds without changing what it
 plays: for one seed a preset picks the same key, scale and notes at the
 same times with it on or off (it never touches the random generator), which
 is what makes a fair comparison possible. `Mixer.setOptions` starts the
 current preset again from its beginning with the same seed under new
 options, crossfading from the old instance (3 s in, 4 s out);
 `startMusic` takes the options for a new preset.
+
+### Tabla (`Tabla.kt`)
+
+**Tabla** is off by default. Bansuri, Shruti box and Night can add a pair
+of Indian hand drums. The lower drum (bayan) bends in pitch as palm
+pressure changes. The higher drum (dayan) rings on the tonic or gives a
+short, muted tap. Each strike combines decaying membrane tones with a
+brief, filtered fingertip sound. Both drums sit near the centre and send
+a little sound to the room.
+
+- **Bansuri** opens with a minute of flute and pad. The tabla then plays
+  at 43–50 beats per minute, leaving more space while the flute moves
+  and answering its last held note and the pause that follows. The flute
+  keeps its own timing, including with Melodies with memory.
+- **Shruti box** starts the drums after 12 seconds. At 34–41 beats per
+  minute it favours widely spaced bass strokes. Shruti box and bells
+  stays unchanged.
+- **Night** brings the drums in on the second chord, about 9.4 seconds
+  in. Its sparse eight-beat pattern borrows the contrast between the
+  paired opening stroke and lighter fifth beat from Keharwa. The drums
+  use Night’s 52 bpm clock so they stay with the chords.
+
+All three ease in over about 16 seconds, vary the strokes and sometimes leave
+a whole cycle empty. Ebb and flow controls strength and density. At low
+energy only bass strokes remain, and at or below 0.18 no strokes start.
+During preparation, savasana and the closing 45 seconds, the mixer stops
+new strikes even with Ebb and flow off. Existing strokes decay naturally.
+
+`WithTabla` adds drums after the lead’s trim, using its own seeded random
+sequence. The lead keeps its original notes and timing. Saved pieces
+record `tabla` only for the three supported presets. Older pieces default
+to off. Across six seeds, adding tabla changed mean loudness by at most
+0.1 LU, so the trims stay the same. Run
+`DEMO_ONLY=tabla ./gradlew :core:renderDemos` for the three examples.
+They use seed 42, neutral energy and Melodies with memory for Bansuri.
+
+### Pure tuning
 
 **Pure tuning** (`pureTuning`) is off by default.
 Off, every note is equal-tempered (`midiToHz`), exactly as before the

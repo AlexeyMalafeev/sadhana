@@ -23,6 +23,8 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime(),
      * to 1 (the practice sets it as it goes), or NaN, the default, for a slow wave of its own.
      */
     @Volatile var energy = Float.NaN
+    /** Opening and closing rests apply even when the rest of the music stays at neutral energy. */
+    @Volatile var restTabla = false
 
     private val commands = ConcurrentLinkedQueue<() -> Unit>()
     private var music: Music? = null
@@ -183,6 +185,7 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime(),
 
     private fun addScaled(m: Music, g: Float, n: Int) {
         musicBus.clear(n)
+        if (m is WithTabla) m.resting = restTabla
         m.render(musicBus, n)
         for (i in 0 until n) {
             mixL[i] += musicBus.l[i] * g; mixR[i] += musicBus.r[i] * g

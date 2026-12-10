@@ -50,6 +50,7 @@ class BansuriMusic(
     private val phraseGlide = BooleanArray(8)
     private var phraseLen = 0
     private var phrasePos = 0
+    internal val atPhraseEnd get() = phrasePos >= phraseLen
     private var position = saIndex
     private var nextEvent = sec(if (closerPhrases) rng.range(2.0, 4.0) else rng.range(10.0, 16.0))
 

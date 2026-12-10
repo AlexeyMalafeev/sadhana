@@ -205,10 +205,24 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
     /** Music lab: whether the raga-based presets play a raga of the hour, or any. */
     fun setRagaByTime(on: Boolean) = setLab { it.copy(ragaByTime = on) }
 
+    fun setTabla(on: Boolean) {
+        store.update { it.copy(tabla = on) }
+        // Keep the other options of a replay and leave unrelated music running.
+        if (inPractice) {
+            val current = controller.music.value ?: return
+            if (current.preset in MusicPreset.withTabla) controller.setMusicOptions(current.options.copy(tabla = on))
+        } else {
+            val current = listening.state.value ?: return
+            if (current.preset in MusicPreset.withTabla) listening.setOptions(current.options.copy(tabla = on))
+        }
+    }
+
     private fun setLab(change: (Settings) -> Settings) {
         store.update(change)
         val o = store.settings.value.musicOptions()
-        if (inPractice) controller.setMusicOptions(o) else listening.setOptions(o)
+        // A replay can have a different tabla setting from the default for new pieces.
+        if (inPractice) controller.music.value?.let { controller.setMusicOptions(o.copy(tabla = it.options.tabla)) }
+        else listening.state.value?.let { listening.setOptions(o.copy(tabla = it.options.tabla)) }
     }
 
     // ───── backup and restore ─────

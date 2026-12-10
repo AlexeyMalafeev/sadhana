@@ -6,6 +6,7 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Turn on Tabla in the Listening Room’s Music lab to add soft Indian hand drums to Bansuri, Shruti box and Night. They follow the practice with Ebb and flow and fall silent for savasana. Tabla is off by default. Saved pieces remember their own setting.
 - Santoor plays more quietly overall, with softer hammer strikes and a fuller background drone. Saved pieces use the new balance and keep the same melody and timing.
 - Night avoids bells a semitone away from the current chord or another ringing bell. All six scales remain available. Saved Night pieces keep their chords and rhythm, but some bell notes change on replay.
 

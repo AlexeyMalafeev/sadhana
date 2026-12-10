@@ -143,11 +143,13 @@ starts it is a new instance, so a new key.
   across stops, other presets and restarts. Changing a Music lab switch
   keeps the current arrangement. The player, notification, Saved list,
   practice and history name the actual arrangement.
-- **Music lab**: switches that sit beside the original sound; with all
-  four off the music is exactly as it was before they existed. Flipping one
-  saves it and, if music plays (here or in a practice), starts the same
-  preset again in the same key with a short crossfade, so the switch is
-  the only difference (`audio.md`). **Ebb and flow** (on by default): the
+- **Music lab** saves each switch. Changing one restarts the affected
+  music in the same key with a short crossfade, here or during practice.
+  **Tabla** (off by default) adds soft Indian hand drums to Bansuri,
+  Shruti box and Night. Other presets continue uninterrupted. For a
+  supported piece the switch shows its actual accompaniment, including
+  on replay. Changing it also sets the default for new pieces. The drums
+  rest during preparation, savasana and the closing 45 seconds. **Ebb and flow** (on by default): the
   music thins and fills, following the practice or, in this room, a slow
   wave. **Melodies with memory** (on by default; Bansuri only): the flute
   follows each raga's ascent and descent, its phrases return, and it opens
@@ -228,6 +230,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
 | Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
+| Tabla (Listening Room › Music lab) | `tabla` | on/off | off |
 | Ebb and flow (Listening Room › Music lab) | `dynamics` | on/off | on |
 | Melodies with memory (Listening Room › Music lab) | `melodies` | on/off | on |
 | Raga by time of day (Listening Room › Music lab) | `ragaByTime` | on/off | on |

@@ -250,11 +250,14 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     "Adds random ground and voice pairs to Shuffle") { v -> vm.updateSettings { it.copy(shuffleMixes = v) } }
             }
             item {
-                Section("Music lab", help = "Changes beside the original sound; with all four off the music is as it always was. Switching one starts the music again in the same key, so the switch is the only difference.") {
+                Section("Music lab", help = "Changing a switch restarts the music in the same key. Saved pieces remember their own settings.") {
                     SwitchRow("Ebb and flow", s.dynamics,
                         "The music thins and fills. In a practice it follows you: sparse at the start, fullest in the standing poses, " +
                             "bare in savasana, at rest before the closing bowls. Here it rises and falls over several minutes. " +
                             "Off: every preset stays the same from start to end, as before") { vm.setDynamics(it) }
+                    SwitchRow("Tabla", if (shown in MusicPreset.withTabla) piece?.tabla ?: s.tabla else s.tabla,
+                        "Soft Indian hand drums for Bansuri, Shruti box and Night. They join Bansuri after about a minute. " +
+                            "With Ebb and flow they follow the practice. They always rest in savasana. Changing this also sets the default for new pieces.") { vm.setTabla(it) }
                     SwitchRow("Melodies with memory", s.melodies,
                         "The flute keeps to each raga's own way up and way down, and its phrases come back: answered, moved higher or lower, " +
                             "lengthened. It opens as an alap does: low around Sa, wider over the minutes, up to the high Sa and down again. " +
@@ -311,6 +314,7 @@ private fun pieceLabel(piece: MusicPiece, scale: String? = null): String? {
         piece.dayPartOrNull()?.let { add("${it.label} raga") }
         if (piece.memory) add("with memory")
         if (piece.pureTuning) add("pure tuning")
+        if (piece.tabla) add("tabla")
         if (piece.dynamics) add("ebb and flow")
     }.joinToString(" · ")
 }

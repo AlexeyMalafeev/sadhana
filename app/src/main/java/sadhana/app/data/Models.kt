@@ -60,7 +60,7 @@ data class Settings(
     val musicOnOpen: Boolean = true,
     val musicOn: Boolean = true,
     val listenTimerMin: Int = 0,
-    // The Music lab: experiments beside the original sound, each off until switched on.
+    // The Music lab.
     val pureTuning: Boolean = false,
     // Ebb and flow: the music follows the practice, and rises and falls on its own in the Listening Room.
     // Off, every preset plays as it did before v1.7.0.
@@ -76,10 +76,11 @@ data class Settings(
     val manualYinSides: Boolean = false,
     val posePlacements: Map<String, PosePlacement> = emptyMap(),
     val transferHoldSec: Map<String, Int> = emptyMap(),
+    val tabla: Boolean = false,
 ) {
     /** The Music lab switches for a piece that starts at [hour] (0–23). */
     fun musicOptions(hour: Int = java.time.LocalTime.now().hour) = MusicOptions(
-        ground = mixGround, voice = mixVoice, pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
+        ground = mixGround, voice = mixVoice, tabla = tabla, pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
     /** Only settings migrate. A saved CHOIR or CHOIR_UPLIFTING still plays the original voices. */
     fun currentMusicChoices(): Settings {
         val old = setOf(MusicPreset.CHOIR.name, MusicPreset.CHOIR_UPLIFTING.name)
@@ -131,22 +132,24 @@ data class MusicPiece(
     val alternateScale: Boolean = false,
     val scale: String? = null,
     val arrangement: String? = null,
+    val tabla: Boolean = false,
 ) {
-    /** Pure tuning, memory and the time of day are recorded only for the presets they change, so the label never claims them for the others. */
+    /** Record switches only for the presets they change, so replay labels describe what played. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
         this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics,
             options.memory && preset in MusicPreset.withMemory && (preset != MusicPreset.CUSTOM || options.voice == MixVoice.BANSURI), options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased },
             options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM },
             options.alternateScale == true,
             if (options.alternateScale == null) preset.chosenScale(seed, options)?.name else null,
-            if (preset == MusicPreset.ENSEMBLE) options.choirFor(seed).name else null)
+            if (preset == MusicPreset.ENSEMBLE) options.choirFor(seed).name else null,
+            options.tabla && preset in MusicPreset.withTabla)
     fun arrangementOrNull() = ChoirArrangement.entries.find { it.name == arrangement }
     fun presetOrNull(): MusicPreset? = MusicPreset.entries.find { it.name == preset && it != MusicPreset.SHUFFLE }?.takeIf {
         if (it == MusicPreset.ENSEMBLE) return@takeIf arrangementOrNull() != null
         it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
-    fun options() = MusicOptions(arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
+    fun options() = MusicOptions(tabla = tabla, arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
         voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull(),
         alternateScale = alternateScale.takeIf { scale == null && !presetOrNull()?.scales.isNullOrEmpty() },
         scale = PitchSet.entries.find { it.name == scale })

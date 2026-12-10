@@ -28,6 +28,7 @@ import sadhana.core.plan.PlanItem
 import sadhana.core.plan.SessionPlan
 import sadhana.core.run.Chime
 import sadhana.core.run.Cue
+import sadhana.core.run.Phase
 import sadhana.core.run.RunnerState
 import sadhana.core.run.SpokenInstructions
 import sadhana.core.run.SessionRunner
@@ -149,8 +150,10 @@ class SessionController(private val context: Context, private val store: Store, 
     private fun publish() {
         val st = synchronized(lock) { runner?.state }
         _state.value = st
-        // The music follows the practice (it listens only when Ebb and flow is on).
-        if (st != null) audio?.mixer?.energy = practiceEnergy(st)
+        if (st != null) audio?.mixer?.apply {
+            energy = practiceEnergy(st)
+            restTabla = st.phase == Phase.PREPARE || st.phase == Phase.SAVASANA || energy == 0f
+        }
     }
 
     fun setVoice(on: Boolean, instructions: SpokenInstructions) {
