@@ -130,6 +130,12 @@ so the bend carries on speakers that reproduce little bass. The first
 strokes start at 65% of their usual level. Saved pieces with tabla use the
 current drum patterns on replay and keep their original lead part.
 
+Both drums take their reference pitch from the piece’s tonic (Sa).
+The dayan uses the preset root, raised one octave if below 180 Hz.
+The bayan sits two octaves below the dayan. Both start slightly sharp
+and settle quickly. Open bass strokes also bend up or down before
+returning towards Sa. Night keeps this reference across chord changes.
+
 The drums adapt two [traditional tabla patterns](https://tonalics.com/play/tabla).
 Each syllable names a stroke. A slash marks the halfway point.
 
@@ -182,6 +188,44 @@ alone, since the full mix changes very little even when the drums are faint.
 Run
 `DEMO_ONLY=tabla ./gradlew :core:renderDemos` for the three examples.
 They use seed 42, neutral energy and Melodies with memory for Bansuri.
+
+### Percussion for future presets
+
+Keep a recognisable rhythm throughout a piece. Put most of the variety
+between pieces. The approved tabla arrangements above are the reference
+for how audible and busy the accompaniment should feel during practice.
+
+- **Choose once per piece.** Write several complete patterns that suit
+  the preset, each with its own quieter form, fuller form and short fills.
+  Use the piece’s seed to choose one. Return to it after rests and on
+  replay. Choosing a fresh reply every cycle made even good individual
+  phrases sound unrelated over a minute of listening.
+- **Give the listener a pulse to follow.** Keep the main accents, rests
+  and return to the first beat recognisable. Write uneven spacing,
+  syncopation and occasional fast groups into the recurring pattern.
+  Small differences in touch and timing can make repeats feel played.
+- **Develop gradually.** Establish the rhythm, add lighter strokes,
+  sustain the fuller rhythm for several cycles, then thin it out.
+  Place occasional fills at predictable phrase boundaries and return
+  to the familiar pattern. The exact cycle length and number of
+  variations can suit the new preset.
+- **Accompany the lead.** Align with its pulse or chord changes where
+  available. Leave room for entrances and busy passages. Longer notes
+  can support quicker subdivisions in familiar places. Following every
+  change in a free melody made the drums sound unsettled. Preserve the
+  original lead, including its timing and random sequence.
+- **Check pitch and balance.** Give clearly ringing drums a stable
+  pitch that works with the drone, scale and chord changes. Start with
+  the tonic. Brief bends and muted taps can move freely. Keep the
+  percussion audible on a phone while the lead remains easy to follow.
+  Preserve the practice silences described above.
+
+**Listening check.** Compare the same piece with and without drums.
+Listen through a full build and cooldown with all instruments playing.
+Can you anticipate the next strong beat through a fill? Does the lead
+still have space? Then compare two different pieces from the preset.
+Each should have its own recognisable rhythm. Short isolated loops and
+average stroke counts alone missed the problem in earlier versions.
 
 ### Pure tuning
 
@@ -932,6 +976,8 @@ loses everything below about 150 Hz), and send the user samples: nobody on
 the dev side can judge the sound.
 
 ## Adding a preset
+
+For percussion, see [Percussion for future presets](#percussion-for-future-presets).
 
 1. Write a class implementing `Music` in `core/.../audio/`: schedule notes by
    sample time inside `render`, keep voices in lists and drop finished ones
