@@ -1,6 +1,7 @@
 package sadhana.core.audio
 
 import kotlin.math.abs
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -38,7 +39,10 @@ class TablaTest {
             val audio = drums(preset, 96)
             val first = audio.indexOfFirst { it != 0f }.toDouble() / sr
             assertTrue(abs(first - start) < 0.03, "$preset starts at $first")
-            assertTrue(audio.all { it.isFinite() && abs(it) < 0.3f })
+            // Check the isolated drums. The full mix barely changes when the drums are too faint.
+            val rms = sqrt(audio.sumOf { it.toDouble() * it } / audio.size)
+            assertTrue(rms in 0.007..0.020, "$preset drum RMS $rms")
+            assertTrue(audio.all { it.isFinite() && abs(it) < 0.5f })
             assertContentEquals(audio, drums(preset, 96))
         }
     }

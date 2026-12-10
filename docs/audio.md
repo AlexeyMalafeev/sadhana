@@ -125,7 +125,10 @@ of Indian hand drums. The lower drum (bayan) bends in pitch as palm
 pressure changes. The higher drum (dayan) rings on the tonic or gives a
 short, muted tap. Each strike combines decaying membrane tones with a
 brief, filtered fingertip sound. Both drums sit near the centre and send
-a little sound to the room.
+a little sound to the room. The bayan emphasises its higher overtones
+so the bend carries on speakers that reproduce little bass. The first
+strokes start at 65% of their usual level. The drum balance also applies
+when replaying saved pieces with tabla.
 
 - **Bansuri** opens with a minute of flute and pad. The tabla then plays
   at 43–50 beats per minute, leaving more space while the flute moves
@@ -148,8 +151,11 @@ new strikes even with Ebb and flow off. Existing strokes decay naturally.
 `WithTabla` adds drums after the lead’s trim, using its own seeded random
 sequence. The lead keeps its original notes and timing. Saved pieces
 record `tabla` only for the three supported presets. Older pieces default
-to off. Across six seeds, adding tabla changed mean loudness by at most
-0.1 LU, so the trims stay the same. Run
+to off. Across six seeds, adding tabla raised mean loudness by about
+0.1 LU for Bansuri and Shruti box and 0.2 LU for Night. The trims stay
+the same. `TablaTest` subtracts the lead and checks the level of the drums
+alone, since the full mix changes very little even when the drums are faint.
+Run
 `DEMO_ONLY=tabla ./gradlew :core:renderDemos` for the three examples.
 They use seed 42, neutral energy and Melodies with memory for Bansuri.
 

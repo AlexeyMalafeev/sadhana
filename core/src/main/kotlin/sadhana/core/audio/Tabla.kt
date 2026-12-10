@@ -55,7 +55,7 @@ internal class WithTabla(
             (night && step == 1 && variation == 0)
         val tap = step == 2 || step == 4 || (step == 7 && variation == 2) || (night && step == 6)
         val lift = ((energy - 0.18f) / 0.82f).toDouble()
-        val fade = (0.35 + (next - entrance).toDouble() / (24 * sr)).coerceAtMost(1.0)
+        val fade = 0.65 + 0.35 * ((next - entrance).toDouble() / (16 * sr)).coerceAtMost(1.0)
         val gain = (fade * (0.42 + lift * 0.78) * rng.range(0.82, 1.08)).toFloat()
         val space = if (!answering) 0.22 else if (sparse) 0.68 else 1.0
         val anchor = step == 0 && (answering || next == entrance)
@@ -105,7 +105,7 @@ private class TablaStroke(
     private val fingerLoss = decay(0.085)
     private val colour = (1 - exp(-2.0 * Math.PI * (if (low) 850 else 1650) / sr)).toFloat()
     private var noise = 0f
-    private val level = gain * if (low) 0.115f else if (muted) 0.039f else 0.052f
+    private val level = gain * if (low) 0.25f else if (muted) 0.13f else 0.17f
     private val pan = panGains(if (low) -0.13f else 0.13f)
     private val attack = 1f / (sr * 0.004f)
     private var env = 0f
@@ -140,7 +140,8 @@ private class TablaStroke(
     private companion object {
         val BASS = doubleArrayOf(1.0, 2.01, 3.04, 4.17, 5.42)
         val TREBLE = doubleArrayOf(1.0, 1.997, 3.01, 4.03, 5.08, 6.37)
-        val BASS_GAIN = floatArrayOf(1f, 0.55f, 0.29f, 0.13f, 0.07f)
+        // Let the pitch bend carry on speakers that lose the low fundamental.
+        val BASS_GAIN = floatArrayOf(1f, 0.78f, 0.55f, 0.26f, 0.11f)
         val TREBLE_GAIN = floatArrayOf(0.66f, 0.67f, 0.42f, 0.24f, 0.13f, 0.06f)
     }
 }
