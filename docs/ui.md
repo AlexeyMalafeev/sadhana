@@ -149,8 +149,9 @@ starts it is a new instance, so a new key.
   Shruti box and Night. Other presets continue uninterrupted. For a
   supported piece the switch shows its actual accompaniment, including
   on replay. Changing it also sets the default for new pieces. The drums
-  build to a steady rhythm, thin out and repeat, even with Ebb and flow
-  off. They rest during preparation, savasana and the closing 45 seconds.
+  build up, thin out and repeat, even with Ebb and flow off. Short runs
+  and breaks vary the rhythm. With Bansuri the drums also answer the
+  flute. They rest during preparation, savasana and the closing 45 seconds.
   **Ebb and flow** (on by default): the
   music thins and fills, following the practice or, in this room, a slow
   wave. **Melodies with memory** (on by default; Bansuri only): the flute

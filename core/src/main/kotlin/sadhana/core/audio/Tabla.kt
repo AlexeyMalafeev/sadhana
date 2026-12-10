@@ -25,24 +25,32 @@ internal class WithTabla(
         else -> 60L * sr
     }
     private val rhythm = if (preset == MusicPreset.NIGHT) Tala.KEHARWA else Tala.DADRA
-    private val firstVariation = rng.int(3)
+    private val phrases = TablaPhrases(rhythm, seed)
+    private var beatStart = entrance
+    private var tick = 0
     private var time = 0L
     private var next = entrance
     private var step = 0
     private var cycle = 0
-    private var density = 0
 
     override fun render(b: Bus, n: Int) {
         music.render(b, n)
         while (next < time + n) {
-            // Change the texture on a cycle boundary. Never move the underlying pulse.
-            if (step == 0) density = rhythm.density(cycle, energy)
-            if (!resting && energy > 0.18f) play((next - time).toInt())
-            if (++step == rhythm.beats) {
-                step = 0
-                cycle++
+            if (tick == 0) {
+                val cue = flute?.tablaCue(next, beat)
+                val ending = if (cue == FluteCue.ENDING) flute.endingForTabla() else null
+                phrases.beginBeat(cycle, step, energy, cue, ending)
             }
-            next += beat
+            if (!resting && energy > 0.18f) play((next - time).toInt())
+            if (++tick == TablaPhrases.TICKS) {
+                tick = 0
+                beatStart += beat
+                if (++step == rhythm.beats) {
+                    step = 0
+                    cycle++
+                }
+            }
+            next = beatStart + beat * tick / TablaPhrases.TICKS
         }
         if (resting) strokes.removeAll { it.pending }
         strokes.renderAll(b, n)
@@ -50,25 +58,10 @@ internal class WithTabla(
     }
 
     private fun play(delay: Int) {
-        val main = rhythm.main(step, density) ?: return
+        val bol = phrases.stroke(tick) ?: return
         val lift = ((energy - 0.18f) / 0.82f).toDouble()
         val fade = 0.65 + 0.35 * ((next - entrance).toDouble() / (16 * sr)).coerceAtMost(1.0)
-        val gain = (fade * (0.42 + lift * 0.78) * rng.range(0.82, 1.08)).toFloat()
-        val accent = when (step) {
-            0 -> 1f
-            rhythm.beats / 2 -> 0.84f
-            else -> 0.76f
-        }
-        strike(main, gain * accent, delay)
-
-        // Repeat each set of decorations twice. Leave the flute more space until its held ending.
-        val variation = (firstVariation + cycle / 2) % 3
-        val extra = rhythm.between(step, density, variation) ?: return
-        val strength = if (flute?.atPhraseEnd == false) 0.38f else 0.55f
-        strike(extra, gain * strength, delay + (beat / 2).toInt())
-    }
-
-    private fun strike(bol: Bol, gain: Float, delay: Int) {
+        val gain = phrases.accent(tick) * (fade * (0.42 + lift * 0.78) * rng.range(0.82, 1.08)).toFloat()
         // Both hands land together on a combined stroke.
         val at = delay + (rng.range(0.0, 0.012) * sr).toInt()
         if (bol == Bol.DHA || bol == Bol.DHIN || bol == Bol.GE || bol == Bol.KE) {
@@ -78,54 +71,6 @@ internal class WithTabla(
             strokes += TablaStroke(sr, treble, false, bol == Bol.TI, gain, at, Rng(rng.nextLong()),
                 rim = bol == Bol.NA || bol == Bol.DHA)
         }
-    }
-}
-
-/** Spoken names for the strokes. Dha and Dhin use both hands, Ge and Ke the bass alone. */
-internal enum class Bol { DHA, DHIN, GE, KE, NA, TIN, TI }
-
-/** Keep the basic pattern (theka) intact through the middle of each rise and fall. */
-internal enum class Tala(private vararg val pattern: Bol) {
-    KEHARWA(Bol.DHA, Bol.GE, Bol.NA, Bol.TI, Bol.NA, Bol.KE, Bol.DHIN, Bol.NA),
-    DADRA(Bol.DHA, Bol.DHIN, Bol.NA, Bol.DHA, Bol.TIN, Bol.NA);
-
-    val beats get() = pattern.size
-
-    fun density(cycle: Int, energy: Float): Int {
-        val ceiling = when {
-            energy <= 0.18f -> -1
-            energy < 0.26f -> 1
-            energy < 0.32f -> 2
-            energy < 0.40f -> 3
-            else -> 4
-        }
-        return minOf(arc[cycle % arc.size], ceiling)
-    }
-
-    fun main(step: Int, density: Int): Bol? = when {
-        density < 0 -> null
-        density == 0 -> if (step == 0) Bol.GE else null
-        density == 1 && step % (beats / 2) != 0 -> null
-        else -> pattern[step]
-    }
-
-    fun between(step: Int, density: Int, variation: Int): Bol? {
-        if (density < 3 || (density == 3 && step % 2 == 0)) return null
-        // A small change at the end of each group leads back to the same downbeat.
-        return when {
-            step == beats - 1 -> when (variation) {
-                0 -> Bol.TI
-                1 -> Bol.KE
-                else -> null
-            }
-            step == beats / 2 - 1 && variation == 1 -> Bol.NA
-            step % 2 == 0 -> Bol.TI
-            else -> Bol.KE
-        }
-    }
-
-    private companion object {
-        val arc = intArrayOf(0, 1, 2, 3, 4, 4, 4, 4, 4, 3, 2, 1, 0, -1)
     }
 }
 

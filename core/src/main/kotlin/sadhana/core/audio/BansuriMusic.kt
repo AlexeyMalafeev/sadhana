@@ -50,9 +50,33 @@ class BansuriMusic(
     private val phraseGlide = BooleanArray(8)
     private var phraseLen = 0
     private var phrasePos = 0
-    internal val atPhraseEnd get() = phrasePos >= phraseLen
     private var position = saIndex
     private var nextEvent = sec(if (closerPhrases) rng.range(2.0, 4.0) else rng.range(10.0, 16.0))
+
+    /** Read the written phrase without advancing the flute or drawing any random numbers.
+     * Look to the middle of the coming drum beat so a run belongs to the note it sits under. */
+    internal fun tablaCue(at: Long, beat: Long): FluteCue {
+        val middle = at + beat / 2
+        if (phrasePos == 0) return if (nextEvent <= at + beat) FluteCue.ENTRY else FluteCue.BREATH
+        var note = phrasePos - 1
+        var end = nextEvent
+        while (end <= middle && note + 1 < phraseLen) end += phraseDur[++note]
+        return when {
+            note == 0 && at < end - phraseDur[0] + beat / 3 -> FluteCue.ENTRY
+            note == phraseLen - 1 -> FluteCue.ENDING
+            phraseDur[note] < sr * 1.45 -> FluteCue.MOVING
+            note > 0 && phraseNote[note] < phraseNote[note - 1] -> FluteCue.FALLING
+            else -> FluteCue.RISING
+        }
+    }
+
+    /** The last three attacks give the drummer two time intervals and two directions. */
+    internal fun endingForTabla(): FluteEnding? {
+        val last = phraseLen - 1
+        if (last < 2) return null
+        return FluteEnding(phraseDur[last - 2], phraseDur[last - 1],
+            phraseNote[last - 1] >= phraseNote[last - 2], phraseNote[last] >= phraseNote[last - 1])
+    }
 
     // The flute itself.
     private val env = Env(sr)

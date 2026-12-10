@@ -118,7 +118,7 @@ current preset again from its beginning with the same seed under new
 options, crossfading from the old instance (3 s in, 4 s out);
 `startMusic` takes the options for a new preset.
 
-### Tabla (`Tabla.kt`)
+### Tabla (`Tabla.kt`, `TablaPhrases.kt`)
 
 **Tabla** is off by default. Bansuri, Shruti box and Night can add a pair
 of Indian hand drums. The lower drum (bayan) bends in pitch as palm
@@ -138,23 +138,41 @@ Each syllable names a stroke. A slash marks the halfway point.
   Night’s 52 bpm clock and lasts exactly one chord.
 - **Bansuri** and **Shruti box** use six-beat Dadra, *Dha Dhin Na / Dha Tin Na*.
   Bansuri opens with a minute of flute and pad, then adds tabla at
-  43–50 bpm. The flute keeps its own timing. Extra taps soften while the
-  flute moves and come forward on its last held note and in the pauses.
-  Shruti box starts the drums after 12 seconds at 34–41 bpm. Shruti box
-  and bells stays unchanged.
+  43–50 bpm. Shruti box starts the drums after 12 seconds at 34–41 bpm.
+  Shruti box and bells stays unchanged.
 
-The tempo stays fixed. The drums build over four cycles, starting with
-one bass stroke, marking both halves, playing every beat, then adding
-taps between alternate beats. For five full cycles, quieter strokes
-fill nearly every half-beat. The main pattern stays fixed while the
-extra strokes vary in pairs of cycles. The next four cycles retrace the
-build in reverse. One silent cycle follows, then the sequence repeats.
+The beat stays steady while the spacing between strikes changes.
+`TablaPhrases` divides each beat into twelve positions, so the drummer
+can move between pairs, triplets, groups of four and quick sixes without
+losing the first beat of the cycle. Some phrases start late, stretch
+across a beat or leave it empty. A two-beat idea returns in the other
+half of the cycle and comes back with a different ending.
 
-This happens even with Ebb and flow off. With it on, energy also controls
-strike strength and caps density at each cycle boundary. Below 0.40 the
-drums leave out some half-beats, below 0.32 they play only the main beats
-and below 0.26 they mark at most the two halves. At or below 0.18 no new
-beats start.
+Each rise and fall spans fourteen cycles. Four build up, five allow the
+fullest playing, four thin out and one rests. Night and Shruti box leave
+a gap in the middle, use three quick strokes to lead back in, then play
+a faster answer. The seed varies the phrases and where the break falls.
+The last full cycle closes with a [tihai](https://books.openbookpublishers.com/10.11647/obp.0313.pdf#page=179),
+a phrase played three times. Each statement lasts one beat, with half a
+beat of space between statements. The final Dha lands on the first beat
+of the next cycle, called *sam*.
+
+**Following the flute.** Bansuri keeps its own notes and clock. At each
+drum beat the player reads the flute’s existing phrase, looking half a
+beat ahead. It leaves room for a breath or a new phrase, uses quicker
+runs under held notes and varies the answer with the direction of the
+melody. When a phrase of at least three notes ends with room to answer,
+the drums can echo its last three attacks. They compress the two gaps
+into three quarters of a beat and use higher or lower strokes to follow
+the two pitch changes. A short breath before a new entry or a tihai can
+take precedence. Reading the phrase consumes no flute random numbers.
+
+The rise and fall continues with Ebb and flow off. With it on, energy
+also controls strike strength and limits how busy the next cycle can be.
+Below 0.40 the full variations drop out, below 0.32 the playing simplifies
+further and below 0.26 the drums mark at most the two halves. At or below
+0.18 no new strokes start.
+
 During preparation, savasana and the closing 45 seconds, the mixer stops
 new strikes even with Ebb and flow off. Existing strokes decay naturally.
 
