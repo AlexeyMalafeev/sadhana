@@ -127,24 +127,34 @@ short, muted tap. Each strike combines decaying membrane tones with a
 brief, filtered fingertip sound. Both drums sit near the centre and send
 a little sound to the room. The bayan emphasises its higher overtones
 so the bend carries on speakers that reproduce little bass. The first
-strokes start at 65% of their usual level. The drum balance also applies
-when replaying saved pieces with tabla.
+strokes start at 65% of their usual level. Saved pieces with tabla use the
+current drum patterns on replay and keep their original lead part.
 
-- **Bansuri** opens with a minute of flute and pad. The tabla then plays
-  at 43–50 beats per minute, leaving more space while the flute moves
-  and answering its last held note and the pause that follows. The flute
-  keeps its own timing, including with Melodies with memory.
-- **Shruti box** starts the drums after 12 seconds. At 34–41 beats per
-  minute it favours widely spaced bass strokes. Shruti box and bells
-  stays unchanged.
-- **Night** brings the drums in on the second chord, about 9.4 seconds
-  in. Its sparse eight-beat pattern borrows the contrast between the
-  paired opening stroke and lighter fifth beat from Keharwa. The drums
-  use Night’s 52 bpm clock so they stay with the chords.
+The drums adapt two [traditional tabla patterns](https://tonalics.com/play/tabla).
+Each syllable names a stroke. A slash marks the halfway point.
 
-All three ease in over about 16 seconds, vary the strokes and sometimes leave
-a whole cycle empty. Ebb and flow controls strength and density. At low
-energy only bass strokes remain, and at or below 0.18 no strokes start.
+- **Night** uses eight-beat Keharwa, *Dha Ge Na Ti / Na Ke Dhin Na*.
+  It enters on the second chord, about 9.4 seconds in. Each cycle shares
+  Night’s 52 bpm clock and lasts exactly one chord.
+- **Bansuri** and **Shruti box** use six-beat Dadra, *Dha Dhin Na / Dha Tin Na*.
+  Bansuri opens with a minute of flute and pad, then adds tabla at
+  43–50 bpm. The flute keeps its own timing. Extra taps soften while the
+  flute moves and come forward on its last held note and in the pauses.
+  Shruti box starts the drums after 12 seconds at 34–41 bpm. Shruti box
+  and bells stays unchanged.
+
+The tempo stays fixed. The drums build over four cycles, starting with
+one bass stroke, marking both halves, playing every beat, then adding
+taps between alternate beats. For five full cycles, quieter strokes
+fill nearly every half-beat. The main pattern stays fixed while the
+extra strokes vary in pairs of cycles. The next four cycles retrace the
+build in reverse. One silent cycle follows, then the sequence repeats.
+
+This happens even with Ebb and flow off. With it on, energy also controls
+strike strength and caps density at each cycle boundary. Below 0.40 the
+drums leave out some half-beats, below 0.32 they play only the main beats
+and below 0.26 they mark at most the two halves. At or below 0.18 no new
+beats start.
 During preparation, savasana and the closing 45 seconds, the mixer stops
 new strikes even with Ebb and flow off. Existing strokes decay naturally.
 
@@ -152,7 +162,7 @@ new strikes even with Ebb and flow off. Existing strokes decay naturally.
 sequence. The lead keeps its original notes and timing. Saved pieces
 record `tabla` only for the three supported presets. Older pieces default
 to off. Across six seeds, adding tabla raised mean loudness by about
-0.1 LU for Bansuri and Shruti box and 0.2 LU for Night. The trims stay
+0.2 LU for Bansuri and Shruti box and 0.3 LU for Night. The trims stay
 the same. `TablaTest` subtracts the lead and checks the level of the drums
 alone, since the full mix changes very little even when the drums are faint.
 Run

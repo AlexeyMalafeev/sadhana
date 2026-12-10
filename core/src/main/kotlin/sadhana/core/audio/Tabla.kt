@@ -24,21 +24,24 @@ internal class WithTabla(
         MusicPreset.SHRUTI -> 12L * sr
         else -> 60L * sr
     }
+    private val rhythm = if (preset == MusicPreset.NIGHT) Tala.KEHARWA else Tala.DADRA
+    private val firstVariation = rng.int(3)
     private var time = 0L
     private var next = entrance
     private var step = 0
-    private var quietCycle = false
-    private var variation = 0
+    private var cycle = 0
+    private var density = 0
 
     override fun render(b: Bus, n: Int) {
         music.render(b, n)
         while (next < time + n) {
-            if (step == 0) {
-                quietCycle = next != entrance && !quietCycle && rng.chance(if (flute != null) 0.32 else 0.16)
-                variation = rng.int(3)
+            // Change the texture on a cycle boundary. Never move the underlying pulse.
+            if (step == 0) density = rhythm.density(cycle, energy)
+            if (!resting && energy > 0.18f) play((next - time).toInt())
+            if (++step == rhythm.beats) {
+                step = 0
+                cycle++
             }
-            if (!resting && energy > 0.18f && !quietCycle) play((next - time).toInt())
-            step = (step + 1) % 8
             next += beat
         }
         if (resting) strokes.removeAll { it.pending }
@@ -47,36 +50,82 @@ internal class WithTabla(
     }
 
     private fun play(delay: Int) {
-        // Leave the start of a flute phrase clear. Answer its held ending or the space after it.
-        val answering = flute?.atPhraseEnd ?: true
-        val sparse = preset == MusicPreset.SHRUTI
-        val night = preset == MusicPreset.NIGHT
-        val open = step == 0 || (step == 5 && variation != 1) || (step == 3 && variation == 1) ||
-            (night && step == 1 && variation == 0)
-        val tap = step == 2 || step == 4 || (step == 7 && variation == 2) || (night && step == 6)
+        val main = rhythm.main(step, density) ?: return
         val lift = ((energy - 0.18f) / 0.82f).toDouble()
         val fade = 0.65 + 0.35 * ((next - entrance).toDouble() / (16 * sr)).coerceAtMost(1.0)
         val gain = (fade * (0.42 + lift * 0.78) * rng.range(0.82, 1.08)).toFloat()
-        val space = if (!answering) 0.22 else if (sparse) 0.68 else 1.0
-        val anchor = step == 0 && (answering || next == entrance)
-        if (open && (anchor || rng.chance(space * (0.42 + lift * 0.57)))) {
-            strike(true, false, gain * if (step == 0) 1f else 0.8f, delay)
+        val accent = when (step) {
+            0 -> 1f
+            rhythm.beats / 2 -> 0.84f
+            else -> 0.76f
         }
-        // Night pairs the drums on the first beat and answers with a muted fifth beat.
-        val pair = step == 0 && !sparse
-        val accent = night && (pair || step == 4)
-        val chance = if (accent) 0.78 else space * (0.25 + lift * 0.65)
-        if (energy > 0.34f && (tap || pair) && rng.chance(chance)) {
-            strike(false, step == 4 || (!pair && rng.chance(0.35)), gain, delay)
+        strike(main, gain * accent, delay)
+
+        // Repeat each set of decorations twice. Leave the flute more space until its held ending.
+        val variation = (firstVariation + cycle / 2) % 3
+        val extra = rhythm.between(step, density, variation) ?: return
+        val strength = if (flute?.atPhraseEnd == false) 0.38f else 0.55f
+        strike(extra, gain * strength, delay + (beat / 2).toInt())
+    }
+
+    private fun strike(bol: Bol, gain: Float, delay: Int) {
+        // Both hands land together on a combined stroke.
+        val at = delay + (rng.range(0.0, 0.012) * sr).toInt()
+        if (bol == Bol.DHA || bol == Bol.DHIN || bol == Bol.GE || bol == Bol.KE) {
+            strokes += TablaStroke(sr, bass, true, bol == Bol.KE, gain, at, Rng(rng.nextLong()))
         }
-        if (!sparse && answering && energy > 0.65f && (step == 1 || step == 6) && rng.chance(0.38)) {
-            strike(false, true, gain * 0.55f, delay + (beat / 2).toInt())
+        if (bol != Bol.GE && bol != Bol.KE) {
+            strokes += TablaStroke(sr, treble, false, bol == Bol.TI, gain, at, Rng(rng.nextLong()),
+                rim = bol == Bol.NA || bol == Bol.DHA)
+        }
+    }
+}
+
+/** Spoken names for the strokes. Dha and Dhin use both hands, Ge and Ke the bass alone. */
+internal enum class Bol { DHA, DHIN, GE, KE, NA, TIN, TI }
+
+/** Keep the basic pattern (theka) intact through the middle of each rise and fall. */
+internal enum class Tala(private vararg val pattern: Bol) {
+    KEHARWA(Bol.DHA, Bol.GE, Bol.NA, Bol.TI, Bol.NA, Bol.KE, Bol.DHIN, Bol.NA),
+    DADRA(Bol.DHA, Bol.DHIN, Bol.NA, Bol.DHA, Bol.TIN, Bol.NA);
+
+    val beats get() = pattern.size
+
+    fun density(cycle: Int, energy: Float): Int {
+        val ceiling = when {
+            energy <= 0.18f -> -1
+            energy < 0.26f -> 1
+            energy < 0.32f -> 2
+            energy < 0.40f -> 3
+            else -> 4
+        }
+        return minOf(arc[cycle % arc.size], ceiling)
+    }
+
+    fun main(step: Int, density: Int): Bol? = when {
+        density < 0 -> null
+        density == 0 -> if (step == 0) Bol.GE else null
+        density == 1 && step % (beats / 2) != 0 -> null
+        else -> pattern[step]
+    }
+
+    fun between(step: Int, density: Int, variation: Int): Bol? {
+        if (density < 3 || (density == 3 && step % 2 == 0)) return null
+        // A small change at the end of each group leads back to the same downbeat.
+        return when {
+            step == beats - 1 -> when (variation) {
+                0 -> Bol.TI
+                1 -> Bol.KE
+                else -> null
+            }
+            step == beats / 2 - 1 && variation == 1 -> Bol.NA
+            step % 2 == 0 -> Bol.TI
+            else -> Bol.KE
         }
     }
 
-    private fun strike(low: Boolean, muted: Boolean, gain: Float, delay: Int) {
-        val lag = (rng.range(0.0, 0.019) * sr).toInt()
-        strokes += TablaStroke(sr, if (low) bass else treble, low, muted, gain, delay + lag, Rng(rng.nextLong()))
+    private companion object {
+        val arc = intArrayOf(0, 1, 2, 3, 4, 4, 4, 4, 4, 3, 2, 1, 0, -1)
     }
 }
 
@@ -84,19 +133,21 @@ internal class WithTabla(
  * palm pressure, then settles back towards the tonic. Muting shortens the higher drum's ring. */
 private class TablaStroke(
     private val sr: Int, hz: Double, low: Boolean, muted: Boolean, gain: Float, delay: Int, private val rng: Rng,
+    rim: Boolean = false,
 ) : Voice(delay) {
     private val ratios = if (low) BASS else TREBLE
     private val phase = FloatArray(ratios.size) { rng.f() }
     private val inc = FloatArray(ratios.size) { (hz * ratios[it] / sr).toFloat() }
     private val amp = (if (low) BASS_GAIN else TREBLE_GAIN).copyOf()
     private val duration = rng.range(0.88, 1.12) * when {
-        low -> 1.65
         muted -> 0.24
+        low -> 1.65
+        rim -> 0.65
         else -> 1.05
     }
     private fun decay(seconds: Double) = exp(-6.908 / (sr * seconds)).toFloat()
     private val loss = FloatArray(ratios.size) { decay(duration / (1 + it * 0.48)) }
-    private val bend = if (low) rng.range(-0.08, 0.13).toFloat() else 0f
+    private val bend = if (low && !muted) rng.range(-0.08, 0.13).toFloat() else 0f
     private var pressure = 1f
     private var release = 1f
     private val pressRate = decay(0.19)

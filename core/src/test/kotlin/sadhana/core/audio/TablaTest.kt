@@ -34,6 +34,39 @@ class TablaTest {
         return result
     }
 
+    @Test fun theMainBeatsStayFixedWhileTheOffbeatsVary() {
+        val patterns = mapOf(
+            Tala.KEHARWA to "DHA GE NA TI NA KE DHIN NA",
+            Tala.DADRA to "DHA DHIN NA DHA TIN NA",
+        )
+        for ((tala, expected) in patterns) {
+            val beats = 0 until tala.beats
+            for (density in 2..4) {
+                assertEquals(expected, beats.joinToString(" ") { tala.main(it, density)!!.name })
+            }
+            val variations = (0..2).map { v -> beats.map { tala.between(it, 4, v) } }
+            assertEquals(3, variations.distinct().size)
+            assertTrue(variations.all { it.count { stroke -> stroke != null } >= tala.beats - 1 })
+        }
+    }
+
+    @Test fun thePulseBuildsHoldsAndRecedesEvenAtConstantEnergy() {
+        for (tala in Tala.entries) {
+            fun count(cycle: Int, energy: Float = Energy.NEUTRAL): Int {
+                val density = tala.density(cycle, energy)
+                val beats = 0 until tala.beats
+                return beats.count { tala.main(it, density) != null } +
+                    beats.count { tala.between(it, density, 0) != null }
+            }
+            val full = 2 * tala.beats
+            val build = listOf(1, 2, tala.beats, full * 3 / 4)
+            assertEquals(build + List(5) { full } + build.reversed() + listOf(0, 1),
+                (0..14).map { count(it) })
+            assertEquals(2, count(5, 0.25f))
+            assertEquals(0, count(5, 0.12f))
+        }
+    }
+
     @Test fun entrancesAndReplay() {
         for ((preset, start) in listOf(MusicPreset.BANSURI to 60.0, MusicPreset.SHRUTI to 12.0, MusicPreset.NIGHT to 9.43)) {
             val audio = drums(preset, 96)
