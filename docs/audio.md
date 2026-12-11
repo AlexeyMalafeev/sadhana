@@ -651,6 +651,23 @@ Each arrangement sample fades out at the end. Open
 [the listening page](../tools/listening/index.html) from the checkout to
 play the local files in `docs/samples/` without a server.
 
+#### Drift listening comparison
+
+Drift is an audition in [the local player](../tools/listening/index.html).
+The Android app and existing recordings retain the original accompaniment.
+The player switches between two renders at the same position for each of
+the six named arrangements. The no-percussion and practice tracks stay original.
+
+`DEMO_ONLY=mehfil-drift ./gradlew :core:renderDemos` uses the same seeds,
+tempos and soloists with `MusicOptions.mehfilDrift` enabled. Each piece
+selects one of three patterns for its six-, seven- or eight-beat phrase.
+Teentaal uses two eight-beat phrases. Each pattern has a reply with shifted
+accents. Quiet taps, triplets, delayed offbeats and a short fill develop
+over eight phrases, then the tabla leaves the last two beats to the strings.
+The pitched instruments feed filtered stereo echoes at half and three
+quarters of a beat. A soft pad sustains the drone tones. Neither layer
+uses the melody generator’s random sequence.
+
 ### Choir (`ChoirMusic.kt`, `ChoirParts.kt`, `ChoirVoices.kt`)
 
 The Listening Room offers one Choir preset (`ENSEMBLE`). The app chooses

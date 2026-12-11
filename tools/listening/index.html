@@ -59,7 +59,11 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <p class="lede">These recordings use the same synthesiser as the app. Each is one performance. The key, melody and rhythm can change each time you play.</p>
 
   <h2>Mehfil · Indian ensemble</h2>
-  <p class="lede">Start with Darbar for the full ensemble. Listen for the flute answering the opening sitar phrase. The tabla joins after two cycles.</p>
+  <p class="lede">Compare the same six performances with two accompaniments. Drift adds a more syncopated beat, soft sustained tones and stereo echoes. Switch versions while playing to keep your place. Try Darbar at 1:00.</p>
+  <div class="seg" id="version" role="group" aria-label="Mehfil accompaniment" style="margin:16px 0">
+    <button type="button" data-version="drift" aria-pressed="true">Drift · New Age</button>
+    <button type="button" data-version="original" aria-pressed="false">Original</button>
+  </div>
   <div class="group" id="mehfil"></div>
 
   <h2>Night scale auditions</h2>
@@ -131,14 +135,14 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
-  { g: "mehfil", f: "mehfil-darbar", n: "Darbar", d: "Yaman · Teentaal · Sitar and flute", len: "3:00" },
-  { g: "mehfil", f: "mehfil-riverside", n: "Riverside", d: "Bhupali · Dadra · Flute and harp sweeps", len: "3:00" },
-  { g: "mehfil", f: "mehfil-twilight", n: "Twilight", d: "Bageshri · Rupak · Bowed sarangi", len: "3:00" },
-  { g: "mehfil", f: "mehfil-earth", n: "Earth", d: "Bhairav · Keharwa · Sarod and deeper bass", len: "3:00" },
-  { g: "mehfil", f: "mehfil-dialogue", n: "Dialogue", d: "Desh · Keharwa · Sitar and flute take turns", len: "3:00" },
-  { g: "mehfil", f: "mehfil-moonlight", n: "Moonlight", d: "Malkauns · Dadra · Flute and sarangi with softer drums", len: "3:00" },
-  { g: "mehfil", f: "mehfil-darbar-quiet", n: "Darbar without percussion", d: "Same performance as the first track, with tabla and cymbals muted", len: "3:00" },
-  { g: "mehfil", f: "flow-mehfil", n: "Mehfil during practice", d: "A short rise and fall through to savasana", len: "3:30" },
+  { g: "mehfil", f: "mehfil-darbar", drift: "mehfil-drift-darbar", n: "Darbar", d: "Yaman · Teentaal · Sitar and flute", len: "3:00" },
+  { g: "mehfil", f: "mehfil-riverside", drift: "mehfil-drift-riverside", n: "Riverside", d: "Bhupali · Dadra · Flute and harp sweeps", len: "3:00" },
+  { g: "mehfil", f: "mehfil-twilight", drift: "mehfil-drift-twilight", n: "Twilight", d: "Bageshri · Rupak · Bowed sarangi", len: "3:00" },
+  { g: "mehfil", f: "mehfil-earth", drift: "mehfil-drift-earth", n: "Earth", d: "Bhairav · Keharwa · Sarod and deeper bass", len: "3:00" },
+  { g: "mehfil", f: "mehfil-dialogue", drift: "mehfil-drift-dialogue", n: "Dialogue", d: "Desh · Keharwa · Sitar and flute take turns", len: "3:00" },
+  { g: "mehfil", f: "mehfil-moonlight", drift: "mehfil-drift-moonlight", n: "Moonlight", d: "Malkauns · Dadra · Flute and sarangi with softer drums", len: "3:00" },
+  { g: "mehfil", f: "mehfil-darbar-quiet", n: "Darbar without percussion", d: "Original · Tabla and cymbals muted", len: "3:00" },
+  { g: "mehfil", f: "flow-mehfil", n: "Mehfil during practice", d: "Original · A short rise and fall through to savasana", len: "3:30" },
   { g: "scales-night", f: "scale-night-celtic-minor", n: "Night · Celtic minor", d: "", len: "1:15" },
   { g: "scales-night", f: "scale-night-aeolian", n: "Night · Natural minor (Aeolian)", d: "", len: "1:15" },
   { g: "scales-night", f: "scale-night-phrygian", n: "Night · Phrygian", d: "", len: "1:15" },
@@ -209,6 +213,9 @@ const nowEl = document.getElementById("now");
 const timeEl = document.getElementById("time");
 const play = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
 const pause = '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
+let version = "drift";
+function trackFile(t) { return version === "drift" && t.drift ? t.drift : t.f; }
+function trackName(t) { return t.drift ? t.n + (version === "drift" ? " · Drift" : " · Original") : t.n; }
 let current = null;
 let ambience = "";
 
@@ -228,11 +235,11 @@ function render() {
     const on = t === current && !main.paused;
     t.el.classList.toggle("on", on);
     t.el.querySelector(".btn").innerHTML = on ? pause : play;
-    t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + t.n);
+    t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + trackName(t));
   }
   if (!current) return;
   const extra = (current.g === "mehfil" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
-  nowEl.innerHTML = current.n + extra + (main.paused ? " <span>· paused</span>" : "");
+  nowEl.innerHTML = trackName(current) + extra + (main.paused ? " <span>· paused</span>" : "");
 }
 
 function sample(name) {
@@ -248,10 +255,36 @@ function syncUnder() {
   under.play().catch(() => {});
 }
 
+let resumeAt = null;
+main.addEventListener("loadedmetadata", () => {
+  if (resumeAt != null) {
+    main.currentTime = resumeAt;
+    resumeAt = null;
+  }
+});
+
+for (const button of document.querySelectorAll("#version button")) {
+  button.addEventListener("click", () => {
+    if (version === button.dataset.version) return;
+    version = button.dataset.version;
+    for (const b of document.querySelectorAll("#version button")) {
+      b.setAttribute("aria-pressed", String(b === button));
+    }
+    if (current?.drift) {
+      resumeAt = main.ended ? 0 : (resumeAt ?? main.currentTime);
+      const playing = !main.paused;
+      main.src = sample(trackFile(current));
+      if (playing) main.play().catch(() => {});
+    }
+    render();
+  });
+}
+
 function toggle(t) {
   if (current === t) { main.paused ? main.play().catch(() => {}) : main.pause(); return; }
+  resumeAt = null;
   current = t;
-  main.src = sample(t.f);
+  main.src = sample(trackFile(t));
   main.play().catch(() => {});
   render();
 }

@@ -31,6 +31,12 @@ fun main(args: Array<String>) {
         println("Mehfil ${a.label}: ${MusicPreset.MEHFIL.replayScaleName(seed, options)}")
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "mehfil-${a.name.lowercase()}.wav"), sr, fadeOut = true)
     }
+    for (a in MehfilArrangement.entries) {
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, options = MusicOptions(mehfil = a, mehfilDrift = true),
+            seed = seeds[a.ordinal])
+        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "mehfil-drift-${a.name.lowercase()}.wav"), sr, fadeOut = true)
+    }
     val withoutDrums = Mixer(sr, seed = 42)
     withoutDrums.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, seed = seeds[MehfilArrangement.DARBAR.ordinal],
         options = MusicOptions(mehfil = MehfilArrangement.DARBAR, mehfilPercussion = false))

@@ -10,9 +10,10 @@ class MehfilTest {
         val a = Bus(256)
         val b = Bus(256)
         val cycles = mutableSetOf<String>()
-        for (seed in listOf(50L, 114L, 7L, 45L)) {
-            val music = createMusic(MusicPreset.MEHFIL, sr, seed)
-            val quiet = createMusic(MusicPreset.MEHFIL, sr, seed, MusicOptions(mehfilPercussion = false))
+        for (drift in listOf(false, true)) for (seed in listOf(50L, 114L, 7L, 45L)) {
+            val options = MusicOptions(mehfilDrift = drift)
+            val music = createMusic(MusicPreset.MEHFIL, sr, seed, options)
+            val quiet = createMusic(MusicPreset.MEHFIL, sr, seed, options.copy(mehfilPercussion = false))
             cycles.add(music.scaleName.substringAfter(" · "))
             var heard = false
             for (pos in 0 until 56 * sr step 256) {
@@ -28,5 +29,37 @@ class MehfilTest {
             assertTrue(heard)
         }
         assertEquals(setOf("Dadra", "Keharwa", "Rupak", "Teentaal"), cycles)
+    }
+
+    @Test fun driftKeepsTheTuneAndAddsSyncopatedTabla() {
+        val sr = 16000
+        for (seed in listOf(50L, 114L, 7L, 45L, 124L, 62L)) {
+            val options = MusicOptions(mehfilDrift = true)
+            val original = createMusic(MusicPreset.MEHFIL, sr, seed)
+            val drift = createMusic(MusicPreset.MEHFIL, sr, seed, options)
+            assertEquals(original.root, drift.root)
+            assertEquals(original.scaleName, drift.scaleName)
+            val span = when (drift.scaleName.substringAfter(" · ")) {
+                "Dadra" -> 6
+                "Rupak" -> 7
+                else -> 8
+            }
+            val rhythm = MehfilDrift(sr, seed, sr, span, 144.0, 216.0, false)
+            val strokes = mutableListOf<Voice>()
+            val bus = Bus(sr)
+            var gaps = 0
+            var displaced = 0
+            for (count in 0 until 8 * span) {
+                strokes.clear()
+                rhythm.play(strokes, count, .8f, 0)
+                if (strokes.isEmpty()) gaps++
+                bus.clear(sr)
+                for (stroke in strokes) stroke.render(bus, sr)
+                val first = bus.l.indexOfFirst { it != 0f }
+                if (first > sr / 4) displaced++
+            }
+            assertTrue(gaps >= 2)
+            assertTrue(displaced >= 4)
+        }
     }
 }

@@ -39,6 +39,9 @@ internal class MehfilMusic(private val sr: Int, seed: Long, private val options:
     private val span = if (beats == 16) 8 else beats
     private val bpm = if (moon) rng.range(54.0, 60.0) else rng.range(59.0, 78.0)
     private val beat = (sr * 60 / bpm).roundToInt()
+    private val drift = if (options.mehfilDrift) {
+        MehfilDrift(sr, seed, beat, span, tuning.hz(root), tuning.hz(root + fifth), moon)
+    } else null
     override val scaleName = "${raga.name} · ${cycle.name}"
     override var energy = Energy.NEUTRAL
     var resting = false
@@ -63,12 +66,15 @@ internal class MehfilMusic(private val sr: Int, seed: Long, private val options:
             if (!atHome && count % span == 0) melody(phrase, fullness, delay)
             if (phrase >= 2 && fullness > .22f) bass(count % beats, fullness, delay)
             if (options.mehfilPercussion && !resting && fullness > .24f && count >= beats * 2) {
-                rhythm(count % beats, fullness, delay)
+                if (drift == null) rhythm(count % beats, fullness, delay)
+                else drift.play(percussion, count, fullness, delay)
+                cymbals(count % beats, fullness, delay)
             }
             count++
             next += beat
         }
         play(voices, b, n)
+        drift?.colour(b, n)
         if (resting || atHome) percussion.removeAll { it is TablaStroke && it.pending }
         play(percussion, b, n)
         clock += n
@@ -169,6 +175,9 @@ internal class MehfilMusic(private val sr: Int, seed: Long, private val options:
             if (c in "DHGK") percussion += TablaStroke(sr, tonic / 2, true, c == 'K', gain, at, Rng(drums.nextLong()))
             if (c !in "GK") percussion += TablaStroke(sr, tonic * 2, false, c == 'I', gain, at, Rng(drums.nextLong()), c in "ND")
         }
+    }
+
+    private fun cymbals(step: Int, fullness: Float, delay: Int) {
         if (step == 0 && fullness > .69f && count / beats % 4 == 0) {
             percussion += BellVoice(sr, 1770.0, doubleArrayOf(1.0,1.48,2.12,2.77,3.51),
                 floatArrayOf(.8f,1f,.56f,.37f,.18f), doubleArrayOf(1.4,1.1,.85,.7,.5),

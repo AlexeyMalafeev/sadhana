@@ -20,6 +20,8 @@ data class MusicOptions(
     val tabla: Boolean = false,
     val mehfil: MehfilArrangement? = null,
     val mehfilPercussion: Boolean = true,
+    /** Listening audition only. Existing pieces always use the original arrangement. */
+    val mehfilDrift: Boolean = false,
 )
 
 /** Direct core callers can also request a seeded choice. Saved pieces always name the result. */
