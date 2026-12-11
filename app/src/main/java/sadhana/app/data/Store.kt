@@ -59,13 +59,14 @@ class Store(context: Context) {
         runCatching { json.decodeFromString(Settings.serializer(), it) }.getOrNull()
     } ?: Settings()
 
-    /** Remember the last choir across stops, other presets, practices and app restarts. */
+    /** Remember the last arrangement across stops, other presets, practices and app restarts. */
     fun newMusicOptions(choice: MusicPreset, preset: MusicPreset): MusicOptions {
         val last = sp.getString("lastChoir", null)
-        return settings.value.newMusicOptions(choice, preset, ChoirArrangement.entries.find { it.name == last })
+        return settings.value.newMusicOptions(choice, preset, ChoirArrangement.entries.find { it.name == last }, sp.getString("lastMehfil", null))
     }
 
-    fun rememberChoir(options: MusicOptions) {
+    fun rememberArrangement(options: MusicOptions) {
+        options.mehfil?.let { sp.edit().putString("lastMehfil", it.name).apply() }
         options.arrangement?.let { sp.edit().putString("lastChoir", it.name).apply() }
     }
 

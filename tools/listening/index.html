@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sadhana Listening Room</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,10 +56,11 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <div class="wrap">
   <h1>Sadhana Listening Room</h1>
-  <p class="lede">Every music preset and nature sound in the app, rendered on the computer exactly as the phone synthesises it. Each recording is one random take: in the app the key, mode, raga and details change with every practice.</p>
-  <p class="lede">All presets are now matched in loudness. A tag shows how much a preset was turned up or down; switch between them and listen for any that still sound louder or softer than the rest.</p>
+  <p class="lede">These recordings use the same synthesiser as the app. Each is one performance. The key, melody and rhythm can change each time you play.</p>
 
-  <p class="lede">New in 1.9: two presets, three nature sounds and a gong. Santoor is a hammered dulcimer over a quiet drone: single strikes, hammers left to bounce on a note, short runs. Loops, after Brian Eno's Music for Airports, is four long soft notes and three short piano phrases, each on a loop of its own length, so they fall together differently every time round; it has silences of a few seconds by design. Ocean, Crickets and Fire join the nature sounds. The gong now ends savasana in place of the three bowls (Settings › Chimes switches back). Listen for: whether the Santoor sounds like hammered strings, whether Loops is too sparse, whether the gong still carries on the phone speaker, and whether the fire's crackles sound like wood.</p>
+  <h2>Mehfil · Indian ensemble</h2>
+  <p class="lede">Start with Darbar for the full ensemble. Listen for the flute answering the opening sitar phrase. The tabla joins after two cycles.</p>
+  <div class="group" id="mehfil"></div>
 
   <h2>Night scale auditions</h2>
   <div class="group" id="scales-night"></div>
@@ -128,6 +131,14 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
+  { g: "mehfil", f: "mehfil-darbar", n: "Darbar", d: "Yaman · Teentaal · Sitar and flute", len: "3:00" },
+  { g: "mehfil", f: "mehfil-riverside", n: "Riverside", d: "Bhupali · Dadra · Flute and harp sweeps", len: "3:00" },
+  { g: "mehfil", f: "mehfil-twilight", n: "Twilight", d: "Bageshri · Rupak · Bowed sarangi", len: "3:00" },
+  { g: "mehfil", f: "mehfil-earth", n: "Earth", d: "Bhairav · Keharwa · Sarod and deeper bass", len: "3:00" },
+  { g: "mehfil", f: "mehfil-dialogue", n: "Dialogue", d: "Desh · Keharwa · Sitar and flute take turns", len: "3:00" },
+  { g: "mehfil", f: "mehfil-moonlight", n: "Moonlight", d: "Malkauns · Dadra · Flute and sarangi with softer drums", len: "3:00" },
+  { g: "mehfil", f: "mehfil-darbar-quiet", n: "Darbar without percussion", d: "Same performance as the first track, with tabla and cymbals muted", len: "3:00" },
+  { g: "mehfil", f: "flow-mehfil", n: "Mehfil during practice", d: "A short rise and fall through to savasana", len: "3:30" },
   { g: "scales-night", f: "scale-night-celtic-minor", n: "Night · Celtic minor", d: "", len: "1:15" },
   { g: "scales-night", f: "scale-night-aeolian", n: "Night · Natural minor (Aeolian)", d: "", len: "1:15" },
   { g: "scales-night", f: "scale-night-phrygian", n: "Night · Phrygian", d: "", len: "1:15" },
@@ -220,15 +231,19 @@ function render() {
     t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + t.n);
   }
   if (!current) return;
-  const extra = (current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
+  const extra = (current.g === "mehfil" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
   nowEl.innerHTML = current.n + extra + (main.paused ? " <span>· paused</span>" : "");
 }
 
+function sample(name) {
+  return location.protocol === "file:" ? "../../docs/samples/" + name + ".m4a" : "samples/" + name + ".mp4";
+}
+
 function syncUnder() {
-  const want = current && (current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
+  const want = current && (current.g === "mehfil" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
   if (!want) { under.pause(); return; }
-  const src = "samples/ambience-" + ambience + ".mp4";
-  if (!under.src.endsWith(src)) { under.src = src; }
+  const src = sample("ambience-" + ambience);
+  if (under.getAttribute("src") !== src) { under.src = src; }
   under.volume = UNDER_LEVEL;
   under.play().catch(() => {});
 }
@@ -236,7 +251,7 @@ function syncUnder() {
 function toggle(t) {
   if (current === t) { main.paused ? main.play().catch(() => {}) : main.pause(); return; }
   current = t;
-  main.src = "samples/" + t.f + ".mp4";
+  main.src = sample(t.f);
   main.play().catch(() => {});
   render();
 }

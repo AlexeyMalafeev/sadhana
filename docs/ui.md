@@ -135,6 +135,13 @@ piece draws a new seed. It can pick the same key again.
   (the mark dims and "Left out of Shuffle" appears) or brings it back. The
   preset can still be chosen by hand. If every preset is left out, Shuffle
   ignores the marks.
+- **Mehfil** has one row in Shuffle. Tap it to start a piece and reveal
+  the arrangement picker and Percussion switch. Tap again for a new piece.
+  Shuffle arrangements avoids the last arrangement, including across app
+  restarts. Percussion restarts the current Mehfil piece with the same seed
+  and sets the default for new pieces. It works independently of Music lab’s
+  Tabla switch. Saved music and history record the resolved arrangement in
+  `arrangement` and the percussion choice in `tabla`.
 - **Choir** has one row and one exclusion mark in the main Shuffle. Tap
   Choir to play it and reveal the arrangement menu. Tap Choir again or
   choose an arrangement to start a fresh piece. A fixed choice also applies
@@ -229,10 +236,12 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Gong after savasana | `savasanaGong` | on/off | on |
-| Music (Listening Room) | `music` | Shuffle, Custom mix, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Solo Bansuri, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical | Shuffle |
+| Music (Listening Room) | `music` | Shuffle, Custom mix, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Solo Bansuri, Mehfil, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical | Shuffle |
 | Custom mix ground | `mixGround` | None, Deep drone, Shruti box, Tanpura | Tanpura |
 | Custom mix voice | `mixVoice` | None, Bansuri flute, Kalimba, Soft bells, Singing bowls | Bansuri flute |
 | Shuffle also tries new combinations | `shuffleMixes` | on/off | off |
+| Mehfil arrangement | `mehfilArrangement` | Darbar, Riverside, Twilight, Earth, Dialogue, Moonlight or null to shuffle | Shuffle arrangements |
+| Mehfil percussion | `mehfilPercussion` | Tabla and manjira together | On |
 | Choir arrangement | `choirArrangement` | One of the 13 arrangements in `audio.md`, or null to shuffle | Shuffle arrangements |
 | Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire, Shuffle | Off |
 | Music volume (Listening Room) | `musicVolume` | 0–100% | 60% |

@@ -205,6 +205,17 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
     /** Music lab: whether the raga-based presets play a raga of the hour, or any. */
     fun setRagaByTime(on: Boolean) = setLab { it.copy(ragaByTime = on) }
 
+    fun setMehfilPercussion(on: Boolean) {
+        store.update { it.copy(mehfilPercussion = on) }
+        if (inPractice) {
+            val current = controller.music.value ?: return
+            if (current.preset == MusicPreset.MEHFIL) controller.setMusicOptions(current.options.copy(mehfilPercussion = on))
+        } else {
+            val current = listening.state.value ?: return
+            if (current.preset == MusicPreset.MEHFIL) listening.setOptions(current.options.copy(mehfilPercussion = on))
+        }
+    }
+
     fun setTabla(on: Boolean) {
         store.update { it.copy(tabla = on) }
         // Keep the other options of a replay and leave unrelated music running.
@@ -221,8 +232,8 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         store.update(change)
         val o = store.settings.value.musicOptions()
         // A replay can have a different tabla setting from the default for new pieces.
-        if (inPractice) controller.music.value?.let { controller.setMusicOptions(o.copy(tabla = it.options.tabla)) }
-        else listening.state.value?.let { listening.setOptions(o.copy(tabla = it.options.tabla)) }
+        if (inPractice) controller.music.value?.let { controller.setMusicOptions(o.copy(tabla = it.options.tabla, mehfilPercussion = it.options.mehfilPercussion)) }
+        else listening.state.value?.let { listening.setOptions(o.copy(tabla = it.options.tabla, mehfilPercussion = it.options.mehfilPercussion)) }
     }
 
     // ───── backup and restore ─────

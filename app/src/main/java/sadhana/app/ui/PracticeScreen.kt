@@ -191,7 +191,7 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
                 vm.controller.pause()
                 onMusic()
             }, modifier = Modifier.weight(1f)) {
-                Text(music?.let { if (musicOn) musicLabel(it.preset, it.ambience, it.scaleLabel, it.options.arrangement) else "Music off" } ?: "Music",
+                Text(music?.let { if (musicOn) musicLabel(it.preset, it.ambience, it.scaleLabel, it.options.arrangement, it.options.mehfil) else "Music off" } ?: "Music",
                     color = Palette.textDim, style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f, fill = false))
                 Icon(Icons.Outlined.Tune, "Change the music", tint = Palette.textDim, modifier = Modifier.padding(start = 6.dp).size(18.dp))

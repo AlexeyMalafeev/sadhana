@@ -22,6 +22,19 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0)
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "music-${preset.name.lowercase()}.wav"), sr)
     }
+    val seeds = longArrayOf(50, 114, 7, 45, 124, 62)
+    for (a in MehfilArrangement.entries) {
+        val seed = seeds[a.ordinal]
+        val options = MusicOptions(mehfil = a)
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, options = options, seed = seed)
+        println("Mehfil ${a.label}: ${MusicPreset.MEHFIL.replayScaleName(seed, options)}")
+        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "mehfil-${a.name.lowercase()}.wav"), sr, fadeOut = true)
+    }
+    val withoutDrums = Mixer(sr, seed = 42)
+    withoutDrums.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, seed = seeds[MehfilArrangement.DARBAR.ordinal],
+        options = MusicOptions(mehfil = MehfilArrangement.DARBAR, mehfilPercussion = false))
+    renderScripted(withoutDrums, minutes * 60, emptyList(), File(dir, "mehfil-darbar-quiet.wav"), sr, fadeOut = true)
     for (preset in MusicPreset.withTabla) {
         val mixer = Mixer(sr, seed = 42)
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(tabla = true, memory = true), seed = 42L)
@@ -109,7 +122,7 @@ private fun renderAmbience(a: Ambience, seconds: Double, file: File, sr: Int) {
     finish(file, out, sr, seconds / ((System.nanoTime() - started) / 1e9))
 }
 
-private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Double, Chime>>, file: File, sr: Int, energy: List<Pair<Double, Float>> = emptyList()) {
+private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Double, Chime>>, file: File, sr: Int, energy: List<Pair<Double, Float>> = emptyList(), fadeOut: Boolean = false) {
     if (skipped(file)) return
     val frames = (seconds * sr).toInt()
     val out = FloatArray(frames * 2)
@@ -118,6 +131,7 @@ private fun renderScripted(mixer: Mixer, seconds: Double, script: List<Pair<Doub
     val pending = script.toMutableList()
     val started = System.nanoTime()
     while (pos < frames) {
+        if (fadeOut && pos < frames - 5 * sr && pos + 1024 >= frames - 5 * sr) mixer.stopMusic(3.5)
         while (pending.isNotEmpty() && pending.first().first * sr <= pos) mixer.chime(pending.removeAt(0).second)
         // Energy steps, as a practice gives them; the mixer glides between.
         energy.lastOrNull { it.first * sr <= pos }?.let { mixer.energy = it.second }

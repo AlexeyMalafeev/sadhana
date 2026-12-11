@@ -373,7 +373,7 @@ concert at any hour, and Dhani has no fixed time.
 
 Each `Music` instance renders its notes, supplies the tonic for the chimes
 and reports its scale, raga, chord or drone tones. Shuffle is the default.
-It draws from 16 fixed presets, plus Custom mix if enabled, and prefers an
+It draws from 17 fixed presets, plus Custom mix if enabled, and prefers an
 eligible preset other than the one already playing. A practice begun while
 music plays keeps that preset and uses a fresh seed. If a saved piece
 was playing again, it restarts from the same seed and options instead.
@@ -605,6 +605,51 @@ sargam for reading).
   on or off.
 - Loudness: 0.3 LU above the plain flute over six seeds, within the spread
   between seeds, so the trim is shared.
+
+### Mehfil (`MehfilMusic.kt`, `MehfilVoices.kt`)
+
+One seed chooses a tonic, one of the 18 Bansuri ragas (filtered by Raga
+by time of day when enabled), a tempo and a recurring tabla pattern.
+Pure tuning applies against the tonic. The tanpura plays Sa and Pa, or
+Sa and Ma for Bageshri and Malkauns. The player displays the raga and
+the rhythmic cycle together.
+
+| Arrangement | Lead and reply |
+|---|---|
+| Darbar | Sitar with flute replies |
+| Riverside | Flute with sitar replies and extra harp sweeps |
+| Twilight | Sarangi with sitar replies |
+| Earth | Sarod with sarangi replies and a stronger bass |
+| Dialogue | Sitar and flute alternate every phrase |
+| Moonlight | Flute and sarangi with longer rests and softer percussion |
+
+The players share one `Alap` melody with memory always on. Its note lengths
+are scaled together to fit a cycle (half a cycle for Teentaal). A second
+player echoes the opening. Later phrases use the raga’s catch phrase,
+variations and returns. A lower sarangi sustains notes under the lead.
+The bass sarod outlines the drone tones, sometimes descending to Sa.
+At high energy a swarmandal sweeps up the raga using the harp voice.
+
+The four lead voices use separate low and high harmonic tables. Pitch
+slides and vibrato move both. High harmonics decay after a pluck and
+swell with the bow or breath. Quiet ringing partials follow sitar and
+sarod attacks to suggest sympathetic strings. The flute here uses a
+dedicated voice so it can play the same timed notes as the strings.
+
+Moonlight plays at 54–60 beats per minute, the others at 59–78. Each
+piece keeps one of two patterns for its cycle (Dadra 6, Keharwa 8,
+Rupak 7 or Teentaal 16 beats). Tabla enters after two cycles, adds
+offbeats and occasional fills, and shares a switch with the manjira
+(brass cymbals). Practice rests suppress both. Without Ebb and flow the
+ensemble swells and recedes over 32 phrases. With it, the practice or
+Listening Room energy wave controls the range, rests and instrumentation.
+Below 0.1 only the tanpura and fading tails remain.
+
+`DEMO_ONLY=mehfil ./gradlew :core:renderDemos` includes all six arrangements,
+the same Darbar performance without percussion and a short practice arc.
+Each arrangement sample fades out at the end. Open
+[the listening page](../tools/listening/index.html) from the checkout to
+play the local files in `docs/samples/` without a server.
 
 ### Choir (`ChoirMusic.kt`, `ChoirParts.kt`, `ChoirVoices.kt`)
 
@@ -859,6 +904,7 @@ quietly to keep the hammer strikes soft. Each `MusicPreset` has a fixed
 | Singing bowls | +0.5 dB |
 | Shruti box and bells | −0.5 dB |
 | Bansuri and Solo Bansuri | −1 dB |
+| Mehfil | +0.5 dB |
 | Choir, uplifting (original recordings) | +0.5 dB |
 | Kalimba | +2 dB |
 | Handpan | +1.5 dB |
@@ -929,6 +975,7 @@ below 150 Hz, from 150 to 1,000 Hz, from 1 to 3 kHz and above 3 kHz.
 | Shruti box | −14.8 dBFS | −27.2 dBFS | −25.0 LUFS | 15 / 67 / 13 / 4% |
 | Shruti box and bells | −13.8 dBFS | −27.5 dBFS | −25.2 LUFS | 15 / 67 / 14 / 5% |
 | Bansuri | −13.6 dBFS | −28.0 dBFS | −25.8 LUFS | 9 / 83 / 7 / 2% |
+| Mehfil | −6.9 dBFS | −28.1 dBFS | −25.2 LUFS | 12 / 55 / 22 / 10% |
 | Solo Bansuri | −15.1 dBFS | −28.0 dBFS | −24.5 LUFS | 5 / 85 / 8 / 2% |
 | Choir (one seeded arrangement) | −11.2 dBFS | −27.8 dBFS | −25.4 LUFS | 4 / 69 / 22 / 6% |
 | Kalimba | −8.7 dBFS | −28.1 dBFS | −24.0 LUFS | 4 / 72 / 19 / 5% |

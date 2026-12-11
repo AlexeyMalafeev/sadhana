@@ -3,6 +3,7 @@ package sadhana.app.data
 import kotlinx.serialization.Serializable
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.ChoirArrangement
+import sadhana.core.audio.MehfilArrangement
 import sadhana.core.audio.DayPart
 import sadhana.core.audio.Ground
 import sadhana.core.audio.MixVoice
@@ -10,6 +11,7 @@ import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
 import sadhana.core.audio.PitchSet
 import sadhana.core.audio.choirFor
+import sadhana.core.audio.mehfilFor
 import sadhana.core.audio.chosenScale
 import sadhana.core.audio.scales
 import sadhana.core.library.Library
@@ -51,6 +53,8 @@ data class Settings(
     val music: MusicPreset = MusicPreset.SHUFFLE,
     // Null shuffles the arrangements each time a new choir piece begins.
     val choirArrangement: ChoirArrangement? = null,
+    val mehfilArrangement: MehfilArrangement? = null,
+    val mehfilPercussion: Boolean = true,
     val mixGround: Ground = Ground.TANPURA,
     val mixVoice: MixVoice = MixVoice.BANSURI,
     val shuffleMixes: Boolean = false,
@@ -88,8 +92,10 @@ data class Settings(
         return copy(music = if (music.name in old) MusicPreset.ENSEMBLE else music, shuffleSkip = skips - old)
     }
 
-    fun newMusicOptions(choice: MusicPreset, preset: MusicPreset, previous: ChoirArrangement?): MusicOptions {
+    fun newMusicOptions(choice: MusicPreset, preset: MusicPreset, previous: ChoirArrangement?, lastMehfil: String? = null): MusicOptions {
         val o = musicOptions()
+        if (preset == MusicPreset.MEHFIL) return o.copy(mehfilPercussion = mehfilPercussion,
+            mehfil = mehfilArrangement ?: MehfilArrangement.entries.filter { it.name != lastMehfil }.random())
         if (preset == MusicPreset.ENSEMBLE) return o.copy(arrangement = choirArrangement
             ?: ChoirArrangement.entries.filter { it != previous }.random())
         return if (choice == MusicPreset.SHUFFLE && shuffleMixes) o.copy(
@@ -141,15 +147,22 @@ data class MusicPiece(
             options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM },
             options.alternateScale == true,
             if (options.alternateScale == null) preset.chosenScale(seed, options)?.name else null,
-            if (preset == MusicPreset.ENSEMBLE) options.choirFor(seed).name else null,
-            options.tabla && preset in MusicPreset.withTabla)
+            when (preset) {
+                MusicPreset.ENSEMBLE -> options.choirFor(seed).name
+                MusicPreset.MEHFIL -> options.mehfilFor(seed).name
+                else -> null
+            },
+            if (preset == MusicPreset.MEHFIL) options.mehfilPercussion else options.tabla && preset in MusicPreset.withTabla)
+    fun mehfilOrNull() = MehfilArrangement.entries.find { it.name == arrangement }
     fun arrangementOrNull() = ChoirArrangement.entries.find { it.name == arrangement }
     fun presetOrNull(): MusicPreset? = MusicPreset.entries.find { it.name == preset && it != MusicPreset.SHUFFLE }?.takeIf {
+        if (it == MusicPreset.MEHFIL) return@takeIf mehfilOrNull() != null
         if (it == MusicPreset.ENSEMBLE) return@takeIf arrangementOrNull() != null
         it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
-    fun options() = MusicOptions(tabla = tabla, arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
+    fun options() = MusicOptions(mehfil = mehfilOrNull(), mehfilPercussion = preset != MusicPreset.MEHFIL.name || tabla,
+        tabla = preset != MusicPreset.MEHFIL.name && tabla, arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
         voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull(),
         alternateScale = alternateScale.takeIf { scale == null && !presetOrNull()?.scales.isNullOrEmpty() },
         scale = PitchSet.entries.find { it.name == scale })

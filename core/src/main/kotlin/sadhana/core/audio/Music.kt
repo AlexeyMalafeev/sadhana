@@ -10,6 +10,7 @@ interface Music {
     val scaleName: String
     /** How full the music is, 0–1 ([Energy]). Set by the audio thread between renders; untouched, it stays neutral. */
     var energy: Float
+    fun restPercussion(rest: Boolean) {}
     fun render(b: Bus, n: Int)
 }
 
@@ -29,6 +30,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above", trimDb = -0.5),
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a soft celestial pad", trimDb = -1.0),
     BANSURI_SOLO("Solo Bansuri", "Bamboo flute on its own, with shorter pauses between phrases", trimDb = -1.0),
+    MEHFIL("Mehfil", "Sitar, bamboo flute and bowed sarangi trade melodies over bass sarod, tanpura and tabla", trimDb = 0.5, room = 0.81f),
     ENSEMBLE("Choir", "Wordless voices with instruments. Choose an arrangement or shuffle them. Tap Choir again for a new piece."),
     // Replay only. Both original identifiers are stored in history and backups.
     CHOIR("Choir (voices only)", "Wordless voices on aah and ooh holding slow, shifting chords"),
@@ -42,18 +44,21 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
-    fun title(arrangement: ChoirArrangement?): String =
-        if (this == ENSEMBLE && arrangement != null) "$label · ${arrangement.label}" else label
+    fun title(arrangement: ChoirArrangement?, mehfil: MehfilArrangement? = null): String = when {
+        this == MEHFIL && mehfil != null -> "$label · ${mehfil.label}"
+        this == ENSEMBLE && arrangement != null -> "$label · ${arrangement.label}"
+        else -> label
+    }
 
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, ENSEMBLE, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, MEHFIL, ENSEMBLE, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
-        val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, ENSEMBLE, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
+        val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, MEHFIL, ENSEMBLE, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
         val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO)
         val withTabla = listOf(BANSURI, SHRUTI, NIGHT)
         /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
-        val ragaBased = listOf(CUSTOM, TANPURA, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, SANTOOR)
+        val ragaBased = listOf(CUSTOM, TANPURA, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, MEHFIL, SANTOOR)
     }
 }
 
@@ -74,6 +79,7 @@ internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptio
 
 /** Scales a preset's whole output, dry and reverb send alike, by its loudness trim. */
 private class Trimmed(private val m: Music, private val gain: Float) : Music {
+    override fun restPercussion(rest: Boolean) = m.restPercussion(rest)
     override val scaleName get() = m.scaleName
     override val root get() = m.root
     override var energy: Float
@@ -96,6 +102,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.BANSURI -> BansuriMusic(sr, seed, o)
     MusicPreset.BANSURI_SOLO -> BansuriMusic(sr, seed, o, accompaniment = false, closerPhrases = true)
+    MusicPreset.MEHFIL -> MehfilMusic(sr, seed, o)
     MusicPreset.ENSEMBLE -> {
         val arrangement = o.choirFor(seed)
         val choir = ChoirMusic(sr, seed, arrangement.uplifting, o.pureTuning, arrangement)

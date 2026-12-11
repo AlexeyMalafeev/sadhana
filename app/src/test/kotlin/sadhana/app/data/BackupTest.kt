@@ -8,6 +8,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import sadhana.app.listen.resolveMusic
 import sadhana.core.audio.ChoirArrangement
+import sadhana.core.audio.MehfilArrangement
 import sadhana.core.audio.MusicPreset
 import sadhana.core.audio.scales
 import sadhana.core.library.PosePlacement
@@ -20,6 +21,28 @@ class BackupTest {
     private val zone = ZoneId.of("Europe/London")
     private fun rec(t: Long, poses: List<String> = listOf("triangle")) =
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)
+
+    @Test fun mehfilKeepsTheArrangementAndItsOwnPercussionSwitch() {
+        val preset = MusicPreset.MEHFIL
+        assertTrue(Settings().mehfilPercussion)
+        for (a in MehfilArrangement.entries) {
+            val settings = Settings(music = preset, mehfilArrangement = a, mehfilPercussion = false, tabla = true)
+            val options = settings.newMusicOptions(preset, preset, null)
+            val piece = MusicPiece(preset, 42, options)
+            val saved = listOf(SavedMusic(piece, 1))
+            val backup = Backup.create(settings, Preferences(), emptyList(), "test", savedMusic = saved)
+            val restored = Backup.decode(Backup.encode(backup))
+            assertEquals(settings, restored.settings)
+            val replay = restored.savedMusic.single().piece
+            assertEquals(preset, replay.presetOrNull())
+            assertEquals(a, replay.options().mehfil)
+            assertEquals(false, replay.options().mehfilPercussion)
+            assertEquals(piece, MusicPiece(preset, 42, replay.options()))
+            val next = Settings().newMusicOptions(MusicPreset.SHUFFLE, preset, null, a.name)
+            assertTrue(next.mehfil != null && next.mehfil != a)
+        }
+        assertEquals(null, MusicPiece(preset.name, 42, arrangement = "UNKNOWN").presetOrNull())
+    }
 
     @Test fun choirIsOneShuffleChoiceAndNeverRepeatsTheLastArrangement() {
         val choir = MusicPreset.ENSEMBLE

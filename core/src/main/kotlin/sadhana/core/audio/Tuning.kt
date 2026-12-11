@@ -18,6 +18,8 @@ data class MusicOptions(
     val scale: PitchSet? = null,
     val arrangement: ChoirArrangement? = null,
     val tabla: Boolean = false,
+    val mehfil: MehfilArrangement? = null,
+    val mehfilPercussion: Boolean = true,
 )
 
 /** Direct core callers can also request a seeded choice. Saved pieces always name the result. */

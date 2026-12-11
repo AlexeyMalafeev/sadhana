@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Mehfil brings sitar, bamboo flute, bowed sarangi, bass sarod, tanpura, harp, tabla and brass cymbals to the Listening Room and practices. Choose one of six arrangements or shuffle them. Percussion starts on and has its own switch. Saved pieces remember both choices.
+
 ## [v2.6.0] — 2026-12-10
 
 - Turn on Tabla in the Listening Room’s Music lab to add Indian hand drums to Bansuri, Shruti box and Night. Night uses eight-beat Keharwa. Bansuri and Shruti box use six-beat Dadra. Each piece keeps one of eight patterns for its rhythm. The drums build up and ease off, adding short endings and extra taps under sustained flute notes. They follow the practice with Ebb and flow and fall silent for savasana. Tabla is off by default. Saved pieces remember their own setting and use the new rhythms if tabla is on.

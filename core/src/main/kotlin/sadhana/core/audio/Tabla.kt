@@ -8,6 +8,7 @@ internal class WithTabla(
     private val flute: BansuriMusic?,
 ) : Music by music {
     var resting = false
+    override fun restPercussion(rest: Boolean) { resting = rest }
     private val rng = Rng(seed xor 0x517CC1B727220A95L)
     private val tonic = midiToHz(root.toDouble())
     private val treble = if (tonic < 180) tonic * 2 else tonic
@@ -74,7 +75,7 @@ internal class WithTabla(
 
 /** Damped membrane modes and a short, filtered fingertip sound. The bass skin bends under
  * palm pressure, then settles back towards the tonic. Muting shortens the higher drum's ring. */
-private class TablaStroke(
+internal class TablaStroke(
     private val sr: Int, hz: Double, low: Boolean, muted: Boolean, gain: Float, delay: Int, private val rng: Rng,
     rim: Boolean = false,
 ) : Voice(delay) {

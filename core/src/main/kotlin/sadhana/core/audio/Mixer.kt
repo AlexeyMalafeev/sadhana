@@ -185,7 +185,7 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime(),
 
     private fun addScaled(m: Music, g: Float, n: Int) {
         musicBus.clear(n)
-        if (m is WithTabla) m.resting = restTabla
+        m.restPercussion(restTabla)
         m.render(musicBus, n)
         for (i in 0 until n) {
             mixL[i] += musicBus.l[i] * g; mixR[i] += musicBus.r[i] * g

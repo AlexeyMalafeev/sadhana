@@ -145,7 +145,7 @@ private fun App(
                 onHistory = { nav.navigate("history") },
                 onSettings = { nav.navigate("settings") },
                 onListen = { nav.navigate("listen") },
-                listening = listening?.let { musicLabel(it.preset, it.ambience, it.scaleLabel, it.options.arrangement) },
+                listening = listening?.let { musicLabel(it.preset, it.ambience, it.scaleLabel, it.options.arrangement, it.options.mehfil) },
                 onResume = { nav.navigate("practice") },
                 running = running.let { it != null && it.phase != Phase.DONE })
         }

@@ -68,6 +68,7 @@ import sadhana.app.data.MusicPiece
 import sadhana.app.data.SavedMusic
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.ChoirArrangement
+import sadhana.core.audio.MehfilArrangement
 import sadhana.core.audio.Ground
 import sadhana.core.audio.MixVoice
 import sadhana.core.audio.MusicPreset
@@ -128,7 +129,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             if (replay) Text("PLAYING AGAIN", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
                             else if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
                                 Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
-                            Text(piece?.let { pieceLabel(it) } ?: shown.title(s.choirArrangement), style = MaterialTheme.typography.headlineSmall)
+                            Text(piece?.let { pieceLabel(it) } ?: shown.title(s.choirArrangement, s.mehfilArrangement), style = MaterialTheme.typography.headlineSmall)
                             val scale = if (inPractice) practiceMusic?.scaleLabel else room?.scaleLabel
                             if (scale != null)
                                 Text(scale, style = MaterialTheme.typography.bodyMedium, color = Palette.textDim)
@@ -214,8 +215,8 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 val chosen = s.music == p
                 val sounding = playing == p
                 val skipped = p.name in s.shuffleSkip
-                // Tapping Choir again always starts a new piece.
-                Column(Modifier.fillMaxWidth().clickable { if (!(chosen && sounding) || replay || p == MusicPreset.ENSEMBLE) choose(p) }
+                // Tapping Choir or Mehfil again always starts a new piece.
+                Column(Modifier.fillMaxWidth().clickable { if (!(chosen && sounding) || replay || p == MusicPreset.ENSEMBLE || p == MusicPreset.MEHFIL) choose(p) }
                     .padding(vertical = 4.dp, horizontal = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(when { sounding -> Icons.Filled.GraphicEq; p == MusicPreset.SHUFFLE -> Icons.Filled.Shuffle; else -> Icons.Filled.PlayArrow }, null,
@@ -229,6 +230,19 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             Icon(Icons.Filled.Shuffle, if (skipped) "Include in Shuffle" else "Leave out of Shuffle",
                                 tint = if (skipped) Palette.textDim.copy(alpha = 0.3f) else Palette.lavender, modifier = Modifier.size(20.dp))
                         }
+                    }
+                    if (p == MusicPreset.MEHFIL && (chosen || sounding)) {
+                        piece?.mehfilOrNull()?.takeIf { sounding }?.let {
+                            Text("Playing · ${it.label}", color = Palette.gold, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        LayerPicker("Arrangement", s.mehfilArrangement, listOf(null) + MehfilArrangement.entries,
+                            { it?.label ?: "Shuffle arrangements" }) { arrangement ->
+                            vm.store.update { it.copy(mehfilArrangement = arrangement) }
+                            choose(p)
+                        }
+                        SwitchRow("Percussion", piece?.takeIf { shown == p }?.tabla ?: s.mehfilPercussion,
+                            "Tabla and small brass cymbals. Changing this restarts the piece.") { vm.setMehfilPercussion(it) }
+                        Text("Tap Mehfil again for a new piece.", color = Palette.textDim, style = MaterialTheme.typography.bodySmall)
                     }
                     if (p == MusicPreset.ENSEMBLE && (chosen || sounding)) {
                         piece?.arrangementOrNull()?.takeIf { sounding }?.let {
@@ -254,7 +268,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     SwitchRow("Ebb and flow", s.dynamics,
                         "The music thins and fills. In a practice it follows you: sparse at the start, fullest in the standing poses, " +
                             "bare in savasana, at rest before the closing bowls. Here it rises and falls over several minutes. " +
-                            "Off: every preset stays the same from start to end, as before") { vm.setDynamics(it) }
+                            "Off: Mehfil follows its own rise and fall") { vm.setDynamics(it) }
                     SwitchRow("Tabla", if (shown in MusicPreset.withTabla) piece?.tabla ?: s.tabla else s.tabla,
                         "Soft Indian hand drums for Bansuri, Shruti box and Night. They join Bansuri after about a minute. " +
                             "With Ebb and flow they follow the practice. They always rest in savasana. Changing this also sets the default for new pieces.") { vm.setTabla(it) }
@@ -264,10 +278,10 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             "For Bansuri and Solo Bansuri. Off: the flute wanders as before") { vm.setMelodies(it) }
                     SwitchRow("Raga by time of day", s.ragaByTime,
                         "A morning raga in the morning, others for the afternoon, the evening and the night, chosen by the hour a piece starts. " +
-                            "For Bansuri, Solo Bansuri, Tanpura and Shruti box and bells. Off: any raga at any hour, as before") { vm.setRagaByTime(it) }
+                            "For Bansuri, Solo Bansuri, Mehfil, Tanpura and Shruti box and bells. Off: any raga at any hour, as before") { vm.setRagaByTime(it) }
                     SwitchRow("Pure tuning", s.pureTuning,
                         "Notes tuned to the drone by simple ratios, as in Indian music, instead of the piano's even steps. " +
-                            "For Deep drone, Tanpura, Bansuri, Solo Bansuri, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
+                            "For Deep drone, Tanpura, Bansuri, Solo Bansuri, Mehfil, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
                 }
             }
             if (!inPractice) item {
@@ -305,7 +319,7 @@ private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(se
 private fun pieceLabel(piece: MusicPiece, scale: String? = null): String? {
     val preset = piece.presetOrNull() ?: return null
     return buildList {
-        add(preset.title(piece.arrangementOrNull()))
+        add(preset.title(piece.arrangementOrNull(), piece.mehfilOrNull()))
         if (preset == MusicPreset.CUSTOM) {
             val options = piece.options()
             add("${options.ground.label} + ${options.voice.label}")
@@ -367,8 +381,8 @@ fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Bo
 }
 
 /** "Choir · rain", for the practice screen and Settings. */
-fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null, arrangement: ChoirArrangement? = null): String =
-    listOfNotNull(preset.title(arrangement), scale, nature.label.lowercase().takeIf { nature != Ambience.NONE }).joinToString(" · ")
+fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null, arrangement: ChoirArrangement? = null, mehfil: MehfilArrangement? = null): String =
+    listOfNotNull(preset.title(arrangement, mehfil), scale, nature.label.lowercase().takeIf { nature != Ambience.NONE }).joinToString(" · ")
 
 @Composable
 private fun <T> LayerPicker(title: String, selected: T, choices: List<T>, label: (T) -> String, choose: (T) -> Unit) {
