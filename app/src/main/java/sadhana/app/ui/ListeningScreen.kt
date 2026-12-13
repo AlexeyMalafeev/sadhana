@@ -69,6 +69,7 @@ import sadhana.app.data.SavedMusic
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.ChoirArrangement
 import sadhana.core.audio.MehfilArrangement
+import sadhana.core.audio.MehfilVersion
 import sadhana.core.audio.Ground
 import sadhana.core.audio.MixVoice
 import sadhana.core.audio.MusicPreset
@@ -129,7 +130,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             if (replay) Text("PLAYING AGAIN", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
                             else if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
                                 Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
-                            Text(piece?.let { pieceLabel(it) } ?: shown.title(s.choirArrangement, s.mehfilArrangement), style = MaterialTheme.typography.headlineSmall)
+                            Text(piece?.let { pieceLabel(it) } ?: shown.title(s.choirArrangement, s.mehfilArrangement, s.mehfilVersion), style = MaterialTheme.typography.headlineSmall)
                             val scale = if (inPractice) practiceMusic?.scaleLabel else room?.scaleLabel
                             if (scale != null)
                                 Text(scale, style = MaterialTheme.typography.bodyMedium, color = Palette.textDim)
@@ -235,13 +236,17 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                         piece?.mehfilOrNull()?.takeIf { sounding }?.let {
                             Text("Playing · ${it.label}", color = Palette.gold, style = MaterialTheme.typography.bodyMedium)
                         }
+                        LayerPicker("Version", s.mehfilVersion, MehfilVersion.entries, { it.label }) { version ->
+                            vm.store.update { it.copy(mehfilVersion = version) }
+                            choose(p)
+                        }
                         LayerPicker("Arrangement", s.mehfilArrangement, listOf(null) + MehfilArrangement.entries,
                             { it?.label ?: "Shuffle arrangements" }) { arrangement ->
                             vm.store.update { it.copy(mehfilArrangement = arrangement) }
                             choose(p)
                         }
                         SwitchRow("Percussion", piece?.takeIf { shown == p }?.tabla ?: s.mehfilPercussion,
-                            "Tabla and small brass cymbals. Changing this restarts the piece.") { vm.setMehfilPercussion(it) }
+                            "Tabla with cymbals, or tabla with cajón and shaker in Courtyard. Changing this restarts the piece.") { vm.setMehfilPercussion(it) }
                         Text("Tap Mehfil again for a new piece.", color = Palette.textDim, style = MaterialTheme.typography.bodySmall)
                     }
                     if (p == MusicPreset.ENSEMBLE && (chosen || sounding)) {
@@ -319,16 +324,16 @@ private fun clock(sec: Long): String = if (sec >= 3600) "%d:%02d:%02d".format(se
 private fun pieceLabel(piece: MusicPiece, scale: String? = null): String? {
     val preset = piece.presetOrNull() ?: return null
     return buildList {
-        add(preset.title(piece.arrangementOrNull(), piece.mehfilOrNull()))
+        add(preset.title(piece.arrangementOrNull(), piece.mehfilOrNull(), piece.versionOrNull() ?: MehfilVersion.ORIGINAL))
         if (preset == MusicPreset.CUSTOM) {
             val options = piece.options()
             add("${options.ground.label} + ${options.voice.label}")
         }
         scale?.let { add(it) }
-        piece.dayPartOrNull()?.let { add("${it.label} raga") }
+        piece.dayPartOrNull()?.let { add(if (piece.versionOrNull() == MehfilVersion.COURTYARD) it.label else "${it.label} raga") }
         if (piece.memory) add("with memory")
         if (piece.pureTuning) add("pure tuning")
-        if (piece.tabla) add("tabla")
+        if (piece.tabla) add(if (piece.versionOrNull() == MehfilVersion.COURTYARD) "percussion" else "tabla")
         if (piece.dynamics) add("ebb and flow")
     }.joinToString(" · ")
 }
@@ -381,8 +386,8 @@ fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Bo
 }
 
 /** "Choir · rain", for the practice screen and Settings. */
-fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null, arrangement: ChoirArrangement? = null, mehfil: MehfilArrangement? = null): String =
-    listOfNotNull(preset.title(arrangement, mehfil), scale, nature.label.lowercase().takeIf { nature != Ambience.NONE }).joinToString(" · ")
+fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null, arrangement: ChoirArrangement? = null, mehfil: MehfilArrangement? = null, version: MehfilVersion = MehfilVersion.ORIGINAL): String =
+    listOfNotNull(preset.title(arrangement, mehfil, version), scale, nature.label.lowercase().takeIf { nature != Ambience.NONE }).joinToString(" · ")
 
 @Composable
 private fun <T> LayerPicker(title: String, selected: T, choices: List<T>, label: (T) -> String, choose: (T) -> Unit) {

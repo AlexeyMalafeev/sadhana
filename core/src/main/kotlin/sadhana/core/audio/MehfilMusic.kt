@@ -4,6 +4,10 @@ import sadhana.core.audio.Player.*
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+enum class MehfilVersion(val label: String) {
+    ORIGINAL("Original"), DRIFT("Drift"), COURTYARD("Courtyard")
+}
+
 enum class MehfilArrangement(val label: String, internal val lead: Player, internal val reply: Player) {
     DARBAR("Darbar", SITAR, FLUTE), RIVERSIDE("Riverside", FLUTE, SITAR),
     TWILIGHT("Twilight", SARANGI, SITAR), EARTH("Earth", SAROD, SARANGI),
@@ -39,7 +43,7 @@ internal class MehfilMusic(private val sr: Int, seed: Long, private val options:
     private val span = if (beats == 16) 8 else beats
     private val bpm = if (moon) rng.range(54.0, 60.0) else rng.range(59.0, 78.0)
     private val beat = (sr * 60 / bpm).roundToInt()
-    private val drift = if (options.mehfilDrift) {
+    private val drift = if (options.mehfilVersion == MehfilVersion.DRIFT) {
         MehfilDrift(sr, seed, beat, span, tuning.hz(root), tuning.hz(root + fifth), moon)
     } else null
     override val scaleName = "${raga.name} · ${cycle.name}"

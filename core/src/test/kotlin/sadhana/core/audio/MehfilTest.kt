@@ -10,8 +10,8 @@ class MehfilTest {
         val a = Bus(256)
         val b = Bus(256)
         val cycles = mutableSetOf<String>()
-        for (drift in listOf(false, true)) for (seed in listOf(50L, 114L, 7L, 45L)) {
-            val options = MusicOptions(mehfilDrift = drift)
+        for (version in listOf(MehfilVersion.ORIGINAL, MehfilVersion.DRIFT)) for (seed in listOf(50L, 114L, 7L, 45L)) {
+            val options = MusicOptions(mehfilVersion = version)
             val music = createMusic(MusicPreset.MEHFIL, sr, seed, options)
             val quiet = createMusic(MusicPreset.MEHFIL, sr, seed, options.copy(mehfilPercussion = false))
             cycles.add(music.scaleName.substringAfter(" · "))
@@ -34,7 +34,7 @@ class MehfilTest {
     @Test fun driftKeepsTheTuneAndAddsSyncopatedTabla() {
         val sr = 16000
         for (seed in listOf(50L, 114L, 7L, 45L, 124L, 62L)) {
-            val options = MusicOptions(mehfilDrift = true)
+            val options = MusicOptions(mehfilVersion = MehfilVersion.DRIFT)
             val original = createMusic(MusicPreset.MEHFIL, sr, seed)
             val drift = createMusic(MusicPreset.MEHFIL, sr, seed, options)
             assertEquals(original.root, drift.root)

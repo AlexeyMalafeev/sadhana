@@ -19,6 +19,7 @@ class Bus(size: Int) {
 abstract class Voice(delaySamples: Int = 0) {
     /** Silent samples before the voice starts; lets sequenced notes land between blocks. */
     protected var delay = delaySamples
+    internal val waiting get() = delay > 0
     abstract val done: Boolean
     abstract fun render(b: Bus, n: Int)
 

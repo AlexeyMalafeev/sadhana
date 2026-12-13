@@ -136,12 +136,14 @@ piece draws a new seed. It can pick the same key again.
   preset can still be chosen by hand. If every preset is left out, Shuffle
   ignores the marks.
 - **Mehfil** has one row in Shuffle. Tap it to start a piece and reveal
-  the arrangement picker and Percussion switch. Tap again for a new piece.
+  the version and arrangement pickers and Percussion switch. Choosing a
+  version starts a new piece. Original remains the default. Tap again for a new piece.
   Shuffle arrangements avoids the last arrangement, including across app
   restarts. Percussion restarts the current Mehfil piece with the same seed
   and sets the default for new pieces. It works independently of Music lab’s
   Tabla switch. Saved music and history record the resolved arrangement in
-  `arrangement` and the percussion choice in `tabla`.
+  `arrangement` and the percussion choice in `tabla`. The `mehfilVersion`
+  field stores DRIFT or COURTYARD. Missing means Original.
 - **Choir** has one row and one exclusion mark in the main Shuffle. Tap
   Choir to play it and reveal the arrangement menu. Tap Choir again or
   choose an arrangement to start a fresh piece. A fixed choice also applies
@@ -240,8 +242,9 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Custom mix ground | `mixGround` | None, Deep drone, Shruti box, Tanpura | Tanpura |
 | Custom mix voice | `mixVoice` | None, Bansuri flute, Kalimba, Soft bells, Singing bowls | Bansuri flute |
 | Shuffle also tries new combinations | `shuffleMixes` | on/off | off |
+| Mehfil version | `mehfilVersion` | Original, Drift or Courtyard | Original |
 | Mehfil arrangement | `mehfilArrangement` | Darbar, Riverside, Twilight, Earth, Dialogue, Moonlight or null to shuffle | Shuffle arrangements |
-| Mehfil percussion | `mehfilPercussion` | Tabla and manjira together | On |
+| Mehfil percussion | `mehfilPercussion` | Tabla and manjira, or tabla, cajón and shaker in Courtyard | On |
 | Choir arrangement | `choirArrangement` | One of the 13 arrangements in `audio.md`, or null to shuffle | Shuffle arrangements |
 | Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire, Shuffle | Off |
 | Music volume (Listening Room) | `musicVolume` | 0–100% | 60% |

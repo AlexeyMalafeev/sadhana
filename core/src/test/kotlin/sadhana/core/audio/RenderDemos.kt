@@ -33,9 +33,38 @@ fun main(args: Array<String>) {
     }
     for (a in MehfilArrangement.entries) {
         val mixer = Mixer(sr, seed = 42)
-        mixer.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, options = MusicOptions(mehfil = a, mehfilDrift = true),
+        mixer.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, options = MusicOptions(mehfil = a, mehfilVersion = MehfilVersion.DRIFT),
             seed = seeds[a.ordinal])
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "mehfil-drift-${a.name.lowercase()}.wav"), sr, fadeOut = true)
+    }
+    val courtyard = listOf("darbar" to 50L, "darbar-2" to 207L, "riverside" to 114L, "twilight" to 7L)
+    for ((take, seed) in courtyard) {
+        val file = File(dir, "courtyard-$take.wav")
+        if (skipped(file)) continue
+        val a = MehfilArrangement.valueOf(take.substringBefore('-').uppercase())
+        val o = MusicOptions(mehfil = a, mehfilVersion = MehfilVersion.COURTYARD)
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(MusicPreset.MEHFIL, fadeSec = 1.2, options = o, seed = seed)
+        println("Courtyard $take: ${MusicPreset.MEHFIL.replayScaleName(seed, o)}")
+        renderScripted(mixer, minutes * 60, emptyList(), file, sr, fadeOut = true)
+    }
+    if (ONLY == "courtyard-parts") {
+        val o = MusicOptions(mehfil = MehfilArrangement.DARBAR, mehfilVersion = MehfilVersion.COURTYARD)
+        val bus = Bus(256)
+        for (part in Part.entries) {
+            val solo = CourtyardMusic(sr, 50L, o, part)
+            val out = FloatArray(sr * 32 * 2)
+            for (pos in 0 until out.size / 2 step 256) {
+                val n = minOf(256, out.size / 2 - pos)
+                bus.clear(n)
+                solo.render(bus, n)
+                for (i in 0 until n) {
+                    out[2 * (pos + i)] = bus.l[i]
+                    out[2 * (pos + i) + 1] = bus.r[i]
+                }
+            }
+            writeWav(File(dir, "courtyard-parts-${part.name.lowercase()}.wav"), out, sr)
+        }
     }
     val withoutDrums = Mixer(sr, seed = 42)
     withoutDrums.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, seed = seeds[MehfilArrangement.DARBAR.ordinal],

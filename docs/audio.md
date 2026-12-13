@@ -608,7 +608,7 @@ sargam for reading).
 
 ### Mehfil (`MehfilMusic.kt`, `MehfilVoices.kt`)
 
-One seed chooses a tonic, one of the 18 Bansuri ragas (filtered by Raga
+For Original and Drift, one seed chooses a tonic, one of the 18 Bansuri ragas (filtered by Raga
 by time of day when enabled), a tempo and a recurring tabla pattern.
 Pure tuning applies against the tonic. The tanpura plays Sa and Pa, or
 Sa and Ma for Bageshri and Malkauns. The player displays the raga and
@@ -651,15 +651,15 @@ Each arrangement sample fades out at the end. Open
 [the listening page](../tools/listening/index.html) from the checkout to
 play the local files in `docs/samples/` without a server.
 
-#### Drift listening comparison
+#### Drift
 
-Drift is an audition in [the local player](../tools/listening/index.html).
-The Android app and existing recordings retain the original accompaniment.
-The player switches between two renders at the same position for each of
+Choose the version in the Listening Room. Earlier pieces use Original.
+Compare the samples in [the local player](../tools/listening/index.html).
+The player switches between Original and Drift at the same position for each of
 the six named arrangements. The no-percussion and practice tracks stay original.
 
 `DEMO_ONLY=mehfil-drift ./gradlew :core:renderDemos` uses the same seeds,
-tempos and soloists with `MusicOptions.mehfilDrift` enabled. Each piece
+tempos and soloists with `MusicOptions.mehfilVersion` set to DRIFT. Each piece
 selects one of three patterns for its six-, seven- or eight-beat phrase.
 Teentaal uses two eight-beat phrases. Each pattern has a reply with shifted
 accents. Quiet taps, triplets, delayed offbeats and a short fill develop
@@ -667,6 +667,37 @@ over eight phrases, then the tabla leaves the last two beats to the strings.
 The pitched instruments feed filtered stereo echoes at half and three
 quarters of a beat. A soft pad sustains the drone tones. Neither layer
 uses the melody generator’s random sequence.
+
+#### Courtyard
+
+Courtyard is a separate composition for Mehfil. A soft pad on the tonic and
+fifth replaces the plucked tanpura. Guitar arpeggios and brushed chords share
+a pulse with the bass, which sometimes anticipates the next chord. A bowed
+string sustains common tones. Tabla, cajón and shaker enter in stages. All
+three rest during practice rests, with short tails allowed to ring.
+
+A fresh seed chooses key, tempo, swing, chord progression, guitar and tabla
+patterns, and an eight-note theme. The melody uses major or minor pentatonic
+notes. Raga by time of day selects major in the morning and evening, minor
+in the afternoon and at night. Without that switch Twilight and Moonlight
+use minor and the other arrangements can use either. Pure tuning applies
+to the pitched instruments.
+
+Darbar alternates plucked lute and flute. Riverside favours flute, Twilight
+puts the flute in the middle phrases, Earth lowers the lute and strengthens
+the bass, Dialogue swaps leads halfway through a phrase, and Moonlight
+softens percussion and slows the tempo to 68–79 bpm (otherwise 78–89).
+
+The theme returns every eight bars, except when a four-bar guitar break
+takes its place every 24 bars. The replies vary direction, timing, slides,
+ornaments and length. The fifth and sixth eight-bar sections use a different
+chord progression before the first returns. Ebb and flow follows practice
+or listening energy. Without it, the arrangement swells over 32 bars.
+
+`DEMO_ONLY=courtyard DEMO_MINUTES=1.6 ./gradlew :core:renderDemos`
+recreates the four 96-second samples. Darbar uses seeds 50 and 207, Riverside
+114 and Twilight 7. `DEMO_ONLY=courtyard-parts` isolates the nine parts of
+Darbar 50 before the shared reverb for listening checks.
 
 ### Choir (`ChoirMusic.kt`, `ChoirParts.kt`, `ChoirVoices.kt`)
 

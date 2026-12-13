@@ -6,7 +6,7 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
-- Mehfil brings sitar, bamboo flute, bowed sarangi, bass sarod, tanpura, harp, tabla and brass cymbals to the Listening Room and practices. Choose one of six arrangements or shuffle them. Percussion starts on and has its own switch. Saved pieces remember both choices.
+- Mehfil brings sitar, bamboo flute, bowed sarangi, bass sarod, tanpura, harp, tabla and brass cymbals to the Listening Room and practices. Choose Original, Drift for a more syncopated beat, or Courtyard for fingerpicked guitar, moving bass, flute and plucked strings. Each version has six arrangements and a percussion switch. Saved pieces remember the version, arrangement and percussion.
 
 ## [v2.6.0] — 2026-12-10
 

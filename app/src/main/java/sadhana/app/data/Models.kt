@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.ChoirArrangement
 import sadhana.core.audio.MehfilArrangement
+import sadhana.core.audio.MehfilVersion
 import sadhana.core.audio.DayPart
 import sadhana.core.audio.Ground
 import sadhana.core.audio.MixVoice
@@ -54,6 +55,7 @@ data class Settings(
     // Null shuffles the arrangements each time a new choir piece begins.
     val choirArrangement: ChoirArrangement? = null,
     val mehfilArrangement: MehfilArrangement? = null,
+    val mehfilVersion: MehfilVersion = MehfilVersion.ORIGINAL,
     val mehfilPercussion: Boolean = true,
     val mixGround: Ground = Ground.TANPURA,
     val mixVoice: MixVoice = MixVoice.BANSURI,
@@ -94,7 +96,7 @@ data class Settings(
 
     fun newMusicOptions(choice: MusicPreset, preset: MusicPreset, previous: ChoirArrangement?, lastMehfil: String? = null): MusicOptions {
         val o = musicOptions()
-        if (preset == MusicPreset.MEHFIL) return o.copy(mehfilPercussion = mehfilPercussion,
+        if (preset == MusicPreset.MEHFIL) return o.copy(mehfilVersion = mehfilVersion, mehfilPercussion = mehfilPercussion,
             mehfil = mehfilArrangement ?: MehfilArrangement.entries.filter { it.name != lastMehfil }.random())
         if (preset == MusicPreset.ENSEMBLE) return o.copy(arrangement = choirArrangement
             ?: ChoirArrangement.entries.filter { it != previous }.random())
@@ -139,6 +141,7 @@ data class MusicPiece(
     val scale: String? = null,
     val arrangement: String? = null,
     val tabla: Boolean = false,
+    val mehfilVersion: String? = null,
 ) {
     /** Record switches only for the presets they change, so replay labels describe what played. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
@@ -152,16 +155,18 @@ data class MusicPiece(
                 MusicPreset.MEHFIL -> options.mehfilFor(seed).name
                 else -> null
             },
-            if (preset == MusicPreset.MEHFIL) options.mehfilPercussion else options.tabla && preset in MusicPreset.withTabla)
+            if (preset == MusicPreset.MEHFIL) options.mehfilPercussion else options.tabla && preset in MusicPreset.withTabla,
+            options.mehfilVersion.name.takeIf { preset == MusicPreset.MEHFIL && options.mehfilVersion != MehfilVersion.ORIGINAL })
+    fun versionOrNull() = if (mehfilVersion == null) MehfilVersion.ORIGINAL else MehfilVersion.entries.find { it.name == mehfilVersion }
     fun mehfilOrNull() = MehfilArrangement.entries.find { it.name == arrangement }
     fun arrangementOrNull() = ChoirArrangement.entries.find { it.name == arrangement }
     fun presetOrNull(): MusicPreset? = MusicPreset.entries.find { it.name == preset && it != MusicPreset.SHUFFLE }?.takeIf {
-        if (it == MusicPreset.MEHFIL) return@takeIf mehfilOrNull() != null
+        if (it == MusicPreset.MEHFIL) return@takeIf mehfilOrNull() != null && versionOrNull() != null
         if (it == MusicPreset.ENSEMBLE) return@takeIf arrangementOrNull() != null
         it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
-    fun options() = MusicOptions(mehfil = mehfilOrNull(), mehfilPercussion = preset != MusicPreset.MEHFIL.name || tabla,
+    fun options() = MusicOptions(mehfil = mehfilOrNull(), mehfilVersion = versionOrNull() ?: MehfilVersion.ORIGINAL, mehfilPercussion = preset != MusicPreset.MEHFIL.name || tabla,
         tabla = preset != MusicPreset.MEHFIL.name && tabla, arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
         voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull(),
         alternateScale = alternateScale.takeIf { scale == null && !presetOrNull()?.scales.isNullOrEmpty() },

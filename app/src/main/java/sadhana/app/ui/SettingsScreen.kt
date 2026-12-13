@@ -138,7 +138,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                     Icon(Icons.Outlined.Headphones, null, tint = Palette.gold)
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text("Listening Room", style = MaterialTheme.typography.bodyLarge, color = Palette.gold)
-                        Text(musicLabel(s.music, s.nature, arrangement = s.choirArrangement, mehfil = s.mehfilArrangement) + " · ${(s.musicVolume * 100).toInt()}%" +
+                        Text(musicLabel(s.music, s.nature, arrangement = s.choirArrangement, mehfil = s.mehfilArrangement, version = s.mehfilVersion) + " · ${(s.musicVolume * 100).toInt()}%" +
                             (if (!s.musicOn) " · off during practice" else ""),
                             style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                     }

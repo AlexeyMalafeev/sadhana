@@ -9,6 +9,7 @@ import kotlin.test.assertTrue
 import sadhana.app.listen.resolveMusic
 import sadhana.core.audio.ChoirArrangement
 import sadhana.core.audio.MehfilArrangement
+import sadhana.core.audio.MehfilVersion
 import sadhana.core.audio.MusicPreset
 import sadhana.core.audio.scales
 import sadhana.core.library.PosePlacement
@@ -21,6 +22,20 @@ class BackupTest {
     private val zone = ZoneId.of("Europe/London")
     private fun rec(t: Long, poses: List<String> = listOf("triangle")) =
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)
+
+    @Test fun mehfilVersionsSurviveBackupAndOlderPiecesDefaultToOriginal() {
+        val preset = MusicPreset.MEHFIL
+        for (version in MehfilVersion.entries) {
+            val s = Settings(mehfilVersion = version, mehfilArrangement = MehfilArrangement.DARBAR)
+            val piece = MusicPiece(preset, 50, s.newMusicOptions(preset, preset, null))
+            val saved = listOf(SavedMusic(piece, 1))
+            val restored = Backup.decode(Backup.encode(Backup.create(s, Preferences(), emptyList(), "test", savedMusic = saved)))
+            assertEquals(s, restored.settings)
+            assertEquals(version, restored.savedMusic.single().piece.options().mehfilVersion)
+            assertEquals(null, piece.copy(mehfilVersion = "UNKNOWN").presetOrNull())
+            assertEquals(MehfilVersion.ORIGINAL, piece.copy(mehfilVersion = null).options().mehfilVersion)
+        }
+    }
 
     @Test fun mehfilKeepsTheArrangementAndItsOwnPercussionSwitch() {
         val preset = MusicPreset.MEHFIL

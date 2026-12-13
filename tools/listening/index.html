@@ -58,7 +58,11 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h1>Sadhana Listening Room</h1>
   <p class="lede">These recordings use the same synthesiser as the app. Each is one performance. The key, melody and rhythm can change each time you play.</p>
 
-  <h2>Mehfil · Indian ensemble</h2>
+  <h2>Mehfil · Courtyard</h2>
+  <p class="lede">Start with the two Darbar takes to hear how the tune changes. Listen for the guitar break around 0:48 in the first take.</p>
+  <div class="group" id="courtyard" style="margin-top:16px"></div>
+
+  <h2>Mehfil · Original and Drift</h2>
   <p class="lede">Compare the same six performances with two accompaniments. Drift adds a more syncopated beat, soft sustained tones and stereo echoes. Switch versions while playing to keep your place. Try Darbar at 1:00.</p>
   <div class="seg" id="version" role="group" aria-label="Mehfil accompaniment" style="margin:16px 0">
     <button type="button" data-version="drift" aria-pressed="true">Drift · New Age</button>
@@ -135,6 +139,10 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
+  { g: "courtyard", f: "courtyard-darbar", n: "Courtyard · Darbar 1", d: "A major pentatonic theme for lute and flute", len: "1:36" },
+  { g: "courtyard", f: "courtyard-darbar-2", n: "Courtyard · Darbar 2", d: "Same players, new tune in a minor key", len: "1:36" },
+  { g: "courtyard", f: "courtyard-riverside", n: "Courtyard · Riverside", d: "Flute leads over a syncopated guitar part", len: "1:36" },
+  { g: "courtyard", f: "courtyard-twilight", n: "Courtyard · Twilight", d: "Plucked strings frame the flute solo", len: "1:36" },
   { g: "mehfil", f: "mehfil-darbar", drift: "mehfil-drift-darbar", n: "Darbar", d: "Yaman · Teentaal · Sitar and flute", len: "3:00" },
   { g: "mehfil", f: "mehfil-riverside", drift: "mehfil-drift-riverside", n: "Riverside", d: "Bhupali · Dadra · Flute and harp sweeps", len: "3:00" },
   { g: "mehfil", f: "mehfil-twilight", drift: "mehfil-drift-twilight", n: "Twilight", d: "Bageshri · Rupak · Bowed sarangi", len: "3:00" },
@@ -238,7 +246,7 @@ function render() {
     t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + trackName(t));
   }
   if (!current) return;
-  const extra = (current.g === "mehfil" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
+  const extra = (current.g === "courtyard" || current.g === "mehfil" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
   nowEl.innerHTML = trackName(current) + extra + (main.paused ? " <span>· paused</span>" : "");
 }
 
@@ -247,7 +255,7 @@ function sample(name) {
 }
 
 function syncUnder() {
-  const want = current && (current.g === "mehfil" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
+  const want = current && (current.g === "courtyard" || current.g === "mehfil" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
   if (!want) { under.pause(); return; }
   const src = sample("ambience-" + ambience);
   if (under.getAttribute("src") !== src) { under.src = src; }

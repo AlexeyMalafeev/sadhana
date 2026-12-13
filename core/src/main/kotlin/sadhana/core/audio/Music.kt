@@ -30,7 +30,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above", trimDb = -0.5),
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a soft celestial pad", trimDb = -1.0),
     BANSURI_SOLO("Solo Bansuri", "Bamboo flute on its own, with shorter pauses between phrases", trimDb = -1.0),
-    MEHFIL("Mehfil", "Sitar, bamboo flute and bowed sarangi trade melodies over bass sarod, tanpura and tabla", trimDb = 0.5, room = 0.81f),
+    MEHFIL("Mehfil", "Original and Drift pair sitar and flute with tabla. Courtyard adds fingerpicked guitar, bass and hand percussion.", trimDb = 0.5, room = 0.81f),
     ENSEMBLE("Choir", "Wordless voices with instruments. Choose an arrangement or shuffle them. Tap Choir again for a new piece."),
     // Replay only. Both original identifiers are stored in history and backups.
     CHOIR("Choir (voices only)", "Wordless voices on aah and ooh holding slow, shifting chords"),
@@ -44,8 +44,8 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
-    fun title(arrangement: ChoirArrangement?, mehfil: MehfilArrangement? = null): String = when {
-        this == MEHFIL && mehfil != null -> "$label · ${mehfil.label}"
+    fun title(arrangement: ChoirArrangement?, mehfil: MehfilArrangement? = null, version: MehfilVersion = MehfilVersion.ORIGINAL): String = when {
+        this == MEHFIL -> listOfNotNull(label, version.label, mehfil?.label).joinToString(" · ")
         this == ENSEMBLE && arrangement != null -> "$label · ${arrangement.label}"
         else -> label
     }
@@ -102,7 +102,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.BANSURI -> BansuriMusic(sr, seed, o)
     MusicPreset.BANSURI_SOLO -> BansuriMusic(sr, seed, o, accompaniment = false, closerPhrases = true)
-    MusicPreset.MEHFIL -> MehfilMusic(sr, seed, o)
+    MusicPreset.MEHFIL -> if (o.mehfilVersion == MehfilVersion.COURTYARD) CourtyardMusic(sr, seed, o) else MehfilMusic(sr, seed, o)
     MusicPreset.ENSEMBLE -> {
         val arrangement = o.choirFor(seed)
         val choir = ChoirMusic(sr, seed, arrangement.uplifting, o.pureTuning, arrangement)
