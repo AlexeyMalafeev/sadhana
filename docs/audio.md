@@ -699,6 +699,37 @@ recreates the four 96-second samples. Darbar uses seeds 50 and 207, Riverside
 114 and Twilight 7. `DEMO_ONLY=courtyard-parts` isolates the nine parts of
 Darbar 50 before the shared reverb for listening checks.
 
+#### Courtyard listening notes
+
+The listener chose Courtyard (`d2a253a`) as the musical reference for
+further work. Original and Drift remain useful comparisons. Drift varied
+the drums, but the backing still left gaps between lead notes. In the
+earlier Darbar, isolating the parts traced a distracting metallic attack
+near 58 seconds to the tanpura. Check the backing on its own before
+changing the lead.
+
+In [Courtyard Darbar 50](samples/courtyard-darbar.m4a), listen from 45
+seconds. The guitar holds the rhythm on its own around 48 seconds. The
+flute answers before the ensemble returns around 60 seconds. Preserve
+that contrast, the bass pickups and the spaces between shaker strokes.
+Compare [Darbar 207](samples/courtyard-darbar-2.m4a) to check how much
+the melody changes while the arrangement stays recognisable.
+
+The guitar, percussion patterns and sustained drone belong to Courtyard.
+It uses the Mehfil flute and shares the existing tabla stroke synthesis.
+The older presets keep their own scores and sounds. The shared percussion
+rest hook still silences optional tabla during practice rests. Shuffle
+can now pick Mehfil.
+
+A listening experiment outside the app reduced the tempo by 25%. To
+repeat it in a scratch copy of `d2a253a`, change `sr * 60.0 / bpm` to
+`sr * 60.0 / (bpm * 0.75)` in `CourtyardMusic.kt` and render the four demos
+above with `DEMO_MINUTES=2.1333333333333333`. This gives 128 seconds for the
+same bars, preserving pitch and natural decay. Darbar 50 goes from 80 to
+60 beats per minute. The guitar still carries the break at 64 seconds
+and the ensemble returns at 80 seconds. Twilight's pauses become more
+prominent. Moonlight already runs slower and was outside this trial.
+
 ### Choir (`ChoirMusic.kt`, `ChoirParts.kt`, `ChoirVoices.kt`)
 
 The Listening Room offers one Choir preset (`ENSEMBLE`). The app chooses
