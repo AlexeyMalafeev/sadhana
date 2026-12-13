@@ -130,7 +130,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                             if (replay) Text("PLAYING AGAIN", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
                             else if (s.music == MusicPreset.SHUFFLE && shown != MusicPreset.SHUFFLE)
                                 Text("SHUFFLE", style = MaterialTheme.typography.labelMedium, color = Palette.lavender)
-                            Text(piece?.let { pieceLabel(it) } ?: shown.title(s.choirArrangement, s.mehfilArrangement, s.mehfilVersion), style = MaterialTheme.typography.headlineSmall)
+                            Text(piece?.let { pieceLabel(it) } ?: shown.title(s.choirArrangement, s.mehfilArrangement), style = MaterialTheme.typography.headlineSmall)
                             val scale = if (inPractice) practiceMusic?.scaleLabel else room?.scaleLabel
                             if (scale != null)
                                 Text(scale, style = MaterialTheme.typography.bodyMedium, color = Palette.textDim)
@@ -236,17 +236,13 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                         piece?.mehfilOrNull()?.takeIf { sounding }?.let {
                             Text("Playing · ${it.label}", color = Palette.gold, style = MaterialTheme.typography.bodyMedium)
                         }
-                        LayerPicker("Version", s.mehfilVersion, MehfilVersion.entries, { it.label }) { version ->
-                            vm.store.update { it.copy(mehfilVersion = version) }
-                            choose(p)
-                        }
                         LayerPicker("Arrangement", s.mehfilArrangement, listOf(null) + MehfilArrangement.entries,
                             { it?.label ?: "Shuffle arrangements" }) { arrangement ->
                             vm.store.update { it.copy(mehfilArrangement = arrangement) }
                             choose(p)
                         }
                         SwitchRow("Percussion", piece?.takeIf { shown == p }?.tabla ?: s.mehfilPercussion,
-                            "Tabla with cymbals, or tabla with cajón and shaker in Courtyard. Changing this restarts the piece.") { vm.setMehfilPercussion(it) }
+                            "Tabla, cajón and shaker. Changing this restarts the piece.") { vm.setMehfilPercussion(it) }
                         Text("Tap Mehfil again for a new piece.", color = Palette.textDim, style = MaterialTheme.typography.bodySmall)
                     }
                     if (p == MusicPreset.ENSEMBLE && (chosen || sounding)) {
@@ -386,7 +382,7 @@ fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Bo
 }
 
 /** "Choir · rain", for the practice screen and Settings. */
-fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null, arrangement: ChoirArrangement? = null, mehfil: MehfilArrangement? = null, version: MehfilVersion = MehfilVersion.ORIGINAL): String =
+fun musicLabel(preset: MusicPreset, nature: Ambience, scale: String? = null, arrangement: ChoirArrangement? = null, mehfil: MehfilArrangement? = null, version: MehfilVersion = MehfilVersion.COURTYARD): String =
     listOfNotNull(preset.title(arrangement, mehfil, version), scale, nature.label.lowercase().takeIf { nature != Ambience.NONE }).joinToString(" · ")
 
 @Composable

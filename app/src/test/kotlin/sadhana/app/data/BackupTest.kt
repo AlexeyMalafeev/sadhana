@@ -26,8 +26,8 @@ class BackupTest {
     @Test fun mehfilVersionsSurviveBackupAndOlderPiecesDefaultToOriginal() {
         val preset = MusicPreset.MEHFIL
         for (version in MehfilVersion.entries) {
-            val s = Settings(mehfilVersion = version, mehfilArrangement = MehfilArrangement.DARBAR)
-            val piece = MusicPiece(preset, 50, s.newMusicOptions(preset, preset, null))
+            val s = Settings(mehfilArrangement = MehfilArrangement.DARBAR)
+            val piece = MusicPiece(preset, 50, s.newMusicOptions(preset, preset, null).copy(mehfilVersion = version))
             val saved = listOf(SavedMusic(piece, 1))
             val restored = Backup.decode(Backup.encode(Backup.create(s, Preferences(), emptyList(), "test", savedMusic = saved)))
             assertEquals(s, restored.settings)
@@ -50,10 +50,12 @@ class BackupTest {
             assertEquals(settings, restored.settings)
             val replay = restored.savedMusic.single().piece
             assertEquals(preset, replay.presetOrNull())
+            assertEquals(MehfilVersion.COURTYARD, replay.options().mehfilVersion)
             assertEquals(a, replay.options().mehfil)
             assertEquals(false, replay.options().mehfilPercussion)
             assertEquals(piece, MusicPiece(preset, 42, replay.options()))
             val next = Settings().newMusicOptions(MusicPreset.SHUFFLE, preset, null, a.name)
+            assertEquals(MehfilVersion.COURTYARD, next.mehfilVersion)
             assertTrue(next.mehfil != null && next.mehfil != a)
         }
         assertEquals(null, MusicPiece(preset.name, 42, arrangement = "UNKNOWN").presetOrNull())

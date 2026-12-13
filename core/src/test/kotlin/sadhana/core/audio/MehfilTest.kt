@@ -35,7 +35,7 @@ class MehfilTest {
         val sr = 16000
         for (seed in listOf(50L, 114L, 7L, 45L, 124L, 62L)) {
             val options = MusicOptions(mehfilVersion = MehfilVersion.DRIFT)
-            val original = createMusic(MusicPreset.MEHFIL, sr, seed)
+            val original = createMusic(MusicPreset.MEHFIL, sr, seed, MusicOptions(mehfilVersion = MehfilVersion.ORIGINAL))
             val drift = createMusic(MusicPreset.MEHFIL, sr, seed, options)
             assertEquals(original.root, drift.root)
             assertEquals(original.scaleName, drift.scaleName)

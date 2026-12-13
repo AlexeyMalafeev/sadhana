@@ -30,7 +30,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     SHRUTI_BELLS("Shruti box and bells", "The same drone with a soft bell playing sparse melodies above", trimDb = -0.5),
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a soft celestial pad", trimDb = -1.0),
     BANSURI_SOLO("Solo Bansuri", "Bamboo flute on its own, with shorter pauses between phrases", trimDb = -1.0),
-    MEHFIL("Mehfil", "Original and Drift pair sitar and flute with tabla. Courtyard adds fingerpicked guitar, bass and hand percussion.", trimDb = 0.5, room = 0.81f),
+    MEHFIL("Mehfil", "Flute and plucked lute over fingerpicked guitar, bass and gentle hand percussion.", trimDb = 0.5, room = 0.81f),
     ENSEMBLE("Choir", "Wordless voices with instruments. Choose an arrangement or shuffle them. Tap Choir again for a new piece."),
     // Replay only. Both original identifiers are stored in history and backups.
     CHOIR("Choir (voices only)", "Wordless voices on aah and ooh holding slow, shifting chords"),
@@ -44,8 +44,8 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
-    fun title(arrangement: ChoirArrangement?, mehfil: MehfilArrangement? = null, version: MehfilVersion = MehfilVersion.ORIGINAL): String = when {
-        this == MEHFIL -> listOfNotNull(label, version.label, mehfil?.label).joinToString(" · ")
+    fun title(arrangement: ChoirArrangement?, mehfil: MehfilArrangement? = null, version: MehfilVersion = MehfilVersion.COURTYARD): String = when {
+        this == MEHFIL -> listOfNotNull(label, version.takeUnless { it == MehfilVersion.COURTYARD }?.label, mehfil?.label).joinToString(" · ")
         this == ENSEMBLE && arrangement != null -> "$label · ${arrangement.label}"
         else -> label
     }

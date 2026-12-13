@@ -20,7 +20,7 @@ data class MusicOptions(
     val tabla: Boolean = false,
     val mehfil: MehfilArrangement? = null,
     val mehfilPercussion: Boolean = true,
-    val mehfilVersion: MehfilVersion = MehfilVersion.ORIGINAL,
+    val mehfilVersion: MehfilVersion = MehfilVersion.COURTYARD,
 )
 
 /** Direct core callers can also request a seeded choice. Saved pieces always name the result. */

@@ -167,13 +167,8 @@ layers and nature sounds are additions and need no switch.
     boundary keeps its raga; the bells have one scale for most parts of
     the day, so they vary less than before. The app shows the chosen raga
     during playback and on playable saved pieces.
-11. **Try a calmer Courtyard for practice.** Compare the
-    [tempo trial](docs/audio.md#courtyard-listening-notes) with the current
-    version during holds and transitions, including Moonlight. Keep the
-    preferred arrangement and existing saved playback intact. Once the
-    tempo is settled, audition more reverb and a quiet, filtered echo on
-    the lead separately. Check that bass and drum attacks stay distinct
-    and spoken cues and bowls remain clear.
+11. **Check Courtyard during practice.** Listen for spoken cues and bowls
+    over the slower tempo, reverb and echo on a phone.
 12. **Revisit selected older presets by ear.** Choose targets with the
     listener first. Isolate the parts, identify the specific problem and
     compare the same seed at matched loudness before changing shared

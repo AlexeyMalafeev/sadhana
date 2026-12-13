@@ -606,71 +606,17 @@ sargam for reading).
 - Loudness: 0.3 LU above the plain flute over six seeds, within the spread
   between seeds, so the trim is shared.
 
-### Mehfil (`MehfilMusic.kt`, `MehfilVoices.kt`)
+### Mehfil (`CourtyardMusic.kt`, `CourtyardVoices.kt`)
 
-For Original and Drift, one seed chooses a tonic, one of the 18 Bansuri ragas (filtered by Raga
-by time of day when enabled), a tempo and a recurring tabla pattern.
-Pure tuning applies against the tonic. The tanpura plays Sa and Pa, or
-Sa and Ma for Bageshri and Malkauns. The player displays the raga and
-the rhythmic cycle together.
-
-| Arrangement | Lead and reply |
-|---|---|
-| Darbar | Sitar with flute replies |
-| Riverside | Flute with sitar replies and extra harp sweeps |
-| Twilight | Sarangi with sitar replies |
-| Earth | Sarod with sarangi replies and a stronger bass |
-| Dialogue | Sitar and flute alternate every phrase |
-| Moonlight | Flute and sarangi with longer rests and softer percussion |
-
-The players share one `Alap` melody with memory always on. Its note lengths
-are scaled together to fit a cycle (half a cycle for Teentaal). A second
-player echoes the opening. Later phrases use the raga’s catch phrase,
-variations and returns. A lower sarangi sustains notes under the lead.
-The bass sarod outlines the drone tones, sometimes descending to Sa.
-At high energy a swarmandal sweeps up the raga using the harp voice.
-
-The four lead voices use separate low and high harmonic tables. Pitch
-slides and vibrato move both. High harmonics decay after a pluck and
-swell with the bow or breath. Quiet ringing partials follow sitar and
-sarod attacks to suggest sympathetic strings. The flute here uses a
-dedicated voice so it can play the same timed notes as the strings.
-
-Moonlight plays at 54–60 beats per minute, the others at 59–78. Each
-piece keeps one of two patterns for its cycle (Dadra 6, Keharwa 8,
-Rupak 7 or Teentaal 16 beats). Tabla enters after two cycles, adds
-offbeats and occasional fills, and shares a switch with the manjira
-(brass cymbals). Practice rests suppress both. Without Ebb and flow the
-ensemble swells and recedes over 32 phrases. With it, the practice or
-Listening Room energy wave controls the range, rests and instrumentation.
-Below 0.1 only the tanpura and fading tails remain.
-
-`DEMO_ONLY=mehfil ./gradlew :core:renderDemos` includes all six arrangements,
-the same Darbar performance without percussion and a short practice arc.
-Each arrangement sample fades out at the end. Open
-[the listening page](../tools/listening/index.html) from the checkout to
-play the local files in `docs/samples/` without a server.
-
-#### Drift
-
-Choose the version in the Listening Room. Earlier pieces use Original.
-Compare the samples in [the local player](../tools/listening/index.html).
-The player switches between Original and Drift at the same position for each of
-the six named arrangements. The no-percussion and practice tracks stay original.
-
-`DEMO_ONLY=mehfil-drift ./gradlew :core:renderDemos` uses the same seeds,
-tempos and soloists with `MusicOptions.mehfilVersion` set to DRIFT. Each piece
-selects one of three patterns for its six-, seven- or eight-beat phrase.
-Teentaal uses two eight-beat phrases. Each pattern has a reply with shifted
-accents. Quiet taps, triplets, delayed offbeats and a short fill develop
-over eight phrases, then the tabla leaves the last two beats to the strings.
-The pitched instruments feed filtered stereo echoes at half and three
-quarters of a beat. A soft pad sustains the drone tones. Neither layer
-uses the melody generator’s random sequence.
+Every new piece uses Courtyard, including in Shuffle and during practice.
+The app shows Mehfil and the arrangement name. Saved pieces from preview
+builds still use `MehfilMusic.kt` for Original (missing version) and Drift
+(`DRIFT`). Neither is available for new pieces. Saved Courtyard previews
+play with the slower tempo and effects below.
 
 #### Courtyard
 
-Courtyard is a separate composition for Mehfil. A soft pad on the tonic and
+A soft pad on the tonic and
 fifth replaces the plucked tanpura. Guitar arpeggios and brushed chords share
 a pulse with the bass, which sometimes anticipates the next chord. A bowed
 string sustains common tones. Tabla, cajón and shaker enter in stages. All
@@ -686,7 +632,15 @@ to the pitched instruments.
 Darbar alternates plucked lute and flute. Riverside favours flute, Twilight
 puts the flute in the middle phrases, Earth lowers the lute and strengthens
 the bass, Dialogue swaps leads halfway through a phrase, and Moonlight
-softens percussion and slows the tempo to 68–79 bpm (otherwise 78–89).
+softens percussion and plays at 51–59.25 beats per minute. The other five
+play at 58.5–66.75. All six run at 75% of the original Courtyard tempo,
+keeping the pitch and the natural decay of each note.
+
+Flute and lute feed a filtered echo with a delay of three quarters of a
+beat, 26% feedback and a 16% return. The echo also feeds the shared reverb.
+The extra reverb send is 32% for flute and lute and about 15% for guitar.
+Bass, drone, bowed strings and drums keep their existing sends. The shared
+room settings are unchanged.
 
 The theme returns every eight bars, except when a four-bar guitar break
 takes its place every 24 bars. The replies vary direction, timing, slides,
@@ -694,10 +648,11 @@ ornaments and length. The fifth and sixth eight-bar sections use a different
 chord progression before the first returns. Ebb and flow follows practice
 or listening energy. Without it, the arrangement swells over 32 bars.
 
-`DEMO_ONLY=courtyard DEMO_MINUTES=1.6 ./gradlew :core:renderDemos`
-recreates the four 96-second samples. Darbar uses seeds 50 and 207, Riverside
-114 and Twilight 7. `DEMO_ONLY=courtyard-parts` isolates the nine parts of
-Darbar 50 before the shared reverb for listening checks.
+`DEMO_ONLY=courtyard DEMO_MINUTES=2.1333333333333333 ./gradlew :core:renderDemos`
+recreates the seven 128-second samples. Darbar uses seeds 50 and 207,
+Riverside 114, Twilight 7, Earth 81, Dialogue 26 and Moonlight 43. `DEMO_ONLY=courtyard-parts` isolates the nine parts of
+Darbar 50 before the shared reverb for listening checks. Open the
+[local player](../tools/listening/index.html) to hear all six arrangements.
 
 #### Courtyard listening notes
 
@@ -708,9 +663,9 @@ earlier Darbar, isolating the parts traced a distracting metallic attack
 near 58 seconds to the tanpura. Check the backing on its own before
 changing the lead.
 
-In [Courtyard Darbar 50](samples/courtyard-darbar.m4a), listen from 45
-seconds. The guitar holds the rhythm on its own around 48 seconds. The
-flute answers before the ensemble returns around 60 seconds. Preserve
+In [Courtyard Darbar 50](samples/courtyard-darbar.m4a), listen from 60
+seconds. The guitar holds the rhythm on its own around 64 seconds. The
+flute answers before the ensemble returns around 80 seconds. Preserve
 that contrast, the bass pickups and the spaces between shaker strokes.
 Compare [Darbar 207](samples/courtyard-darbar-2.m4a) to check how much
 the melody changes while the arrangement stays recognisable.
@@ -721,14 +676,8 @@ The older presets keep their own scores and sounds. The shared percussion
 rest hook still silences optional tabla during practice rests. Shuffle
 can now pick Mehfil.
 
-A listening experiment outside the app reduced the tempo by 25%. To
-repeat it in a scratch copy of `d2a253a`, change `sr * 60.0 / bpm` to
-`sr * 60.0 / (bpm * 0.75)` in `CourtyardMusic.kt` and render the four demos
-above with `DEMO_MINUTES=2.1333333333333333`. This gives 128 seconds for the
-same bars, preserving pitch and natural decay. Darbar 50 goes from 80 to
-60 beats per minute. The guitar still carries the break at 64 seconds
-and the ensemble returns at 80 seconds. Twilight's pauses become more
-prominent. Moonlight already runs slower and was outside this trial.
+In [Twilight](samples/courtyard-twilight.m4a), listen around 29 seconds.
+The last pluck repeats quietly in the pause before the next phrase.
 
 ### Choir (`ChoirMusic.kt`, `ChoirParts.kt`, `ChoirVoices.kt`)
 
@@ -1023,6 +972,10 @@ over six seeds, down from −24.9 LUFS in v2.5.0. Keep the +1.5 dB trim.
 Matching the median would raise the hammer strikes by 6.5 dB and undo
 the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
 
+Mehfil averages −25.9 LUFS across six seeds, 1.1 loudness units below
+the median. The +0.5 dB trim keeps the balance of the approved Courtyard
+renders during quiet practice.
+
 What the trims can't even out:
 
 - **Seeds.** Santoor ranged from −31.9 to −30.7 LUFS across the six
@@ -1054,7 +1007,7 @@ below 150 Hz, from 150 to 1,000 Hz, from 1 to 3 kHz and above 3 kHz.
 | Shruti box | −14.8 dBFS | −27.2 dBFS | −25.0 LUFS | 15 / 67 / 13 / 4% |
 | Shruti box and bells | −13.8 dBFS | −27.5 dBFS | −25.2 LUFS | 15 / 67 / 14 / 5% |
 | Bansuri | −13.6 dBFS | −28.0 dBFS | −25.8 LUFS | 9 / 83 / 7 / 2% |
-| Mehfil | −6.9 dBFS | −28.1 dBFS | −25.2 LUFS | 12 / 55 / 22 / 10% |
+| Mehfil | −9.1 dBFS | −27.9 dBFS | −25.7 LUFS | 15 / 69 / 13 / 4% |
 | Solo Bansuri | −15.1 dBFS | −28.0 dBFS | −24.5 LUFS | 5 / 85 / 8 / 2% |
 | Choir (one seeded arrangement) | −11.2 dBFS | −27.8 dBFS | −25.4 LUFS | 4 / 69 / 22 / 6% |
 | Kalimba | −8.7 dBFS | −28.1 dBFS | −24.0 LUFS | 4 / 72 / 19 / 5% |

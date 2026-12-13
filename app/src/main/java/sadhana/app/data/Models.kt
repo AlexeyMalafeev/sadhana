@@ -55,7 +55,6 @@ data class Settings(
     // Null shuffles the arrangements each time a new choir piece begins.
     val choirArrangement: ChoirArrangement? = null,
     val mehfilArrangement: MehfilArrangement? = null,
-    val mehfilVersion: MehfilVersion = MehfilVersion.ORIGINAL,
     val mehfilPercussion: Boolean = true,
     val mixGround: Ground = Ground.TANPURA,
     val mixVoice: MixVoice = MixVoice.BANSURI,
@@ -96,7 +95,7 @@ data class Settings(
 
     fun newMusicOptions(choice: MusicPreset, preset: MusicPreset, previous: ChoirArrangement?, lastMehfil: String? = null): MusicOptions {
         val o = musicOptions()
-        if (preset == MusicPreset.MEHFIL) return o.copy(mehfilVersion = mehfilVersion, mehfilPercussion = mehfilPercussion,
+        if (preset == MusicPreset.MEHFIL) return o.copy(mehfilPercussion = mehfilPercussion,
             mehfil = mehfilArrangement ?: MehfilArrangement.entries.filter { it.name != lastMehfil }.random())
         if (preset == MusicPreset.ENSEMBLE) return o.copy(arrangement = choirArrangement
             ?: ChoirArrangement.entries.filter { it != previous }.random())
@@ -166,7 +165,9 @@ data class MusicPiece(
         it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
-    fun options() = MusicOptions(mehfil = mehfilOrNull(), mehfilVersion = versionOrNull() ?: MehfilVersion.ORIGINAL, mehfilPercussion = preset != MusicPreset.MEHFIL.name || tabla,
+    fun options() = MusicOptions(mehfil = mehfilOrNull(),
+        mehfilVersion = if (preset == MusicPreset.MEHFIL.name) versionOrNull() ?: MehfilVersion.ORIGINAL else MehfilVersion.COURTYARD,
+        mehfilPercussion = preset != MusicPreset.MEHFIL.name || tabla,
         tabla = preset != MusicPreset.MEHFIL.name && tabla, arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
         voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull(),
         alternateScale = alternateScale.takeIf { scale == null && !presetOrNull()?.scales.isNullOrEmpty() },

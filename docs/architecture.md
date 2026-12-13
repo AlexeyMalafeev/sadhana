@@ -47,8 +47,8 @@ them for the life of the process:
   `resolveMusic` (same file) turns Shuffle into a preset, passing over
   those left out of Shuffle. Choir and Mehfil each have one entry. After resolving the preset,
   both players use `Store.newMusicOptions` to resolve the fixed or shuffled
-  arrangement for a new Choir or Mehfil piece. Mehfil also carries its
-  version through the same settings, replay and backup paths. Replay uses the recorded seed and
+  arrangement for a new Choir or Mehfil piece. New Mehfil pieces use Courtyard.
+  Only saved pieces and history retain a version for replay. Replay uses the recorded seed and
   options directly. Both players keep the current seed in their state.
   That lets the star save the piece and the controller record it in
   `SessionRecord`;
