@@ -5,7 +5,7 @@ person. It generates a new, structured practice every time (see
 `METHODOLOGY.md`), guides it with a countdown, spoken cues and singing-bowl
 chimes, and plays generative ambient music synthesised live on the phone.
 Kotlin, Jetpack Compose, no network access, no analytics. The repository is
-private; the APK is delivered through GitHub Releases.
+public. The APK is delivered through GitHub Releases.
 
 ## Building
 
@@ -260,5 +260,4 @@ The bundled images include Wikimedia Commons photos and generated
 illustrations. `assets/credits.json` records their provenance, including
 the author, licence and source page for Commons photos. Keep the credits
 complete when adding images. See [Pose photos](docs/images.md). The music,
-chimes, pose texts and code are original. Keep the repository private
-unless the user decides otherwise.
+chimes, pose texts and code are original.

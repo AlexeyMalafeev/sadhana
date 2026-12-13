@@ -410,9 +410,6 @@ presets a change touched.
 
 ### Night (`NightMusic.kt`)
 
-After the "Night" theme of the user's Everlasting Summer text RPG
-(`~/code/everlasting-summer-textrpg-cl/js/audio.js`, `T.night`).
-
 - Each new piece chooses equally among natural minor (Aeolian), Dorian, Celtic minor, Phrygian, Lydian and Integral. The tonic is in E3–B3. At 52 bpm, four chords each last two bars.
 - Aeolian has five progressions: i–VI–III–VII (the original: Am9, Fmaj7, Cmaj7, Gsus4 in
   A minor), i–iv–VI–v, i–III–VI–VII, i–VII–VI–iv, i–VI–iv–v, with m9, m7,

@@ -19,7 +19,7 @@ optional tabla, cajón and shaker.
 
 ## Install on the phone
 
-1. On the phone, open the repository's **Releases** page on GitHub (logged in), download the latest `sadhana-x.y.z.apk`.
+1. On the phone, open [Releases](https://github.com/AlexeyMalafeev/sadhana/releases/latest) and download the latest `sadhana-x.y.z.apk`.
 2. Open it. The first time, Android asks to allow installs from your browser: allow it.
 3. Updates install over the old version and keep your history, as long as they are signed with the same key (see below).
 
