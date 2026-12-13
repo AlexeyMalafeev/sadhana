@@ -12,6 +12,11 @@ A personal, ad-free Android yoga app for short daily Hatha and Yin practices.
 - The practice clock, voice and chimes keep running with the screen off. Practice music and nature sounds pause when you leave the app from the practice screen. The practice notification offers Pause, Skip and End.
 - History tracks streaks and includes manually logged practices. Back up settings, pose preferences, saved music and history from Settings.
 
+To preview the music, open the [local listening page](tools/listening/index.html)
+in a browser from a checkout of this repository. It plays recordings from
+`docs/samples/`. In the app, choose **Mehfil** for six arrangements with
+optional tabla, cajón and shaker.
+
 ## Install on the phone
 
 1. On the phone, open the repository's **Releases** page on GitHub (logged in), download the latest `sadhana-x.y.z.apk`.

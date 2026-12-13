@@ -68,6 +68,8 @@ Run after every change to `core/`:
   `docs/audio.md`. If a change alters a preset's loudness, run
   `./gradlew :core:measureLoudness` (six seeds per preset; about 90 s) and
   update its `trimDb` (`docs/audio.md`, Even loudness).
+  Compare renders by ear when possible, including isolated parts and the
+  full mix. Distinguish listening impressions from measurements.
   Convert samples with `afconvert -f m4af -d aac -b 128000 in.wav out.m4a`
   and save them in `docs/samples/`. Keep the track list in
   `tools/listening/index.html` in sync with the samples. Open that page
@@ -119,7 +121,9 @@ core/                         plain Kotlin (JVM), no Android: all logic and synt
   audio/DroneMusic.kt, NightMusic.kt, TanpuraMusic.kt, BowlsMusic.kt,
         ShrutiMusic.kt, BansuriMusic.kt, ChoirMusic.kt, KalimbaMusic.kt,
         HandpanMusic.kt, SantoorMusic.kt, LoopsMusic.kt,
-        MysticalMusic.kt     the sixteen fixed music presets
+        MysticalMusic.kt, CourtyardMusic.kt   the 17 fixed music presets
+  audio/CourtyardVoices.kt, MehfilVoices.kt   instruments for Mehfil
+  audio/MehfilMusic.kt, MehfilDrift.kt   preview replay and arrangement definitions
   audio/ChoirParts.kt, ChoirVoices.kt, CustomMusic.kt, PitchSet.kt
                              choir arrangements, mix layers and saved scales
   audio/Tabla.kt, TablaPhrases.kt   optional tabla synthesis and rhythms

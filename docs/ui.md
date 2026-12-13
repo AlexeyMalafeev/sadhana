@@ -136,14 +136,15 @@ piece draws a new seed. It can pick the same key again.
   preset can still be chosen by hand. If every preset is left out, Shuffle
   ignores the marks.
 - **Mehfil** has one row in Shuffle. Tap it to start a piece and reveal
-  the arrangement picker and Percussion switch. New pieces use Courtyard. Tap again for a new piece.
+  the arrangement picker and Percussion switch. Tap Mehfil again for a new piece.
+  Courtyard is the internal name for the sound used for every new Mehfil piece.
   Shuffle arrangements avoids the last arrangement, including across app
   restarts. Percussion restarts the current Mehfil piece with the same seed
   and sets the default for new pieces. It works independently of Music lab’s
   Tabla switch. Saved music and history record the resolved arrangement in
   `arrangement` and the percussion choice in `tabla`. The `mehfilVersion`
-  field stores COURTYARD. Preview recordings with DRIFT or no version
-  still replay Drift or Original respectively.
+  field stores `COURTYARD`. In saved Mehfil previews, `DRIFT` replays Drift
+  and a missing version replays Original.
 - **Choir** has one row and one exclusion mark in the main Shuffle. Tap
   Choir to play it and reveal the arrangement menu. Tap Choir again or
   choose an arrangement to start a fresh piece. A fixed choice also applies
@@ -169,11 +170,11 @@ piece draws a new seed. It can pick the same key again.
   and the Bansuri flute layer in Custom mix): the flute
   follows each raga's ascent and descent, its phrases return, and it opens
   as an alap does (`audio.md`, Bansuri). **Raga by time of day** (on by
-  default; Bansuri, Solo Bansuri, Tanpura, Shruti box and bells, Santoor
-  and Custom mix): the raga is one for
-  the hour the piece starts (`audio.md`, Raga by time of day); a piece
-  that is playing keeps its part of the day when a switch is flipped,
-  except that turning this switch off returns it to its original raga.
+  default) chooses a raga for Bansuri, Solo Bansuri, Tanpura, Shruti box
+  and bells, Santoor and Custom mix. Mehfil uses a major pentatonic scale
+  in the morning and evening and minor in the afternoon and at night.
+  Turning the switch off removes the time constraint. See
+  [Raga by time of day](audio.md#raga-by-time-of-day-alapkt-daypart).
   **Pure tuning** (off by default). A piece's label names the
   switches it was heard with, each only for a preset it changes
   ("Bansuri · evening raga · with memory · pure tuning · ebb and flow").

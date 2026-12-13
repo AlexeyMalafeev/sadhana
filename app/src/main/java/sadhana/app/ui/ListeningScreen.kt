@@ -276,13 +276,14 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     SwitchRow("Melodies with memory", s.melodies,
                         "The flute keeps to each raga's own way up and way down, and its phrases come back: answered, moved higher or lower, " +
                             "lengthened. It opens as an alap does: low around Sa, wider over the minutes, up to the high Sa and down again. " +
-                            "For Bansuri and Solo Bansuri. Off: the flute wanders as before") { vm.setMelodies(it) }
+                            "For Bansuri, Solo Bansuri and the Bansuri flute in Custom mix. Turn it off for a freer melody.") { vm.setMelodies(it) }
                     SwitchRow("Raga by time of day", s.ragaByTime,
-                        "A morning raga in the morning, others for the afternoon, the evening and the night, chosen by the hour a piece starts. " +
-                            "For Bansuri, Solo Bansuri, Mehfil, Tanpura and Shruti box and bells. Off: any raga at any hour, as before") { vm.setRagaByTime(it) }
+                        "The starting hour guides the choice of raga for Bansuri, Solo Bansuri, Tanpura, Shruti box and bells, Santoor and Custom mix. " +
+                            "Mehfil uses a major scale in the morning and evening and a minor scale in the afternoon and at night. " +
+                            "Turn this off to ignore the time of day.") { vm.setRagaByTime(it) }
                     SwitchRow("Pure tuning", s.pureTuning,
                         "Notes tuned to the drone by simple ratios, as in Indian music, instead of the piano's even steps. " +
-                            "For Deep drone, Tanpura, Bansuri, Solo Bansuri, Mehfil, Shruti box, Choir and Singing bowls") { vm.setPureTuning(it) }
+                            "For Deep drone, Tanpura, both Bansuri presets, Mehfil, both Shruti box presets, both Singing bowls presets, Choir, Santoor, Loops and Custom mix.") { vm.setPureTuning(it) }
                 }
             }
             if (!inPractice) item {
@@ -304,10 +305,9 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }
             item {
-                Text("Everything is synthesised live on the phone and never repeats: each time a preset starts, its key and details are new. " +
-                    "To keep a piece you love, tap the star while it plays: it joins Saved and plays again note for note " +
-                    "(one heard in a practice with Ebb and flow comes back in the same key, rising and falling at its own pace). " +
-                    "History remembers the music of each practice too.",
+                Text("Your phone makes the music as it plays. A new piece can vary in key, melody and rhythm. " +
+                    "Tap the star to keep a piece in Saved. With Ebb and flow on, a replay follows the current practice or the Listening Room’s own rise and fall. " +
+                    "You can also replay practice music from History.",
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(start = 4.dp, top = 12.dp))
             }
         }

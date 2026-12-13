@@ -71,16 +71,18 @@ With **Ebb and flow** on (Listening Room › Music lab; on by default), the
 practice tells the music how full to be. Ten times a second
 `SessionController` passes `practiceEnergy(state)` (`core/run/PracticeEnergy.kt`),
 a number from 0 to 1, to the mixer; what each preset does with it is in
-`audio.md`, Ebb and flow. With the switch off the music stays at
-neutral energy. Optional tabla follows the same rise and fall. Regardless
-of the switch, new drum strokes stop during preparation, savasana and
-the final 45 seconds. Strokes already sounding fade naturally.
+`audio.md`, Ebb and flow. With the switch off, the mixer leaves energy at 0.5.
+Mehfil then follows its own 32-bar cycle. Optional tabla also has its own
+rise and fall. With either setting, optional tabla and Mehfil's percussion
+pause during preparation, savasana and the final
+45 seconds. Strokes already sounding fade naturally. A rest between poses
+can still have percussion.
 
 | Moment | Energy |
 |---|---|
 | Get ready | 0.2 |
 | A Hatha pose, by its block | Warm-up 0.4; Standing, Balance, Core 0.8; Backbend 0.7; Seated 0.5; Twist 0.45; Inversion 0.4; Cool-down 0.25 |
-| adjusted by the pose | standing position +0.05, supine −0.08, moved with the breath +0.05, +0.03 per level above 1; kept within 0.15–0.92 |
+| adjusted for Hatha poses only | standing position +0.05, supine −0.08, moved with the breath +0.05, +0.03 per level above 1; kept within 0.15–0.92 |
 | The peak | the last of the practice's most energetic items, if it is at least 0.75, gets 1.0: the one stretch where the music plays its fullest. Hatha only, and not with the Gentle focus |
 | Sun Salutations | 0.75 |
 | A Yin pose, by its block | Opening 0.25; Hips & legs, Upper body 0.4; Backbend 0.45; Forward fold 0.35; Twist 0.3; Closing 0.2 |
@@ -89,10 +91,10 @@ the final 45 seconds. Strokes already sounding fade naturally.
 | Savasana | 0.12 |
 | The last 45 s of the practice | 0: the music comes home to its tonic before the closing gong or bowls |
 
-So Yin and Gentle practices stay below the neutral 0.5 throughout: their
-music is always sparser than the same preset with the switch off. The
-mixer glides between values and adds a small ripple. Pausing leaves the
-energy where it is; Skip moves it with the clock.
+Yin poses stay below 0.5. Gentle reduces the usual pose energy by a
+quarter and skips the full-energy peak. A standing pose can still exceed
+0.5. The mixer smooths changes and adds a small ripple. Pausing holds the
+practice clock in place. Skip moves the energy target with the clock.
 
 ## Controls
 
@@ -181,7 +183,7 @@ stop (about 13 s in all; about 19 s after the gong, which rings longer). The Lis
 | `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
 | `finished` | false if ended early |
 | `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
-| `music` | the `MusicPiece` selected when the practice ended, if its music toggle was on. It stores the preset name, seed and applicable replay options such as lab switches, a named scale, a Choir arrangement or Custom mix layers. Records predating v1.5.0 have no piece. A standalone replay with Ebb and flow follows the Listening Room's energy wave (`audio.md`, Ebb and flow) |
+| `music` | the `MusicPiece` selected when the practice ended, if its music toggle was on. It stores the preset name, seed and applicable replay options such as lab switches, a named scale, a Choir or Mehfil arrangement, Mehfil percussion or Custom mix layers. Records predating v1.5.0 have no piece. A standalone replay with Ebb and flow follows the Listening Room's energy wave (`audio.md`, Ebb and flow) |
 
 A guided practice is saved after at least one pose or one minute on the
 clock. **Add practice** logs a practice by calendar date, style and

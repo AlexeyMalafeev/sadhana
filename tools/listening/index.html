@@ -56,10 +56,10 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <div class="wrap">
   <h1>Sadhana Listening Room</h1>
-  <p class="lede">These recordings use the same synthesiser as the app. Each is one performance. The key, melody and rhythm can change each time you play.</p>
+  <p class="lede">These are fixed recordings from several versions of Sadhana. In the app, starting a new piece can change the key, melody and rhythm.</p>
 
   <h2>Mehfil</h2>
-  <p class="lede">Start with the two Darbar takes to hear how the tune changes. Listen for the guitar break around 1:04 in the first take.</p>
+  <p class="lede">The six arrangements use the slower tempo, reverb and echo from v2.7.0. Start with the two Darbar takes to hear how the tune changes. Listen for the guitar break around 1:04 in the first take.</p>
   <div class="group" id="courtyard" style="margin-top:16px"></div>
 
   <h2>Night scale auditions</h2>
@@ -71,17 +71,18 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h2>Handpan scale auditions</h2>
   <div class="group" id="scales-handpan"></div>
 
-  <h2>New presets</h2>
+  <h2>Santoor and Loops</h2>
+  <p class="lede">These examples predate the quieter Santoor sound introduced in v2.6.0.</p>
   <div class="group" id="new"></div>
 
-  <p class="lede" style="margin-top:36px">Earlier: Melodies with memory and Raga by time of day, two more Music lab switches, both on by default. The flute now keeps to each raga's own way up and way down, and its phrases come back: answered at once, repeated a step higher or lower, recalled later, and every few phrases the piece's theme or the raga's catch phrase returns. It opens as an alap does: low around Sa at first, wider over the minutes, an arrival on the high Sa held long (about four minutes into both recordings), a while above it, then down again. The raga is one for the hour: the two recordings below are a morning raga (Alhaiya Bilawal) and an evening one (Shuddh Kalyan). Compare with Bansuri in the first list, which is the flute as it was and what you get with Melodies with memory off.</p>
+  <p class="lede" style="margin-top:36px">Melodies with memory brings back the flute’s phrases with variations. Raga by time of day guides the choice of raga. Both switches are on by default. Compare these two performances with Bansuri under Music presets below, recorded with Melodies with memory off.</p>
 
   <h2>Melodies with memory: seven minutes of the flute</h2>
   <div class="group" id="melody"></div>
 
-  <p class="lede" style="margin-top:36px">Ebb and flow. The music now thins and fills instead of staying the same from start to end. The second list below plays each preset through a practice in miniature, three and a half minutes long: sparse while you get ready (0:00), warming up (0:20), the standing poses (0:50), the peak (1:20), seated (1:45), on the floor (2:15), savasana (2:40), and at rest on the home note for the closing bowls (3:05). In a real practice each of these stages lasts minutes, so the changes come far more slowly. The first list is each preset as it always was, which is what you get with the switch off.</p>
+  <p class="lede" style="margin-top:36px">The Ebb and flow examples compress a practice into three and a half minutes. Listen for the build into standing poses at 0:50, the peak at 1:20 and the quieter passage into savasana at 2:40.</p>
 
-  <p class="lede">Also recent: a better reverb under everything. A pluck is heard a moment before its room answers, a sound placed to one side reverberates on that side, and the room should no longer add a metallic ring of its own. Kalimba and the two Handpans play in a smaller room. Their old renders are below the presets for comparison: the same notes, the old reverb.</p>
+  <p class="lede">The voices-only Choir recordings illustrate older versions. In the app, Choir offers 13 arrangements. The old reverb section lets you compare how long the Kalimba and Handpan notes ring.</p>
 
   <h2>Music presets</h2>
   <div class="group" id="music"></div>
@@ -94,7 +95,7 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
   <div class="layer">
     <h2 style="margin:0">Nature sound under the music</h2>
-    <p>Pick one to hear it under whichever preset is playing, at the level the app uses. Or play a nature sound on its own below.</p>
+    <p>Try a nature sound under Mehfil, Santoor, Loops or the main music and flute examples. This page uses a fixed level. The app has separate volume controls. Or play a nature sound on its own below.</p>
     <div class="seg amb" id="amb" role="group" aria-label="Nature sound under the music">
       <button type="button" id="amb-off" data-a="" aria-pressed="true">Off</button>
       <button type="button" id="amb-rain" data-a="rain" aria-pressed="false">Rain</button>
@@ -167,10 +168,10 @@ const tracks = [
   { g: "music", f: "music-kalimba", n: "Kalimba", d: "A thumb piano played freely: notes, pairs and little runs at irregular times, over a drone that moves now and then", len: "3:00", tag: "+2 dB" },
   { g: "music", f: "music-handpan", n: "Handpan", d: "Slow grooves on a steel handpan around its deep central note", len: "3:00", tag: "+1.5 dB" },
   { g: "music", f: "music-handpan_grooves", n: "Handpan grooves", d: "A fuller groove played eight times with small changes, then a new one", len: "3:00", tag: "+0.5 dB" },
-  { g: "new", f: "music-santoor", n: "Santoor", d: "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", len: "3:00", tag: "New · +0.5 dB" },
-  { g: "new", f: "music-loops", n: "Loops", d: "A few held notes and short piano phrases on loops of unequal length, falling together differently each time", len: "3:00", tag: "New · −0.5 dB" },
-  { g: "new", f: "flow-santoor", n: "Santoor, ebb and flow", d: "Single strikes around Sa when low; runs and bounces higher up when high; ends on Sa and Pa", len: "3:30", isNew: true },
-  { g: "new", f: "flow-loops", n: "Loops, ebb and flow", d: "Loops join one by one as the energy rises; at the peak the held notes are doubled an octave above; ends on Sa and Pa alone", len: "3:30", isNew: true },
+  { g: "new", f: "music-santoor", n: "Santoor", d: "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", len: "3:00", tag: "Earlier recording" },
+  { g: "new", f: "music-loops", n: "Loops", d: "A few held notes and short piano phrases on loops of unequal length, falling together differently each time", len: "3:00", tag: "−0.5 dB" },
+  { g: "new", f: "flow-santoor", n: "Santoor, ebb and flow", d: "Single strikes around Sa when low; runs and bounces higher up when high; ends on Sa and Pa", len: "3:30" },
+  { g: "new", f: "flow-loops", n: "Loops, ebb and flow", d: "Loops join one by one as the energy rises; at the peak the held notes are doubled an octave above; ends on Sa and Pa alone", len: "3:30" },
   { g: "melody", f: "melody-bansuri-morning", n: "Bansuri, a morning raga", d: "Alhaiya Bilawal: the major scale, leaving out Ma on the way up. Ebb and flow off, so the alap follows its own course", len: "7:00" },
   { g: "melody", f: "melody-bansuri-evening", n: "Bansuri, an evening raga", d: "Shuddh Kalyan: five notes going up, seven coming down, with tivra Ma and Ni only in the descent", len: "7:00" },
   { g: "flow", f: "flow-drone", n: "Deep drone, ebb and flow", d: "Pads fade and darken, bells thin out; at the peak more shimmer and higher pads", len: "3:30" },
@@ -193,13 +194,13 @@ const tracks = [
   { g: "nature", f: "ambience-stream", n: "Stream", d: "A creek: a flickering rush of water and a few spots gurgling at their own pitch", len: "1:30", tag: "Reworked" },
   { g: "nature", f: "ambience-forest", n: "Forest", d: "Leaves in a breeze and three birds calling now and then", len: "1:30" },
   { g: "nature", f: "ambience-wind", n: "Wind", d: "Calm wind across open ground, rising and easing in slow, irregular gusts", len: "1:30" },
-  { g: "nature", f: "ambience-ocean", n: "Ocean", d: "Waves on a beach: each gathers as a low roar, breaks, and runs back as a hiss of foam", len: "1:30", isNew: true },
-  { g: "nature", f: "ambience-crickets", n: "Crickets", d: "Four crickets chirping at their own pitch and pace, a distant trill behind them", len: "1:30", isNew: true },
-  { g: "nature", f: "ambience-fire", n: "Fire", d: "A wood fire: a low fluttering roar, crackles in flurries and the odd snap", len: "1:30", isNew: true },
-  { g: "chimes", f: "gong", n: "Gong", d: "The deep gong that now ends savasana, struck once and left to ring", len: "0:22", isNew: true },
+  { g: "nature", f: "ambience-ocean", n: "Ocean", d: "Waves on a beach: each gathers as a low roar, breaks, and runs back as a hiss of foam", len: "1:30" },
+  { g: "nature", f: "ambience-crickets", n: "Crickets", d: "Four crickets chirping at their own pitch and pace, a distant trill behind them", len: "1:30" },
+  { g: "nature", f: "ambience-fire", n: "Fire", d: "A wood fire: a low fluttering roar, crackles in flurries and the odd snap", len: "1:30" },
+  { g: "chimes", f: "gong", n: "Gong", d: "The optional gong at the end of savasana, struck once and left to ring", len: "0:22" },
   { g: "chimes", f: "chimes", n: "Chime sequence", d: "Start bowl, switch bell, end bowl, two ticks, then the three-bowl finish", len: "0:34" },
 ];
-// The app plays nature sounds under the music at the music's level (0.7 of full in these renders).
+// Match the 70% music level of the demo renders.
 const UNDER_LEVEL = 0.7;
 const main = document.getElementById("main");
 const under = document.getElementById("under");
@@ -214,7 +215,7 @@ let ambience = "";
 for (const t of tracks) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "track"; b.id = "t-" + t.f;
-  b.innerHTML = `<span class="btn">${play}</span><span class="meta"><span class="name">${t.n}${t.tag ? `<span class="tag">${t.tag}</span>` : t.isNew ? '<span class="tag">New</span>' : ""}</span>${t.d ? `<span class="desc">${t.d}</span>` : ""}</span><span class="len">${t.len}</span>`;
+  b.innerHTML = `<span class="btn">${play}</span><span class="meta"><span class="name">${t.n}${t.tag ? `<span class="tag">${t.tag}</span>` : ""}</span>${t.d ? `<span class="desc">${t.d}</span>` : ""}</span><span class="len">${t.len}</span>`;
   b.addEventListener("click", () => toggle(t));
   t.el = b;
   document.getElementById(t.g).appendChild(b);

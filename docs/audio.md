@@ -120,7 +120,9 @@ options, crossfading from the old instance (3 s in, 4 s out);
 
 ### Tabla (`Tabla.kt`, `TablaPhrases.kt`)
 
-**Tabla** is off by default. Bansuri, Shruti box and Night can add a pair
+The Music lab **Tabla** switch is off by default. Mehfil has its own
+**Percussion** switch, on by default, for tabla, cajón and shaker.
+Bansuri, Shruti box and Night can add a pair
 of Indian hand drums. The lower drum (bayan) bends in pitch as palm
 pressure changes. The higher drum (dayan) rings on the tonic or gives a
 short, muted tap. Each strike combines decaying membrane tones with a
@@ -175,13 +177,13 @@ Below 0.40 the full variations drop out, below 0.32 the playing simplifies
 further and below 0.26 the drums mark at most the two halves. At or below
 0.18 no new strokes start.
 
-During preparation, savasana and the closing 45 seconds, the mixer stops
+During practice preparation, savasana and the closing 45 seconds, the mixer stops
 new strikes even with Ebb and flow off. Existing strokes decay naturally.
 
 `WithTabla` adds drums after the lead’s trim, using its own seeded random
-sequence. The lead keeps its original notes and timing. Saved pieces
-record `tabla` only for the three supported presets. Older pieces default
-to off. Across six seeds, adding tabla raised mean loudness by about
+sequence. The lead keeps its original notes and timing. Saved pieces use
+`MusicPiece.tabla` for optional tabla on those three presets and for the
+separate percussion setting on Mehfil. A missing field means off. Across six seeds, adding tabla raised mean loudness by about
 0.2 LU for each of the three presets. The trims stay
 the same. `TablaTest` subtracts the lead and checks the level of the drums
 alone, since the full mix changes very little even when the drums are faint.
@@ -259,33 +261,22 @@ and sixths beating slowly against a drone.
 - **Loops**: every note against the tonic. Its notes are long and overlap
   freely, so this is where the pure thirds and sevenths should be easiest
   to hear.
-- **Night, Kalimba, Handpan** ignore the switch (tested: identical output).
-
-Each switch is meant to be judged over weeks and then retired, with the
-losing code deleted (BACKLOG, Music).
+- **Mehfil** tunes pitched parts against the tonic. **Custom mix** passes
+  the switch to the layers that support it.
+- **Night, Kalimba, both Handpan presets and Mystical** ignore the switch.
 
 ## Ebb and flow (`Dynamics.kt`)
 
-The second Music lab switch (`MusicOptions.dynamics`, **on** by default in
-the app's settings, off in `MusicOptions()` itself). With it the music
-changes over time instead of being statistically the same at minute 20 as
-at minute 2.
+Ebb and flow follows the practice or the Listening Room's slow wave.
+It defaults to on in the app and off in `MusicOptions()`.
 
-**Energy.** Every `Music` has an `energy` input from 0 to 1, read at the
-start of each block. Three values matter (`Energy`):
+**Energy** ranges from 0 to 1. With Ebb and flow off the mixer leaves the
+energy input at `NEUTRAL` (0.5). Presets can still vary over time. Mehfil
+uses its own 32-bar rise and fall, and optional tabla has its own cycles.
+Pieces saved before v1.7.0 default to Ebb and flow off.
 
-- `NEUTRAL` (0.5): the preset plays exactly as it did before energy
-  existed. Every use of energy in a preset is either a factor from
-  `energyScale(e, lo, hi)`, which is `lo` at 0, exactly 1 at 0.5 and `hi`
-  at 1, or a condition that is false at 0.5, and at 0.5 no extra random
-  number is drawn. So with the switch off (the mixer then never sets
-  `energy`) the preset stays at its neutral setting. Pieces saved before
-  v1.7.0 default to this setting. `./gradlew :core:fingerprint` prints a
-  checksum per preset. Run it before and after a change in `audio/` and
-  compare on the same machine.
-- below `HOME` (0.1): the preset comes home. The harmony returns to the
-  tonic and stays; the melody rests.
-- above `PEAK` (0.85): the preset adds something it plays at no other time.
+Below `HOME` (0.1), most presets settle towards the tonic. Above `PEAK`
+(0.85), some add extra material. The table below gives examples.
 
 **What moves the energy** (`EnergyWave`, owned by the `Mixer`, one per
 piece, seeded from the piece's seed):
@@ -321,6 +312,7 @@ at 1 (always ×1 at 0.5).
 | Shruti box | quieter (×0.7) and darker; the upper reed closed (below 0.3); no Ma (below 0.2); bell phrases 2.2 times rarer, none below 0.15 | a little louder (×1.1) and brighter; bell phrases more often | as low energy: Sa, Pa and low Sa | a high Pa reed opens |
 | Bansuri | silences ×2.2, phrases two notes shorter, the line stays within two notes above Sa (below 0.3); flute softer | silences ×0.6, phrases a note longer, the line may go nine notes above Sa | the flute rests; the pad plays on | the line is drawn up to the upper Sa |
 | Bansuri with Melodies with memory | silences ×2.2, phrases a note shorter (below 0.25), the range closed around Sa; flute softer | silences ×0.6, phrases a note longer (above 0.75), the range fully open from 0.55 | the flute rests; what follows doesn't answer what came before | as high energy |
+| Mehfil | sparse guitar below 0.32, no new drum patterns at or below 0.23 | bass pickups, bowed strings and fuller percussion | drone and fading notes | as high energy |
 | Choir | sopranos fade out (×0), altos ×0.25, tenors ×0.6, basses ×0.8; chords change 1.6 times more slowly; "ooh" below 0.25 | all parts a little louder, sopranos most (×1.25); chords change faster | the tonic chord | sopranos up to a fourth higher, "aah" |
 | Kalimba | pauses ×2.2, softer; single notes and the odd low one only (below 0.25); lower tines; the drone stays put (below 0.25) | pauses ×0.65, more runs, higher tines | only the tonic tines; the drone returns to the tonic | runs two notes longer |
 | Handpan | notes left out by their place in the bar: pickups and ghosts below 0.45, off-beat eighths below 0.35, quarters below 0.2, the rest below 0.1; softer; more bars of ding alone | louder; ghost notes fill some gaps (above 0.75) | one ding every two bars | the ding's octave marks the middle of each bar |
@@ -348,10 +340,10 @@ Hindustani ragas belong to hours of the day. With the switch on (the
 default), the app turns the hour at which a piece starts into a `DayPart`
 (`DayPart.of`: morning from 5:00, afternoon from 11:00, evening from 17:00,
 night from 21:00) and passes it in `MusicOptions.dayPart`; `core` never
-reads the clock. The raga-based presets (`MusicPreset.ragaBased`)
-then pick their raga from those of that part of the day. Off (`dayPart`
-null), each picks from its original list at any hour, as before. A playing
-piece keeps its part of the day: flipping another switch at 17:05 doesn't
+reads the clock. The table lists how each preset in `MusicPreset.ragaBased`
+uses that choice. Mehfil selects a five-note major or minor scale. The
+other presets choose a raga. With the switch off, the starting hour has
+no effect. Changing another switch at 17:05 does not
 move a piece begun at 16:55 to an evening raga. Saved pieces and history
 record it (`MusicPiece.dayPart`), so a morning piece played again at
 night is still the morning piece.
@@ -359,6 +351,7 @@ night is still the morning piece.
 | | Morning | Afternoon | Evening | Night |
 |---|---|---|---|---|
 | Bansuri, Solo Bansuri, Custom mix | Bhairav, Ahir Bhairav, Bhairavi, Alhaiya Bilawal, Deshkar | Brindavani Sarang, Madhmad Sarang, Bhimpalasi, Dhani | Yaman, Bhupali, Hamsadhwani, Shuddh Kalyan | Durga, Khamaj, Desh, Bageshri, Malkauns |
+| Mehfil | Major pentatonic | Minor pentatonic | Major pentatonic | Minor pentatonic |
 | Tanpura, Santoor | Deshkar, Bibhas, Gunkali | Madhmad Sarang, Dhani | Bhupali, Hamsadhwani | Durga, Shivaranjani |
 | Shruti box and bells | Deshkar | Madhmad Sarang | Bhupali, Hamsadhwani | Durga |
 
@@ -608,7 +601,7 @@ sargam for reading).
 
 ### Mehfil (`CourtyardMusic.kt`, `CourtyardVoices.kt`)
 
-Every new piece uses Courtyard, including in Shuffle and during practice.
+Every new Mehfil piece uses Courtyard, including in Shuffle and during practice.
 The app shows Mehfil and the arrangement name. Saved pieces from preview
 builds still use `MehfilMusic.kt` for Original (missing version) and Drift
 (`DRIFT`). Neither is available for new pieces. Saved Courtyard previews
@@ -616,11 +609,12 @@ play with the slower tempo and effects below.
 
 #### Courtyard
 
-A soft pad on the tonic and
-fifth replaces the plucked tanpura. Guitar arpeggios and brushed chords share
+A soft pad holds the tonic and fifth. Guitar arpeggios and brushed chords share
 a pulse with the bass, which sometimes anticipates the next chord. A bowed
 string sustains common tones. Tabla, cajón and shaker enter in stages. All
-three rest during practice rests, with short tails allowed to ring.
+three pause during preparation, savasana and the
+last 45 seconds. Short tails can ring out. Ordinary rests between poses
+do not automatically mute percussion.
 
 A fresh seed chooses key, tempo, swing, chord progression, guitar and tabla
 patterns, and an eight-note theme. The melody uses major or minor pentatonic
@@ -650,18 +644,16 @@ or listening energy. Without it, the arrangement swells over 32 bars.
 
 `DEMO_ONLY=courtyard DEMO_MINUTES=2.1333333333333333 ./gradlew :core:renderDemos`
 recreates the seven 128-second samples. Darbar uses seeds 50 and 207,
-Riverside 114, Twilight 7, Earth 81, Dialogue 26 and Moonlight 43. `DEMO_ONLY=courtyard-parts` isolates the nine parts of
+Riverside 114, Twilight 7, Earth 81, Dialogue 26 and Moonlight 43.
+`DEMO_ONLY=courtyard-parts` isolates the nine parts of
 Darbar 50 before the shared reverb for listening checks. Open the
 [local player](../tools/listening/index.html) to hear all six arrangements.
 
 #### Courtyard listening notes
 
-The listener chose Courtyard (`d2a253a`) as the musical reference for
-further work. Original and Drift remain useful comparisons. Drift varied
-the drums, but the backing still left gaps between lead notes. In the
-earlier Darbar, isolating the parts traced a distracting metallic attack
-near 58 seconds to the tanpura. Check the backing on its own before
-changing the lead.
+The reference for the released sound is v2.7.0. The earlier Courtyard
+preview at `d2a253a` runs faster and lacks the extra reverb and echo.
+When comparing versions, match musical passages rather than timestamps.
 
 In [Courtyard Darbar 50](samples/courtyard-darbar.m4a), listen from 60
 seconds. The guitar holds the rhythm on its own around 64 seconds. The
@@ -670,11 +662,8 @@ that contrast, the bass pickups and the spaces between shaker strokes.
 Compare [Darbar 207](samples/courtyard-darbar-2.m4a) to check how much
 the melody changes while the arrangement stays recognisable.
 
-The guitar, percussion patterns and sustained drone belong to Courtyard.
-It uses the Mehfil flute and shares the existing tabla stroke synthesis.
-The older presets keep their own scores and sounds. The shared percussion
-rest hook still silences optional tabla during practice rests. Shuffle
-can now pick Mehfil.
+Mehfil shares the tabla stroke synthesis with optional tabla. Its guitar,
+percussion patterns and sustained drone belong to Courtyard.
 
 In [Twilight](samples/courtyard-twilight.m4a), listen around 29 seconds.
 The last pluck repeats quietly in the pause before the next phrase.
@@ -841,7 +830,7 @@ Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place
 ## Ambience (`Ambience.kt`)
 
 A nature sound that plays under any preset (`Ambience`: Off, Rain, Stream,
-Forest, Wind, Ocean, Crickets, Fire; setting `nature`). The `Mixer` keeps it as a layer of its
+Forest, Wind, Ocean, Crickets, Fire, Shuffle; setting `nature`). The `Mixer` keeps it as a layer of its
 own, beside the preset: `startMusic(preset, fadeSec, ambience)` sets both,
 leaving the nature sound undisturbed if it is unchanged, and
 `setAmbience(a)` crossfades just the nature sound over about 4 s, so
@@ -1045,7 +1034,7 @@ For percussion, see [Percussion for future presets](#percussion-for-future-prese
    sample time inside `render`, keep voices in lists and drop finished ones
    with `renderAll`, keep allocation out of per-sample loops.
 2. Add it to `MusicPreset` (label and one-line description, shown in
-   the Listening Room), to `MusicPreset.playable` and to `createMusic`.
+   the Listening Room), to `MusicPreset.playable` and to `createUntrimmed` in `Music.kt`.
    If it sits on a drone or holds chords, take its frequencies from a
    `Tuning` and add it to `MusicPreset.pureTunable`; keep `MusicOptions`
    away from its random generator.

@@ -71,32 +71,26 @@ The ⚠️ marks in `docs/*.md` point at the same items.
 
 ## Music (audit of 2026-11-10)
 
-Ranked by expected effect on what is heard. None is judged by ear yet.
-
-**Approach: toggles, not replacements.** Each change below that alters an
-existing sound ships beside the current behaviour with a switch in a
-"Music lab" section of the Listening Room, off by default, so it can be
-compared over weeks and reversed. Flipping a switch restarts the same
-preset with the same seed, so only that feature differs. New `Settings`
-booleans with defaults are safe (`docs/ui.md`). A switch that has clearly
-won or lost after a few weeks is retired and the losing code deleted, so
-the number of combinations to render and maintain stays small. New presets,
-layers and nature sounds are additions and need no switch.
+The original listening questions below are for follow-up on the phone.
+For current Music lab defaults see [Settings](docs/ui.md). Compare a
+feature on and off using the same seed. Before retiring an option, check
+how the change affects saved music and history. The local
+[listening page](tools/listening/index.html) also includes older recordings
+for comparison.
 
 1. **Music that follows the practice: awaiting the user's verdict.** Built
    (`docs/audio.md`, Ebb and flow; `docs/practice_session.md`, The music
    follows the practice): every preset has an energy input, the practice
    clock sets it, and a Music lab switch (on by default) turns it off.
-   Unheard by anyone so far. To judge by ear: whether each preset's low
+   Check by ear: whether each preset's low
    end is too bare or too quiet (the handpans and Bansuri nearly stop in
    savasana); whether the peak additions (the shruti box's high reed, two
    sung bowls, the answering harp, the handpan's mid-bar octave) belong;
-   whether Yin and Gentle, which never reach the neutral level, feel too
-   thin; whether changes between poses are heard as jolts. The curve's
+   whether Yin and Gentle sound too sparse at lower energy; whether changes between poses are heard as jolts. The curve's
    numbers are in `PracticeEnergy.kt`, each preset's in its own file.
 2. **Melodies with memory: Bansuri awaiting the user's verdict.** Built
    for the flute (`docs/audio.md`, Bansuri; a Music lab switch, on by
-   default), unheard by anyone so far. To judge by ear: whether returns
+   default). Check whether returns
    are heard as returns or as too much repetition (the shares are in
    `Alap.compose`); whether answers 2–3.5 s after a phrase crowd the
    silences; whether the opening is too slow without Ebb and flow (4–7
@@ -107,9 +101,8 @@ layers and nature sounds are additions and need no switch.
    practice. Left: the kalimba, shruti bells and tanpura still pick each
    note by a random walk; rare ornaments (grace notes, andolan on
    Bhairav's Re and Dha) are not attempted.
-3. **Pure tuning: awaiting the user's verdict.** Built as the first Music
-   lab switch (`docs/audio.md`, Tuning), off by default, unheard by anyone
-   so far. Once the user has lived with it: make it the default and delete
+3. **Pure tuning: awaiting the user's verdict.** The Music
+   lab switch defaults to off. Decide whether to make it the default and delete
    the equal-tempered path for those presets, or delete the switch. Open
    choices to revisit with their feedback: the minor seventh (9/5 now;
    16/9 is the alternative), the bowls' sixth (27/16), and whether Choir
@@ -130,7 +123,7 @@ layers and nature sounds are additions and need no switch.
 6. **A better reverb: awaiting the user's verdict.** Built (`docs/audio.md`,
    The reverb): a 20 ms pre-delay, a stereo input, slowly drifting comb
    lengths and a smaller room for Kalimba and the two Handpans; loudness
-   trims re-measured. Unheard by anyone so far. To judge by ear: whether
+   trims re-measured. Check by ear: whether
    the plucked presets still ring; whether the drift is audible as chorus
    or a slow wavering on held notes (Deep drone, Shruti box, the flute),
    in which case lower `MOD_DEPTH_MS`; whether the smaller rooms are too
@@ -144,8 +137,8 @@ layers and nature sounds are additions and need no switch.
    compare the pairs on the phone. Saved stars preserve a pair and seed;
    user-named mix recipes remain an open idea.
 8. **New presets and nature sounds: awaiting the user's verdict.** Built
-   in v1.9.0 (`docs/audio.md`: Santoor, Loops, Ambience, Chimes), unheard
-   by anyone so far. To judge by ear: whether the Santoor sounds like
+   in v1.9.0 (`docs/audio.md`: Santoor, Loops, Ambience, Chimes).
+   Check whether the Santoor sounds like
    hammered steel strings or like a harp or guitar (the hammer is
    low-passed noise; a real one adds a knock), and whether its bounces
    are too mechanical; whether Loops is too sparse (it has silences of a
@@ -162,12 +155,13 @@ layers and nature sounds are additions and need no switch.
    See [Even loudness](docs/audio.md#even-loudness).
 10. **Raga by time of day: awaiting the user's verdict.** Built for
     Bansuri, Solo Bansuri, Tanpura, Shruti box and bells, Santoor and Custom
-    mix (`docs/audio.md`, Raga by time of day). Open: the hours (5,
+    mix. In Mehfil the hour selects a major or minor pentatonic scale.
+    Open: the hours (5,
     11, 17, 21) are fixed, not tied to sunrise; a practice that crosses a
     boundary keeps its raga; the bells have one scale for most parts of
     the day, so they vary less than before. The app shows the chosen raga
     during playback and on playable saved pieces.
-11. **Check Courtyard during practice.** Listen for spoken cues and bowls
+11. **Check Mehfil during practice.** Listen for spoken cues and bowls
     over the slower tempo, reverb and echo on a phone.
 12. **Revisit selected older presets by ear.** Choose targets with the
     listener first. Isolate the parts, identify the specific problem and
