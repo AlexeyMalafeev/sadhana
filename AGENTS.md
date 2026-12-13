@@ -67,14 +67,12 @@ Run after every change to `core/`:
   after any change in `core/.../audio/` and compare the levels with
   `docs/audio.md`. If a change alters a preset's loudness, run
   `./gradlew :core:measureLoudness` (six seeds per preset; about 90 s) and
-  update its `trimDb` (`docs/audio.md`, Even loudness). Nobody on the dev side can listen: the user judges the
-  sound. To send them samples, convert with
-  `afconvert -f m4af -d aac -b 128000 in.wav out.m4a` and update
-  `docs/samples/`. The user listens on a private Artifact page,
-  `tools/listening/index.html`, published with each `docs/samples/*.m4a`
-  mapped to `samples/<name>.mp4` (Artifacts don't serve `.m4a`); republish
-  it to the same URL, https://claude.ai/artifact/5i15zNa4VNcZ39vNw9y4Kn,
-  when samples change.
+  update its `trimDb` (`docs/audio.md`, Even loudness).
+  Convert samples with `afconvert -f m4af -d aac -b 128000 in.wav out.m4a`
+  and save them in `docs/samples/`. Keep the track list in
+  `tools/listening/index.html` in sync with the samples. Open that page
+  directly in a browser to listen and share its local path with the user.
+  No server or publishing step is needed.
 
 `./gradlew :app:testDebugUnitTest` checks the backup format, merge, music
 replay metadata and practice dates. Run it after changing `app/.../data/`.
