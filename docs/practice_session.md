@@ -157,8 +157,10 @@ practice.
 
 The display setting keeps the screen on during practice and for up to one
 minute on the summary screen. When the app is hidden outside the Listening
-Room, the background music and nature sounds pause while the practice
-clock, speech and chimes remain available.
+Room, music and nature sounds pause and resume on return. Going to Android
+Home or switching apps also pauses the clock until Play is pressed.
+Turning the display off alone leaves the clock, speech and chimes running.
+Configuration changes leave playback and the clock alone.
 
 ⚠️ BACKLOG, Needs a decision 5: the practice lives only in memory. If Android
 kills the process anyway, it is lost and nothing is recorded.
@@ -182,10 +184,11 @@ stop (about 13 s in all; about 19 s after the gong, which rings longer). The Lis
 | `durationSec` | time the clock ran, pauses excluded |
 | `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
 | `finished` | false if ended early |
+| `savasanaOnly` | true for a Savasana-only plan, false for older records |
 | `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
 | `music` | the `MusicPiece` selected when the practice ended, if its music toggle was on. It stores the preset name, seed and applicable replay options such as lab switches, a named scale, a Choir or Mehfil arrangement, Mehfil percussion or Custom mix layers. Records predating v1.5.0 have no piece. A standalone replay with Ebb and flow follows the Listening Room's energy wave (`audio.md`, Ebb and flow) |
 
-A guided practice is saved after at least one pose or one minute on the
+A guided practice is saved after a completed pose, a full Sun Salutation round or one minute on the
 clock. **Add practice** logs a practice by calendar date, style and
 duration. Manual entries also count towards the streak and weekly totals. The History screen draws a thin divider labelled "N days off"
 between two practices with at least one day without practice between them;

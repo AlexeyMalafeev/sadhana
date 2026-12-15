@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 enum class Style(val label: String, val minHoldSec: Int, val holdStepSec: Int) {
     HATHA("Hatha", 10, 5), YIN("Yin", 30, 15);
 
+    val maxPoses get() = if (this == HATHA) 24 else 10
     val other get() = if (this == HATHA) YIN else HATHA
 }
 

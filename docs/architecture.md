@@ -37,6 +37,7 @@ them for the life of the process:
   when the app was left from the Listening Room. On other routes,
   `MainActivity.onStop` suspends standalone playback, preserving the
   mixer and remaining timer, and silences the practice music bed.
+  Home and app switches pause the practice clock until Play is pressed.
   `onResume` restores the applicable music. Beginning a practice hands the music
   over. The practice starts a fresh piece of the preset that was playing,
   or restarts the same piece if it was a replay, while the player fades
@@ -73,7 +74,7 @@ and play over any Listening Room music.
    It produces a `SessionPlan` from the
    `SessionParams` (see `generator.md`).
 3. **Preview** (`PreviewScreen`): random and chosen replacements call
-   `Generator.replace`. Removals edit the plan's item list. "Shuffle all"
+   `Generator.replace`. Add pose calls `Generator.addPose`. Removals edit the plan’s item list. "Shuffle all"
    generates again. "Begin" asks
    for the notification permission on Android 13+ and then calls
    `SessionController.start(plan, generator)`.
@@ -88,7 +89,7 @@ and play over any Listening Room music.
    controller. The notification's buttons reach the same methods through the
    service.
 6. **End**: the controller creates a summary record and adds it to history
-   if at least one pose was completed or the clock ran for at least one
+   if at least one pose or Sun Salutation round was completed or the clock ran for at least one
    minute. Both ways of ending open the summary. After a natural end,
    the bowls or gong ring out and the music fades. The audio and service
    stop about 13 s after the final bowls start, or 19 s after the gong.

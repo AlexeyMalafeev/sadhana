@@ -24,6 +24,35 @@ class GeneratorTest {
         SessionParams(style, focus, n, 1.0, 15, 300, maxLevel = level)
 
     @Test
+    fun additionsKeepExistingGroupsAndSunInPlace() {
+        for (style in Style.entries) for (focus in Focus.forStyle(style)) for (seed in 0..19) {
+            val gen = Generator(random = Random(seed))
+            var plan = gen.generate(params(style, focus, 5).copy(sunRounds = 1))
+            for (n in 6..7) {
+                val extended = assertNotNull(gen.addPose(plan))
+                checkPlan(extended, n, 2)
+                assertEquals(plan.focus, extended.focus)
+                assertEquals(plan.items, extended.items.filter { it in plan.items })
+                assertEquals(n, extended.params.poseCount)
+                if (style == Style.HATHA) {
+                    assertTrue(extended.items[extended.poses.count { it.role == Role.WARMUP }] is PlanItem.Sun)
+                }
+                plan = extended
+            }
+        }
+    }
+
+    @Test
+    fun addingRespectsBlocksAndThePreviewLimit() {
+        val p = params(Style.YIN, Focus.BALANCED, 0)
+        val start = Generator().generate(p)
+        val blocked = Preferences(excluded = Library.all.map { it.id }.toSet())
+        assertEquals(null, Generator(blocked).addPose(start))
+        assertEquals(1, assertNotNull(Generator().addPose(start)).poses.size)
+        assertEquals(null, Generator().addPose(Generator().generate(p.copy(poseCount = Style.YIN.maxPoses))))
+    }
+
+    @Test
     fun removingAnyMemberSelectsTheWholeCounterposeChain() {
         val items = listOf("camel", "childs_pose", "shoulderstand", "plough", "fish").map {
             PlanItem.Pose(Library.require(it), Role.INVERSION, 30)

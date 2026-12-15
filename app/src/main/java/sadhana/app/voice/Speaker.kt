@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
@@ -15,7 +16,7 @@ import java.util.Locale
  * Text-to-speech, preferring an Indian English voice (en-IN) and falling back to any English one.
  * While it speaks, other apps' audio ducks and [onSpeaking] lets our own music duck too.
  */
-class Speaker(context: Context) {
+class Speaker(context: Context, private val volume: () -> Float) {
     private val app = context.applicationContext
     private val audio = app.getSystemService(AudioManager::class.java)
     private val attributes = AudioAttributes.Builder()
@@ -100,11 +101,14 @@ class Speaker(context: Context) {
 
     @Synchronized
     fun say(text: String) {
+        val level = volume().coerceIn(0f, 1f)
+        if (level == 0f) return
         if (!ready) { pending = text; return }
+        val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, level) }
         // Track from submission through completion, including the gap before onStart.
         val id = (++sequence).toString()
         currentId = id
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR) ended(id)
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, id) == TextToSpeech.ERROR) ended(id)
     }
 
     @Synchronized

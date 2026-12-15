@@ -138,10 +138,16 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         s.copy(transferHoldSec = if (seconds == null) s.transferHoldSec - sourceId else s.transferHoldSec + (sourceId to seconds))
     }
 
+    fun addPose(): Boolean {
+        val plan = _draft.value ?: return false
+        saveDraft(generator(plan.params.style).addPose(plan) ?: return false)
+        return true
+    }
+
     fun remove(index: Int) {
         val plan = _draft.value ?: return
         val group = plan.removalGroup(index)
-        if (group.count() == plan.items.size) return
+        if (group.count() == plan.items.size && plan.params.savasanaSec == 0) return
         saveDraft(plan.copy(items = plan.items.filterIndexed { i, _ -> i !in group }))
     }
 

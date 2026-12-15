@@ -129,9 +129,9 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
             IconButton(onClick = { confirmEnd = true }) { Icon(Icons.Outlined.Close, "End practice") }
             Text(
-                when (st.phase) {
-                    Phase.SAVASANA, Phase.DONE -> "Savasana"
-                    Phase.SUN -> "Sun Salutation"
+                when {
+                    st.phase == Phase.SAVASANA || st.phase == Phase.DONE || st.item == null -> "Savasana"
+                    st.item is PlanItem.Sun -> "Sun Salutation"
                     else -> "Pose ${poseNumber.coerceAtLeast(1)} of ${plan.poses.size}"
                 },
                 style = MaterialTheme.typography.bodyMedium, color = Palette.textDim, textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
@@ -194,7 +194,7 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
                 Text(music?.let { if (musicOn) musicLabel(it.preset, it.ambience, it.scaleLabel, it.options.arrangement, it.options.mehfil, it.options.mehfilVersion) else "Music off" } ?: "Music",
                     color = Palette.textDim, style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f, fill = false))
-                Icon(Icons.Outlined.Tune, "Change the music", tint = Palette.textDim, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+                Icon(Icons.Outlined.Tune, "Music and voice volume", tint = Palette.textDim, modifier = Modifier.padding(start = 6.dp).size(18.dp))
             }
             if (asana != null) {
                 TextButton(onClick = {

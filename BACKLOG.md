@@ -35,11 +35,10 @@ The ⚠️ marks in `docs/*.md` point at the same items.
    and the user finds it harsh. Options, cheapest first: let the user pick
    from the installed English voices in Settings with a preview (Google's
    engine ships several Indian English voices, female and male); lower the
-   pitch a little; lower the speech volume relative to the chimes
-   (`TextToSpeech.Engine.KEY_PARAM_VOLUME`); or synthesise each cue to a
+   pitch a little or synthesise each cue to a
    file ahead of time and play it through the `Mixer` with a gentle low-pass
    and some reverb, which can soften the timbre itself but delays cues
-   that aren't known in advance (swaps). Try the first three before the
+   that aren't known in advance (swaps). The Listening Room already controls voice volume. Try the first two before the
    last.
 
 7. **Audio manners.** The music never requests audio focus, doesn't react

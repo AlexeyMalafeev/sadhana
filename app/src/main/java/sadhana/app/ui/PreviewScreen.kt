@@ -104,8 +104,11 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
             item {
                 val focus = if (p.params.focus == Focus.SURPRISE) "Surprise: ${p.focus.label}" else p.focus.label
                 Text("${p.params.style.label} · $focus", style = MaterialTheme.typography.titleMedium, color = Palette.gold)
-                Text("${p.poses.size} poses · ${formatMinutes(Timing.total(p))} including rests and savasana",
+                Text("${p.poses.size} ${if (p.poses.size == 1) "pose" else "poses"} · ${formatMinutes(Timing.total(p))} total",
                     style = MaterialTheme.typography.bodyMedium, color = Palette.textDim, modifier = Modifier.padding(bottom = 8.dp))
+                OutlinedButton(onClick = {
+                    if (!vm.addPose()) scope.launch { snackbar.showSnackbar("No suitable single pose available") }
+                }, enabled = p.poses.size < p.params.style.maxPoses) { Text("Add pose") }
             }
             fun roleOf(item: PlanItem?) = (item as? PlanItem.Pose)?.role?.label ?: "Sun Salutation"
             itemsIndexed(p.items) { i, item ->
@@ -121,7 +124,7 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                         onRemove = {
                             val group = p.removalGroup(i)
                             when {
-                                group.count() == p.items.size -> scope.launch { snackbar.showSnackbar("Keep at least one practice item") }
+                                group.count() == p.items.size && p.params.savasanaSec == 0 -> scope.launch { snackbar.showSnackbar("Keep at least one practice item") }
                                 group.count() > 1 -> removing = group
                                 else -> vm.remove(i)
                             }
@@ -133,7 +136,7 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                             Text("${item.rounds} ${if (item.rounds == 1) "round" else "rounds"} · ${formatTime(item.steps * item.stepSec)}",
                                 style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                         }
-                        IconButton(onClick = { vm.remove(i) }) { Icon(Icons.Outlined.Close, "Remove") }
+                        IconButton(onClick = { vm.remove(i) }, enabled = p.items.size > 1 || p.params.savasanaSec > 0) { Icon(Icons.Outlined.Close, "Remove") }
                     }
                 }
             }

@@ -59,6 +59,47 @@ class Generator(
         return SessionPlan(params, focus, items)
     }
 
+    /** Extend the draft by one independent pose, preserving every existing group and edit. */
+    fun addPose(plan: SessionPlan): SessionPlan? {
+        val poses = plan.poses
+        if (poses.size >= plan.params.style.maxPoses) return null
+        val p = effective(plan.params, plan.focus)
+        val counts = poses.groupingBy { it.role }.eachCount()
+        val used = poses.mapTo(mutableSetOf()) { it.asana.id }
+        val options = Templates.order(p.style).filter { counts.getOrDefault(it, 0) < Templates.cap(it) }
+            .associateWith { role ->
+                library.filter { a ->
+                    a.style == p.style && role in a.roles && a.id !in used && allowed(a, p) &&
+                        a.counter.isEmpty() && Library.preparations(a.id).isEmpty()
+                }
+            }.filterValues { it.isNotEmpty() }
+        val missing = Templates.skeleton(p.style, plan.focus).toMutableList()
+        poses.forEach { missing.remove(it.role) }
+        val weights = Templates.weights(p.style, plan.focus)
+        val role = missing.firstOrNull { it in options } ?: weighted(options.keys.map {
+            it to weights.getValue(it) / (1.0 + counts.getOrDefault(it, 0)).pow(1.3)
+        }) ?: return null
+        val pool = options.getValue(role)
+        val candidates = if (role == Role.WARMUP && role !in counts) {
+            pool.filter { it.order <= Templates.STARTER_ORDER }.ifEmpty { pool }
+        } else pool
+        val pick = weighted(candidates.map { it to weight(it, plan.focus) }) ?: return null
+        var index = 0
+        while (index < plan.items.size) {
+            val item = plan.items[index]
+            if (item is PlanItem.Sun) {
+                if (role == Role.WARMUP) break
+            } else if (item is PlanItem.Pose) {
+                if (item.role > role || (item.role == role &&
+                    compareValuesBy(item.asana, pick, Templates::flowRank, Asana::order) > 0)) break
+            }
+            index = plan.removalGroup(index).last + 1
+        }
+        val items = plan.items.toMutableList()
+        items.add(index, PlanItem.Pose(pick, role, Timing.holdFor(pick, p.holdScale)))
+        return plan.copy(params = plan.params.copy(poseCount = poses.size + 1), items = items)
+    }
+
     /** A random pose that can stand in for item [index], or null if nothing similar fits. */
     fun replace(plan: SessionPlan, index: Int): SessionPlan? {
         val item = plan.items.getOrNull(index) as? PlanItem.Pose ?: return null

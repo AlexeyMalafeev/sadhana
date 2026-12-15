@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -84,7 +85,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations && currentRoute != "listen") {
+        if (isChangingConfigurations) return
+        // Home and app switches pause the clock. Turning off the display keeps guidance running.
+        if (getSystemService(PowerManager::class.java).isInteractive) vm.controller.pause()
+        if (currentRoute != "listen") {
             vm.listening.pauseForBackground()
             vm.controller.setMusicPausedForBackground(true)
         }

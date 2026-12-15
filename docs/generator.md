@@ -165,7 +165,21 @@ For the pose at index *i*:
 
 Remove deletes a single independent item. For adjacent poses connected by
 required preparation or recovery, the preview names the whole chain and
-asks before removing it. Manual removal must leave at least one item.
+asks before removing it. Manual removal must leave a pose, Sun Salutations or Savasana.
+
+With zero poses, the generator skips the pose blocks. Hatha can still include
+Sun Salutations. Either style can end with Savasana or use it alone.
+
+In the preview, `Generator.addPose` counts the existing poses in each role
+and subtracts their roles from the resolved focus’s skeleton. It picks the
+first remaining role with an eligible independent pose, or draws a role
+with the usual diminishing weights. Block limits and the Home limits of 24
+Hatha or 10 Yin poses apply. The normal exclusions, difficulty, inversion
+choices, starter preference and pose weights apply. A new pose must be
+unused and require neither preparation nor a counterpose. Insertion compares
+group leaders in block, flow and pose order and skips entire linked groups.
+Sun Salutations stay between warm-up and later blocks. If nothing fits,
+the draft stays unchanged. Home settings stay unchanged after preview edits.
 
 ## Tests
 

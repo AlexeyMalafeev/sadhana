@@ -81,6 +81,14 @@ import java.time.temporal.ChronoUnit
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
+private fun SessionRecord.practiceContents(): String {
+    if (savasanaOnly) return "Savasana"
+    val rounds = if (sunRounds == 1) "1 Sun Salutation round" else "$sunRounds Sun Salutation rounds"
+    if (poseIds.isEmpty() && sunRounds > 0) return rounds
+    val poses = if (poseIds.size == 1) "1 pose" else "${poseIds.size} poses"
+    return if (sunRounds > 0) "$poses and $rounds" else poses
+}
+
 @Composable
 fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
     val rec by vm.controller.lastRecord.collectAsState()
@@ -90,8 +98,7 @@ fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
             if (r == null) { Button(onClick = onDone) { Text("Done") }; return@Column }
             Text(if (r.finished) "Practice complete" else "Practice ended early", style = MaterialTheme.typography.headlineSmall)
             Text("${r.style.label} · ${r.focus.label} · ${formatTime(r.durationSec)}", color = Palette.gold)
-            Text("${r.poseIds.size} poses" + when (r.sunRounds) { 0 -> ""; 1 -> " and 1 Sun Salutation round"; else -> " and ${r.sunRounds} Sun Salutation rounds" },
-                color = Palette.textDim)
+            Text(r.practiceContents(), color = Palette.textDim)
             Spacer(Modifier.height(8.dp))
             for (id in r.poseIds) Library[id]?.let { a ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -361,7 +368,7 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                     val focus = if (r.manualDate == null) " · ${r.focus.label}" else ""
                     Text("$weekday, ${fmt.format(date)} · ${r.style.label}$focus", style = MaterialTheme.typography.titleMedium)
                     val summary = if (r.manualDate != null) "${r.durationSec / 60} min · Logged manually" else
-                        "${formatTime(r.durationSec)} · ${r.poseIds.size} poses${if (!r.finished) " · ended early" else ""}" +
+                        "${formatTime(r.durationSec)} · ${r.practiceContents()}${if (!r.finished) " · ended early" else ""}" +
                             (r.music?.takeIf { open != r.startedAt }?.let { recordedPieceLabel(it) }?.let { " · $it" } ?: "")
                     Text(summary, style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                     if (open == r.startedAt) {

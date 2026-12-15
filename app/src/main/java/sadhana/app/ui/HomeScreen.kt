@@ -109,8 +109,7 @@ fun HomeScreen(
             if (vm.focus == Focus.DIGESTION) Text("Favours reclining twists, gentle backbends and folds such as Child’s Pose.")
             if (vm.focus == Focus.GENTLE) Text("Gentle favours easier poses. Some standing and strength work can still appear.")
             Section("Length") {
-                val maxPoses = if (s.style == Style.HATHA) 24 else 10
-                StepSlider("Poses", st.poseCount, (if (s.style == Style.HATHA) 4 else 2)..maxPoses, valueText = "${st.poseCount}") { v ->
+                StepSlider("Poses", st.poseCount, 0..s.style.maxPoses, valueText = "${st.poseCount}") { v ->
                     vm.updateSettings { it.withStyle(it.style, st.copy(poseCount = v)) }
                 }
                 StepSlider("Hold time", (st.holdScale * 10).toInt(), 5..20, valueText = "×%.1f".format(st.holdScale)) { v ->
@@ -129,10 +128,17 @@ fun HomeScreen(
                 }
             }
 
+            val params = vm.params(s)
+            val hasPractice = params.poseCount > 0 || params.savasanaSec > 0 || params.sunRounds > 0
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("About ${formatMinutes(Timing.estimate(vm.params(s), library))}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                val estimate = when {
+                    hasPractice -> "About ${formatMinutes(Timing.estimate(params, library))}"
+                    s.style == Style.HATHA -> "Add a pose, Sun Salutations or Savasana."
+                    else -> "Add a pose or Savasana."
+                }
+                Text(estimate, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             }
-            Button(onClick = onCreate, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Button(onClick = onCreate, enabled = hasPractice, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                 Text("Create practice", style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(24.dp))

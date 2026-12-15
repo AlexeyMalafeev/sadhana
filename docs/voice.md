@@ -35,8 +35,11 @@ applied when a practice starts and when "Test voice" is pressed.
   speaking, the speaker requests transient audio focus that allows other
   apps to lower their volume. The practice `Mixer` lowers its own music
   and nature sounds to 45% of their current volume (`audio.md`).
-- The voice's loudness is the phone's media volume; the app has no separate
-  speech volume yet.
+- The Listening Room’s Voice slider scales the phone’s speech output from
+  0 to 100% (default 100%). Speaker reads the saved level for every cue
+  and Settings preview and passes it to Android as `KEY_PARAM_VOLUME`.
+  Zero stops speech and skips new utterances without lowering the music.
+  The separate voice switch still controls whether practice cues are enabled.
 
 ## Spoken pose instructions
 

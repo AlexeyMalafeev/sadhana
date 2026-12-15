@@ -6,6 +6,11 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Tap the music name during practice to adjust voice, music and nature sounds independently. The Listening Room opens with Saved collapsed.
+- Going to Android Home or switching apps pauses the practice timer. Tap Play on return. Turning the display off still allows spoken guidance to continue.
+- Tap Add pose in the preview to extend the practice one pose at a time. Sadhana chooses where it fits and keeps your existing sequence and edits.
+- Set poses to zero for Savasana alone in either style, or for Hatha Sun Salutations with or without Savasana. Even one completed round counts towards history.
+
 ## [v2.7.0] — 2026-12-14
 
 - Mehfil brings fingerpicked guitar, moving bass, bowed strings, flute and plucked lute to the Listening Room and practices. A soft echo follows the melody. Each new performance varies the tune and rhythm.

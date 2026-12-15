@@ -48,7 +48,6 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,7 +90,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
     val practiceMusic by vm.controller.music.collectAsState()
     val practiceMusicOn by vm.controller.musicOn.collectAsState()
     val saved by vm.store.savedMusic.collectAsState()
-    var savedExpanded by rememberSaveable { mutableStateOf(true) }
+    var savedExpanded by remember { mutableStateOf(false) }
     val inPractice = practice != null && practice?.phase != Phase.DONE && practiceMusic != null
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(room != null) { while (room != null) { now = System.currentTimeMillis(); delay(1000) } }
@@ -178,6 +177,10 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                     StepSlider("Music", (s.musicVolume * 10).toInt(), 0..10, valueText = "${(s.musicVolume * 100).toInt()}%") { v ->
                         vm.setMusicVolume(v / 10f)
+                    }
+                    StepSlider("Voice", (s.voiceVolume * 10).toInt(), 0..10, valueText = "${(s.voiceVolume * 100).toInt()}%") { v ->
+                        vm.updateSettings { it.copy(voiceVolume = v / 10f) }
+                        if (v == 0) vm.controller.speaker.stop()
                     }
                 }
             }

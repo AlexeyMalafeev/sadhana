@@ -5,11 +5,12 @@ A personal, ad-free Android yoga app for short daily Hatha and Yin practices.
 - **Hatha or Yin**, chosen per session, with a **focus** such as hips, spine, hamstrings or shoulders. Hatha also offers **Legs & strength** and **Balance & core**. Yin offers **Digestion**.
 - **Length controls**: number of poses, one hold-time scale for all poses, rest between poses, savasana length, optional Sun Salutations.
 - **Randomly generated but structured** practices based on the app's [sequencing rules](METHODOLOGY.md). Poses from your last three guided practices of the same style are less likely to appear again.
+- **Add pose** extends a preview without reshuffling. Set the pose count to zero for Savasana alone or, in Hatha, Sun Salutations with optional Savasana.
 - **Swap** a pose for a similar one when an eligible replacement is available, or pick a replacement in the preview. During practice you can skip, pause or end early. In the library you can star or block poses, and copy or move them between styles.
 - **Voice cues** through the phone's text-to-speech, preferring an Indian English voice. Optional spoken pose instructions read the main setup or add detailed cues when time allows. Change the level in Settings or during a practice.
 - **Singing-bowl chimes** and **live generative music** (seventeen presets, from a deep drone and a tanpura to singing bowls, a bansuri flute, the Mehfil Indian ensemble, a choir with 13 instrumental arrangements, a handpan, a santoor and slow overlapping loops, with optional rain, stream, forest, wind, ocean, crickets or fire underneath), synthesised on the phone; music can be turned off to play your own.
-- **Sadhana Listening Room** controls music on opening and during practice. Save and replay pieces, combine instruments in Custom mix, or enable optional tabla for Bansuri, Shruti box and Night. Standalone listening has a timer that fades the sound out.
-- The practice clock, voice and chimes keep running with the screen off. Practice music and nature sounds pause when you leave the app from the practice screen. The practice notification offers Pause, Skip and End.
+- **Sadhana Listening Room** has separate music, nature and voice sliders. Tap the music name during practice to adjust them. Save and replay pieces, combine instruments in Custom mix, or enable optional tabla for Bansuri, Shruti box and Night. Standalone listening has a timer that fades the sound out.
+- The practice clock, voice and chimes keep running with the screen off. Going to Android Home or switching apps pauses the clock and practice music. Tap Play to resume the clock. The practice notification offers Pause, Skip and End.
 - History tracks streaks and includes manually logged practices. Back up settings, pose preferences, saved music and history from Settings.
 
 To preview the music, open the [local listening page](tools/listening/index.html)

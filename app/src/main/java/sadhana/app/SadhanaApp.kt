@@ -18,7 +18,7 @@ class SadhanaApp : Application() {
         super.onCreate()
         store = Store(this)
         // Text-to-speech takes a moment to start, so warm it up with the app.
-        controller = SessionController(this, store, Speaker(this))
+        controller = SessionController(this, store, Speaker(this) { store.settings.value.voiceVolume })
         listening = ListeningPlayer(this, store)
     }
 }

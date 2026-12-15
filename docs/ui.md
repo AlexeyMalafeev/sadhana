@@ -57,7 +57,12 @@ Back on the practice screen asks whether to end the practice.
 
 ## Practice preview
 
-Android saves the draft with the task, including swaps, removals and the
+Create practice requires a pose, Savasana or a Hatha Sun Salutation round.
+Add pose inserts one suitable pose before Begin, up to the style’s limit.
+The preview updates the count and duration. Begin stays disabled if blocking
+poses has emptied the draft and no Savasana remains.
+
+Android saves the draft with the task, including additions, swaps, removals and the
 resolved Surprise focus. The preview checks current blocks and inversion
 opt-ins again before beginning. A newly unavailable pose gets a similar
 replacement where possible. If none fits, its linked group is removed.
@@ -113,8 +118,8 @@ piece draws a new seed. It can pick the same key again.
 - **Nature sounds**: Off, Rain, Stream, Forest, Wind, Ocean, Crickets,
   Fire and Shuffle. Shuffle picks a sound for each piece and skips the one currently playing. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
-- **Volume**: Independent music and nature sliders, each 0–100%, shared with practices.
-- **Saved** (shown once something is kept): the list opens expanded on a new
+- **Volume**: Independent music, nature and voice sliders, each 0–100%. Voice applies to the next cue or voice test. Zero stops speech immediately.
+- **Saved** (shown once something is kept): the list opens collapsed on a new
   visit. Tap the Saved heading to hide or show the pieces. The list shows
   the newest first, each with the time it was saved and its star. Tapping
   one replays the piece from its beginning with its recorded seed and
@@ -205,11 +210,14 @@ Sanskrit name and cue); a countdown ring (gold while holding, lavender while
 resting); Swap, a large Pause/Play, Skip; then the music toggle and "How
 to", which opens a dialogue with the pose description, cues, props and
 caution. The dim line naming what plays opens the Listening Room. Both
-actions pause the practice clock until Play is pressed. The display
+actions pause the practice clock until Play is pressed. Going to Android Home or switching apps does the same. The display
 setting keeps the screen on during practice and for up to a minute on
 the summary screen.
 
 ## History
+
+The summary and history name Savasana-only practices and show completed Sun
+Salutation rounds even with no other poses. Backups preserve these labels.
 
 Guided practices starting before 03:00 local time appear on the previous date. Home, History and the default date in Add practice all use the same practice day, including when displaying old history.
 
@@ -227,7 +235,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Setting | Field | Range | Default |
 |---|---|---|---|
 | Style | `style` | Hatha, Yin | Hatha |
-| Poses | `poseCount` | Hatha 4–24, Yin 2–10 | Hatha 12, Yin 5 |
+| Poses | `poseCount` | Hatha 0–24, Yin 0–10 | Hatha 12, Yin 5 |
 | Hold time | `holdScale` | ×0.5–×2.0, steps of 0.1 | Hatha ×1.0, Yin ×0.8 |
 | Rest between poses | `restSec` | 0–60 s, steps of 5 | Hatha 15 s, Yin 30 s |
 | Savasana | `savasanaSec` | 0–15 min | 5 min |
@@ -247,6 +255,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Mehfil percussion | `mehfilPercussion` | Tabla, cajón and shaker | On |
 | Choir arrangement | `choirArrangement` | One of the 13 arrangements in `audio.md`, or null to shuffle | Shuffle arrangements |
 | Nature sounds (Listening Room) | `nature` | Off, Rain, Stream, Forest, Wind, Ocean, Crickets, Fire, Shuffle | Off |
+| Voice volume (Listening Room) | `voiceVolume` | 0–100% | 100% |
 | Music volume (Listening Room) | `musicVolume` | 0–100% | 60% |
 | Nature volume (Listening Room) | `natureVolume` | 0–100% | Existing music volume, otherwise 60% |
 | Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |

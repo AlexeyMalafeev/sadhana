@@ -19,6 +19,16 @@ import sadhana.core.run.SpokenInstructions
 import sadhana.core.plan.Preferences
 
 class BackupTest {
+    @Test fun voiceVolumeIsIndependentAndSurvivesBackup() {
+        val settings = Settings(voiceVolume = 0.3f, musicVolume = 0.8f, natureVolume = 0f)
+        val session = rec(1, emptyList()).copy(sunRounds = 0, savasanaOnly = true)
+        val data = Backup.encode(Backup.create(settings, Preferences(), listOf(session), "test"))
+        val restored = Backup.decode(data)
+        assertEquals(session, restored.history.single().toRecord())
+        assertEquals(settings, restored.settings)
+        assertEquals(1f, kotlinx.serialization.json.Json.decodeFromString(Settings.serializer(), "{}").voiceVolume)
+    }
+
     private val zone = ZoneId.of("Europe/London")
     private fun rec(t: Long, poses: List<String> = listOf("triangle")) =
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)

@@ -21,6 +21,25 @@ class RunnerTest {
         SessionParams(Style.HATHA, Focus.BALANCED, 8, 1.0, rest, savasana, sunRounds = sun))
 
     @Test
+    fun zeroPosePracticesRunForExactlyThePlannedTime() {
+        for (style in Style.entries) for (sun in 0..1) for (rest in listOf(0, 15)) for (end in listOf(0, 60)) {
+            val p = SessionParams(style, Focus.BALANCED, 0, 1.0, rest, end, sunRounds = sun, prepSec = rest)
+            val plan = Generator().generate(p)
+            val rounds = if (style == Style.HATHA) sun else 0
+            assertEquals(rounds, plan.items.size)
+            if (rounds == 0 && end == 0) continue
+            assertEquals(plan.totalSec, sadhana.core.plan.Timing.estimate(p))
+            val runner = SessionRunner(plan) {}
+            runner.start()
+            runner.advance(plan.totalSec * 1000L - 1)
+            assertEquals(1L, runner.state.totalRemainingMs)
+            runner.advance(1)
+            assertTrue(runner.isDone)
+            assertEquals(rounds, runner.sunRoundsDone)
+        }
+    }
+
+    @Test
     fun immediateStartNamesTheFirstPoseAndCountsTheFinishedSide() {
         val base = plan()
         val pose = base.poses.first { it.sides }

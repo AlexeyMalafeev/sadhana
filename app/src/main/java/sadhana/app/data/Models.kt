@@ -60,6 +60,7 @@ data class Settings(
     val mixVoice: MixVoice = MixVoice.BANSURI,
     val shuffleMixes: Boolean = false,
     val nature: Ambience = Ambience.NONE,
+    val voiceVolume: Float = 1f,
     val musicVolume: Float = 0.6f,
     val natureVolume: Float = musicVolume,
     val musicOnOpen: Boolean = true,
@@ -121,6 +122,7 @@ data class SessionRecord(
     val music: MusicPiece? = null,
     /** The calendar date chosen for a practice logged outside the app, kept across time zones. */
     val manualDate: String? = null,
+    val savasanaOnly: Boolean = false,
 )
 
 /**
