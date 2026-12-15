@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.8.0] — 2026-12-16
+
 - Tap the music name during practice to adjust voice, music and nature sounds independently. The Listening Room opens with Saved collapsed.
 - Going to Android Home or switching apps pauses the practice timer. Tap Play on return. Turning the display off still allows spoken guidance to continue.
 - Tap Add pose in the preview to extend the practice one pose at a time. Sadhana chooses where it fits and keeps your existing sequence and edits.
