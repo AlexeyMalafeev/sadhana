@@ -52,3 +52,9 @@ Start with [Architecture](docs/architecture.md). See [AGENTS.md](AGENTS.md) for 
 - `app/` — the Android app: Jetpack Compose screens (`ui/`), the session service and controller (`session/`), audio output (`audio/`), text-to-speech (`voice/`), storage (`data/`).
 - `app/src/main/assets/images/` holds Wikimedia Commons photos and generated pose images. `credits.json` supplies the credits shown in the app.
 - `tools/fetch_images.py` — how the photos were chosen and downloaded.
+
+## Licence
+
+Sadhana’s original source code is licensed under the [Apache License, Version 2.0](LICENSE).
+
+The [pose images](app/src/main/assets/images/) are excluded from this licence. Each Wikimedia Commons photograph retains its existing licence or public-domain status. See [the image credits](app/src/main/assets/credits.json) for each photograph’s author, licence and source, and [Pose photos](docs/images.md) for details about the generated illustrations.
