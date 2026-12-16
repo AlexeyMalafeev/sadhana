@@ -37,7 +37,7 @@ Run after every change to `core/`:
 - `./gradlew :core:test` — the generator and the practice clock. The tests
   generate thousands of practices (every style and available focus at
   several lengths, 40 seeds each, cycling through difficulty levels and
-  inversion opt-ins) and check the rules: exact
+  pose opt-ins) and check the rules: exact
   pose count, blocks in order, every counterpose in place, no blocked or
   over-level poses, no duplicates. They also check swaps, exclusions, the variety penalty, that a
   focus really shifts the mix, that Sun Salutations follow the warm-up, and
@@ -104,7 +104,7 @@ voice), check it on the emulator:
 ```
 core/                         plain Kotlin (JVM), no Android: all logic and synthesis, unit-tested
   model/Model.kt              Style, Position, Target, Role, Focus, Asana
-  library/HathaLibrary.kt     the 80 Hatha poses
+  library/HathaLibrary.kt     the 91 Hatha poses
   library/YinLibrary.kt       the 37 Yin poses
   library/Library.kt          lookup by id and style
   library/SunSalutation.kt    the 12-position Surya Namaskara with breath cues

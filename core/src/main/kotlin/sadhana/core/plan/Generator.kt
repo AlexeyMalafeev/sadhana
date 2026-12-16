@@ -21,7 +21,7 @@ class Generator(
     private val recent: List<Set<String>> = emptyList(),
     private val random: Random = Random.Default,
     private val library: List<Asana> = Library.all,
-    private val learnedInversions: Set<String> = emptySet(),
+    private val learnedPoses: Set<String> = emptySet(),
 ) {
     private val byId = library.associateBy { it.id }
     private val startedRoles = mutableSetOf<Role>()
@@ -166,7 +166,7 @@ class Generator(
     private fun allowed(a: Asana, p: SessionParams): Boolean {
         val source = Library.sourceId(a.id)
         return a.level <= p.maxLevel && source !in prefs.excluded &&
-            (source !in Library.loadedInversions || source in learnedInversions)
+            (source !in Library.optInPoses || source in learnedPoses)
     }
 
     private fun available(role: Role, p: SessionParams) =

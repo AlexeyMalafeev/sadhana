@@ -6,6 +6,9 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Added 24 photographs of Nina Mel by Kennguru, replacing 13 existing photos and illustrating 11 new Hatha poses. Lion and Low Plank follow the usual difficulty setting. The other nine new poses need individual opt-in from the pose library.
+- Pose details now show required preparations as well as counterposes. The new deep backbends include both in generated practices.
+
 ## [v2.8.0] — 2026-12-16
 
 - Tap the music name during practice to adjust voice, music and nature sounds independently. The Listening Room opens with Saved collapsed.

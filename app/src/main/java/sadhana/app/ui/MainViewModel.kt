@@ -61,12 +61,12 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
     private fun generator(planStyle: Style): Generator {
         val settings = store.settings.value
         return Generator(store.prefs.value, store.recentPoseSets(planStyle),
-            Random(System.nanoTime()), settings.poseLibrary(), settings.learnedInversions)
+            Random(System.nanoTime()), settings.poseLibrary(), settings.learnedPoses)
     }
 
     fun refreshBlocked(): String? {
         var plan = _draft.value ?: return null
-        val excluded = store.prefs.value.excluded + (Library.loadedInversions - store.settings.value.learnedInversions)
+        val excluded = store.prefs.value.excluded + (Library.optInPoses - store.settings.value.learnedPoses)
         val gen = generator(plan.params.style)
         val changes = mutableListOf<String>()
         while (true) {

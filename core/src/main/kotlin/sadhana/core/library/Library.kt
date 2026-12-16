@@ -28,12 +28,18 @@ enum class PosePlacement { COPY, MOVE }
 
 object Library {
     const val MAX_TRANSFER_HOLD_SEC = 600
-    val loadedInversions = setOf("headstand", "shoulderstand", "plough", "y_snail")
+    val optInPoses = setOf(
+        "headstand", "shoulderstand", "plough", "y_snail", "supported_inversion",
+        "overhead_dancer", "shoulder_press", "rooster", "bound_revolved_side_angle", "noose",
+        "one_legged_wheel", "king_pigeon", "kneeling_pigeon",
+    )
 
     /** Source IDs also apply when a pose has been copied into the other style. */
     fun preparations(id: String): Set<String> = when (sourceId(id)) {
         "bow" -> setOf("cobra", "locust")
-        "wheel" -> setOf("bridge")
+        "wheel", "one_legged_wheel" -> setOf("bridge")
+        "king_pigeon" -> setOf("pigeon")
+        "kneeling_pigeon" -> setOf("low_lunge")
         else -> emptySet()
     }
 

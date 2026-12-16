@@ -15,10 +15,10 @@
   "file": "Ado-muka-shvanasana.jpg"
  },
  "mountain": {
-  "file": "A posture in ashtanga yoga (24).jpg"
+  "file": "Tadasana Yoga-Asana Nina-Mel.jpg"
  },
  "chair": {
-  "file": "A style of Utkatasana.JPG"
+  "file": "Utkatasana Yoga-Asana Nina-Mel.jpg"
  },
  "standing_forward_bend": {
   "file": "3Uttanasana.JPG"
@@ -30,16 +30,16 @@
   "file": "Ashish veerbhadrasana.jpg"
  },
  "side_angle": {
-  "file": "Parshvakonasana.jpg"
+  "file": "Utthita-Parshvakonasana Yoga-Asana Nina-Mel.jpg"
  },
  "triangle": {
-  "file": "A posture in ashtanga yoga (34) (cropped).jpg"
+  "file": "Trikonasana Yoga-Asana Nina-Mel.jpg"
  },
  "pyramid": {
   "file": "Parshvottanasana.jpg"
  },
  "revolved_triangle": {
-  "file": "A posture in ashtanga yoga (32).jpg"
+  "file": "Parivrtta-Trikonasana Yoga-Asana Nina-Mel.jpg"
  },
  "wide_forward_bend": {
   "file": "A posture in ashtanga yoga (31).jpg"
@@ -63,16 +63,18 @@
   "file": "A style of bhujangasana.JPG"
  },
  "cobra": {
-  "file": "Bhujangasana.jpg"
+  "file": "Bhujangasana Yoga-Asana Nina-Mel.jpg",
+  "note": "Hands further forward."
  },
  "locust": {
-  "file": "Niralamba-shalabhasana.jpg"
+  "file": "Salabhasana Yoga-Asana Nina-Mel.jpg",
+  "note": "Arms reaching forward."
  },
  "upward_dog": {
   "file": "Urdva-muka-shvanasana.jpg"
  },
  "bow": {
-  "file": "Antoinette 09.jpg"
+  "file": "Dhanurasana Yoga-Asana Nina-Mel.jpg"
  },
  "camel": {
   "file": "Ustrasana Yoga-Asana Nina-Mel.jpg"
@@ -84,7 +86,7 @@
   "file": "Matsyasana Yoga-Asana Nina-Mel.jpg"
  },
  "wheel": {
-  "file": "Urdva Dhanurasana.jpg"
+  "file": "Chakrasana Yoga-Asana Nina-Mel.jpg"
  },
  "bound_angle": {
   "file": "Baddha konasana.jpg"
@@ -93,7 +95,7 @@
   "file": "Janusirsasana Yoga-Asana Nina-Mel.jpg"
  },
  "seated_forward_bend": {
-  "file": "Paschimottanasana.jpg"
+  "file": "Paschimotanasana Yoga-Asana Nina-Mel.jpg"
  },
  "cow_face": {
   "file": "Gomukhasana Yoga-Asana Nina-Mel.jpg"
@@ -109,7 +111,7 @@
   "file": "Bharadvajasana1 (cropped).JPG"
  },
  "half_lord_fishes": {
-  "file": "Ardha matsyendrasana.jpg"
+  "file": "Ardha-Matsyendrasana Yoga-Asana Nina-Mel.jpg"
  },
  "headstand": {
   "file": "Shirshasana.jpg"
@@ -128,7 +130,7 @@
   "file": "Sukkasana.jpg"
  },
  "tree": {
-  "file": "Bhagaritasana.intro.jpg"
+  "file": "Vriksasana Yoga-Asana Nina-Mel.jpg"
  },
  "puppy": {
   "file": "Hastinishadana.jpg"
@@ -262,7 +264,8 @@
   "file": "Bhujangasana Heinz Grill.jpg"
  },
  "y_saddle": {
-  "file": "IMG 0438 2-1- Saddle pose.jpg"
+  "file": "Supta-Virasana Yoga-Asana Nina-Mel.jpg",
+  "note": "Full depth shown. Use support as needed."
  },
  "y_supported_bridge": {
   "file": "Anil Shrikrishna Manekar - Setubandhasana - International Day of Yoga Celebration - NCSM - Kolkata 2015-06-21 7399.JPG",
@@ -334,5 +337,38 @@
  },
  "y_crocodile": {
   "file": "Makarasana Asana (Crocodile Posture).jpg"
+ },
+ "overhead_dancer": {
+  "file": "Natarajasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "shoulder_press": {
+  "file": "Bhujapidasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "low_plank": {
+  "file": "Chaturanga-Dandasana low Yoga-Asana Nina-Mel.jpg"
+ },
+ "one_legged_wheel": {
+  "file": "Eka-Pada-Chakrasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "king_pigeon": {
+  "file": "Eka-Pada-Raja-Kapotasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "kneeling_pigeon": {
+  "file": "Kapotasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "rooster": {
+  "file": "Kukkutasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "bound_revolved_side_angle": {
+  "file": "Parivrtta-Baddha-Parsvakonasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "noose": {
+  "file": "Pasasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "lion": {
+  "file": "Simhasana Yoga-Asana Nina-Mel.jpg"
+ },
+ "supported_inversion": {
+  "file": "Viparita-Karani Yoga-Asana Nina-Mel.jpg"
  }
 }

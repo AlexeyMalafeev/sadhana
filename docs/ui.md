@@ -63,7 +63,7 @@ The preview updates the count and duration. Begin stays disabled if blocking
 poses has emptied the draft and no Savasana remains.
 
 Android saves the draft with the task, including additions, swaps, removals and the
-resolved Surprise focus. The preview checks current blocks and inversion
+resolved Surprise focus. The preview checks current blocks and pose
 opt-ins again before beginning. A newly unavailable pose gets a similar
 replacement where possible. If none fits, its linked group is removed.
 The preview reports changes made while it is open.
@@ -75,6 +75,12 @@ the current difficulty, blocks and any required counterpose. Picking a
 pose updates its hold and the total practice time immediately.
 
 ## Pose library
+
+“Opt in to include” marks a pose that needs an individual choice in addition
+to the difficulty setting. Open its details and turn on **Include in practices**
+to enable it across both styles. The settings and backup key remains
+`learnedInversions` to retain earlier choices. Pose details list any required
+preparation and recovery poses and indicate if the style lacks one.
 
 Open the three-dot menu beside a pose to copy or move it to the other
 style. Copy keeps the pose in both tabs. Move keeps it in the destination
@@ -269,7 +275,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Left out of Shuffle (Listening Room, the mark beside a preset) | `shuffleSkip` | a set of preset names | none |
 | Get ready | `prepSec` | 0–30 s, steps of 5 | 10 s |
 | Start the second Yin side when ready | `manualYinSides` | on/off | off |
-| Learned inversions (pose detail) | `learnedInversions` | individual source pose IDs | none |
+| Individual pose opt-ins (pose detail) | `learnedInversions` | individual source pose IDs | none |
 | Changing sides | `switchSec` | 0–15 s | 5 s |
 | Sun Salutation pace | `sunStepSec` | 2–8 s per movement | 4 s |
 | Hardest poses to include | `maxLevel` | Beginner, Intermediate, Advanced | Intermediate |

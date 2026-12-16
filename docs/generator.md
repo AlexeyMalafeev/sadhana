@@ -18,7 +18,7 @@ The generator itself is built with:
   newest first (`Store.recentPoseSets`);
 - a `Random` (seeded in tests, fresh for every practice in the app);
 - the pose library with the current transfers and their custom holds applied;
-- learned inversion IDs from the pose library opt-ins.
+- learned pose IDs from the pose library opt-ins.
 
 The output is a `SessionPlan`: the params, the **resolved** focus (Surprise
 me replaced by a concrete one) and a list of `PlanItem`s, each either a
@@ -40,7 +40,7 @@ For Yin **Digestion**, the first slots go to twist, backbend, opening, forward f
 Each block (role) gets a cap: `Templates.cap(role)` (for example 8 standing
 poses, 3 twists, 2 Yin twists), lowered to the number of poses actually
 eligible for that role after applying pose exclusions, difficulty and
-inversion opt-ins.
+pose opt-ins.
 
 1. **Skeleton**: `Templates.skeleton(style, focus)` is an ordered list of
    blocks, most important first; a block may appear twice. The first N
@@ -78,12 +78,12 @@ Blocks are filled in practice order. For each block, poses are drawn one
   - recency: ×0.12 if the pose was in the last practice, ×0.35 if in the
     one before, ×0.65 if in the one before that (multiplied if it was in
     several). Only guided practices of the same style count. Recency
-    matches the exact entry ID. Stars, blocks and learned inversions use
+    matches the exact entry ID. Stars, blocks and pose opt-ins use
     the original pose ID across styles.
 - **The first warm-up pose** of a Hatha practice is drawn only from poses
   with `order` ≤ 2 (seated, supine, all fours, Child's Pose), if any are
   allowed.
-- **Groups**: Bow reserves a preceding slot for Cobra or Locust, and Wheel reserves one for Bridge. The preparation must be unused, available in the style and allowed. All members must fit. Swaps preserve the preparation for any remaining peak pose, and removing a preparation selects the linked group. Loaded inversions require an explicit choice on the original pose or its cross-style copy. If the drawn pose has a `counter` list, one of its
+- **Groups**: Bow reserves a preceding slot for Cobra or Locust. Wheel and One-Legged Wheel require Bridge, One-Legged King Pigeon requires Half Pigeon and Kneeling Pigeon requires Low Lunge. The preparation must be unused, available in the style and allowed. All members must fit. Swaps preserve the preparation for any remaining peak pose, and removing a preparation selects the linked group. Poses in `Library.optInPoses` require an explicit choice on the original pose or its cross-style copy. If the drawn pose has a `counter` list, one of its
   counterposes follows it, chosen at random among those allowed (a
   counterpose that needs its own counterpose, like Plough, is chosen with
   weight 0.7 against 1.0, and only if there is room for its chain). The
@@ -150,7 +150,7 @@ For the pose at index *i*:
   Gentle), and can be picked on their own. If a candidate needs a
   counterpose or preparation, the adjacent slot must already contain it.
   A candidate replacing a preparation must still prepare the next pose.
-  Learned inversions still require opt-in.
+  Individual opt-ins still apply.
   The manual picker shows all eligible choices. The random swap prefers
   poses in the same block and otherwise considers poses that share at
   least two targets with the old one. It weights each candidate by
@@ -174,7 +174,7 @@ In the preview, `Generator.addPose` counts the existing poses in each role
 and subtracts their roles from the resolved focus’s skeleton. It picks the
 first remaining role with an eligible independent pose, or draws a role
 with the usual diminishing weights. Block limits and the Home limits of 24
-Hatha or 10 Yin poses apply. The normal exclusions, difficulty, inversion
+Hatha or 10 Yin poses apply. The normal exclusions, difficulty, individual pose
 choices, starter preference and pose weights apply. A new pose must be
 unused and require neither preparation nor a counterpose. Insertion compares
 group leaders in block, flow and pose order and skips entire linked groups.
@@ -186,7 +186,7 @@ the draft stays unchanged. Home settings stay unchanged after preview edits.
 `core/src/test/kotlin/sadhana/core/GeneratorTest.kt` generates practices for
 every style and available focus at lengths of 1, 3, 5, 8, 12, 16 and 20
 poses (up to 12 for Yin), with 40 seeds per combination. The tests cycle
-through difficulty levels and alternate inversion opt-ins. They check
+through difficulty levels and alternate pose opt-ins. They check
 exact pose count, blocks in order, every counterpose in place, no over-level pose, no
 duplicate leads. Other tests cover exclusions, the recency penalty (under 3
 repeats in a 12-pose practice on average), that a focus raises its blocks'

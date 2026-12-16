@@ -132,7 +132,7 @@ val YIN_POSES: List<Asana> = listOf(
         caution = "Skip with lower-back problems."),
     yin("y_saddle", "Saddle", "Supta Virasana", setOf(R.YIN_BACKBEND), P.KNEELING, listOf(T.QUADS, T.HIP_FLEXORS, T.LOWER_BACK, T.FEET),
         level = 2, hold = 150, order = 3, counter = listOf("y_childs_pose"), props = "a bolster behind you",
-        description = "Sit between or on the heels and lean back onto the hands, elbows, or a bolster, arching the lower back.",
+        description = "Sit between or on the heels and lean back onto the hands, elbows or a bolster. Rest all the way back only if comfortable.",
         cues = listOf("Use a bolster to stay at a moderate depth.", "Knees can be apart.", "Come up slowly with the hands."),
         caution = "Never force the knees; Half Saddle is gentler."),
     yin("y_half_saddle", "Half Saddle", null, setOf(R.YIN_BACKBEND), P.SEATED, listOf(T.QUADS, T.HIP_FLEXORS),

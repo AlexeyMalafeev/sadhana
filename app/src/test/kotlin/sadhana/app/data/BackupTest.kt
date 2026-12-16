@@ -19,6 +19,14 @@ import sadhana.core.run.SpokenInstructions
 import sadhana.core.plan.Preferences
 
 class BackupTest {
+    @Test fun learnedPosesRetainLegacyInversionChoicesAndRoundTrip() {
+        val old = kotlinx.serialization.json.Json.decodeFromString(Settings.serializer(), """{"learnedInversions":["plough"]}""")
+        assertEquals(setOf("plough"), old.learnedPoses)
+        val settings = old.copy(learnedPoses = old.learnedPoses + "rooster")
+        val data = Backup.encode(Backup.create(settings, Preferences(), emptyList(), "test"))
+        assertEquals(settings, Backup.decode(data).settings)
+    }
+
     @Test fun voiceVolumeIsIndependentAndSurvivesBackup() {
         val settings = Settings(voiceVolume = 0.3f, musicVolume = 0.8f, natureVolume = 0f)
         val session = rec(1, emptyList()).copy(sunRounds = 0, savasanaOnly = true)

@@ -154,7 +154,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onAbout: () -> Unit, o
                 StepSlider("Sun Salutation pace", s.sunStepSec, 2..8, valueText = "${s.sunStepSec} s per movement") { v -> vm.updateSettings { it.copy(sunStepSec = v) } }
             }
 
-            Section("Poses", help = "Advanced allows Wheel and Headstand. To include Headstand, Shoulderstand, Plough or Yin Snail, open that pose in the library and enable it individually.") {
+            Section("Poses", help = "Some poses also need individual permission. For a pose marked ‘Opt in to include’, open it in the library and turn on ‘Include in practices’ once you have learned it.") {
                 Text("Hardest poses to include", style = MaterialTheme.typography.bodyLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(1 to "Beginner", 2 to "Intermediate", 3 to "Advanced").forEachIndexed { i, (lv, label) ->
@@ -215,7 +215,7 @@ fun AboutScreen(onBack: () -> Unit) {
     }
 }
 
-private const val METHOD = """Sadhana builds short home practices using its own templates. Hatha usually opens with easier movement, moves through standing and floor work, and ends with quieter poses and an optional Savasana. Short practices use fewer blocks. Bow follows Cobra or Locust, and Wheel follows Bridge. Both have a recovery pose. Enable familiar loaded inversions individually in the pose library.
+private const val METHOD = """Sadhana builds short home practices using its own templates. Hatha usually opens with easier movement, moves through standing and floor work, and ends with quieter poses and an optional Savasana. Short practices use fewer blocks. Bow follows Cobra or Locust, and Wheel follows Bridge. Deep backbends have recovery poses. Enable familiar advanced variations and loaded inversions individually in the pose library.
 
 Yin draws on Grilley and Clark. Find a sustainable sensation, settle, and come out slowly whenever you need to. Use the rest between poses to notice how you feel. Settings can pause the timer between sides until you are ready to continue.
 

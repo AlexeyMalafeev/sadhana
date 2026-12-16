@@ -69,7 +69,7 @@ and play over any Listening Room music.
    Focus is held by `MainViewModel`. "Create practice" calls
    `MainViewModel.createPlan()`.
 2. **Generate**: a new `Generator` uses the current pose transfers and
-   custom holds, learned inversions, stars and blocks, the pose IDs of the
+   custom holds, individual pose opt-ins, stars and blocks, the pose IDs of the
    last three guided practices of that style and a fresh random seed.
    It produces a `SessionPlan` from the
    `SessionParams` (see `generator.md`).

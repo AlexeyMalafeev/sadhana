@@ -5,9 +5,9 @@ add or replace one.
 
 ## What is bundled
 
-`app/src/main/assets/images/` holds 125 JPEGs (about 5 MB): all 117 poses, the
+`app/src/main/assets/images/` holds 136 JPEGs (about 5 MB): all 128 poses, the
 seven distinct Sun Salutation positions (`sun_1` … `sun_7`) and `savasana`.
-There are 109 Wikimedia Commons photo entries and 16 AI-generated image
+There are 120 Wikimedia Commons photo entries and 16 AI-generated image
 entries. Each is at most 720 px on its long side, quality 82, with near-white margins
 trimmed. File names are pose ids, so a pose shows a photo simply when
 `<id>.jpg` exists; a pose added without one shows a placeholder icon.
@@ -18,7 +18,7 @@ shows the credit under the photo ("Image: author · licence · note"; tapping
 it opens the source page); the About screen lists them all. A credit with an
 empty licence or source page leaves that part out and isn't tappable.
 
-Ten credits carry a note when the photo shows a variation: Half Pigeon
+Thirteen credits have notes on variations or support. Cobra shows the hands further forward, Locust shows the arms reaching forward and Saddle shows the full reclining position. The other ten are Half Pigeon
 (the Yin Swan photo), Side Plank (top leg lifted), Dragon (arms raised), Legs Up the Wall
 in both styles (no wall), Supported Bridge (no block), Supported Fish (no
 support), High Lunge (hands on the floor), Cat Pulling Its Tail (the other
@@ -61,10 +61,10 @@ The Commons photos:
 
 | Licence | Photos |
 |---|---|
-| CC BY-SA 3.0 | 58 |
-| CC BY 3.0 | 17 |
+| CC BY-SA 3.0 | 50 |
+| CC BY 3.0 | 40 |
 | CC BY-SA 4.0 | 14 |
-| CC BY 2.0 | 10 |
+| CC BY 2.0 | 6 |
 | CC BY 4.0 | 3 |
 | CC0 | 3 |
 | CC BY-SA 2.0 | 2 |
@@ -75,16 +75,20 @@ source, which the About and pose screens provide. BY-SA's share-alike
 applies to adapted images; resizing and trimming margins is the only change
 made.
 
-Most photos come from three consistent series, preferred where they had the
-pose:
+The three largest series are:
 
-- **Joseph Renger** (33): a man in white in a warm wooden studio, including
-  the whole Sun Salutation, savasana and many classical poses. The first
-  choice for consistency.
-- **Kennguru** (12): the "Yoga-Asana Nina-Mel" studio series used across
-  Wikipedia's asana articles: a woman in red on a white background.
-- **Christy Collins** (9): black-and-white Yin photos (Sphinx, Swan, Saddle,
-  Caterpillar, Shoelace, Square, Happy Baby).
+- **Kennguru** (36) photographed Nina Mel in several settings. The latest
+  24 images came from full-resolution [Commons files](https://commons.wikimedia.org/wiki/Category:Nina_Mel)
+  and went through the same margin trim and JPEG encoding as the other images.
+  The two similar King Pigeon photos depict the same one-legged pose.
+  Only the Eka Pada Raja Kapotasana file is bundled. The separate kneeling
+  backbend uses Kapotasana. The overhead grip in Dancer and the hand support
+  in Viparita Karani have their own entries so that the simpler Dancer
+  and Legs Up the Wall keep their original instructions and photos.
+- **Joseph Renger** (26) illustrates the whole Sun Salutation, savasana
+  and many classical poses.
+- **Christy Collins** (8) illustrates Yin poses including Swan, Caterpillar,
+  Shoelace and Square.
 
 The rest are individual photos; their styles vary.
 

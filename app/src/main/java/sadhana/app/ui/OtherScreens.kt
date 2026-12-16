@@ -168,7 +168,7 @@ fun LibraryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                             Text(a.english, style = MaterialTheme.typography.titleMedium,
                                 color = if (sourceId in prefs.excluded) Palette.textDim else Palette.text)
                             Text(listOfNotNull(a.sanskrit, levelLabel(a.level),
-                                if (sourceId in Library.loadedInversions && sourceId !in settings.learnedInversions) "Opt in to include" else null).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                                if (sourceId in Library.optInPoses && sourceId !in settings.learnedPoses) "Opt in to include" else null).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
                             if (placement != null) {
                                 val origin = if (original) a.style else a.style.other
                                 val action = if (placement == PosePlacement.COPY) "Copied" else "Moved"
@@ -313,13 +313,22 @@ fun PoseDetailScreen(vm: MainViewModel, id: String, onBack: () -> Unit) {
                 val timing = if (a.holdStyle == a.style) "Uses a custom hold in ${a.style.label}." else "Uses the original hold time."
                 Text("Personal addition from $origin. $timing")
             }
-            if (source in Library.loadedInversions) {
-                SwitchRow("Include in practices", source in settings.learnedInversions,
-                    "Enable once you have learned this inversion with a teacher. Difficulty and blocks still apply.") { enabled ->
-                    vm.updateSettings { it.copy(learnedInversions = if (enabled) it.learnedInversions + source else it.learnedInversions - source) }
+            if (source in Library.optInPoses) {
+                SwitchRow("Include in practices", source in settings.learnedPoses,
+                    "Enable once you have learned this pose with a teacher. Difficulty and blocks still apply.") { enabled ->
+                    vm.updateSettings { it.copy(learnedPoses = if (enabled) it.learnedPoses + source else it.learnedPoses - source) }
                 }
             }
             HowTo(a)
+            val preparations = Library.preparations(id)
+            if (preparations.isNotEmpty()) {
+                Text("Prepared by " + preparations.joinToString(" or ") { Library.require(it).english },
+                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                if (library.none { it.style == a.style && Library.sourceId(it.id) in preparations }) {
+                    Text("Add a preparation to ${a.style.label} to use this pose in a practice.",
+                        style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                }
+            }
             if (a.counter.isNotEmpty()) {
                 Text("Always followed by " + a.counter.mapNotNull { Library[it]?.english }.joinToString(" or "),
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim)

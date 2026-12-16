@@ -67,7 +67,7 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
     val scope = rememberCoroutineScope()
     val prefs by vm.store.prefs.collectAsState()
     val settings by vm.store.settings.collectAsState()
-    LaunchedEffect(prefs.excluded, settings.learnedInversions) {
+    LaunchedEffect(prefs.excluded, settings.learnedPoses) {
         vm.refreshBlocked()?.let { snackbar.showSnackbar(it) }
     }
     var removing by remember(p) { mutableStateOf<IntRange?>(null) }

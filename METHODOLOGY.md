@@ -16,7 +16,12 @@ Sadhana builds short home asana practices using its own Hatha and Yin templates.
 | Ministry of Ayush, [Common Yoga Protocol](https://yoga.ayush.gov.in/uploads/assets/cyp/CYP_Book_English_2026.pdf) | Shashankasana (arms-forward Hare Pose), Thunderbolt and Half Camel |
 | Bernie Clark, *YinSights* ([Dragon](https://yinyoga.com/yinsights/dragon/), [Half Butterfly](https://yinyoga.com/yinsights/half-butterfly/)) | Dragon Flying Low and the side bend in Half Butterfly |
 
-For example, the Bihar manual describes simpler backbends before Bow and earlier experience before Wheel. Sadhana turns this teaching into two short preparation rules below. Its choice of where to put inversions is also specific to this app. Sivananda’s published sequence opens its twelve main postures with Headstand and Shoulderstand. [Bihar manual, Bow](https://www.znakovi-vremena.net/en/Swami-Satyananda-Saraswati---Asana-Pranayama-Mudra-Bandha.pdf#page=218) · [Sivananda’s sequence](https://sivananda.org/teachings/12-basic-asanas/)
+For example, the Bihar manual describes simpler backbends before Bow and earlier experience before Wheel. Sadhana turns this teaching into the short preparation rules below. Its choice of where to put inversions is also specific to this app. Sivananda’s published sequence opens its twelve main postures with Headstand and Shoulderstand. [Bihar manual, Bow](https://www.znakovi-vremena.net/en/Swami-Satyananda-Saraswati---Asana-Pranayama-Mudra-Bandha.pdf#page=218) · [Sivananda’s sequence](https://sivananda.org/teachings/12-basic-asanas/)
+
+The library distinguishes [Kneeling Pigeon](https://iyengarbks.yoga/pose/kapotasana)
+from [One-Legged King Pigeon](https://iyengarbks.yoga/pose/eka-pada-rajakapotasana-i).
+The former starts on both knees. The latter has one leg folded in front
+and the other reaching back. Half Pigeon keeps the back leg extended.
 
 ## Hatha
 
@@ -27,14 +32,32 @@ A Hatha practice runs through these blocks in order. Each pose belongs to one or
 3. **Standing** poses, in a natural order: Mountain and Chair, the Warriors, Side Angle, Triangle, Pyramid, wide-legged folds, squats.
 4. **Balance**.
 5. **Core**.
-6. **Backbends**, prone first (Sphinx, Cobra, Locust, Bow), then kneeling (Camel), then supine (Bridge, Fish, Wheel).
+6. **Backbends**, usually prone first, then kneeling, then supine. Linked poses stay together in the order below.
 7. **Seated** postures, forward bends and hip openers.
 8. **Twists**, placed late in this template.
 9. **Inversions**.
 10. **Cool-down**, lying on the back.
 11. **Savasana**.
 
-Bow first gets Cobra or Locust. Wheel first gets Bridge. These short preparations assume the practitioner already knows the peak pose. When the group cannot fit, the generator chooses another pose. Headstand, Shoulderstand, Plough and Yin Snail each require an individual opt-in in the pose library, in addition to the difficulty setting.
+Sadhana reserves a preparation immediately before each of these backbends.
+The pairings are choices for the app and assume you already know the pose.
+When the full group cannot fit, the generator chooses another pose.
+
+| Backbend | Preparation |
+|---|---|
+| Bow | Cobra or Locust |
+| Wheel, One-Legged Wheel | Bridge |
+| One-Legged King Pigeon | Half Pigeon |
+| Kneeling Pigeon | Low Lunge |
+
+**Individual opt-in.** Open a pose in the library and turn on **Include in
+practices** once you have learned it. Difficulty and blocks still apply.
+Each of these poses has a separate switch.
+
+- Headstand, Shoulderstand, Plough, Hand-Supported Inversion and Yin Snail
+- Dancer with Overhead Grip, Shoulder Pressing Pose and Rooster
+- Bound Revolved Side Angle and Noose Pose
+- One-Legged Wheel, Kneeling Pigeon and One-Legged King Pigeon
 
 Sadhana enforces its chosen counterposes: a pose that needs one is always followed directly by it.
 
@@ -43,7 +66,9 @@ Sadhana enforces its chosen counterposes: a pose that needs one is always follow
 | Bow | Child's Pose or Crocodile |
 | Camel, Half Camel | Child's Pose |
 | Upward-Facing Dog | Child's Pose or Downward Dog |
-| Wheel | Knees to Chest |
+| Wheel, One-Legged Wheel | Knees to Chest |
+| Kneeling Pigeon, One-Legged King Pigeon | Child's Pose |
+| Hand-Supported Inversion | Fish |
 | Headstand | Child's Pose |
 | Shoulderstand | Fish, or Plough then Fish |
 | Plough | Fish |
@@ -75,7 +100,7 @@ Clark suggests choosing hold time according to the person, pose and sensations t
 - **Zero poses** lets you practise Savasana alone in either style. In Hatha you can also do one or more Sun Salutation rounds, with or without Savasana. Get-ready time alone cannot make a practice.
 - **Add pose** in the preview fills a missing part of the chosen focus first. Otherwise it favours blocks with room to grow according to the usual weights. Each tap inserts one independent pose in sequence, keeping all existing poses in order and linked groups together. Warm-ups stay before Sun Salutations.
 - **Remove** keeps required preparations, peak poses and counterposes together. The preview names the linked poses and asks before removing them together.
-- **Choose a replacement** in the preview to pick a pose manually. The picker considers all roles in your practice style and respects difficulty, blocks, learned inversion opt-ins and required preparation and recovery.
+- **Choose a replacement** in the preview to pick a pose manually. The picker considers all roles in your practice style and respects difficulty, blocks, pose opt-ins and required preparation and recovery.
 - **Move or copy a pose** from the pose library to make it available in the other style. It appears under Transfers and keeps the original instructions and timing by default. You can set a custom base hold for the transferred entry. The practice style's hold scale still applies, and a custom hold uses that style's rounding and minimum. If the pose needs a counterpose, that counterpose must be available in the same style.
 
 ## Changing the rules

@@ -1,5 +1,6 @@
 package sadhana.app.data
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import sadhana.core.audio.Ambience
 import sadhana.core.audio.ChoirArrangement
@@ -78,7 +79,8 @@ data class Settings(
     // Names of the presets Shuffle leaves out.
     val shuffleSkip: Set<String> = emptySet(),
     val keepScreenOn: Boolean = true,
-    val learnedInversions: Set<String> = emptySet(),
+    @SerialName("learnedInversions") // Preserve existing choices in settings and backups.
+    val learnedPoses: Set<String> = emptySet(),
     val manualYinSides: Boolean = false,
     val posePlacements: Map<String, PosePlacement> = emptyMap(),
     val transferHoldSec: Map<String, Int> = emptyMap(),

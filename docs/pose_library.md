@@ -1,7 +1,7 @@
 # The pose library
 
 Every pose the app knows, as Kotlin data in
-`core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt` (80 poses) and
+`core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt` (91 poses) and
 `YinLibrary.kt` (37 poses). `Library` looks them up by id or style. The Sun
 Salutation sequence is separate (`SunSalutation.kt`, below).
 
@@ -19,8 +19,8 @@ around it. Seated Eagle Arms uses the arm position only.
 | `roles` | The blocks of a practice the pose can fill (below). A pose can have several (Knees to Chest is both warm-up and cool-down). An empty set means the pose is never picked on its own and only appears as a counterpose (Crocodile). |
 | `position` | `STANDING`, `ALL_FOURS`, `KNEELING`, `PRONE`, `SEATED`, `SUPINE` or `INVERTED`. Used to order Yin blocks, to make Swap prefer poses you don't have to get up for, and to reduce the chance of standing poses in Gentle practices. |
 | `targets` | Body areas the pose works, **most important first**. The first target decides most of how strongly a focus pulls the pose in (see `generator.md`). |
-| `level` | 1 beginner, 2 intermediate, 3 advanced. Poses above the person's difficulty setting are never used. Hatha: 58 / 20 / 2 (Headstand and Wheel are the only advanced ones). Yin: 31 / 6. |
-| `sides` | True for poses held once per side, right first. 38 Hatha and 17 Yin poses. |
+| `level` | 1 beginner, 2 intermediate, 3 advanced. Poses above the person's difficulty setting are never used. Hatha: 59 / 22 / 10. Yin: 31 / 6. |
+| `sides` | True for poses held once per side, right first. 43 Hatha and 17 Yin poses. |
 | `hold` | Hold time **per side** in seconds at hold scale ×1.0. |
 | `holdStyle` | Style used for hold rounding and the minimum. A transfer keeps its original hold style until it has a custom base hold. |
 | `order` | Position inside its block: lower comes first. Values only matter relative to other poses of the same block. |
@@ -50,19 +50,19 @@ transfers and practice filters such as difficulty.
 | Hatha role | Poses | | Yin role | Poses |
 |---|---|---|---|---|
 | Warm-up | 13 | | Opening | 8 |
-| Standing | 18 | | Hips & legs | 13 |
-| Balance | 6 | | Backbend | 7 |
-| Core | 7 | | Forward fold | 7 |
-| Backbend | 10 | | Upper body | 4 |
-| Seated | 13 | | Twist | 5 |
+| Standing | 20 | | Hips & legs | 13 |
+| Balance | 7 | | Backbend | 7 |
+| Core | 10 | | Forward fold | 7 |
+| Backbend | 13 | | Upper body | 4 |
+| Seated | 14 | | Twist | 5 |
 | Twist | 5 | | Closing | 6 |
-| Inversion | 5 | | | |
+| Inversion | 6 | | | |
 | Cool-down | 8 | | | |
 
 ## Hold time conventions
 
 - **Hatha**, at ×1.0: 20–30 s per side for standing, balancing and active
-  poses; 40–60 s for forward bends, hip openers and resting poses; 60 s for
+  poses, with shorter 10–15 s holds for Low Plank and demanding variations; 40–60 s for forward bends, hip openers and resting poses; 60 s for
   Shoulderstand and Headstand; 90 s for Legs Up the Wall. Classical Hatha
   holds (Iyengar, Sivananda) run from a few breaths to several minutes; these
   sit at the short end to fit 10–20 minute practices.
@@ -87,10 +87,14 @@ gradually to the floor. Examples:
 - Hatha standing: Mountain and side bends, Chair, the Warriors, Reverse
   Warrior, Side Angle, Triangle, Pyramid, the revolved poses, wide-legged
   folds, Goddess, Garland, and Standing Forward Bend last (13).
-- Hatha backbends: prone (Sphinx 0 … Bow 4), kneeling (Half Camel and Camel 6), supine
-  (Bridge 7, Fish 8, Wheel 9).
+- Hatha backbends: prone (Sphinx 0 through One-Legged King Pigeon 5), kneeling (Half Camel, Camel and Kneeling Pigeon 6), supine
+  (Bridge 7, Fish 8, Wheel 9, One-Legged Wheel 10). Linked groups sort by their first pose.
 
-Headstand, Shoulderstand, Plough and Yin Snail require opting in from the pose detail screen. Copies share that choice. Bow follows Cobra or Locust, and Wheel follows Bridge.
+The poses in `Library.optInPoses` need individual opt-in from the pose detail
+screen. Copies share the choice. The [sequencing rules](../METHODOLOGY.md#hatha)
+list these poses and their preparations. The new Lion and Low Plank entries
+follow the normal difficulty setting. The photo for Yin Saddle shows the
+full reclining position, with a bolster still suggested for support.
 
 ## Counterposes
 
@@ -105,7 +109,9 @@ count towards the number of poses and may repeat a pose used earlier
 | Upward-Facing Dog | Child's Pose or Downward Dog |
 | Bow | Child's Pose or Crocodile |
 | Camel, Half Camel | Child's Pose |
-| Wheel | Knees to Chest |
+| Wheel, One-Legged Wheel | Knees to Chest |
+| Kneeling Pigeon, One-Legged King Pigeon | Child's Pose |
+| Hand-Supported Inversion | Fish |
 | Headstand | Child's Pose |
 | Shoulderstand | Fish, or Plough (then Fish) |
 | Plough | Fish |

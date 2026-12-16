@@ -91,9 +91,9 @@ class GeneratorTest {
             if (style == Style.YIN && n > 12) continue
             for (seed in 0 until 40) {
                 val level = 1 + seed % 3
-                val learned = if (seed % 2 == 0) Library.loadedInversions else emptySet()
-                val plan = Generator(random = Random(seed), learnedInversions = learned).generate(params(style, focus, n, level))
-                assertTrue(plan.poses.none { it.asana.id in Library.loadedInversions - learned })
+                val learned = if (seed % 2 == 0) Library.optInPoses else emptySet()
+                val plan = Generator(random = Random(seed), learnedPoses = learned).generate(params(style, focus, n, level))
+                assertTrue(plan.poses.none { it.asana.id in Library.optInPoses - learned })
                 checkPlan(plan, n, level)
             }
         }
@@ -216,7 +216,7 @@ class GeneratorTest {
         assertTrue(moved.any { it.id == "childs_pose" })
 
         val params = params(Style.YIN, Focus.BALANCED, 2, level = 3)
-        val plan = Generator(library = listOf(transfer, counter.copy(roles = emptySet())), learnedInversions = setOf(original.id)).generate(params)
+        val plan = Generator(library = listOf(transfer, counter.copy(roles = emptySet())), learnedPoses = setOf(original.id)).generate(params)
         assertEquals(listOf(transfer.id, counter.id), plan.poses.map { it.asana.id })
         assertEquals(emptyList(), Generator(library = listOf(transfer)).generate(params).poses)
         val blocked = Generator(Preferences(excluded = setOf(original.id)), library = moved).generate(params)
@@ -264,6 +264,33 @@ class GeneratorTest {
         runner.skip()
         assertEquals(3, runner.state.itemIndex)
         assertTrue(runner.completed.isEmpty())
+    }
+
+    @Test
+    fun demandingVariationsRequireTheirOwnOptInAndTheRightLevel() {
+        val optional = setOf("overhead_dancer", "shoulder_press", "rooster", "noose", "bound_revolved_side_angle",
+            "kneeling_pigeon", "king_pigeon", "one_legged_wheel", "supported_inversion")
+        val p = params(Style.HATHA, Focus.BALANCED, 1, level = 3)
+        for (id in optional) {
+            val pose = Library.require(id)
+            val group = Library.preparations(id).toList() + id + pose.counter
+            val items = group.map { PlanItem.Pose(Library.require(it), pose.roles.first(), 15) }
+            val index = group.indexOf(id)
+            val plan = SessionPlan(p.copy(poseCount = group.size), p.focus, items)
+            assertEquals(group.indices, plan.removalGroup(index))
+            val draft = plan.copy(items = items.toMutableList().apply {
+                this[index] = PlanItem.Pose(Library.require("mountain"), Role.STANDING, 30)
+            })
+            val otherChoices = Generator(learnedPoses = Library.optInPoses - id)
+            val enabled = Generator(learnedPoses = setOf(id))
+            assertEquals(null, otherChoices.replace(draft, index, id), id)
+            assertNotNull(enabled.replace(draft, index, id), id)
+            assertEquals(null, enabled.replace(draft.copy(params = p.copy(maxLevel = pose.level - 1)), index, id))
+            val pool = items.map { if (it.asana.id == id) it.asana else it.asana.copy(roles = emptySet()) }
+            assertTrue(Generator(library = pool).generate(plan.params).items.isEmpty())
+            val gen = Generator(library = pool, learnedPoses = setOf(id))
+            assertEquals(group, gen.generate(plan.params).poses.map { it.asana.id }, id)
+        }
     }
 
     @Test

@@ -16,7 +16,7 @@ The ⚠️ marks in `docs/*.md` point at the same items.
    in Settings › Display and is stored in `Settings` (a new field with a
    default is safe, see `docs/ui.md`).
 2. **Replace the images that show a variation.** Every pose has an image
-   now, and ten entries show a variation (the notes in
+   now, and thirteen entries have notes on variations or support (the notes in
    `credits.json`, listed in `docs/images.md`). Two generated images,
    Twisted Roots and Eye of the Needle, are close recreations of reference
    photos of unknown origin; regenerate them from the description alone if
