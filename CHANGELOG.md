@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.9.0] — 2026-12-16
+
 - New Bansuri pieces with tabla open freely for a minute, then the flute and drums share a beat. The same eight drum patterns keep their accents through the quieter part of each loop. Previously saved pieces keep their original timing.
 - Bansuri, Solo Bansuri, Kalimba and Santoor now include Mehfil’s soft echo and extra reverb automatically. Solo Bansuri stays drum-free even when Tabla is on.
 - Santoor adds a soft hammer tap and varies the rebounds. Loops uses paired piano strings with a softer attack. Both Handpan presets have more consistent strikes. Previously saved pieces and history keep their original sounds.
