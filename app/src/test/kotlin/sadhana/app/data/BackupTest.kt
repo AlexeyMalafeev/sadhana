@@ -126,12 +126,19 @@ class BackupTest {
         val legacy = MusicPiece("BANSURI", 42, tabla = true).options()
         assertEquals(false, legacy.meteredFlute)
         assertEquals(false, legacy.melodyEcho)
-        val settings = Settings(tabla = true, melodyEcho = true)
+        val settings = Settings(tabla = true)
         val saved = MusicPreset.playable.map { preset ->
             val piece = MusicPiece(preset, 42, settings.musicOptions())
             assertEquals(preset in MusicPreset.withTabla, piece.options().tabla)
-            assertEquals(preset in MusicPreset.withEcho, piece.options().melodyEcho)
+            val fresh = settings.newMusicOptions(MusicPreset.SHUFFLE, preset, null)
+            assertEquals(preset in MusicPreset.withEcho, fresh.melodyEcho)
+            assertEquals(fresh.melodyEcho, piece.options().melodyEcho)
             assertEquals(preset == MusicPreset.BANSURI, piece.meteredFlute)
+            assertEquals(preset in MusicPreset.revisedInstruments, piece.revisedInstrument)
+            assertEquals(false, piece.options().legacyInstruments)
+            if (preset in MusicPreset.revisedInstruments) {
+                assertTrue(MusicPiece(preset.name, 42).options().legacyInstruments)
+            }
             assertEquals(piece, MusicPiece(preset, 42, piece.options()))
             SavedMusic(piece, 1)
         }
@@ -247,11 +254,11 @@ class BackupTest {
         assertEquals(o, flute.options())
         assertEquals(false, MusicPiece(MusicPreset.TANPURA, 1, o).memory)
         assertEquals("MORNING", MusicPiece(MusicPreset.TANPURA, 1, o).dayPart)
-        assertEquals(MusicPiece("KALIMBA", 1, dynamics = true), MusicPiece(MusicPreset.KALIMBA, 1, o.copy(alternateScale = false)))
+        assertEquals(MusicPiece("KALIMBA", 1, dynamics = true, melodyEcho = true), MusicPiece(MusicPreset.KALIMBA, 1, o.copy(alternateScale = false)))
         // Switched off, and in pieces from before v1.8.0, nothing changes.
         val off = Settings(melodies = false, ragaByTime = false).musicOptions(hour = 7)
         assertEquals(sadhana.core.audio.MusicOptions(dynamics = true), off)
-        assertEquals(sadhana.core.audio.MusicOptions(), MusicPiece("BANSURI", 1).options())
+        assertEquals(sadhana.core.audio.MusicOptions(melodyEcho = false), MusicPiece("BANSURI", 1).options())
         assertEquals(null, MusicPiece("BANSURI", 1, dayPart = "A_TIME_FROM_THE_FUTURE").options().dayPart)
     }
 
@@ -283,7 +290,7 @@ class BackupTest {
         assertEquals(settings, backup.settings)
         assertEquals(piece, backup.savedMusic.single().piece)
         assertEquals(piece, backup.history.single().toRecord().music)
-        assertEquals(settings.musicOptions(7), piece.options())
+        assertEquals(settings.musicOptions(7).copy(melodyEcho = false), piece.options())
         assertEquals(MusicPreset.CUSTOM, piece.presetOrNull())
         assertEquals(null, piece.copy(voice = "FUTURE_INSTRUMENT").presetOrNull())
     }

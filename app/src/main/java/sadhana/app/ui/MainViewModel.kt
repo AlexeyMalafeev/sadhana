@@ -225,22 +225,14 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
 
     fun setTabla(on: Boolean) {
         store.update { it.copy(tabla = on) }
-        updatePlaying(MusicPreset.withTabla) { it.copy(tabla = on, meteredFlute = true) }
-    }
-
-    fun setMelodyEcho(on: Boolean) {
-        store.update { it.copy(melodyEcho = on) }
-        updatePlaying(MusicPreset.withEcho) { it.copy(melodyEcho = on) }
-    }
-
-    // Preserve the other choices of a replay and leave unrelated music running.
-    private fun updatePlaying(presets: List<MusicPreset>, change: (MusicOptions) -> MusicOptions) {
+        // Solo Bansuri and other presets without tabla continue uninterrupted.
+        fun change(o: MusicOptions) = o.copy(tabla = on, meteredFlute = true)
         if (inPractice) {
             val current = controller.music.value ?: return
-            if (current.preset in presets) controller.setMusicOptions(change(current.options))
+            if (current.preset in MusicPreset.withTabla) controller.setMusicOptions(change(current.options))
         } else {
             val current = listening.state.value ?: return
-            if (current.preset in presets) listening.setOptions(change(current.options))
+            if (current.preset in MusicPreset.withTabla) listening.setOptions(change(current.options))
         }
     }
 
@@ -248,7 +240,7 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         store.update(change)
         val o = store.settings.value.musicOptions()
         fun keepArrangement(current: MusicOptions) = o.copy(tabla = current.tabla, meteredFlute = current.meteredFlute,
-            melodyEcho = current.melodyEcho, mehfilPercussion = current.mehfilPercussion)
+            melodyEcho = current.melodyEcho, legacyInstruments = current.legacyInstruments, mehfilPercussion = current.mehfilPercussion)
         if (inPractice) controller.music.value?.let { controller.setMusicOptions(keepArrangement(it.options)) }
         else listening.state.value?.let { listening.setOptions(keepArrangement(it.options)) }
     }

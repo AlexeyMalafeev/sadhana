@@ -164,15 +164,17 @@ piece draws a new seed. It can pick the same key again.
   across stops, other presets and restarts. Changing a Music lab switch
   keeps the current arrangement. The player, notification, Saved list,
   practice and history name the actual arrangement.
+- New Bansuri, Solo Bansuri, Kalimba and Santoor performances include
+  Mehfil’s echo automatically. There is no echo setting. Saved pieces and
+  history record `melodyEcho` for those presets and `revisedInstrument`
+  for Santoor, Loops and both Handpan presets. Missing fields select the
+  original sounds. Changing Music lab settings preserves these choices.
 - **Music lab** saves each switch. Changing a setting can restart the
   current piece with the same seed and a short crossfade, here or during
   practice. Switching Raga by time of day can change the raga.
-  **Melody echo** adds Mehfil’s filtered echo and extra reverb to the
-  melody in Bansuri, Solo Bansuri, Kalimba and Santoor. The switch shows
-  the playing piece’s choice on these presets and the default elsewhere.
-  Saved pieces and history remember `melodyEcho`. A missing field means off.
   **Tabla** (off by default) adds soft Indian hand drums to Bansuri,
-  Shruti box and Night. Other presets continue uninterrupted. For a
+  Shruti box and Night. Solo Bansuri always plays alone. Other presets
+  continue uninterrupted. For a
   supported piece the switch shows its actual accompaniment, including
   on replay. Changing it also sets the default for new pieces. The drums
   build up, thin out and repeat, even with Ebb and flow off. Each piece
@@ -273,7 +275,6 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
 | Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
-| Melody echo (Listening Room › Music lab) | `melodyEcho` | on/off | off |
 | Tabla (Listening Room › Music lab) | `tabla` | on/off | off |
 | Ebb and flow (Listening Room › Music lab) | `dynamics` | on/off | on |
 | Melodies with memory (Listening Room › Music lab) | `melodies` | on/off | on |

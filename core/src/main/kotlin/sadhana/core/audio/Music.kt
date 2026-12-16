@@ -56,6 +56,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
         val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, MEHFIL, ENSEMBLE, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
         val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO)
+        val revisedInstruments = listOf(SANTOOR, LOOPS, HANDPAN, HANDPAN_GROOVES)
         val withEcho = listOf(BANSURI, BANSURI_SOLO, KALIMBA, SANTOOR)
         val withTabla = listOf(BANSURI, SHRUTI, NIGHT)
         /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
@@ -112,10 +113,10 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true, pure = o.pureTuning)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed, echo = o.melodyEcho, tonality = preset.chosenScale(seed, o))
-    MusicPreset.HANDPAN -> HandpanMusic(sr, seed, tonality = preset.chosenScale(seed, o))
-    MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = true, tonality = preset.chosenScale(seed, o))
-    MusicPreset.SANTOOR -> SantoorMusic(sr, seed, echo = o.melodyEcho, pure = o.pureTuning, dayPart = o.dayPart)
-    MusicPreset.LOOPS -> LoopsMusic(sr, seed, pure = o.pureTuning)
+    MusicPreset.HANDPAN -> HandpanMusic(sr, seed, legacy = o.legacyInstruments, tonality = preset.chosenScale(seed, o))
+    MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, legacy = o.legacyInstruments, grooves = true, tonality = preset.chosenScale(seed, o))
+    MusicPreset.SANTOOR -> SantoorMusic(sr, seed, legacy = o.legacyInstruments, echo = o.melodyEcho, pure = o.pureTuning, dayPart = o.dayPart)
+    MusicPreset.LOOPS -> LoopsMusic(sr, seed, legacy = o.legacyInstruments, pure = o.pureTuning)
     MusicPreset.MYSTICAL -> MysticalMusic(sr, seed)
     MusicPreset.SHUFFLE -> error("resolved in createMusic")
 }

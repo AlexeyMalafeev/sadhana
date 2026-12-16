@@ -7,7 +7,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 ## [Unreleased]
 
 - New Bansuri pieces with tabla open freely for a minute, then the flute and drums share a beat. The same eight drum patterns keep their accents through the quieter part of each loop. Previously saved pieces keep their original timing.
-- Melody echo in the Listening Room’s Music lab adds Mehfil’s soft repeats and extra reverb to Bansuri, Solo Bansuri, Kalimba and Santoor. It starts off. Saved pieces remember the setting.
+- Bansuri, Solo Bansuri, Kalimba and Santoor now include Mehfil’s soft echo and extra reverb automatically. Solo Bansuri stays drum-free even when Tabla is on.
+- Santoor adds a soft hammer tap and varies the rebounds. Loops uses paired piano strings with a softer attack. Both Handpan presets have more consistent strikes. Previously saved pieces and history keep their original sounds.
 - Added 24 photographs of Nina Mel by Kennguru, replacing 13 existing photos and illustrating 11 new Hatha poses. Lion and Low Plank follow the usual difficulty setting. The other nine new poses need individual opt-in from the pose library.
 - Pose details now show required preparations as well as counterposes. The new deep backbends include both in generated practices.
 

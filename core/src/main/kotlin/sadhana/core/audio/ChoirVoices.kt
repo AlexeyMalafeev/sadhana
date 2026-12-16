@@ -9,7 +9,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** The harp has one string per note. The piano has a slightly mistuned pair and softer hammers. */
-internal fun choirPluck(sr: Int, hz: Double, harp: Boolean, level: Float, pan: Float, delay: Int, rng: Rng): Voice {
+internal fun choirPluck(sr: Int, hz: Double, harp: Boolean, level: Float, pan: Float, delay: Int, rng: Rng, decaySec: Double? = null): Voice {
     val count = min(if (harp) 12 else 8, (sr * .45 / hz).toInt())
     val ratios = DoubleArray(count) {
         val k = it + 1.0
@@ -19,10 +19,10 @@ internal fun choirPluck(sr: Int, hz: Double, harp: Boolean, level: Float, pan: F
         val k = it + 1.0
         (abs(sin(k * .23 * PI)) / (.66 * k.pow(1.27))).toFloat()
     } else floatArrayOf(1f, .43f, .18f, .091f, .051f, .03f, .014f, .009f).copyOf(count)
-    val decay = (if (harp) 10.8 else 12.0) * (260 / hz).pow(.35)
+    val decay = decaySec ?: ((if (harp) 10.8 else 12.0) * (260 / hz).pow(.35))
     return BellVoice(sr, hz, ratios, amps, DoubleArray(count) { decay / (it + 1.0).pow(.60) },
         if (harp) null else DoubleArray(count) { hz * ratios[it] * .00095 },
-        level, pan, .61f, strike = .042f, delaySamples = delay, rng = rng, attackSec = if (harp) .005 else .018, pairedAttack = !harp)
+        level, pan, .61f, strike = .042f, delaySamples = delay, rng = rng, attackSec = if (harp) .005 else .018, attackSpread = if (harp) null else 0f)
 }
 
 /** One player. Build one period of the bowed string at note onset so a whole section can

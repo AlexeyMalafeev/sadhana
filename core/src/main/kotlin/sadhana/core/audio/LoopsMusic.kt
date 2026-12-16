@@ -10,7 +10,7 @@ package sadhana.core.audio
  * play a phrase of two to four piano-like notes higher up. All notes come from one five-note
  * chord, so any overlap is consonant. Nothing is decided after the start: the piece is its loops.
  */
-class LoopsMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music {
+class LoopsMusic(private val sr: Int, seed: Long, pure: Boolean = false, private val legacy: Boolean = false) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52, 53))
@@ -75,6 +75,13 @@ class LoopsMusic(private val sr: Int, seed: Long, pure: Boolean = false) : Music
     /** A soft piano-like note: harmonic partials, the upper ones fading first. */
     private fun play(midi: Int, pan: Float, delay: Int, gain: Float) {
         val long = 1.0 - (midi - root - 12) / 40.0
+        if (!legacy) {
+            // Consume the original five draws so the pad phases stay unchanged.
+            val hammer = Rng(rng.nextLong())
+            repeat(4) { rng.nextLong() }
+            voices += choirPluck(sr, tuning.hz(midi), false, 0.21f * gain, pan, delay, hammer, decaySec = 6.0 * long)
+            return
+        }
         voices += BellVoice(sr, tuning.hz(midi),
             ratios = doubleArrayOf(1.0, 2.0, 3.0, 4.02), amps = floatArrayOf(1f, 0.3f, 0.1f, 0.04f),
             t60 = doubleArrayOf(6.0 * long, 3.2 * long, 1.8, 1.0),

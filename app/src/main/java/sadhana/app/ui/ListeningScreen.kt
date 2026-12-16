@@ -273,10 +273,8 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                         "The music thins and fills. In a practice it follows you: sparse at the start, fullest in the standing poses, " +
                             "bare in savasana, at rest before the closing bowls. Here it rises and falls over several minutes. " +
                             "Off: Mehfil follows its own rise and fall") { vm.setDynamics(it) }
-                    SwitchRow("Melody echo", if (shown in MusicPreset.withEcho) piece?.melodyEcho ?: s.melodyEcho else s.melodyEcho,
-                        "Mehfil’s soft echo and extra reverb for Bansuri, Solo Bansuri, Kalimba and Santoor. Only the melody repeats.") { vm.setMelodyEcho(it) }
                     SwitchRow("Tabla", if (shown in MusicPreset.withTabla) piece?.tabla ?: s.tabla else s.tabla,
-                        "Soft Indian hand drums for Bansuri, Shruti box and Night. After a minute the flute and drums share a six-beat rhythm. " +
+                        "Soft Indian hand drums for Bansuri, Shruti box and Night. After a minute Bansuri shares a six-beat rhythm with the drums. Solo Bansuri always plays alone. " +
                             "With Ebb and flow they follow the practice. They always rest in savasana. Changing this also sets the default for new pieces.") { vm.setTabla(it) }
                     SwitchRow("Melodies with memory", s.melodies,
                         "The flute keeps to each raga's own way up and way down, and its phrases come back: answered, moved higher or lower, " +
@@ -332,7 +330,6 @@ private fun pieceLabel(piece: MusicPiece, scale: String? = null): String? {
         }
         scale?.let { add(it) }
         piece.dayPartOrNull()?.let { add(if (piece.versionOrNull() == MehfilVersion.COURTYARD) it.label else "${it.label} raga") }
-        if (piece.melodyEcho) add("melody echo")
         if (piece.memory) add("with memory")
         if (piece.pureTuning) add("pure tuning")
         if (piece.tabla) add(if (piece.versionOrNull() == MehfilVersion.COURTYARD) "percussion" else "tabla")

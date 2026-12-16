@@ -18,7 +18,9 @@ data class MusicOptions(
     val scale: PitchSet? = null,
     val arrangement: ChoirArrangement? = null,
     val tabla: Boolean = false,
-    val melodyEcho: Boolean = false,
+    /** Replay metadata. New performances always use the current instrument sounds. */
+    val melodyEcho: Boolean = true,
+    val legacyInstruments: Boolean = false,
     val meteredFlute: Boolean = true,
     val mehfil: MehfilArrangement? = null,
     val mehfilPercussion: Boolean = true,

@@ -46,7 +46,7 @@ class BansuriMusic(
 
     internal val metered = o.meteredFlute
     private var pulse: FlutePulse? = null
-    private val echoEnabled = o.melodyEcho && harmony == null
+    private val echoEnabled = o.melodyEcho && harmony == null && (accompaniment || closerPhrases)
     private var repeats = if (echoEnabled && !(o.tabla && accompaniment)) EchoLayer(sr, .7943f) else null
 
     internal fun joinTabla(entrance: Long, beat: Long) {

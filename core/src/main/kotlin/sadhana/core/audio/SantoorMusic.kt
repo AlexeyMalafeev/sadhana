@@ -16,9 +16,11 @@ import kotlin.math.pow
  *
  * With [dayPart] the scale is one that belongs to that time of day.
  */
-class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPart: DayPart? = null, echo: Boolean = false) : Music {
+class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPart: DayPart? = null, echo: Boolean = true, private val legacy: Boolean = false) : Music {
     private val repeats = if (echo) EchoLayer(sr, .8414f) else null
     private val rng = Rng(seed)
+    private val touch = Rng(seed xor 0x14EBA76F112346ABL)
+    private val hammer = if (legacy) null else Hammer(sr)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(50, 51, 52, 53, 54))
     private val tuning = Tuning(root, pure)
@@ -76,7 +78,11 @@ class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPa
         var at2 = at
         var v = first
         for (k in 0 until count) {
-            strike(course, v, at2)
+            val rebound = k > 0 && !legacy
+            // Move only the rebound, keeping the next gesture on its original schedule.
+            val offset = if (rebound) (gap * sr * touch.range(-.07, .07)).toLong() else 0L
+            val force = if (rebound) v * touch.range(.91, 1.09).toFloat() else v
+            strike(course, force, at2 + offset)
             at2 += (gap * sr).toLong()
             gap *= 0.84
             v *= 0.83f
@@ -144,6 +150,7 @@ class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPa
             if (dueAt[k] < end) {
                 val delay = (dueAt[k] - t).toInt().coerceAtLeast(0)
                 val bright = (0.1 + 0.2 * dueVel[k]).toFloat()
+                hammer?.strike(dueVel[k], delay)
                 for (s in courses[dueCourse[k]]) s.strike(dueVel[k], bright, delay)
                 due--
                 dueAt[k] = dueAt[due]; dueCourse[k] = dueCourse[due]; dueVel[k] = dueVel[due]
@@ -158,6 +165,7 @@ class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPa
 
     private fun strings(b: Bus, n: Int) {
         for (c in courses) for (s in c) s.render(b, n)
+        hammer?.render(b, n)
     }
 
     private companion object { const val QUEUE = 64 }
@@ -237,4 +245,31 @@ private class StruckString(private val sr: Int, hz: Double, pan: Float, private 
     }
 
     private companion object { const val LEVEL = 0.22083507f }
+}
+
+/** One short wooden contact per pair of strings. Sum simultaneous hammers before filtering. */
+private class Hammer(sr: Int) {
+    private val impulses = FloatArray(Mixer.BLOCK)
+    private val body = Svf().apply { set(820.0, 6.0, sr) }
+    private val edge = Svf().apply { set(2380.0, 3.0, sr) }
+    private val gain = .14f * sr / 44100f
+    private var remaining = 0
+    private val length = sr / 40
+
+    fun strike(velocity: Float, delay: Int) {
+        impulses[delay] += velocity * gain
+        remaining = maxOf(remaining, delay + length)
+    }
+
+    fun render(b: Bus, n: Int) {
+        val count = minOf(n, remaining)
+        for (i in 0 until count) {
+            val x = impulses[i]
+            impulses[i] = 0f
+            val y = body.process(x) + .26f * edge.process(x)
+            b.l[i] += y; b.r[i] += y
+            b.sl[i] += .4f * y; b.sr[i] += .4f * y
+        }
+        remaining -= count
+    }
 }

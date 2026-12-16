@@ -58,12 +58,16 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h1>Sadhana Listening Room</h1>
   <p class="lede">These are fixed recordings from several versions of Sadhana. In the app, starting a new piece can change the key, melody and rhythm.</p>
 
+  <h2>Santoor, Loops and Handpan</h2>
+  <p class="lede">Compare the same 30 seconds before and after each instrument change. Both Santoor clips include the same echo.</p>
+  <div class="group" id="instruments"></div>
+
   <h2>Bansuri with tabla</h2>
-  <p class="lede">The clips start 55 seconds into each piece. The drums enter at 0:05. Compare the flute entrance around 0:42 and the quiet stretch from 1:35 in the first two takes.</p>
+  <p class="lede">The third clip has the shared beat and echo used in new pieces. The clips start 55 seconds into each piece. The drums enter at 0:05. Compare the flute entrance around 0:42 and the quiet stretch from 1:35 in the first two takes.</p>
   <div class="group" id="tabla"></div>
 
   <h2>Melody echo</h2>
-  <p class="lede">Each pair plays the same passage twice. Listen for a soft repeat behind the melody while the drone stays steady.</p>
+  <p class="lede">New performances include echo automatically. These earlier recordings compare the same passage with and without it. Listen for a soft repeat behind the melody while the drone stays steady.</p>
   <div class="group" id="repeats"></div>
 
   <h2>Mehfil</h2>
@@ -140,6 +144,14 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
+  { g: "instruments", f: "instrument-santoor-before", n: "Santoor · before", d: "Listen for the bouncing hammer at 0:10", len: "0:30" },
+  { g: "instruments", f: "instrument-santoor-after", n: "Santoor · now", d: "", len: "0:30" },
+  { g: "instruments", f: "instrument-loops-before", n: "Loops · before", d: "The piano enters at 0:07", len: "0:30" },
+  { g: "instruments", f: "instrument-loops-after", n: "Loops · now", d: "", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan-before", n: "Handpan · before", d: "Follow the softer notes between the low strikes", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan-after", n: "Handpan · now", d: "", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan_grooves-before", n: "Handpan grooves · before", d: "Listen to the quick notes leading into each beat", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan_grooves-after", n: "Handpan grooves · now", d: "", len: "0:30" },
   { g: "tabla", f: "tabla-bansuri-legacy", n: "Original timing", d: "Free flute over six beats", len: "2:00" },
   { g: "tabla", f: "tabla-bansuri", n: "Shared beat", d: "Same tune and drum pattern, with the flute joining the pulse", len: "2:00" },
   { g: "tabla", f: "tabla-bansuri-echo", n: "Shared beat with echo", d: "Listen for the flute in the gaps between phrases", len: "2:00" },
@@ -251,7 +263,7 @@ function render() {
     t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + t.n);
   }
   if (!current) return;
-  const extra = (current.g === "tabla" || current.g === "repeats" || current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
+  const extra = (current.g === "instruments" || current.g === "tabla" || current.g === "repeats" || current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
   nowEl.innerHTML = current.n + extra + (main.paused ? " <span>· paused</span>" : "");
 }
 
@@ -260,7 +272,7 @@ function sample(name) {
 }
 
 function syncUnder() {
-  const want = current && (current.g === "tabla" || current.g === "repeats" || current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
+  const want = current && (current.g === "instruments" || current.g === "tabla" || current.g === "repeats" || current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
   if (!want) { under.pause(); return; }
   const src = sample("ambience-" + ambience);
   if (under.getAttribute("src") !== src) { under.src = src; }

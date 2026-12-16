@@ -107,8 +107,8 @@ summed to mono, fixed combs, room 0.9 for everything.
 
 ## Tuning and the Music lab (`Tuning.kt`)
 
-`MusicOptions` carries six Music lab switches into `createMusic`. They are
-Pure tuning, Ebb and flow, Melody echo, Tabla, Melodies with memory and Raga by time of
+`MusicOptions` carries five Music lab switches into `createMusic`. They are
+Pure tuning, Ebb and flow, Tabla, Melodies with memory and Raga by time of
 day. All default to off in the core API. The app defaults are in `ui.md`.
 Pure tuning changes how a preset sounds without changing what it
 plays: for one seed a preset picks the same key, scale and notes at the
@@ -120,14 +120,15 @@ options, crossfading from the old instance (3 s in, 4 s out);
 
 ### Melody echo (`MelodyEcho.kt`)
 
-Bansuri, Solo Bansuri, Kalimba and Santoor can use the filtered repeat
+New Bansuri, Solo Bansuri, Kalimba and Santoor pieces use the filtered repeat
 from Mehfil’s Courtyard. Only the flute, tines or hammered strings feed
 the effect. The pad, drones, tabla and chimes retain their usual sound.
 The delay is 750 ms in free time or three quarters of the tabla beat.
 The repeat feeds back at 26% and returns at 16%. An extra 32% of the
 melody goes to the existing room, along with the echo. To compensate,
 the flute plays 2 dB lower and the tines or strings 1.5 dB lower with
-the switch on. Mehfil keeps its own balance and always uses its effect.
+echo. Solo Bansuri ignores Tabla, including its tempo. Choir and Custom
+mix keep their original flute. Mehfil keeps its own balance and always uses its effect.
 `DEMO_ONLY=echo ./gradlew :core:renderDemos` includes matched takes
 with the effect on and off. For seed 42 the three-minute renders differ
 by at most 0.4 LU after compensation. Using the six mixer seeds and
@@ -358,6 +359,16 @@ than at neutral and at energy 1 up to 3.5 dB louder (the handpans and
 Bansuri fall furthest, since they nearly stop). The loudness trims are
 measured with the switch off and still apply.
 
+**Instrument versions.** New Santoor, Loops, Handpan and Handpan grooves
+pieces record `MusicPiece.revisedInstrument`. On replay, a missing or false
+value for those presets selects the earlier synthesis via `legacyInstruments`.
+The separate `melodyEcho` field preserves the effect heard when the piece
+was saved. A missing field means no echo. Neither is a Music lab switch.
+The [listening page](../tools/listening/index.html) compares 30-second
+excerpts with matching notes. The Santoor pair uses seed 42 with echo.
+The remaining pairs use the standard demo render and its `previous-`
+counterpart.
+
 **Playing a piece again.** A piece heard with the switch on is saved with
 `dynamics = true` and replays with it. In the Listening Room the wave
 comes from the seed, so the replay is the same sample for sample
@@ -406,6 +417,16 @@ It draws from 17 fixed presets, plus Custom mix if enabled, and prefers an
 eligible preset other than the one already playing. A practice begun while
 music plays keeps that preset and uses a fresh seed. If a saved piece
 was playing again, it restarts from the same seed and options instead.
+
+**Instrument versions.** New Santoor, Loops, Handpan and Handpan grooves
+pieces record `MusicPiece.revisedInstrument`. On replay, a missing or false
+value for those presets selects the earlier synthesis via `legacyInstruments`.
+The separate `melodyEcho` field preserves the effect heard when the piece
+was saved. A missing field means no echo. Neither is a Music lab switch.
+The [listening page](../tools/listening/index.html) compares 30-second
+excerpts with matching notes. The Santoor pair uses seed 42 with echo.
+The remaining pairs use the standard demo render and its `previous-`
+counterpart.
 
 **Playing a piece again.** The app stores the preset, seed and replay
 options in Saved and History. `ReplayTest` checks that identical inputs
@@ -791,6 +812,12 @@ The vocal writing is shared with the original recordings.
   octave and compound fifth), each a beating pair 0.35–1.1 Hz apart,
   ringing about 5 s (the ding 7.5 s, higher fields a little less), with a
   soft hand thump. Fields alternate left and right around the ding.
+- Each pair starts within an eighth of a cycle so the two tones reinforce
+  the strike. Previously the phases were independent and could nearly
+  cancel. The frequencies still drift apart during the decay. The strike
+  level falls from 0.22 to 0.18 to compensate. Across 128 seeds the
+  opening ding’s first 100 ms span 1.2 dB between the 10th and 90th
+  percentiles, down from 10.6 dB (`ReplayTest`, left channel before reverb).
 - **Handpan grooves** (`HANDPAN_GROOVES`, `grooves = true`): patterned. A
   fuller two-bar groove (the ding on each bar, fields on 78% of the eighth
   notes, two or three sixteenth pickups leading into the next note, ghost
@@ -811,7 +838,10 @@ The vocal writing is shared with the original recordings.
 - Played freely, with no beat. Each gesture of the hammers is one of: a
   single strike (40%); a hammer left to bounce on one note, five to nine
   strikes starting 100–140 ms apart, each gap 16% shorter and each strike
-  17% softer than the last (18%); a run of three to six neighbouring
+  17% softer than the last on average (18%). A separate seeded sequence
+  shifts each rebound by up to 7% of its next gap and varies its force
+  by up to 9%, leaving the next gesture on time. Other gestures include
+  a run of three to six neighbouring
   notes, 0.14–0.24 s apart, up or down (20%); a note with its octave,
   both hammers together (12%); or a low Sa or Pa (10%). Then a pause:
   0.8–2.6 s 60% of the time, 2.6–4.5 s 30%, a 5–8 s rest 10%.
@@ -823,6 +853,9 @@ The vocal writing is shared with the original recordings.
   3.5 s at the top, excited by low-passed noise shaped by the hammer's
   place a ninth of the way along; a harder strike is brighter. A strike
   adds to what still rings. Low strings sit left, high ones right.
+- One brief wooden tap accompanies each pair of strings. The hammer
+  excites resonances at 820 and 2,380 Hz for up to 25 ms. The tap and
+  strings feed the same echo. The drone stays outside the effect.
 - Scheduled strikes wait in a fixed queue of 64, so nothing is allocated
   when a gesture is planned.
 - Ebb and flow: at low energy single strikes far apart around Sa (pauses
@@ -845,8 +878,11 @@ The vocal writing is shared with the original recordings.
   apart with a faint octave, swelling in over about 1.6 s, held 5 s and
   fading over 5 s, mostly in the reverb.
 - Three loops play a phrase of two to four piano-like notes in the octave
-  and a half above (harmonic partials 1–4, the upper ones fading first,
-  ringing up to 6 s), 0.7–1.8 s apart, moving by one or two chord notes.
+  and a half above, 0.7–1.8 s apart, moving by one or two chord notes.
+  The piano uses Choir’s paired strings with up to eight partials and
+  an 18 ms attack. Its shorter 3.6–6 s decay leaves space between loops.
+  A separate hammer seed keeps the held notes’ phases unchanged.
+  Earlier recordings use the original four unpaired partials.
 - Nothing is decided after the start: the piece is its loops. There are
   silences of a few seconds when no loop happens to sound, more of them
   early on (about 3% of a render is near-silent).
@@ -1010,6 +1046,13 @@ Add a new preset with trim 0, run `measureLoudness` and set the suggested
 trim, rounded to 0.5 dB.
 
 ### Measurements
+
+After the instrument revisions and automatic echo, six-seed mean loudness
+was −24.6 LUFS for Bansuri, −24.8 for Solo Bansuri, −25.0 for Kalimba,
+−24.6 for Handpan, −24.7 for Handpan grooves and −24.8 for Loops.
+The median was −24.8 LUFS. Santoor retains its deliberately quieter
+balance at −31.2 LUFS. The existing preset trims still fit. The full
+render covered 125 files with no invalid samples.
 
 These v2.6.0 measurements come from `./gradlew :core:renderDemos` at
 44.1 kHz. The fixed presets use one seeded three-minute render each,

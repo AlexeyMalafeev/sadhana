@@ -19,6 +19,30 @@ class ReplayTest {
     }
 
     @Test
+    fun handpanPairsDoNotCancelOnContact() {
+        // The opening ding is centred and has the same velocity range in every key.
+        fun spread(legacy: Boolean): Double {
+            val b = Bus(Mixer.BLOCK)
+            val energy = DoubleArray(128) { seed ->
+                val music = createMusic(MusicPreset.HANDPAN, sr, seed + 1L, MusicOptions(legacyInstruments = legacy))
+                var sum = 0.0
+                // First 100 ms after the strike at 0.8 s.
+                for (pos in 0 until sr * 9 / 10 step Mixer.BLOCK) {
+                    val n = minOf(Mixer.BLOCK, sr * 9 / 10 - pos)
+                    b.clear(n)
+                    music.render(b, n)
+                    for (i in maxOf(0, sr * 8 / 10 - pos) until n) sum += b.l[i] * b.l[i]
+                }
+                sum
+            }.sorted()
+            assertTrue(energy.first() > 0.0)
+            return 10 * kotlin.math.log10(energy[115] / energy[12])
+        }
+        assertTrue(spread(legacy = true) > 8.0)
+        assertTrue(spread(legacy = false) < 2.0)
+    }
+
+    @Test
     fun sameSeedPlaysTheSamePiece() {
         for (preset in MusicPreset.playable) for (o in listOf(MusicOptions(), MusicOptions(pureTuning = true), MusicOptions(dynamics = true),
             MusicOptions(memory = true), MusicOptions(dynamics = true, memory = true, dayPart = DayPart.MORNING), MusicOptions(dayPart = DayPart.NIGHT))) {

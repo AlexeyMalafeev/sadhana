@@ -14,7 +14,7 @@ package sadhana.core.audio
  * neighbour, a note left out, an extra ghost note), then a new groove takes over. No bars of
  * ding alone.
  */
-class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean = false, tonality: PitchSet? = null) : Music {
+class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean = false, tonality: PitchSet? = null, private val legacy: Boolean = false) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     /** Chooses what energy adds, so the main sequence of random numbers is undisturbed. */
@@ -98,7 +98,8 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
             amps = floatArrayOf(1f, 0.4f, 0.2f),
             t60 = doubleArrayOf(5.0 * ring, 3.0 * ring, 1.4 * ring),
             beats = doubleArrayOf(0.35, 0.7, 1.1),
-            level = 0.22f * vel, pan = pan, send = 0.5f, strike = 0.035f * vel, delaySamples = delay, rng = rng)
+            level = (if (legacy) 0.22f else 0.18f) * vel, pan = pan, send = 0.5f, strike = 0.035f * vel,
+            delaySamples = delay, rng = rng, attackSpread = if (legacy) null else 0.125f)
     }
 
     override fun render(b: Bus, n: Int) {

@@ -22,6 +22,11 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0)
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "music-${preset.name.lowercase()}.wav"), sr)
     }
+    for (preset in MusicPreset.revisedInstruments) {
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(legacyInstruments = true))
+        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "previous-${preset.name.lowercase()}.wav"), sr)
+    }
     val courtyard = listOf("darbar" to 50L, "darbar-2" to 207L, "riverside" to 114L, "twilight" to 7L,
         "earth" to 81L, "dialogue" to 26L, "moonlight" to 43L)
     for ((take, seed) in courtyard) {
@@ -56,7 +61,7 @@ fun main(args: Array<String>) {
     withoutDrums.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, seed = 50L,
         options = MusicOptions(mehfil = MehfilArrangement.DARBAR, mehfilPercussion = false))
     renderScripted(withoutDrums, minutes * 60, emptyList(), File(dir, "mehfil-darbar-quiet.wav"), sr, fadeOut = true)
-    val flute = MusicOptions(memory = true, tabla = true)
+    val flute = MusicOptions(memory = true, tabla = true, melodyEcho = false)
     for ((name, options) in listOf(
         "free" to flute.copy(tabla = false),
         "legacy" to flute.copy(meteredFlute = false),
@@ -77,7 +82,7 @@ fun main(args: Array<String>) {
     }
     for (preset in MusicPreset.withTabla) {
         val mixer = Mixer(sr, seed = 42)
-        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(tabla = true, memory = true), seed = 42L)
+        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(tabla = true, memory = true, melodyEcho = false), seed = 42L)
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "tabla-${preset.name.lowercase()}.wav"), sr)
     }
     for (a in ChoirArrangement.entries) {
