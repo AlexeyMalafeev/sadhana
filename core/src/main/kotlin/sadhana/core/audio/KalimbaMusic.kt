@@ -10,8 +10,9 @@ package sadhana.core.audio
  * place in the stereo field.
  */
 class KalimbaMusic(private val sr: Int, seed: Long, harmony: MixHarmony? = null, private val accompaniment: Boolean = true, pure: Boolean = false,
-    tonality: PitchSet? = null,
+    tonality: PitchSet? = null, echo: Boolean = false,
 ) : Music {
+    private val repeats = if (echo) EchoLayer(sr, .8414f) else null
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(55, 56, 57, 58, 60)).let { harmony?.root?.plus(12) ?: it }
@@ -142,7 +143,7 @@ class KalimbaMusic(private val sr: Int, seed: Long, harmony: MixHarmony? = null,
             for (d in droneFading) d.cutoff = cut
             droneFading.renderAll(b, n)
         }
-        tines.renderAll(b, n)
+        if (repeats == null) tines.renderAll(b, n) else repeats.render(b, n) { tines.renderAll(it, n) }
         t = end
     }
 }

@@ -16,7 +16,8 @@ import kotlin.math.pow
  *
  * With [dayPart] the scale is one that belongs to that time of day.
  */
-class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPart: DayPart? = null) : Music {
+class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPart: DayPart? = null, echo: Boolean = false) : Music {
+    private val repeats = if (echo) EchoLayer(sr, .8414f) else null
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(50, 51, 52, 53, 54))
@@ -148,11 +149,15 @@ class SantoorMusic(private val sr: Int, seed: Long, pure: Boolean = false, dayPa
                 dueAt[k] = dueAt[due]; dueCourse[k] = dueCourse[due]; dueVel[k] = dueVel[due]
             } else k++
         }
-        for (c in courses) for (s in c) s.render(b, n)
+        if (repeats == null) strings(b, n) else repeats.render(b, n) { strings(it, n) }
         val cut = 480.0 + 120.0 * droneSwell.step(n.toDouble() / sr)
         droneSa.cutoff = cut; dronePa.cutoff = cut + 80.0
         droneSa.render(b, n); dronePa.render(b, n)
         t = end
+    }
+
+    private fun strings(b: Bus, n: Int) {
+        for (c in courses) for (s in c) s.render(b, n)
     }
 
     private companion object { const val QUEUE = 64 }

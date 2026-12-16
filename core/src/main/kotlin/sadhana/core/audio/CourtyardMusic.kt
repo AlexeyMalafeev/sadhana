@@ -94,13 +94,7 @@ internal class CourtyardMusic(
     private val strings = mutableListOf<Voice>()
     private val melody = Bus(Mixer.BLOCK)
     private val guitar = Bus(Mixer.BLOCK)
-    // A dotted eighth keeps the repeat between the main beats.
-    private val delay = FloatArray(beat * 3 / 4)
-    private var pos = 0
-    private var low = 0f
-    private var filtered = 0f
-    private val echo = .16f
-    private val room = .32f
+    private val echo = MelodyEcho(beat)
 
     override fun render(b: Bus, n: Int) {
         if (solo == null || solo == DRONE) {
@@ -132,19 +126,7 @@ internal class CourtyardMusic(
         guitar.clear(n)
         renderParts(leads, melody, n)
         renderParts(strings, guitar, n)
-        for (i in 0 until n) {
-            val repeat = delay[pos]
-            val x = (melody.l[i] + melody.r[i]) * .5f + repeat * .26f
-            low += .024f * (x - low)
-            filtered += .28f * (x - low - filtered)
-            delay[pos] = filtered
-            if (++pos == delay.size) pos = 0
-            val tail = echo * repeat
-            b.l[i] += melody.l[i] + guitar.l[i] + tail * 1.12f
-            b.r[i] += melody.r[i] + guitar.r[i] + tail * .84f
-            b.sl[i] += melody.sl[i] + guitar.sl[i] + room * (melody.l[i] + .48f * guitar.l[i]) + .83f * tail
-            b.sr[i] += melody.sr[i] + guitar.sr[i] + room * (melody.r[i] + .48f * guitar.r[i]) + .96f * tail
-        }
+        echo.mix(b, melody, n, guitar)
     }
 
     private fun renderParts(parts: MutableList<Voice>, b: Bus, n: Int) {

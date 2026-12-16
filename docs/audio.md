@@ -107,8 +107,8 @@ summed to mono, fixed combs, room 0.9 for everything.
 
 ## Tuning and the Music lab (`Tuning.kt`)
 
-`MusicOptions` carries five Music lab switches into `createMusic`. They are
-Pure tuning, Ebb and flow, Tabla, Melodies with memory and Raga by time of
+`MusicOptions` carries six Music lab switches into `createMusic`. They are
+Pure tuning, Ebb and flow, Melody echo, Tabla, Melodies with memory and Raga by time of
 day. All default to off in the core API. The app defaults are in `ui.md`.
 Pure tuning changes how a preset sounds without changing what it
 plays: for one seed a preset picks the same key, scale and notes at the
@@ -117,6 +117,25 @@ is what makes a fair comparison possible. `Mixer.setOptions` starts the
 current preset again from its beginning with the same seed under new
 options, crossfading from the old instance (3 s in, 4 s out);
 `startMusic` takes the options for a new preset.
+
+### Melody echo (`MelodyEcho.kt`)
+
+Bansuri, Solo Bansuri, Kalimba and Santoor can use the filtered repeat
+from Mehfil’s Courtyard. Only the flute, tines or hammered strings feed
+the effect. The pad, drones, tabla and chimes retain their usual sound.
+The delay is 750 ms in free time or three quarters of the tabla beat.
+The repeat feeds back at 26% and returns at 16%. An extra 32% of the
+melody goes to the existing room, along with the echo. To compensate,
+the flute plays 2 dB lower and the tines or strings 1.5 dB lower with
+the switch on. Mehfil keeps its own balance and always uses its effect.
+`DEMO_ONLY=echo ./gradlew :core:renderDemos` includes matched takes
+with the effect on and off. For seed 42 the three-minute renders differ
+by at most 0.4 LU after compensation. Using the six mixer seeds and
+measurement window from `measureLoudness`, echo changes mean loudness
+by +0.12 LU for Bansuri, +0.13 with tabla, +0.16 for Solo Bansuri,
+−0.04 for Kalimba and +0.05 for Santoor. Both flute presets used Melodies
+with memory. The [listening page](../tools/listening/index.html)
+pairs excerpts from 0:14 to 0:49 for each instrument.
 
 ### Tabla (`Tabla.kt`, `TablaPhrases.kt`)
 
@@ -129,8 +148,8 @@ short, muted tap. Each strike combines decaying membrane tones with a
 brief, filtered fingertip sound. Both drums sit near the centre and send
 a little sound to the room. The bayan emphasises its higher overtones
 so the bend carries on speakers that reproduce little bass. The first
-strokes start at 65% of their usual level. Saved pieces with tabla use the
-current drum patterns on replay and keep their original lead part.
+strokes start at 65% of their usual level. Saved Bansuri pieces without
+`meteredFlute` retain their free timing and the original drum rests on replay.
 
 Both drums take their reference pitch from the piece’s tonic (Sa).
 The dayan uses the preset root, raised one octave if below 180 Hz.
@@ -160,11 +179,21 @@ then the two halves become audible. The main accents come in before
 the lighter taps. Once established, the pattern repeats. In cycles
 seven and nine the drummer adds a few strokes to the last beat, leading
 back to the familiar first beat. Both endings keep the original strokes
-in place. The pattern then thins out and rests for one cycle. Strike
+in place. The pattern thins out and, except in new Bansuri pieces,
+rests for one cycle. Strike
 strength and timing still vary slightly from one stroke to the next.
 
-**Following the flute.** Bansuri keeps its own notes and clock. Its
-accompaniment includes extra light strokes in fixed places. A sustained
+**Sharing the beat.** New Bansuri pieces with tabla keep the first minute
+free. Once the drums enter, flute phrases start on beat one or four.
+The nearest of these accents must leave at least one second for a breath.
+Note changes and releases land on the nearest half beat. Both players
+count samples from the same entrance, so rounding never accumulates.
+The flute still draws its notes, glides and vibrato independently.
+After the initial build the drums keep marking both halves of the cycle
+through the quiet turnaround, subject to the energy and practice rests
+below. Bansuri without tabla and Solo Bansuri stay in free time.
+
+**Following the flute.** The accompaniment includes extra light strokes in fixed places. A sustained
 note can invite a few more taps, also written into the pattern. The
 whole drum beat must fit under the note, starting at least a quarter
 of a beat after its attack. A new flute phrase or a breath leaves the
@@ -181,15 +210,21 @@ During practice preparation, savasana and the closing 45 seconds, the mixer stop
 new strikes even with Ebb and flow off. Existing strokes decay naturally.
 
 `WithTabla` adds drums after the lead’s trim, using its own seeded random
-sequence. The lead keeps its original notes and timing. Saved pieces use
+sequence. Night and Shruti box keep their original notes and timing. Saved pieces use
 `MusicPiece.tabla` for optional tabla on those three presets and for the
-separate percussion setting on Mehfil. A missing field means off. Across six seeds, adding tabla raised mean loudness by about
+separate percussion setting on Mehfil. A missing field means off. Before the shared beat,
+adding tabla across six seeds raised mean loudness by about
 0.2 LU for each of the three presets. The trims stay
 the same. `TablaTest` subtracts the lead and checks the level of the drums
 alone, since the full mix changes very little even when the drums are faint.
 Run
-`DEMO_ONLY=tabla ./gradlew :core:renderDemos` for the three examples.
-They use seed 42, neutral energy and Melodies with memory for Bansuri.
+`DEMO_ONLY=tabla ./gradlew :core:renderDemos` for the three presets.
+The Bansuri examples compare seed 42 with no drums, the previous timing,
+the shared beat and the shared beat with echo. A second piece uses seed 207.
+All use neutral energy and Melodies with memory for Bansuri. The listening
+page takes 0:55 to 2:55 from each accompanied Bansuri render. In seed 42
+the old loop leaves 16 seconds between strokes from 2:36 to 2:52 in the
+full render. The new loop keeps the two accents four seconds apart there.
 
 ### Percussion for future presets
 
@@ -215,7 +250,8 @@ for how audible and busy the accompaniment should feel during practice.
   available. Leave room for entrances and busy passages. Longer notes
   can support quicker subdivisions in familiar places. Following every
   change in a free melody made the drums sound unsettled. Preserve the
-  original lead, including its timing and random sequence.
+  original lead unless the arrangement calls for a shared beat, as in
+  Bansuri. Keep the percussion random sequence independent.
 - **Check pitch and balance.** Give clearly ringing drums a stable
   pitch that works with the drone, scale and chord changes. Start with
   the tonic. Brief bends and muted taps can move freely. Keep the
@@ -533,7 +569,7 @@ through the final rest. Both presets support pure tuning, Melodies with
 memory and Raga by time of day.
 
 The Bansuri phrase timings above describe the flute with Melodies with
-memory off and no time of day: the original six ragas as plain scales (a
+memory, Tabla and Raga by time of day off: the original six ragas as plain scales (a
 raga with different notes up and down uses those of its descent) and a
 random walk. `BansuriMusic` keeps that code path untouched.
 

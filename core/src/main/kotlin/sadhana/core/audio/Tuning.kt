@@ -18,6 +18,8 @@ data class MusicOptions(
     val scale: PitchSet? = null,
     val arrangement: ChoirArrangement? = null,
     val tabla: Boolean = false,
+    val melodyEcho: Boolean = false,
+    val meteredFlute: Boolean = true,
     val mehfil: MehfilArrangement? = null,
     val mehfilPercussion: Boolean = true,
     val mehfilVersion: MehfilVersion = MehfilVersion.COURTYARD,

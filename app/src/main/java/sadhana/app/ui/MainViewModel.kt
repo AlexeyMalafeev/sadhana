@@ -24,6 +24,7 @@ import sadhana.app.data.Backup
 import sadhana.app.data.MusicPiece
 import sadhana.app.data.Settings
 import sadhana.core.audio.Ambience
+import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
 import sadhana.core.library.Library
 import sadhana.core.library.PosePlacement
@@ -224,22 +225,32 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
 
     fun setTabla(on: Boolean) {
         store.update { it.copy(tabla = on) }
-        // Keep the other options of a replay and leave unrelated music running.
+        updatePlaying(MusicPreset.withTabla) { it.copy(tabla = on, meteredFlute = true) }
+    }
+
+    fun setMelodyEcho(on: Boolean) {
+        store.update { it.copy(melodyEcho = on) }
+        updatePlaying(MusicPreset.withEcho) { it.copy(melodyEcho = on) }
+    }
+
+    // Preserve the other choices of a replay and leave unrelated music running.
+    private fun updatePlaying(presets: List<MusicPreset>, change: (MusicOptions) -> MusicOptions) {
         if (inPractice) {
             val current = controller.music.value ?: return
-            if (current.preset in MusicPreset.withTabla) controller.setMusicOptions(current.options.copy(tabla = on))
+            if (current.preset in presets) controller.setMusicOptions(change(current.options))
         } else {
             val current = listening.state.value ?: return
-            if (current.preset in MusicPreset.withTabla) listening.setOptions(current.options.copy(tabla = on))
+            if (current.preset in presets) listening.setOptions(change(current.options))
         }
     }
 
     private fun setLab(change: (Settings) -> Settings) {
         store.update(change)
         val o = store.settings.value.musicOptions()
-        // A replay can have a different tabla setting from the default for new pieces.
-        if (inPractice) controller.music.value?.let { controller.setMusicOptions(o.copy(tabla = it.options.tabla, mehfilPercussion = it.options.mehfilPercussion)) }
-        else listening.state.value?.let { listening.setOptions(o.copy(tabla = it.options.tabla, mehfilPercussion = it.options.mehfilPercussion)) }
+        fun keepArrangement(current: MusicOptions) = o.copy(tabla = current.tabla, meteredFlute = current.meteredFlute,
+            melodyEcho = current.melodyEcho, mehfilPercussion = current.mehfilPercussion)
+        if (inPractice) controller.music.value?.let { controller.setMusicOptions(keepArrangement(it.options)) }
+        else listening.state.value?.let { listening.setOptions(keepArrangement(it.options)) }
     }
 
     // ───── backup and restore ─────

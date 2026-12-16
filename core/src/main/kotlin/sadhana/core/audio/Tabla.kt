@@ -26,7 +26,9 @@ internal class WithTabla(
         else -> 60L * sr
     }
     private val rhythm = if (preset == MusicPreset.NIGHT) Tala.KEHARWA else Tala.DADRA
-    private val phrases = TablaPhrases(rhythm, seed)
+    private val phrases = TablaPhrases(rhythm, seed, continuous = flute?.metered == true)
+
+    init { flute?.joinTabla(entrance, beat) }
     private var beatStart = entrance
     private var tick = 0
     private var time = 0L

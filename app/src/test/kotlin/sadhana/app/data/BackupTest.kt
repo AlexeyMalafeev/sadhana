@@ -123,10 +123,15 @@ class BackupTest {
     @Test fun tablaBelongsOnlyToPiecesThatPlayItAndSurvivesBackup() {
         assertEquals(false, Settings().tabla)
         assertEquals(false, MusicPiece("BANSURI", 42).options().tabla)
-        val settings = Settings(tabla = true)
+        val legacy = MusicPiece("BANSURI", 42, tabla = true).options()
+        assertEquals(false, legacy.meteredFlute)
+        assertEquals(false, legacy.melodyEcho)
+        val settings = Settings(tabla = true, melodyEcho = true)
         val saved = MusicPreset.playable.map { preset ->
             val piece = MusicPiece(preset, 42, settings.musicOptions())
             assertEquals(preset in MusicPreset.withTabla, piece.options().tabla)
+            assertEquals(preset in MusicPreset.withEcho, piece.options().melodyEcho)
+            assertEquals(preset == MusicPreset.BANSURI, piece.meteredFlute)
             assertEquals(piece, MusicPiece(preset, 42, piece.options()))
             SavedMusic(piece, 1)
         }

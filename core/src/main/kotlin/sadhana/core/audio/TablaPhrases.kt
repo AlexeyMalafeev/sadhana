@@ -53,7 +53,7 @@ private val keharwa = arrayOf(
     Groove("Xkt X .N X..t Xtn X .K X..n", "X.kn", "Xtkn"),
 )
 
-internal class TablaPhrases(private val tala: Tala, seed: Long) {
+internal class TablaPhrases(private val tala: Tala, seed: Long, private val continuous: Boolean = false) {
     private val groove = (if (tala == Tala.DADRA) dadra else keharwa).let {
         it[Rng(seed xor 0x36D2B57A41E90C13L).int(it.size)]
     }
@@ -68,7 +68,11 @@ internal class TablaPhrases(private val tala: Tala, seed: Long) {
         flute = fluteHeld != null
         held = fluteHeld == true
         val section = cycle % arc.size
-        if (beat == 0) density = minOf(arc[section], ceiling(energy))
+        if (beat == 0) {
+            // Keep the two halves audible through the turnaround after the first build.
+            val level = if (continuous && cycle > 0) maxOf(1, arc[section]) else arc[section]
+            density = minOf(level, ceiling(energy))
+        }
         val half = tala.beats / 2
         line = when {
             density < 0 -> "."

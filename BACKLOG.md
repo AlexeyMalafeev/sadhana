@@ -166,6 +166,20 @@ for comparison.
     listener first. Isolate the parts, identify the specific problem and
     compare the same seed at matched loudness before changing shared
     voices. Keep unaffected presets and their replay checks intact.
+    The December listening pass suggests these trials, in order.
+
+    - **Santoor.** The repeated strokes about 25 seconds into the seed 42
+      demo sound more like a plucked string than a bouncing hammer. Try
+      a soft contact sound and small variations in rebound time and force.
+      Keep the quieter v2.6.0 balance.
+    - **Loops.** The piano around 50 seconds in the standard demo sounds
+      bell-like. Try the paired strings and softer attack from Choir’s
+      piano with Loops’ shorter decay so the gaps remain audible.
+    - **Handpan.** Higher notes sometimes sound much softer than their
+      neighbours. The two tones of each beating pair start at random
+      phases and can cancel on contact. Compare partly aligned attacks
+      while keeping the slow beating in the tail. Try this in Handpan
+      alone before considering any change to the shared bell voice.
 
 ## Bugs / known issues
 

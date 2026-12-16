@@ -58,6 +58,14 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h1>Sadhana Listening Room</h1>
   <p class="lede">These are fixed recordings from several versions of Sadhana. In the app, starting a new piece can change the key, melody and rhythm.</p>
 
+  <h2>Bansuri with tabla</h2>
+  <p class="lede">The clips start 55 seconds into each piece. The drums enter at 0:05. Compare the flute entrance around 0:42 and the quiet stretch from 1:35 in the first two takes.</p>
+  <div class="group" id="tabla"></div>
+
+  <h2>Melody echo</h2>
+  <p class="lede">Each pair plays the same passage twice. Listen for a soft repeat behind the melody while the drone stays steady.</p>
+  <div class="group" id="repeats"></div>
+
   <h2>Mehfil</h2>
   <p class="lede">The six arrangements use the slower tempo, reverb and echo from v2.7.0. Start with the two Darbar takes to hear how the tune changes. Listen for the guitar break around 1:04 in the first take.</p>
   <div class="group" id="courtyard" style="margin-top:16px"></div>
@@ -132,6 +140,18 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
+  { g: "tabla", f: "tabla-bansuri-legacy", n: "Original timing", d: "Free flute over six beats", len: "2:00" },
+  { g: "tabla", f: "tabla-bansuri", n: "Shared beat", d: "Same tune and drum pattern, with the flute joining the pulse", len: "2:00" },
+  { g: "tabla", f: "tabla-bansuri-echo", n: "Shared beat with echo", d: "Listen for the flute in the gaps between phrases", len: "2:00" },
+  { g: "tabla", f: "tabla-bansuri-second", n: "A second piece", d: "A different melody and drum pattern, with echo off", len: "2:00" },
+  { g: "repeats", f: "echo-bansuri-off", n: "Bansuri · echo off", d: "", len: "0:35" },
+  { g: "repeats", f: "echo-bansuri", n: "Bansuri · echo on", d: "", len: "0:35" },
+  { g: "repeats", f: "echo-bansuri_solo-off", n: "Solo Bansuri · echo off", d: "", len: "0:35" },
+  { g: "repeats", f: "echo-bansuri_solo", n: "Solo Bansuri · echo on", d: "", len: "0:35" },
+  { g: "repeats", f: "echo-kalimba-off", n: "Kalimba · echo off", d: "", len: "0:35" },
+  { g: "repeats", f: "echo-kalimba", n: "Kalimba · echo on", d: "", len: "0:35" },
+  { g: "repeats", f: "echo-santoor-off", n: "Santoor · echo off", d: "", len: "0:35" },
+  { g: "repeats", f: "echo-santoor", n: "Santoor · echo on", d: "", len: "0:35" },
   { g: "courtyard", f: "courtyard-darbar", n: "Mehfil · Darbar 1", d: "A major pentatonic theme for lute and flute", len: "2:08" },
   { g: "courtyard", f: "courtyard-darbar-2", n: "Mehfil · Darbar 2", d: "Same players, new tune in a minor key", len: "2:08" },
   { g: "courtyard", f: "courtyard-riverside", n: "Mehfil · Riverside", d: "Flute leads over a syncopated guitar part", len: "2:08" },
@@ -231,7 +251,7 @@ function render() {
     t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + t.n);
   }
   if (!current) return;
-  const extra = (current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
+  const extra = (current.g === "tabla" || current.g === "repeats" || current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
   nowEl.innerHTML = current.n + extra + (main.paused ? " <span>· paused</span>" : "");
 }
 
@@ -240,7 +260,7 @@ function sample(name) {
 }
 
 function syncUnder() {
-  const want = current && (current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
+  const want = current && (current.g === "tabla" || current.g === "repeats" || current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
   if (!want) { under.pause(); return; }
   const src = sample("ambience-" + ambience);
   if (under.getAttribute("src") !== src) { under.src = src; }

@@ -85,10 +85,11 @@ data class Settings(
     val posePlacements: Map<String, PosePlacement> = emptyMap(),
     val transferHoldSec: Map<String, Int> = emptyMap(),
     val tabla: Boolean = false,
+    val melodyEcho: Boolean = false,
 ) {
     /** The Music lab switches for a piece that starts at [hour] (0–23). */
     fun musicOptions(hour: Int = java.time.LocalTime.now().hour) = MusicOptions(
-        ground = mixGround, voice = mixVoice, tabla = tabla, pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
+        ground = mixGround, voice = mixVoice, tabla = tabla, melodyEcho = melodyEcho, pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
     /** Only settings migrate. A saved CHOIR or CHOIR_UPLIFTING still plays the original voices. */
     fun currentMusicChoices(): Settings {
         val old = setOf(MusicPreset.CHOIR.name, MusicPreset.CHOIR_UPLIFTING.name)
@@ -145,6 +146,8 @@ data class MusicPiece(
     val arrangement: String? = null,
     val tabla: Boolean = false,
     val mehfilVersion: String? = null,
+    val melodyEcho: Boolean = false,
+    val meteredFlute: Boolean = false,
 ) {
     /** Record switches only for the presets they change, so replay labels describe what played. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
@@ -159,7 +162,9 @@ data class MusicPiece(
                 else -> null
             },
             if (preset == MusicPreset.MEHFIL) options.mehfilPercussion else options.tabla && preset in MusicPreset.withTabla,
-            options.mehfilVersion.name.takeIf { preset == MusicPreset.MEHFIL && options.mehfilVersion != MehfilVersion.ORIGINAL })
+            options.mehfilVersion.name.takeIf { preset == MusicPreset.MEHFIL && options.mehfilVersion != MehfilVersion.ORIGINAL },
+            options.melodyEcho && preset in MusicPreset.withEcho,
+            options.meteredFlute && preset == MusicPreset.BANSURI && options.tabla)
     fun versionOrNull() = if (mehfilVersion == null) MehfilVersion.ORIGINAL else MehfilVersion.entries.find { it.name == mehfilVersion }
     fun mehfilOrNull() = MehfilArrangement.entries.find { it.name == arrangement }
     fun arrangementOrNull() = ChoirArrangement.entries.find { it.name == arrangement }
@@ -170,6 +175,7 @@ data class MusicPiece(
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
     fun options() = MusicOptions(mehfil = mehfilOrNull(),
+        melodyEcho = melodyEcho, meteredFlute = !tabla || meteredFlute,
         mehfilVersion = if (preset == MusicPreset.MEHFIL.name) versionOrNull() ?: MehfilVersion.ORIGINAL else MehfilVersion.COURTYARD,
         mehfilPercussion = preset != MusicPreset.MEHFIL.name || tabla,
         tabla = preset != MusicPreset.MEHFIL.name && tabla, arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,

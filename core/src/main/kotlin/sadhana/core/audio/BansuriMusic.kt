@@ -44,6 +44,16 @@ class BansuriMusic(
     private val durations = doubleArrayOf(0.6, 0.9, 1.2, 1.6, 2.2)
     private val steps = intArrayOf(-2, -1, -1, 1, 1, 2, 0, -3, 3)
 
+    internal val metered = o.meteredFlute
+    private var pulse: FlutePulse? = null
+    private val echoEnabled = o.melodyEcho && harmony == null
+    private var repeats = if (echoEnabled && !(o.tabla && accompaniment)) EchoLayer(sr, .7943f) else null
+
+    internal fun joinTabla(entrance: Long, beat: Long) {
+        if (metered) pulse = FlutePulse(entrance, beat)
+        if (echoEnabled) repeats = EchoLayer(beat.toInt(), .7943f)
+    }
+
     // The current phrase.
     private val phraseNote = IntArray(8)
     private val phraseDur = LongArray(8)
@@ -134,6 +144,8 @@ class BansuriMusic(
         }
     }
 
+    private fun phraseStart(now: Long, gap: Long) = pulse?.phraseStart(now + gap, now + sec(1.0)) ?: (now + gap)
+
     private fun playNote(k: Int) {
         targetHz = suppliedHz?.get(k) ?: tuning.hz(phraseNote[k])
         if (k == 0) {
@@ -154,6 +166,10 @@ class BansuriMusic(
 
     override fun render(b: Bus, n: Int) {
         for (voice in pad) voice.render(b, n)
+        repeats?.render(b, n) { renderFlute(it, n) } ?: renderFlute(b, n)
+    }
+
+    private fun renderFlute(b: Bus, n: Int) {
         breath.set(hz * 2.0, 1.2, sr)
         tone.set(3200.0, 0.7, sr)
         val vibInc = 5.2f / sr
@@ -163,12 +179,15 @@ class BansuriMusic(
         for (i in 0 until n) {
             val now = t + i
             if (now >= nextEvent) {
-                if (phraseLen == 0 && atHome && !closerPhrases) { nextEvent = now + sec(4.0); alap?.pause() }  // the flute rests
+                if (phraseLen == 0 && atHome && !closerPhrases) { nextEvent = phraseStart(now, sec(4.0)); alap?.pause() }  // the flute rests
                 else {
                     if (phrasePos == 0 && phraseLen == 0) { if (alap != null) composeMelody(alap) else composePhrase() }
                     if (phrasePos < phraseLen) {
+                        // Choose vibrato from the written length so timing does not change the next random draw.
                         playNote(phrasePos)
-                        nextEvent = now + phraseDur[phrasePos]
+                        val duration = phraseDur[phrasePos]
+                        nextEvent = pulse?.noteEnd(now, duration) ?: (now + duration)
+                        phraseDur[phrasePos] = nextEvent - now
                         phrasePos++
                     } else {
                         env.release(1.0)
@@ -181,7 +200,7 @@ class BansuriMusic(
                             answer -> rng.range(1.8, 3.5)
                             else -> rng.range(5.0, 14.0) * eScale(2.2, 0.6)
                         }
-                        nextEvent = if (suppliedHz == null) now + sec(gap) else Long.MAX_VALUE
+                        nextEvent = if (suppliedHz == null) phraseStart(now, sec(gap)) else Long.MAX_VALUE
                     }
                 }
             }
@@ -203,5 +222,22 @@ class BansuriMusic(
             b.sl[i] += y * send * gl; b.sr[i] += y * send * gr
         }
         t += n
+    }
+}
+
+/** Absolute sample positions keep odd-length beats in step across long performances. */
+internal class FlutePulse(private val entrance: Long, private val beat: Long) {
+    fun phraseStart(at: Long, earliest: Long): Long {
+        if (at < entrance) return at
+        val halfCycle = 3 * beat
+        val nearest = entrance + (at - entrance + halfCycle / 2) / halfCycle * halfCycle
+        return if (nearest < earliest) nearest + halfCycle else nearest
+    }
+
+    fun noteEnd(start: Long, duration: Long): Long {
+        val end = start + duration
+        if (end < entrance) return end
+        val tick = ((end - entrance) * 2 + beat / 2) / beat
+        return entrance + tick * beat / 2
     }
 }

@@ -167,13 +167,19 @@ piece draws a new seed. It can pick the same key again.
 - **Music lab** saves each switch. Changing a setting can restart the
   current piece with the same seed and a short crossfade, here or during
   practice. Switching Raga by time of day can change the raga.
+  **Melody echo** adds Mehfil’s filtered echo and extra reverb to the
+  melody in Bansuri, Solo Bansuri, Kalimba and Santoor. The switch shows
+  the playing piece’s choice on these presets and the default elsewhere.
+  Saved pieces and history remember `melodyEcho`. A missing field means off.
   **Tabla** (off by default) adds soft Indian hand drums to Bansuri,
   Shruti box and Night. Other presets continue uninterrupted. For a
   supported piece the switch shows its actual accompaniment, including
   on replay. Changing it also sets the default for new pieces. The drums
   build up, thin out and repeat, even with Ebb and flow off. Each piece
   keeps one rhythm, with occasional short endings and extra taps under
-  held flute notes. The drums rest during preparation, savasana and
+  held flute notes. New Bansuri pieces with tabla save `meteredFlute`
+  so the flute joins the beat after one minute. Earlier recordings keep
+  their original timing. The drums rest during preparation, savasana and
   the closing 45 seconds.
   **Ebb and flow** (on by default): the
   music thins and fills, following the practice or, in this room, a slow
@@ -267,6 +273,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Music when the app opens (Listening Room) | `musicOnOpen` | on/off | on |
 | Music during practice (Listening Room) | `musicOn` | on/off | on |
 | Listening Room timer | `listenTimerMin` | 0 (off), 15, 30, 45, 60 min | off |
+| Melody echo (Listening Room › Music lab) | `melodyEcho` | on/off | off |
 | Tabla (Listening Room › Music lab) | `tabla` | on/off | off |
 | Ebb and flow (Listening Room › Music lab) | `dynamics` | on/off | on |
 | Melodies with memory (Listening Room › Music lab) | `melodies` | on/off | on |

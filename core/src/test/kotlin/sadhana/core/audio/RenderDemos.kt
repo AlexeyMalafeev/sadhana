@@ -56,6 +56,25 @@ fun main(args: Array<String>) {
     withoutDrums.startMusic(MusicPreset.MEHFIL, fadeSec = 2.0, seed = 50L,
         options = MusicOptions(mehfil = MehfilArrangement.DARBAR, mehfilPercussion = false))
     renderScripted(withoutDrums, minutes * 60, emptyList(), File(dir, "mehfil-darbar-quiet.wav"), sr, fadeOut = true)
+    val flute = MusicOptions(memory = true, tabla = true)
+    for ((name, options) in listOf(
+        "free" to flute.copy(tabla = false),
+        "legacy" to flute.copy(meteredFlute = false),
+        "echo" to flute.copy(melodyEcho = true),
+        "second" to flute,
+    )) {
+        val mixer = Mixer(sr, seed = 42)
+        mixer.startMusic(MusicPreset.BANSURI, fadeSec = 3.0, options = options, seed = if (name == "second") 207L else 42L)
+        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "tabla-bansuri-$name.wav"), sr)
+    }
+    for (preset in MusicPreset.withEcho) {
+        for (on in listOf(false, true)) {
+            val mixer = Mixer(sr, seed = 42)
+            mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(melodyEcho = on, memory = true), seed = 42L)
+            val name = "echo-${preset.name.lowercase()}" + if (on) "" else "-off"
+            renderScripted(mixer, minutes * 60, emptyList(), File(dir, "$name.wav"), sr)
+        }
+    }
     for (preset in MusicPreset.withTabla) {
         val mixer = Mixer(sr, seed = 42)
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(tabla = true, memory = true), seed = 42L)

@@ -13,7 +13,7 @@ class TablaTest {
 
     // Subtract the same lead played without tabla, before the shared reverb.
     private fun drums(preset: MusicPreset, seconds: Int, energy: Float = Energy.NEUTRAL, restAt: Int = seconds): FloatArray {
-        val lead = createMusic(preset, sr, 42, options.copy(tabla = false))
+        val lead = (createMusic(preset, sr, 42, options) as WithTabla).apply { resting = true }
         val both = createMusic(preset, sr, 42, options) as WithTabla
         lead.energy = energy
         both.energy = energy
@@ -98,6 +98,31 @@ class TablaTest {
                 assertTrue(a.sl.contentEquals(b.sl) && a.sr.contentEquals(b.sr))
             }
             assertEquals(setOf(false, true), cues)
+        }
+    }
+
+    @Test fun fluteFollowsHalfCyclesAndHalfBeatsWithoutDrift() {
+        val beat = 57023L
+        val entrance = 60L * 44100
+        val pulse = FlutePulse(entrance, beat)
+        assertEquals(entrance - 1, pulse.phraseStart(entrance - 1, 0))
+        assertEquals(entrance - 1, pulse.noteEnd(entrance - 1001, 1000))
+        for (cycle in 0..10000) {
+            val start = entrance + cycle * 3 * beat
+            assertEquals(start, pulse.phraseStart(start + beat, start))
+            val half = pulse.noteEnd(start, 26000)
+            assertEquals(start + beat / 2, half)
+            assertEquals(start + beat, pulse.noteEnd(half, 31000))
+        }
+    }
+
+    @Test fun fluteGrooveKeepsBothAccentsAcrossTheTurnaround() {
+        val player = TablaPhrases(Tala.DADRA, 42, continuous = true)
+        repeat(42) { cycle ->
+            repeat(6) { beat ->
+                player.beginBeat(cycle, beat, Energy.NEUTRAL, false)
+                if (cycle > 0 && beat % 3 == 0) assertEquals(Bol.DHA, player.stroke(0))
+            }
         }
     }
 
