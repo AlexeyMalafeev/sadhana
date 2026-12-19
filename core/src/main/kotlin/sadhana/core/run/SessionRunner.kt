@@ -8,7 +8,7 @@ import sadhana.core.plan.PlanItem
 import sadhana.core.plan.SessionPlan
 import sadhana.core.plan.Timing
 
-enum class Phase { PREPARE, HOLD, SWITCH, REST, SUN, SAVASANA, DONE }
+enum class Phase { PREPARE, HOLD, SWITCH, REST, SUN, SAVASANA, FREE, DONE }
 
 enum class Side { RIGHT, LEFT }
 
@@ -116,7 +116,9 @@ class SessionRunner(
     val isDone get() = phase == Phase.DONE
 
     fun start() {
-        if (p.prepSec > 0) {
+        if (plan.free) {
+            enter(Phase.FREE, p.freeSec)
+        } else if (p.prepSec > 0) {
             enter(Phase.PREPARE, p.prepSec)
             say("Get ready. ${introFor(0)}")
         } else {
@@ -145,6 +147,7 @@ class SessionRunner(
 
     fun skip() {
         when (phase) {
+            Phase.FREE -> return
             Phase.PREPARE, Phase.REST -> beginItem(index)
             Phase.HOLD, Phase.SWITCH, Phase.SUN -> {
                 if (index !in completed) skipped++
@@ -223,7 +226,7 @@ class SessionRunner(
                     sunCue(sun)
                 }
             }
-            Phase.SAVASANA -> finish()
+            Phase.SAVASANA, Phase.FREE -> finish()
             Phase.DONE -> Unit
         }
     }
@@ -264,14 +267,15 @@ class SessionRunner(
         if (p.restSec == 0) return beginItem(next)
         enter(Phase.REST, p.restSec)
         val word = if (p.style == Style.YIN) "Rebound" else "Rest"
-        say(if (atEnd) "$word. Then, savasana" else "$word. Next: ${introFor(next)}")
+        say(if (atEnd) "$word. Then, ${p.closingName.lowercase()}" else "$word. Next: ${introFor(next)}")
     }
 
     private fun savasana() {
         side = null
         enter(Phase.SAVASANA, p.savasanaSec)
         sound(Chime.START)
-        say("Savasana. Lie down, close your eyes, and let the whole body relax")
+        if (p.noMat) say("Seated meditation. Sit comfortably, on a chair if you like. Let the breath settle.")
+        else say("Savasana. Lie down, close your eyes, and let the whole body relax")
     }
 
     private fun finish() {
@@ -287,12 +291,12 @@ class SessionRunner(
 
     private fun say(text: String) {
         speakingInstruction = false
-        if (voiceOn) onCue(Cue.Say(text))
+        if (voiceOn && !plan.free) onCue(Cue.Say(text))
     }
 
     /** Offer one line after the preceding utterance finishes. The clock never waits for speech. */
     private fun offerInstruction() {
-        if (!voiceOn || instructions == SpokenInstructions.OFF || paused || !voiceIdle()) return
+        if (plan.free || !voiceOn || instructions == SpokenInstructions.OFF || paused || !voiceIdle()) return
         val available: Long
         val line: String
         if (phase == Phase.SUN) {
@@ -347,7 +351,7 @@ class SessionRunner(
     private fun introFor(i: Int): String = when (val item = plan.items.getOrNull(i)) {
         is PlanItem.Pose -> nameWithSide(item.asana, first = true)
         is PlanItem.Sun -> "Sun salutation, ${item.rounds} ${if (item.rounds == 1) "round" else "rounds"}"
-        null -> "savasana"
+        null -> p.closingName.lowercase()
     }
 
     private fun nameWithSide(a: Asana, first: Boolean = false): String {
@@ -380,7 +384,7 @@ class SessionRunner(
                 val stepsLeft = sun.steps - (sunRound * SunSalutation.round.size + sunStep) - 1
                 remaining + stepsLeft * sun.stepSec * 1000L + itemsFrom(i + 1) + restsFrom(i)
             }
-            Phase.SAVASANA -> return remaining
+            Phase.SAVASANA, Phase.FREE -> return remaining
             Phase.DONE -> return 0
         }
         return ms + p.savasanaSec * 1000L

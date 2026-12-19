@@ -19,6 +19,28 @@ import sadhana.core.run.SpokenInstructions
 import sadhana.core.plan.Preferences
 
 class BackupTest {
+    @Test fun retiredChoicesMoveButSavedPerformancesStay() {
+        for ((old, replacement) in listOf(MusicPreset.SHRUTI to MusicPreset.SHRUTI_BELLS,
+            MusicPreset.BANSURI_SOLO to MusicPreset.BANSURI)) {
+            assertEquals(replacement, Settings(music = old).currentMusicChoices().music)
+            assertTrue(old !in MusicPreset.playable && replacement in MusicPreset.playable)
+            assertEquals(old, MusicPiece(old.name, 5).presetOrNull())
+        }
+        val old = MusicPiece("MEHFIL", 50, arrangement = "DARBAR", mehfilVersion = "COURTYARD")
+        assertEquals(.75, old.options().courtyardSpeed)
+        assertEquals(old, MusicPiece(MusicPreset.MEHFIL, old.seed, old.options()))
+        val current = Settings().newMusicOptions(MusicPreset.MEHFIL, MusicPreset.MEHFIL, null)
+        assertEquals(.9, MusicPiece(MusicPreset.MEHFIL, 50, current).options().courtyardSpeed)
+        assertTrue(MusicPiece("MYSTICAL", 1).options().legacyInstruments)
+        val settings = Settings(freeMinutes = 37, meditationSec = 120)
+        val piece = MusicPiece(MusicPreset.MYSTICAL, 1, settings.musicOptions())
+        val record = rec(1, emptyList()).copy(freePractice = true, music = piece)
+        val restored = Backup.decode(Backup.encode(Backup.create(settings, Preferences(), listOf(record), "test")))
+        assertEquals(record, restored.history.single().toRecord())
+        assertEquals(settings, restored.settings)
+        assertTrue(!piece.options().legacyInstruments)
+    }
+
     @Test fun learnedPosesRetainLegacyInversionChoicesAndRoundTrip() {
         val old = kotlinx.serialization.json.Json.decodeFromString(Settings.serializer(), """{"learnedInversions":["plough"]}""")
         assertEquals(setOf("plough"), old.learnedPoses)

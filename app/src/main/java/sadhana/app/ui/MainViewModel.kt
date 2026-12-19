@@ -106,9 +106,19 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         val st = s.forStyle(s.style)
         return SessionParams(
             style = s.style, focus = f, poseCount = st.poseCount, holdScale = st.holdScale, restSec = st.restSec,
-            savasanaSec = st.savasanaSec, sunRounds = if (s.style == Style.HATHA) s.sunRounds else 0,
+            savasanaSec = if (f == Focus.NO_MAT) s.meditationSec else st.savasanaSec,
+            sunRounds = if (s.style == Style.HATHA && f != Focus.NO_MAT) s.sunRounds else 0,
             sunStepSec = s.sunStepSec, switchSec = s.switchSec, prepSec = s.prepSec, maxLevel = s.maxLevel, manualYinSides = s.manualYinSides,
         )
+    }
+
+    fun standingLimit() = generator(Style.HATHA).standingCount(params()).coerceAtMost(Style.HATHA.maxPoses)
+
+    fun beginFree() {
+        val s = store.settings.value
+        val p = SessionParams(s.style, Focus.BALANCED, 0, 1.0, 0, 0, prepSec = 0,
+            freeSec = s.freeMinutes.coerceIn(1, 120) * 60)
+        start(SessionPlan(p, p.focus, emptyList()))
     }
 
     fun createPlan() {
@@ -156,12 +166,16 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         refreshBlocked()
         val plan = _draft.value ?: return false
         if (plan.items.isEmpty() && plan.params.savasanaSec == 0) return false
+        start(plan)
+        return true
+    }
+
+    private fun start(plan: SessionPlan) {
         // The music playing now carries on into the practice: the room fades out as the practice fades in.
         // A saved piece that was playing starts again as it is; anything else as a new piece of the same preset.
         val playing = listening.state.value
         listening.stop(fadeSec = 4.0)
         controller.start(plan, generator(plan.params.style), playing?.preset, playing?.takeIf { it.replay }?.piece, playing?.options)
-        return true
     }
 
     // ───── music: the Listening Room changes the practice's music while one runs ─────
@@ -240,7 +254,7 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         store.update(change)
         val o = store.settings.value.musicOptions()
         fun keepArrangement(current: MusicOptions) = o.copy(tabla = current.tabla, meteredFlute = current.meteredFlute,
-            melodyEcho = current.melodyEcho, legacyInstruments = current.legacyInstruments, mehfilPercussion = current.mehfilPercussion)
+            courtyardSpeed = current.courtyardSpeed, melodyEcho = current.melodyEcho, legacyInstruments = current.legacyInstruments, mehfilPercussion = current.mehfilPercussion)
         if (inPractice) controller.music.value?.let { controller.setMusicOptions(keepArrangement(it.options)) }
         else listening.state.value?.let { listening.setOptions(keepArrangement(it.options)) }
     }

@@ -5,6 +5,7 @@ import sadhana.core.library.Library
 import sadhana.core.library.SunSalutation
 import sadhana.core.model.Asana
 import sadhana.core.model.Focus
+import sadhana.core.model.Position
 import sadhana.core.model.Role
 import sadhana.core.model.Style
 import kotlin.math.roundToInt
@@ -25,7 +26,10 @@ data class SessionParams(
     /** 1 beginner, 2 intermediate, 3 advanced. */
     val maxLevel: Int = 2,
     val manualYinSides: Boolean = false,
+    val freeSec: Int = 0,
 ) {
+    val noMat get() = focus == Focus.NO_MAT
+    val closingName get() = if (noMat) "Seated meditation" else "Savasana"
     val waitForSide get() = style == Style.YIN && manualYinSides
     val timedSwitchSec get() = if (waitForSide) 0 else switchSec
 }
@@ -55,6 +59,8 @@ data class SessionPlan(
     val focus: Focus,
     val items: List<PlanItem>,
 ) {
+    val free get() = params.freeSec > 0
+
     /** Adjacent poses linked by required counterposes, including chains such as Shoulderstand, Plough, Fish. */
     fun removalGroup(index: Int): IntRange {
         fun linked(i: Int): Boolean {
@@ -89,14 +95,16 @@ object Timing {
 
     fun total(plan: SessionPlan): Int {
         val p = plan.params
+        if (plan.free) return p.freeSec
         return p.prepSec + plan.items.sumOf { itemSec(it, p) } + restCount(plan.items.size, p) * p.restSec + p.savasanaSec
     }
 
     /** A rough duration before a plan exists, from the average pose of the style. */
     fun estimate(p: SessionParams, library: List<Asana> = Library.all): Int {
-        val pool = library.filter { it.style == p.style && it.roles.isNotEmpty() && it.level <= p.maxLevel }
+        if (p.freeSec > 0) return p.freeSec
+        val pool = library.filter { (!p.noMat || it.position == Position.STANDING) && it.style == p.style && it.roles.isNotEmpty() && it.level <= p.maxLevel }
         val avg = pool.map { a -> holdFor(a, p.holdScale).let { if (a.sides) it * 2 + p.timedSwitchSec else it } }.average().takeIf { it.isFinite() } ?: 0.0
-        val sun = if (p.style == Style.HATHA) p.sunRounds * SunSalutation.round.size * p.sunStepSec else 0
+        val sun = if (!p.noMat && p.style == Style.HATHA) p.sunRounds * SunSalutation.round.size * p.sunStepSec else 0
         val items = p.poseCount + if (sun > 0) 1 else 0
         return (p.prepSec + p.poseCount * avg + sun + restCount(items, p) * p.restSec + p.savasanaSec).roundToInt()
     }

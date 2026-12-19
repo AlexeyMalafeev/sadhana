@@ -120,7 +120,7 @@ options, crossfading from the old instance (3 s in, 4 s out);
 
 ### Melody echo (`MelodyEcho.kt`)
 
-New Bansuri, Solo Bansuri, Kalimba and Santoor pieces use the filtered repeat
+New Bansuri, Kalimba and Santoor pieces use the filtered repeat
 from Mehfil’s Courtyard. Only the flute, tines or hammered strings feed
 the effect. The pad, drones, tabla and chimes retain their usual sound.
 The delay is 750 ms in free time or three quarters of the tabla beat.
@@ -142,7 +142,7 @@ pairs excerpts from 0:14 to 0:49 for each instrument.
 
 The Music lab **Tabla** switch is off by default. Mehfil has its own
 **Percussion** switch, on by default, for tabla, cajón and shaker.
-Bansuri, Shruti box and Night can add a pair
+Bansuri, Shruti box with bells and Night can add a pair
 of Indian hand drums. The lower drum (bayan) bends in pitch as palm
 pressure changes. The higher drum (dayan) rings on the tonic or gives a
 short, muted tap. Each strike combines decaying membrane tones with a
@@ -167,7 +167,7 @@ Each syllable names a stroke. A slash marks the halfway point.
 - **Bansuri** and **Shruti box** use six-beat Dadra, *Dha Dhin Na / Dha Tin Na*.
   Bansuri opens with a minute of flute and pad, then adds tabla at
   43–50 bpm. Shruti box starts the drums after 12 seconds at 34–41 bpm.
-  Shruti box and bells stays unchanged.
+  The bells keep their independent melody. Older plain Shruti recordings can replay with tabla.
 
 **One rhythm per piece.** The seed chooses one of eight written patterns
 for the cycle length. That choice lasts for the whole piece, including
@@ -300,7 +300,7 @@ and sixths beating slowly against a drone.
   to hear.
 - **Mehfil** tunes pitched parts against the tonic. **Custom mix** passes
   the switch to the layers that support it.
-- **Night, Kalimba, both Handpan presets and Mystical** ignore the switch.
+- **Night, Kalimba, both Handpan presets, Celestial, Majestic and Mystical** ignore the switch.
 
 ## Ebb and flow (`Dynamics.kt`)
 
@@ -542,6 +542,8 @@ two tanpuras drifting in and out of step, so the strings now wander.
   generator, so for the same seed the bowls play exactly as in the plain
   variant. No near-silent stretches.
 
+The plain Shruti box and Solo Bansuri identifiers are reserved for replay. Both are excluded from new selections and Shuffle. Shruti box and bells and accompanied Bansuri remain selectable.
+
 ### Shruti box (`ShrutiMusic.kt`)
 
 - Free reeds on Sa (C3–E3), Pa, upper Sa and a quieter low Sa; each reed is
@@ -680,9 +682,10 @@ to the pitched instruments.
 Darbar alternates plucked lute and flute. Riverside favours flute, Twilight
 puts the flute in the middle phrases, Earth lowers the lute and strengthens
 the bass, Dialogue swaps leads halfway through a phrase, and Moonlight
-softens percussion and plays at 51–59.25 beats per minute. The other five
-play at 58.5–66.75. All six run at 75% of the original Courtyard tempo,
-keeping the pitch and the natural decay of each note.
+softens percussion and plays at 61.2–71.1 beats per minute. The other five
+play at 70.2–80.1. New pieces use 90% of the original Courtyard tempo.
+The beat and echo delay scale together. Courtyard recordings without
+`courtyardSpeed` retain 75%. Original and Drift ignore this field.
 
 Flute and lute feed a filtered echo with a delay of three quarters of a
 beat, 26% feedback and a 16% return. The echo also feeds the shared reverb.
@@ -894,7 +897,16 @@ The vocal writing is shared with the original recordings.
 
 ### Mystical (`MysticalMusic.kt`)
 
-Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place as the harmony moves between five chords, each lasting 13–19 seconds. Like the Bansuri, the high bowed-glass voice moves by scale steps and occasional leaps. Its phrases start and finish on chord tones, with two to five notes, variable spacing and soft attacks. At low energy the phrase becomes a single note. At the lowest energy only the tonic and fifth remain, and at peak energy a high sustained voice joins. The new composition changes the melody of previously saved Mystical seeds.
+Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place as the harmony moves between five chords, each lasting 13–19 seconds. Like the Bansuri, the high bowed-glass voice moves by scale steps and occasional leaps. Its phrases start and finish on chord tones, with two to five notes, variable spacing and soft attacks. At low energy the phrase becomes a single note. At the lowest energy only the tonic and fifth remain, and at peak energy a high sustained voice joins. The current arrangement adds bowed bass, a harp answered by a bronze tone, and a quieter glass answer an octave lower, panned opposite the lead after 1.1 seconds. A separate random stream leaves the old melody intact. Recordings without `revisedInstrument` keep the earlier voices and trim.
+
+### Celestial and Majestic
+
+**Celestial** chooses a Lydian progression. Over eight pulses a five-note figure falls, then its reverse enters across the stereo field 1½ pulses later. The highest octave joins at peak energy. As energy drops, the reflected line and alternate notes fall away. Only the sustained chord remains at rest.
+
+**Majestic** uses a Dorian refrain in 6/8. Eight bars alternate with a changing response. A filter opens through each horn attack, above staggered bowed strings. A low frame drum uses five membrane resonances with different weights for centre and rim strokes. The drum rests during preparation and closing, and the horns give way to strings alone at the lowest energy.
+
+Free practice supplies a timed rise and fall to these and all other presets when Ebb and flow is enabled. See [the practice clock](practice_session.md).
+
 
 ## Ambience (`Ambience.kt`)
 
@@ -997,7 +1009,9 @@ quietly to keep the hammer strikes soft. Each `MusicPreset` has a fixed
 | Handpan grooves | +0.5 dB |
 | Santoor | +1.5 dB |
 | Loops | −0.5 dB |
-| Mystical | −1.5 dB |
+| Mystical | −3.5 dB (−1.5 dB on older recordings) |
+| Celestial | 0 dB |
+| Majestic | −2.5 dB |
 | All remaining fixed presets | 0 |
 
 Choir applies a separate correction for each arrangement, listed in
@@ -1023,14 +1037,16 @@ trims above. Anything that changes the reverb needs this again.
 
 Santoor and Loops (v1.9.0) were measured the same way and given their
 trims; the others were left as they were (each within 0.2 LU of its
-suggestion), and the spread across the measured presets was 0.5 LU. Across the same six seeds, Aeolian and Dorian Night averaged −25.1 and −25.0 LUFS. Kalimba’s original pool and its fourth tuning averaged −24.9 and −25.0 LUFS. With the expanded scale pools, six-seed means are −25.1 LUFS for Night, −25.0 for Kalimba, −24.7 for Handpan and −24.9 for Handpan grooves. All four retain their trims. The revised Mystical phrases averaged −24.7 LUFS over six seeds with the existing −1.5 dB trim, within 0.1 LU of the measured median.
+suggestion), and the spread across the measured presets was 0.5 LU. Across the same six seeds, Aeolian and Dorian Night averaged −25.1 and −25.0 LUFS. Kalimba’s original pool and its fourth tuning averaged −24.9 and −25.0 LUFS. With the expanded scale pools, six-seed means are −25.1 LUFS for Night, −25.0 for Kalimba, −24.7 for Handpan and −24.9 for Handpan grooves. All four retain their trims. Before adding strings and harp, the revised Mystical phrases averaged −24.7 LUFS over six seeds with the existing −1.5 dB trim, within 0.1 LU of the measured median.
 
 With the softer strings and stronger drone, Santoor averages −31.3 LUFS
 over six seeds, down from −24.9 LUFS in v2.5.0. Keep the +1.5 dB trim.
 Matching the median would raise the hammer strikes by 6.5 dB and undo
 the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
 
-Mehfil averages −25.9 LUFS across six seeds, 1.1 loudness units below
+The six-seed check for the standing and free practice update gave −24.8 LUFS for Celestial and −25.5 for Mehfil at 90%. Mystical measured −22.6 before reducing it by 2 dB and Majestic −22.2 before reducing it by 2.5 dB. The nine 90-second samples of the three new arrangements measure −25.5 to −24.4 LUFS with those changes. Render the comparisons with `DEMO_MINUTES=1.5` and `DEMO_ONLY=take-` or `DEMO_ONLY=tempo-`.
+
+At 75%, Mehfil averages −25.9 LUFS across six seeds, 1.1 loudness units below
 the median. The +0.5 dB trim keeps the balance of the approved Courtyard
 renders during quiet practice.
 
@@ -1053,6 +1069,16 @@ was −24.6 LUFS for Bansuri, −24.8 for Solo Bansuri, −25.0 for Kalimba,
 The median was −24.8 LUFS. Santoor retains its deliberately quieter
 balance at −31.2 LUFS. The existing preset trims still fit. The full
 render covered 125 files with no invalid samples.
+
+The current three-minute renders of the changed presets have the following levels.
+The full check with 90-second base tracks produced 148 renders with no invalid samples.
+
+| Render | Peak | RMS | Loudness | Energy split |
+|---|---|---|---|---|
+| Celestial | −11.1 dBFS | −26.5 dBFS | −24.6 LUFS | 24 / 68 / 6 / 2% |
+| Majestic | −12.1 dBFS | −26.6 dBFS | −24.6 LUFS | 21 / 64 / 11 / 4% |
+| Mystical | −9.8 dBFS | −25.5 dBFS | −23.5 LUFS | 16 / 77 / 5 / 1% |
+| Mehfil at 90% | −8.6 dBFS | −27.4 dBFS | −25.2 LUFS | 16 / 68 / 12 / 4% |
 
 These v2.6.0 measurements come from `./gradlew :core:renderDemos` at
 44.1 kHz. The fixed presets use one seeded three-minute render each,

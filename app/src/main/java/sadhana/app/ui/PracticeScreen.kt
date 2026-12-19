@@ -88,7 +88,7 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
         AlertDialog(
             onDismissRequest = { confirmEnd = false },
             title = { Text("End this practice?") },
-            text = { Text("The poses you've done so far are saved to your history.") },
+            text = { Text(if (st.plan.free) "Your practice time will be saved in History." else "The poses you've done so far are saved to your history.") },
             confirmButton = { TextButton(onClick = { confirmEnd = false; vm.controller.stop() }) { Text("End") } },
             dismissButton = { TextButton(onClick = { confirmEnd = false }) { Text("Continue") } },
         )
@@ -130,15 +130,16 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
             IconButton(onClick = { confirmEnd = true }) { Icon(Icons.Outlined.Close, "End practice") }
             Text(
                 when {
-                    st.phase == Phase.SAVASANA || st.phase == Phase.DONE || st.item == null -> "Savasana"
+                    plan.free -> "Free practice"
+                    st.phase == Phase.SAVASANA || st.phase == Phase.DONE || st.item == null -> plan.params.closingName
                     st.item is PlanItem.Sun -> "Sun Salutation"
                     else -> "Pose ${poseNumber.coerceAtLeast(1)} of ${plan.poses.size}"
                 },
                 style = MaterialTheme.typography.bodyMedium, color = Palette.textDim, textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
             )
-            Text(formatTime((st.totalRemainingMs / 1000).toInt()), style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
+            if (!plan.free) Text(formatTime(((st.totalRemainingMs + 999) / 1000).toInt()), style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
                 modifier = Modifier.padding(end = 4.dp))
-            IconButton(onClick = { showVoice = true }) {
+            if (!plan.free) IconButton(onClick = { showVoice = true }) {
                 Icon(Icons.Outlined.RecordVoiceOver, "Spoken pose instructions")
             }
         }
@@ -149,7 +150,7 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
         val imageId = imageFor(st)
         Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
             Crossfade(imageId, label = "pose image") { id ->
-                if (st.phase == Phase.SAVASANA || st.phase == Phase.DONE) SavasanaArt(Modifier.fillMaxSize())
+                if (plan.free || (plan.params.noMat && st.item == null) || st.phase == Phase.SAVASANA || st.phase == Phase.DONE) MoonArt(Modifier.fillMaxSize())
                 else PoseImage(id, Modifier.fillMaxSize(), corner = 24.dp, contentScale = androidx.compose.ui.layout.ContentScale.Fit)
             }
             if (st.phase == Phase.REST || st.phase == Phase.PREPARE) {
@@ -160,17 +161,17 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
         }
         Spacer(Modifier.height(16.dp))
 
-        Text(phaseLine(st).uppercase(), style = MaterialTheme.typography.labelLarge, color = Palette.lavender)
+        if (!plan.free) Text(phaseLine(st).uppercase(), style = MaterialTheme.typography.labelLarge, color = Palette.lavender)
         val (title, subtitle) = names(st)
         Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic, color = Palette.textDim, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
 
-        CountdownRing(st, Modifier.size(150.dp))
+        CountdownRing(st, Modifier.size(if (plan.free) 206.dp else 150.dp))
         Spacer(Modifier.height(12.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            IconButton(onClick = { vm.controller.replace() }, enabled = st.phase in setOf(Phase.PREPARE, Phase.REST, Phase.HOLD, Phase.SWITCH) && st.item is PlanItem.Pose,
+            if (!plan.free) IconButton(onClick = { vm.controller.replace() }, enabled = st.phase in setOf(Phase.PREPARE, Phase.REST, Phase.HOLD, Phase.SWITCH) && st.item is PlanItem.Pose,
                 modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Outlined.Shuffle, "Swap for a similar pose", modifier = Modifier.size(28.dp))
             }
@@ -178,7 +179,7 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = Palette.gold)) {
                 Icon(if (st.paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, if (st.paused) "Resume" else "Pause", modifier = Modifier.size(40.dp))
             }
-            IconButton(onClick = { vm.controller.skip() }, modifier = Modifier.size(56.dp)) {
+            if (!plan.free) IconButton(onClick = { vm.controller.skip() }, modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Outlined.SkipNext, "Skip", modifier = Modifier.size(32.dp))
             }
         }
@@ -194,7 +195,7 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
                 Text(music?.let { if (musicOn) musicLabel(it.preset, it.ambience, it.scaleLabel, it.options.arrangement, it.options.mehfil, it.options.mehfilVersion) else "Music off" } ?: "Music",
                     color = Palette.textDim, style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f, fill = false))
-                Icon(Icons.Outlined.Tune, "Music and voice volume", tint = Palette.textDim, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+                Icon(Icons.Outlined.Tune, if (plan.free) "Music volume" else "Music and voice volume", tint = Palette.textDim, modifier = Modifier.padding(start = 6.dp).size(18.dp))
             }
             if (asana != null) {
                 TextButton(onClick = {
@@ -224,17 +225,19 @@ private fun phaseLine(st: RunnerState): String = when (st.phase) {
     Phase.HOLD -> when (st.side) { Side.RIGHT -> "Right side"; Side.LEFT -> "Left side"; null -> if ((st.item as? PlanItem.Pose)?.asana?.dynamic == true) "Move with the breath" else "Hold" }
     Phase.SWITCH -> if (st.plan.params.waitForSide) "Resume for the left side" else "Switch sides"
     Phase.SUN -> SunSalutation.round[st.sunStep].breath + " · round ${st.sunRound + 1}"
-    Phase.SAVASANA -> "Relax completely"
+    Phase.FREE -> "Free practice"
+    Phase.SAVASANA -> if (st.plan.params.noMat) "Sit comfortably" else "Relax completely"
     Phase.DONE -> "Namaste"
 }
 
 private fun names(st: RunnerState): Pair<String, String?> = when (st.phase) {
     Phase.SUN -> SunSalutation.round[st.sunStep].let { it.name to "${it.sanskrit} — ${it.cue}" }
-    Phase.SAVASANA, Phase.DONE -> "Savasana" to "Corpse pose"
+    Phase.FREE -> "Time remaining" to null
+    Phase.SAVASANA, Phase.DONE -> st.plan.params.closingName to if (st.plan.params.noMat) null else "Corpse pose"
     else -> when (val i = st.item) {
         is PlanItem.Pose -> i.asana.english to i.asana.sanskrit
         is PlanItem.Sun -> "Sun Salutation" to "Surya Namaskara · ${i.rounds} ${if (i.rounds == 1) "round" else "rounds"}"
-        null -> "Savasana" to "Corpse pose"
+        null -> st.plan.params.closingName to if (st.plan.params.noMat) null else "Corpse pose"
     }
 }
 
@@ -242,7 +245,7 @@ private fun names(st: RunnerState): Pair<String, String?> = when (st.phase) {
 private fun CountdownRing(st: RunnerState, modifier: Modifier) {
     val fraction = if (st.phaseMs > 0) st.remainingMs.toFloat() / st.phaseMs else 0f
     val ringColor = when (st.phase) {
-        Phase.HOLD, Phase.SUN, Phase.SAVASANA -> Palette.gold
+        Phase.HOLD, Phase.SUN, Phase.SAVASANA, Phase.FREE -> Palette.gold
         else -> Palette.lavender
     }
     Box(modifier, contentAlignment = Alignment.Center) {
@@ -271,7 +274,7 @@ fun HowTo(a: Asana) {
 }
 
 @Composable
-private fun SavasanaArt(modifier: Modifier) {
+private fun MoonArt(modifier: Modifier) {
     Box(modifier.background(Palette.surface, RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             // A quiet moon over still water.

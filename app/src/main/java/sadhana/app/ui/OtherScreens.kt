@@ -70,6 +70,7 @@ import sadhana.app.data.Store
 import sadhana.core.library.Library
 import sadhana.core.library.PosePlacement
 import sadhana.core.model.Asana
+import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Timing
 import java.io.IOException
@@ -82,7 +83,8 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
 private fun SessionRecord.practiceContents(): String {
-    if (savasanaOnly) return "Savasana"
+    if (freePractice) return "Unguided"
+    if (savasanaOnly) return if (focus == Focus.NO_MAT) "Seated meditation" else "Savasana"
     val rounds = if (sunRounds == 1) "1 Sun Salutation round" else "$sunRounds Sun Salutation rounds"
     if (poseIds.isEmpty() && sunRounds > 0) return rounds
     val poses = if (poseIds.size == 1) "1 pose" else "${poseIds.size} poses"
@@ -97,7 +99,7 @@ fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
         Column(Modifier.padding(pad).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (r == null) { Button(onClick = onDone) { Text("Done") }; return@Column }
             Text(if (r.finished) "Practice complete" else "Practice ended early", style = MaterialTheme.typography.headlineSmall)
-            Text("${r.style.label} · ${r.focus.label} · ${formatTime(r.durationSec)}", color = Palette.gold)
+            Text("${if (r.freePractice) "Free practice" else "${r.style.label} · ${r.focus.label}"} · ${formatTime(r.durationSec)}", color = Palette.gold)
             Text(r.practiceContents(), color = Palette.textDim)
             Spacer(Modifier.height(8.dp))
             for (id in r.poseIds) Library[id]?.let { a ->
@@ -363,7 +365,10 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = 24.dp)) {
             item {
                 val week = history.filter { Store.dayOf(it) in today.minusDays(6)..today }
-                Text("Streak: ${Store.streak(history, today)} days · Last 7 days: ${week.size} sessions, ${week.sumOf { it.durationSec } / 60} min",
+                val streak = Store.streak(history, today)
+                val days = if (streak == 1) "1 day" else "$streak days"
+                val sessions = if (week.size == 1) "1 session" else "${week.size} sessions"
+                Text("Streak: $days · Last 7 days: $sessions, ${week.sumOf { it.durationSec } / 60} min",
                     color = Palette.gold, modifier = Modifier.padding(vertical = 8.dp))
                 if (history.isEmpty()) Text("No practices yet.", color = Palette.textDim)
             }
@@ -375,7 +380,7 @@ fun HistoryScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                     val date = Store.dayOf(r)
                     val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, fmt.locale)
                     val focus = if (r.manualDate == null) " · ${r.focus.label}" else ""
-                    Text("$weekday, ${fmt.format(date)} · ${r.style.label}$focus", style = MaterialTheme.typography.titleMedium)
+                    Text("$weekday, ${fmt.format(date)} · ${if (r.freePractice) "Free practice" else "${r.style.label}$focus"}", style = MaterialTheme.typography.titleMedium)
                     val summary = if (r.manualDate != null) "${r.durationSec / 60} min · Logged manually" else
                         "${formatTime(r.durationSec)} · ${r.practiceContents()}${if (!r.finished) " · ended early" else ""}" +
                             (r.music?.takeIf { open != r.startedAt }?.let { recordedPieceLabel(it) }?.let { " · $it" } ?: "")

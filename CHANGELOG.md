@@ -6,6 +6,12 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Hatha’s No Mat focus keeps every pose standing and offers an optional seated meditation in place of Savasana.
+- Choose Free on the home screen for 1–120 minutes of independent practice with music, Ebb and flow, closing bowls and a history entry. There are no suggested poses or spoken cues.
+- Celestial combines falling crystal notes with a rising answer. Majestic pairs horns and strings with a frame drum. Mystical gains low strings, harp, bronze tones and an octave echo.
+- New Mehfil performances play at 90% of the original Courtyard tempo, up from 75%. Existing Mehfil and Mystical recordings retain their sound.
+- Solo Bansuri and plain Shruti box leave the picker and Shuffle. Saved pieces still play. Tabla is now available with Shruti box and bells.
+
 ## [v2.9.0] — 2026-12-16
 
 - New Bansuri pieces with tabla open freely for a minute, then the flute and drums share a beat. The same eight drum patterns keep their accents through the quieter part of each loop. Previously saved pieces keep their original timing.

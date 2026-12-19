@@ -17,6 +17,39 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class RunnerTest {
+    @Test fun freeTimerHasNoInstructionsAndCountsOnlyActiveTime() {
+        val cues = mutableListOf<Cue>()
+        val plan = Generator().generate(plan(sun = 1).params.copy(freeSec = 60))
+        assertTrue(plan.items.isEmpty())
+        assertEquals(60, plan.totalSec)
+        val runner = SessionRunner(plan, instructions = SpokenInstructions.FULL, onCue = cues::add)
+        runner.start()
+        assertEquals(Phase.FREE, runner.state.phase)
+        runner.advance(27000)
+        assertTrue(sadhana.core.run.practiceEnergy(runner.state) > .95f)
+        runner.togglePause()
+        runner.advance(30000)
+        runner.togglePause()
+        assertEquals(33000L, runner.state.totalRemainingMs)
+        runner.advance(32999)
+        assertEquals(0f, sadhana.core.run.practiceEnergy(runner.state))
+        runner.advance(1)
+        assertTrue(runner.isDone)
+        assertEquals(60000L, runner.state.elapsedMs)
+        assertEquals(listOf<Cue>(Cue.Sound(Chime.FINISH)), cues)
+    }
+
+    @Test fun noMatOnlyAnnouncesASeatedClosing() {
+        val cues = mutableListOf<Cue>()
+        val plan = Generator().generate(plan(sun = 2).params.copy(focus = Focus.NO_MAT, poseCount = 1, savasanaSec = 60))
+        val runner = SessionRunner(plan, onCue = cues::add)
+        runner.start()
+        runner.advance(plan.totalSec * 1000L)
+        assertTrue(runner.isDone)
+        val words = cues.filterIsInstance<Cue.Say>().joinToString { it.text }.lowercase()
+        assertTrue("seated meditation" in words && "lie down" !in words && "savasana" !in words)
+    }
+
     private fun plan(sun: Int = 0, savasana: Int = 300, rest: Int = 15) = Generator(random = Random(7)).generate(
         SessionParams(Style.HATHA, Focus.BALANCED, 8, 1.0, rest, savasana, sunRounds = sun))
 

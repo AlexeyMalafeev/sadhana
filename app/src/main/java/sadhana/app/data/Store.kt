@@ -178,7 +178,7 @@ class Store(context: Context) {
 
     /** Pose ids of the latest sessions of [style], newest first, for the generator's variety penalty. */
     fun recentPoseSets(style: Style, n: Int = 3): List<Set<String>> =
-        _history.value.filter { it.style == style && it.manualDate == null }.take(n).map { it.poseIds.toSet() }
+        _history.value.filter { it.style == style && it.manualDate == null && !it.freePractice }.take(n).map { it.poseIds.toSet() }
 
     companion object {
         fun practiceDay(time: ZonedDateTime = ZonedDateTime.now()): LocalDate =

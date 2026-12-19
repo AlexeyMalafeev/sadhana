@@ -64,12 +64,12 @@ class SessionService : LifecycleService() {
                 if (key == lastKey) return@collectLatest
                 lastKey = key
                 getSystemService(NotificationManager::class.java)
-                    .notify(NOTIFICATION_ID, build(title, text, st.remainingMs, st.paused))
+                    .notify(NOTIFICATION_ID, build(title, text, st.remainingMs, st.paused, st.plan.free))
             }
         }
     }
 
-    private fun build(title: String, text: String, remainingMs: Long, paused: Boolean): Notification {
+    private fun build(title: String, text: String, remainingMs: Long, paused: Boolean, free: Boolean = false): Notification {
         fun action(a: String) = PendingIntent.getService(this, a.hashCode(), Intent(this, SessionService::class.java).setAction(a),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
@@ -93,7 +93,7 @@ class SessionService : LifecycleService() {
                 }
             }
             .addAction(0, if (paused) "Resume" else "Pause", action(ACTION_PAUSE))
-            .addAction(0, "Skip", action(ACTION_SKIP))
+            .apply { if (!free) addAction(0, "Skip", action(ACTION_SKIP)) }
             .addAction(0, "End", action(ACTION_STOP))
             .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1))
             .build()

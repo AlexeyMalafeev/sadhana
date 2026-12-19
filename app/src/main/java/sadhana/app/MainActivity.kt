@@ -144,6 +144,7 @@ private fun App(
     NavHost(nav, startDestination = "home") {
         composable("home") {
             HomeScreen(vm,
+                onFree = { vm.beginFree(); nav.navigate("practice") { popUpTo("home") } },
                 onCreate = { vm.createPlan(); nav.navigate("preview") },
                 onLibrary = { nav.navigate("library") },
                 onHistory = { nav.navigate("history") },

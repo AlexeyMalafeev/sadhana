@@ -1,5 +1,9 @@
 package sadhana.app.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,31 +34,41 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import sadhana.app.data.Store
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Timing
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
-    vm: MainViewModel, onCreate: () -> Unit, onLibrary: () -> Unit, onHistory: () -> Unit,
+    vm: MainViewModel, onFree: () -> Unit, onCreate: () -> Unit, onLibrary: () -> Unit, onHistory: () -> Unit,
     onSettings: () -> Unit, onResume: () -> Unit, running: Boolean,
     onListen: () -> Unit, listening: String?,
 ) {
     val s by vm.store.settings.collectAsState()
     val history by vm.store.history.collectAsState()
     val st = s.forStyle(s.style)
+    var free by rememberSaveable { mutableStateOf(false) }
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onFree() }
+    val noMat = vm.focus == Focus.NO_MAT
+    val prefs by vm.store.prefs.collectAsState()
+    val limit = if (noMat) remember(s, prefs) { vm.standingLimit() } else s.style.maxPoses
+    val count = minOf(limit, st.poseCount)
 
     Screen("Sadhana", actions = {
         IconButton(onClick = onListen) { Icon(Icons.Outlined.Headphones, "Listening Room") }
@@ -84,18 +98,39 @@ fun HomeScreen(
                 }
             }
 
-            Section("Style", help = if (s.style == Style.HATHA) "Held postures in a classic arc: warm up, standing and balancing poses, backbends, forward bends, twists, inversions, rest."
+            Section("Practice", help = if (free) "Choose your own poses and pace. Only the timer and music run."
+                    else if (noMat) "Standing poses only. Finish with an optional seated meditation."
+                    else if (s.style == Style.HATHA) "Held postures in a classic arc: warm up, standing and balancing poses, backbends, forward bends, twists, inversions, rest."
                     else "Long, passive holds of several minutes, mostly on the floor, working into the hips, spine and connective tissue.") {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     Style.entries.forEachIndexed { i, style ->
                         SegmentedButton(
-                            selected = s.style == style,
-                            onClick = { vm.setStyle(style) },
-                            shape = SegmentedButtonDefaults.itemShape(i, Style.entries.size),
+                            selected = !free && s.style == style,
+                            onClick = { free = false; vm.setStyle(style) },
+                            shape = SegmentedButtonDefaults.itemShape(i, Style.entries.size + 1),
                         ) { Text(style.label) }
                     }
+                    SegmentedButton(selected = free, onClick = { free = true },
+                        shape = SegmentedButtonDefaults.itemShape(Style.entries.size, Style.entries.size + 1)) { Text("Free") }
                 }
+            }
 
+            if (free) {
+                val minutes = s.freeMinutes.coerceIn(1, 120)
+                fun duration(value: Int) = vm.updateSettings { it.copy(freeMinutes = value) }
+                Section("Free practice") {
+                    Text("Choose your own poses. No spoken cues. The bowls ring when time is up, and the practice appears in History.")
+                    StepSlider("Duration", minutes, 1..120, valueText = "$minutes min") { duration(it) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(onClick = { duration(minutes - 1) }, enabled = minutes > 1) { Text("−1 min") }
+                        TextButton(onClick = onListen) { Text("Listening Room") }
+                        TextButton(onClick = { duration(minutes + 1) }, enabled = minutes < 120) { Text("+1 min") }
+                    }
+                }
+                Button(onClick = {
+                    if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) else onFree()
+                }, enabled = !running, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Begin free practice") }
+                return@Column
             }
 
             Section("Focus") {
@@ -106,10 +141,12 @@ fun HomeScreen(
                 }
             }
 
+            if (noMat) Text("Standing poses only. You can meditate on a chair at the end.")
             if (vm.focus == Focus.DIGESTION) Text("Favours reclining twists, gentle backbends and folds such as Child’s Pose.")
             if (vm.focus == Focus.GENTLE) Text("Gentle favours easier poses. Some standing and strength work can still appear.")
             Section("Length") {
-                StepSlider("Poses", st.poseCount, 0..s.style.maxPoses, valueText = "${st.poseCount}") { v ->
+                if (limit == 0) Text("No standing poses available. Check your pose blocks and difficulty.")
+                else StepSlider("Poses", count, 0..limit, valueText = "$count") { v ->
                     vm.updateSettings { it.withStyle(it.style, st.copy(poseCount = v)) }
                 }
                 StepSlider("Hold time", (st.holdScale * 10).toInt(), 5..20, valueText = "×%.1f".format(st.holdScale)) { v ->
@@ -118,21 +155,27 @@ fun HomeScreen(
                 StepSlider("Rest between poses", st.restSec, 0..60, step = 5, valueText = "${st.restSec} s") { v ->
                     vm.updateSettings { it.withStyle(it.style, st.copy(restSec = v)) }
                 }
-                StepSlider("Savasana", st.savasanaSec / 60, 0..15, valueText = if (st.savasanaSec == 0) "Off" else "${st.savasanaSec / 60} min") { v ->
+                if (noMat) {
+                    val minutes = s.meditationSec / 60
+                    StepSlider("Seated meditation", minutes, 0..15, valueText = if (minutes == 0) "Off" else "$minutes min") { v ->
+                        vm.updateSettings { it.copy(meditationSec = v * 60) }
+                    }
+                } else StepSlider("Savasana", st.savasanaSec / 60, 0..15, valueText = if (st.savasanaSec == 0) "Off" else "${st.savasanaSec / 60} min") { v ->
                     vm.updateSettings { it.withStyle(it.style, st.copy(savasanaSec = v * 60)) }
                 }
-                if (s.style == Style.HATHA) {
+                if (!noMat && s.style == Style.HATHA) {
                     StepSlider("Sun Salutations", s.sunRounds, 0..6, valueText = when (s.sunRounds) { 0 -> "Off"; 1 -> "1 round"; else -> "${s.sunRounds} rounds" }) { v ->
                         vm.updateSettings { it.copy(sunRounds = v) }
                     }
                 }
             }
 
-            val params = vm.params(s)
+            val params = vm.params(s).copy(poseCount = count)
             val hasPractice = params.poseCount > 0 || params.savasanaSec > 0 || params.sunRounds > 0
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                 val estimate = when {
                     hasPractice -> "About ${formatMinutes(Timing.estimate(params, library))}"
+                    noMat -> "Add a standing pose or seated meditation."
                     s.style == Style.HATHA -> "Add a pose, Sun Salutations or Savasana."
                     else -> "Add a pose or Savasana."
                 }

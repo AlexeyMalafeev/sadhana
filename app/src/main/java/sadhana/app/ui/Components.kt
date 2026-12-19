@@ -105,19 +105,20 @@ fun secLabel(s: Int) = if (s >= 60 && s % 60 == 0) "${s / 60} min" else if (s > 
 /** Title and one-line text for the current moment, used by the notification and the practice screen. */
 fun describe(st: RunnerState): Pair<String, String> {
     val item = st.item
+    val name = if (item == null) st.plan.params.closingName else itemName(item)
     return when (st.phase) {
-        Phase.PREPARE -> "Get ready" to "First: ${itemName(item)}"
-        Phase.REST -> (if (st.plan.params.style.name == "YIN") "Rebound" else "Rest") to "Next: ${itemName(item)}"
-        Phase.HOLD -> itemName(item) to when (st.side) { Side.RIGHT -> "Right side"; Side.LEFT -> "Left side"; null -> "Hold" }
-        Phase.SWITCH -> "Switch sides" to itemName(item)
+        Phase.PREPARE -> "Get ready" to "First: $name"
+        Phase.REST -> (if (st.plan.params.style.name == "YIN") "Rebound" else "Rest") to "Next: $name"
+        Phase.HOLD -> name to when (st.side) { Side.RIGHT -> "Right side"; Side.LEFT -> "Left side"; null -> "Hold" }
+        Phase.SWITCH -> "Switch sides" to name
         Phase.SUN -> SunSalutation.round[st.sunStep].name to "Sun Salutation · round ${st.sunRound + 1}"
-        Phase.SAVASANA -> "Savasana" to "Rest completely"
+        Phase.FREE -> "Free practice" to "Time remaining"
+        Phase.SAVASANA -> st.plan.params.closingName to if (st.plan.params.noMat) "Sit comfortably" else "Rest completely"
         Phase.DONE -> "Practice complete" to "Namaste"
     }
 }
 
-fun itemName(item: PlanItem?): String = when (item) {
+private fun itemName(item: PlanItem): String = when (item) {
     is PlanItem.Pose -> item.asana.english
     is PlanItem.Sun -> "Sun Salutation"
-    null -> "Savasana"
 }

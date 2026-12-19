@@ -58,6 +58,21 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h1>Sadhana Listening Room</h1>
   <p class="lede">These are fixed recordings from several versions of Sadhana. In the app, starting a new piece can change the key, melody and rhythm.</p>
 
+  <h2>Celestial and Majestic</h2>
+  <p class="lede">Three performances each. In Celestial, follow the falling notes and their rising answer. In Majestic, listen for the low drum under the horns.</p>
+  <div class="group" id="sky"></div>
+
+  <h2>Mystical</h2>
+  <p class="lede">Each pair shares a melody. Listen for low strings beneath the glass and a harp note answered by bronze.</p>
+  <div class="group" id="glass"></div>
+
+  <h2>Shruti box and bells</h2>
+  <div class="group" id="reed"></div>
+
+  <h2>Mehfil tempo</h2>
+  <p class="lede">Each set of three starts the same performance at a different speed. The echo follows the beat.</p>
+  <div class="group" id="tempo"></div>
+
   <h2>Santoor, Loops and Handpan</h2>
   <p class="lede">Compare the same 30 seconds before and after each instrument change. Both Santoor clips include the same echo.</p>
   <div class="group" id="instruments"></div>
@@ -144,6 +159,28 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
+  { g: "reed", f: "tabla-shruti_bells", n: "Shruti box and bells · with tabla", d: "The drums enter at 0:12", len: "1:30" },
+  { g: "glass", f: "take-mystical-42-before", n: "Mystical 1 · before", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical-42", n: "Mystical 1 · now", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical-153-before", n: "Mystical 2 · before", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical-153", n: "Mystical 2 · now", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical-708-before", n: "Mystical 3 · before", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical-708", n: "Mystical 3 · now", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-42", n: "Celestial · 1", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-153", n: "Celestial · 2", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-708", n: "Celestial · 3", d: "", len: "1:30" },
+  { g: "sky", f: "take-majestic-42", n: "Majestic · 1", d: "", len: "1:30" },
+  { g: "sky", f: "take-majestic-153", n: "Majestic · 2", d: "", len: "1:30" },
+  { g: "sky", f: "take-majestic-708", n: "Majestic · 3", d: "", len: "1:30" },
+  { g: "tempo", f: "tempo-darbar-75", n: "Darbar · 75%", d: "v2.9", len: "1:30" },
+  { g: "tempo", f: "tempo-darbar-90", n: "Darbar · 90%", d: "Selected tempo", len: "1:30" },
+  { g: "tempo", f: "tempo-darbar-100", n: "Darbar · 100%", d: "Original tempo", len: "1:30" },
+  { g: "tempo", f: "tempo-riverside-75", n: "Riverside · 75%", d: "v2.9", len: "1:30" },
+  { g: "tempo", f: "tempo-riverside-90", n: "Riverside · 90%", d: "Selected tempo", len: "1:30" },
+  { g: "tempo", f: "tempo-riverside-100", n: "Riverside · 100%", d: "Original tempo", len: "1:30" },
+  { g: "tempo", f: "tempo-twilight-75", n: "Twilight · 75%", d: "v2.9", len: "1:30" },
+  { g: "tempo", f: "tempo-twilight-90", n: "Twilight · 90%", d: "Selected tempo", len: "1:30" },
+  { g: "tempo", f: "tempo-twilight-100", n: "Twilight · 100%", d: "Original tempo", len: "1:30" },
   { g: "instruments", f: "instrument-santoor-before", n: "Santoor · before", d: "Listen for the bouncing hammer at 0:10", len: "0:30" },
   { g: "instruments", f: "instrument-santoor-after", n: "Santoor · now", d: "", len: "0:30" },
   { g: "instruments", f: "instrument-loops-before", n: "Loops · before", d: "The piano enters at 0:07", len: "0:30" },
@@ -241,6 +278,7 @@ const nowEl = document.getElementById("now");
 const timeEl = document.getElementById("time");
 const play = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
 const pause = '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
+const canLayerNature = new Set(["reed", "glass", "sky", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
 let current = null;
 let ambience = "";
 
@@ -263,7 +301,7 @@ function render() {
     t.el.setAttribute("aria-label", (on ? "Pause " : "Play ") + t.n);
   }
   if (!current) return;
-  const extra = (current.g === "instruments" || current.g === "tabla" || current.g === "repeats" || current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience ? ` <span>with ${ambience}</span>` : "";
+  const extra = canLayerNature.has(current.g) && ambience ? ` <span>with ${ambience}</span>` : "";
   nowEl.innerHTML = current.n + extra + (main.paused ? " <span>· paused</span>" : "");
 }
 
@@ -272,7 +310,7 @@ function sample(name) {
 }
 
 function syncUnder() {
-  const want = current && (current.g === "instruments" || current.g === "tabla" || current.g === "repeats" || current.g === "courtyard" || current.g === "new" || current.g === "music" || current.g === "flow" || current.g === "melody") && ambience && !main.paused;
+  const want = current && canLayerNature.has(current.g) && ambience && !main.paused;
   if (!want) { under.pause(); return; }
   const src = sample("ambience-" + ambience);
   if (under.getAttribute("src") !== src) { under.src = src; }

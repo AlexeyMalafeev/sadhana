@@ -63,7 +63,7 @@ Off cuts an instruction short. Limited lets the main description finish
 and stops any bullet in progress. New lines wait while the clock is paused.
 The left side uses the usual side-change cue. Sun Salutations have a single
 movement instruction, spoken at either enabled level if it fits after the
-breath and movement name. Savasana has its own guided entry and closing cues.
+breath and movement name. Savasana has its own guided entry and closing cues. No Mat announces seated meditation and allows a chair. Free practice suppresses all speech, including the closing words.
 
 ## Names
 

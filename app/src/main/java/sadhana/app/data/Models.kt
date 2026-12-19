@@ -81,6 +81,8 @@ data class Settings(
     val keepScreenOn: Boolean = true,
     @SerialName("learnedInversions") // Preserve existing choices in settings and backups.
     val learnedPoses: Set<String> = emptySet(),
+    val freeMinutes: Int = 20,
+    val meditationSec: Int = 0,
     val manualYinSides: Boolean = false,
     val posePlacements: Map<String, PosePlacement> = emptyMap(),
     val transferHoldSec: Map<String, Int> = emptyMap(),
@@ -93,7 +95,13 @@ data class Settings(
     fun currentMusicChoices(): Settings {
         val old = setOf(MusicPreset.CHOIR.name, MusicPreset.CHOIR_UPLIFTING.name)
         val skips = if (shuffleSkip.containsAll(old)) shuffleSkip + MusicPreset.ENSEMBLE.name else shuffleSkip
-        return copy(music = if (music.name in old) MusicPreset.ENSEMBLE else music, shuffleSkip = skips - old)
+        val choice = when {
+            music.name in old -> MusicPreset.ENSEMBLE
+            music == MusicPreset.SHRUTI -> MusicPreset.SHRUTI_BELLS
+            music == MusicPreset.BANSURI_SOLO -> MusicPreset.BANSURI
+            else -> music
+        }
+        return copy(music = choice, shuffleSkip = skips - old - "SHRUTI" - "BANSURI_SOLO")
     }
 
     fun newMusicOptions(choice: MusicPreset, preset: MusicPreset, previous: ChoirArrangement?, lastMehfil: String? = null): MusicOptions {
@@ -125,6 +133,7 @@ data class SessionRecord(
     /** The calendar date chosen for a practice logged outside the app, kept across time zones. */
     val manualDate: String? = null,
     val savasanaOnly: Boolean = false,
+    val freePractice: Boolean = false,
 )
 
 /**
@@ -148,6 +157,7 @@ data class MusicPiece(
     val melodyEcho: Boolean = false,
     val meteredFlute: Boolean = false,
     val revisedInstrument: Boolean = false,
+    val courtyardSpeed: Double? = null,
 ) {
     /** Record switches only for the presets they change, so replay labels describe what played. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
@@ -165,7 +175,8 @@ data class MusicPiece(
             options.mehfilVersion.name.takeIf { preset == MusicPreset.MEHFIL && options.mehfilVersion != MehfilVersion.ORIGINAL },
             options.melodyEcho && preset in MusicPreset.withEcho,
             options.meteredFlute && preset == MusicPreset.BANSURI && options.tabla,
-            !options.legacyInstruments && preset in MusicPreset.revisedInstruments)
+            !options.legacyInstruments && preset in MusicPreset.revisedInstruments,
+            options.courtyardSpeed.takeIf { it != .75 && preset == MusicPreset.MEHFIL && options.mehfilVersion == MehfilVersion.COURTYARD })
     fun versionOrNull() = if (mehfilVersion == null) MehfilVersion.ORIGINAL else MehfilVersion.entries.find { it.name == mehfilVersion }
     fun mehfilOrNull() = MehfilArrangement.entries.find { it.name == arrangement }
     fun arrangementOrNull() = ChoirArrangement.entries.find { it.name == arrangement }
@@ -176,6 +187,8 @@ data class MusicPiece(
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
     fun options() = MusicOptions(mehfil = mehfilOrNull(),
+        courtyardSpeed = if (preset == MusicPreset.MEHFIL.name && versionOrNull() == MehfilVersion.COURTYARD)
+            courtyardSpeed?.takeIf { it in 0.75..1.0 } ?: 0.75 else 0.9,
         legacyInstruments = !revisedInstrument && presetOrNull() in MusicPreset.revisedInstruments,
         melodyEcho = melodyEcho, meteredFlute = !tabla || meteredFlute,
         mehfilVersion = if (preset == MusicPreset.MEHFIL.name) versionOrNull() ?: MehfilVersion.ORIGINAL else MehfilVersion.COURTYARD,

@@ -37,6 +37,7 @@ internal object Templates {
 
     fun skeleton(style: Style, focus: Focus): List<Role> = when (style) {
         Style.HATHA -> when (focus) {
+            Focus.NO_MAT -> listOf(STANDING, STANDING, BALANCE, STANDING)
             Focus.HIPS -> listOf(SEATED, STANDING, WARMUP, COOLDOWN, TWIST, BACKBEND, SEATED, BALANCE)
             Focus.SPINE -> listOf(BACKBEND, TWIST, WARMUP, STANDING, SEATED, BACKBEND, COOLDOWN, BALANCE)
             Focus.HAMSTRINGS -> listOf(SEATED, STANDING, WARMUP, TWIST, BACKBEND, SEATED, COOLDOWN, INVERSION)
@@ -89,7 +90,7 @@ internal object Templates {
         "y_sphinx", "y_supported_bridge", "y_reclining_twist")
 
     /** No block grows beyond this, however long the practice. */
-    fun cap(role: Role): Int = when (role) {
+    fun cap(role: Role, focus: Focus): Int = if (focus == Focus.NO_MAT) Style.HATHA.maxPoses else when (role) {
         WARMUP -> 4; STANDING -> 8; BALANCE -> 4; CORE -> 3; BACKBEND -> 4; SEATED -> 6
         TWIST -> 3; INVERSION -> 3; COOLDOWN -> 3
         YIN_OPENING -> 2; YIN_HIPS -> 5; YIN_FORWARD -> 3; YIN_BACKBEND -> 3; YIN_UPPER -> 3

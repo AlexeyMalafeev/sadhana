@@ -30,8 +30,12 @@ me replaced by a concrete one) and a list of `PlanItem`s, each either a
 ### 1. Resolve the focus
 
 Surprise me picks uniformly among the style's other foci (Full body
-included). **Gentle** also caps difficulty at beginner for this practice;
+included, No Mat excluded). **Gentle** also caps difficulty at beginner for this practice;
 Swap applies the same cap.
+
+Hatha **No Mat** filters every candidate, including additions, swaps, preparations and counterposes, by `Position.STANDING`. The first four slots favour standing, standing, balance and standing, in that priority order. The style limit replaces the normal block caps. The first standing pick has order zero when possible. Home caps the displayed count at the available pool. No Sun Salutations are inserted, even if requested directly. The optional closing time is seated meditation.
+
+Free practice bypasses selection. A plan with positive `freeSec` has no items and lasts exactly that long.
 
 For Yin **Digestion**, the first slots go to twist, backbend, opening, forward fold, closing and hips, still performed in the usual Yin block order. Within each block the eight poses in `Templates.digestionPoses` have six times their usual selection weight. This lets Reclining Twist or Sphinx come up more often while leaving room for other choices and respecting exclusions, difficulty and recency.
 

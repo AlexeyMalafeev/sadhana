@@ -68,6 +68,7 @@ enum class Focus(val label: String, val styles: Set<Style>, val targets: Set<Tar
     BALANCE_CORE("Balance & core", setOf(Style.HATHA), setOf(Target.BALANCE, Target.CORE)),
     DIGESTION("Digestion", setOf(Style.YIN), emptySet()),
     GENTLE("Gentle", setOf(Style.HATHA, Style.YIN), emptySet()),
+    NO_MAT("No Mat", setOf(Style.HATHA), emptySet()),
     SURPRISE("Surprise me", setOf(Style.HATHA, Style.YIN), emptySet());
 
     companion object {

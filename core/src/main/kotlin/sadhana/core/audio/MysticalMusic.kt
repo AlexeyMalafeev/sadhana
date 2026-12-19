@@ -1,7 +1,8 @@
 package sadhana.core.audio
 
 /** Slow minor-mode harmonies and bowed-glass calls, with no pulse or percussive onset. */
-internal class MysticalMusic(private val sr: Int, seed: Long) : Music {
+internal class MysticalMusic(private val sr: Int, seed: Long, private val legacy: Boolean = false) : Music {
+    private val colours = Rng(seed xor 0x357AC1L)
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root = 50 + rng.int(5)
@@ -39,11 +40,30 @@ internal class MysticalMusic(private val sr: Int, seed: Long) : Music {
         if (!atHome) {
             swell(pitch(chord[0]), 0.32f, 0.042f * gain, at + samples(1.2), length, ground)
             if (atPeak) swell(pitch(chord[2]), -0.42f, 0.025f, at + samples(2.0), length, glass)
+            if (!legacy) {
+                // Keep the old glass melody intact by using a separate random stream.
+                val low = midiToHz((root + pitch(chord[0]) - 12).toDouble())
+                voices += BowedVoice(sr, low, seconds + 2, false, .073f * gain, -.24f, at, Rng(colours.nextLong()))
+                if (energy > .26f) {
+                    val tone = midiToHz((root + pitch(chord[2])).toDouble())
+                    val start = at + samples(seconds * .44)
+                    voices += choirPluck(sr, tone, true, .074f * gain, .52f, start, colours)
+                    voices += BellVoice(sr, tone / 2, doubleArrayOf(1.0, 2.01, 2.71, 4.08),
+                        floatArrayOf(1f, .5f, .17f, .1f), doubleArrayOf(12.0, 8.0, 5.0, 3.0),
+                        level = .051f * gain, pan = -.5f, send = .82f, delaySamples = start + samples(.68),
+                        rng = colours, attackSec = .18)
+                }
+            }
             val call = glassPhrase(rng, chord, sparse = energy < 0.35f)
             var onset = rng.range(1.5, 4.0)
             var pan = rng.range(-0.5, 0.5).toFloat()
             for (degree in call) {
                 swell(pitch(degree), pan, 0.033f * gain, at + samples(onset), samples(rng.range(1.6, 3.0)), glass)
+                if (!legacy && energy > .32f) {
+                    voices += PadVoice(sr, midiToHz((root + pitch(degree) - 12).toDouble()), glass,
+                        .020f * gain, -pan, .88f, 1250.0, .85, holdSamples = samples(1.4),
+                        autoReleaseSec = 3.2, delaySamples = at + samples(1.1), rng = colours)
+                }
                 onset += rng.range(1.6, 3.1)
                 pan = -pan
             }

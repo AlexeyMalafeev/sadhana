@@ -149,7 +149,7 @@ class TablaTest {
     }
 
     @Test fun onlyTheThreeArrangementsGetDrums() {
-        assertEquals(setOf(MusicPreset.NIGHT, MusicPreset.SHRUTI, MusicPreset.BANSURI), MusicPreset.withTabla.toSet())
+        assertEquals(setOf(MusicPreset.NIGHT, MusicPreset.SHRUTI, MusicPreset.SHRUTI_BELLS, MusicPreset.BANSURI), MusicPreset.withTabla.toSet())
         for (preset in MusicPreset.playable) {
             assertEquals(preset in MusicPreset.withTabla, createMusic(preset, sr, 42, options) is WithTabla)
         }

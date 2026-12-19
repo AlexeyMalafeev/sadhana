@@ -47,7 +47,8 @@ Back on the practice screen asks whether to end the practice.
 - A quiet gold line under that one, "Choir · Cello · Dorian · rain" with an equaliser
   icon, while music plays outside a practice; tapping it opens the
   Listening Room.
-- **Style**: Hatha / Yin, with a one-line description.
+- **Practice** offers Hatha, Yin and Free. Free remembers 1–120 minutes (`freeMinutes`, initially 20). Begin opens the timer directly. Music and pause controls remain available. History shows Free practice and the elapsed time.
+- **No Mat** is Hatha only. The pose slider stops at the number of eligible standing poses. Seated meditation (`meditationSec`, initially off, 0–15 minutes) replaces Savasana. The usual Sun Salutations and Savasana settings are retained for other foci.
 - **Focus** starts at Full body, or the focus requested in a draft Android
   restored. Choose any focus available for the current style. Switching
   style returns to Full body if the chosen focus is unavailable. Yin's
@@ -57,7 +58,7 @@ Back on the practice screen asks whether to end the practice.
 
 ## Practice preview
 
-Create practice requires a pose, Savasana or a Hatha Sun Salutation round.
+Create practice requires a pose, seated meditation, Savasana or a Hatha Sun Salutation round.
 Add pose inserts one suitable pose before Begin, up to the style’s limit.
 The preview updates the count and duration. Begin stays disabled if blocking
 poses has emptied the draft and no Savasana remains.
@@ -148,7 +149,7 @@ piece draws a new seed. It can pick the same key again.
   ignores the marks.
 - **Mehfil** has one row in Shuffle. Tap it to start a piece and reveal
   the arrangement picker and Percussion switch. Tap Mehfil again for a new piece.
-  Courtyard is the internal name for the sound used for every new Mehfil piece.
+  New Mehfil pieces play at 90% of the original Courtyard tempo. Earlier Courtyard pieces replay at 75%.
   Shuffle arrangements avoids the last arrangement, including across app
   restarts. Percussion restarts the current Mehfil piece with the same seed
   and sets the default for new pieces. It works independently of Music lab’s
@@ -156,6 +157,7 @@ piece draws a new seed. It can pick the same key again.
   `arrangement` and the percussion choice in `tabla`. The `mehfilVersion`
   field stores `COURTYARD`. In saved Mehfil previews, `DRIFT` replays Drift
   and a missing version replays Original.
+- Plain Shruti box and Solo Bansuri remain available for replay only. Loading settings or a backup moves those selections to Shruti box and bells and Bansuri respectively. Custom mix retains its Shruti ground.
 - **Choir** has one row and one exclusion mark in the main Shuffle. Tap
   Choir to play it and reveal the arrangement menu. Tap Choir again or
   choose an arrangement to start a fresh piece. A fixed choice also applies
@@ -164,16 +166,16 @@ piece draws a new seed. It can pick the same key again.
   across stops, other presets and restarts. Changing a Music lab switch
   keeps the current arrangement. The player, notification, Saved list,
   practice and history name the actual arrangement.
-- New Bansuri, Solo Bansuri, Kalimba and Santoor performances include
+- New Bansuri, Kalimba and Santoor performances include
   Mehfil’s echo automatically. There is no echo setting. Saved pieces and
   history record `melodyEcho` for those presets and `revisedInstrument`
-  for Santoor, Loops and both Handpan presets. Missing fields select the
+  for Mystical, Santoor, Loops and both Handpan presets. Missing fields select the
   original sounds. Changing Music lab settings preserves these choices.
 - **Music lab** saves each switch. Changing a setting can restart the
   current piece with the same seed and a short crossfade, here or during
   practice. Switching Raga by time of day can change the raga.
   **Tabla** (off by default) adds soft Indian hand drums to Bansuri,
-  Shruti box and Night. Solo Bansuri always plays alone. Other presets
+  Shruti box with bells and Night. Other presets
   continue uninterrupted. For a
   supported piece the switch shows its actual accompaniment, including
   on replay. Changing it also sets the default for new pieces. The drums
@@ -185,11 +187,11 @@ piece draws a new seed. It can pick the same key again.
   the closing 45 seconds.
   **Ebb and flow** (on by default): the
   music thins and fills, following the practice or, in this room, a slow
-  wave. **Melodies with memory** (on by default; Bansuri, Solo Bansuri
+  wave. **Melodies with memory** (on by default; Bansuri
   and the Bansuri flute layer in Custom mix): the flute
   follows each raga's ascent and descent, its phrases return, and it opens
   as an alap does (`audio.md`, Bansuri). **Raga by time of day** (on by
-  default) chooses a raga for Bansuri, Solo Bansuri, Tanpura, Shruti box
+  default) chooses a raga for Bansuri, Tanpura, Shruti box
   and bells, Santoor and Custom mix. Mehfil uses a major pentatonic scale
   in the morning and evening and minor in the afternoon and at night.
   Turning the switch off removes the time constraint. See
@@ -261,7 +263,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Gong after savasana | `savasanaGong` | on/off | on |
-| Music (Listening Room) | `music` | Shuffle, Custom mix, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box, Shruti box and bells, Bansuri, Solo Bansuri, Mehfil, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical | Shuffle |
+| Music (Listening Room) | `music` | Shuffle, Custom mix, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box and bells, Bansuri, Mehfil, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical, Celestial, Majestic | Shuffle |
 | Custom mix ground | `mixGround` | None, Deep drone, Shruti box, Tanpura | Tanpura |
 | Custom mix voice | `mixVoice` | None, Bansuri flute, Kalimba, Soft bells, Singing bowls | Bansuri flute |
 | Shuffle also tries new combinations | `shuffleMixes` | on/off | off |

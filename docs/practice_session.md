@@ -4,6 +4,12 @@ What happens between "Begin" and the summary: the practice clock, what is
 chimed and spoken when, skip, swap and pause, the foreground service, and
 what goes into history.
 
+## Free practice and No Mat
+
+Free practice begins immediately in `FREE`. The clock only counts unpaused time. No pose, speech, Skip or Swap is available. The notification offers Pause or Resume and End. The closing bowls sound at zero. With Ebb and flow on, energy starts at 0.18, rises along a half sine wave to 1 and falls again. The last tenth of the timer, up to 45 seconds, asks the music to settle. Ending early records the elapsed whole seconds once at least one second has passed.
+
+No Mat uses the normal closing phase for seated meditation. Preparation, final rest, notification and speech all name the seated close. The gong preference applies as usual. With meditation off, the last standing pose ends the session.
+
 ## The pieces
 
 - `SessionRunner` (`core/.../run/SessionRunner.kt`): the clock, a pure state
@@ -184,7 +190,8 @@ stop (about 13 s in all; about 19 s after the gong, which rings longer). The Lis
 | `durationSec` | time the clock ran, pauses excluded |
 | `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
 | `finished` | false if ended early |
-| `savasanaOnly` | true for a Savasana-only plan, false for older records |
+| `savasanaOnly` | true for a closing-only plan, including seated meditation under No Mat |
+| `freePractice` | independent timer, with no pose IDs. The stored style is the last guided selection and is hidden in History. Defaults to false. |
 | `sunRounds` | Sun Salutation rounds actually finished; a round cut short by Skip or Stop doesn't count |
 | `music` | the `MusicPiece` selected when the practice ended, if its music toggle was on. It stores the preset name, seed and applicable replay options such as lab switches, a named scale, a Choir or Mehfil arrangement, Mehfil percussion or Custom mix layers. Records predating v1.5.0 have no piece. A standalone replay with Ebb and flow follows the Listening Room's energy wave (`audio.md`, Ebb and flow) |
 

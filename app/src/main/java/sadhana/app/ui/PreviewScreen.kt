@@ -142,8 +142,8 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
             }
             item {
                 if (p.params.savasanaSec > 0) {
-                    Text("SAVASANA", style = MaterialTheme.typography.labelSmall, color = Palette.lavender, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
-                    Text("Corpse pose · ${formatMinutes(p.params.savasanaSec)}", style = MaterialTheme.typography.bodyLarge)
+                    Text(p.params.closingName.uppercase(), style = MaterialTheme.typography.labelSmall, color = Palette.lavender, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                    Text("${if (p.params.noMat) "Sit comfortably" else "Corpse pose"} · ${formatMinutes(p.params.savasanaSec)}", style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }

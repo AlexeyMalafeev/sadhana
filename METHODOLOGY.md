@@ -2,6 +2,12 @@
 
 Sadhana builds short home asana practices using its own Hatha and Yin templates. The books below inform the pose instructions and teaching principles. Sadhana chooses the block order, preparation and recovery pairings, timer settings and variety weights. Different teaching traditions use different orders.
 
+## Practising without a mat or a sequence
+
+Choose **No Mat** in Hatha for standing poses and balances. The sequence opens with a gentle standing movement or Mountain when available. Some balances and folds involve reaching down to the floor. Sun Salutations are omitted. You can end with a seated meditation, including on a chair, or finish after the last pose. The same standing restriction applies when you add or replace a pose.
+
+Choose **Free** to set a timer and decide your own sequence. Free practice counts towards your streak and leaves the recent guided poses used for variety unchanged.
+
 ## Sources
 
 | Source | Used for |
@@ -94,7 +100,7 @@ Clark suggests choosing hold time according to the person, pose and sensations t
 
 - **Number of poses** is the requested length. A heavily restricted library can produce fewer poses. The first slots go to a skeleton of the most important blocks for the chosen focus, so short practices concentrate on the selected focus. The remaining slots are spread at random across the blocks, with diminishing returns so no block swells.
 - **Hold time scale** multiplies every pose's base hold. Hatha holds round to 5 seconds (minimum 10), Yin holds to 15 seconds (minimum 30). Bilateral poses are held for that time on each side.
-- **Focus** tilts both the block sizes and the choice of poses within a block: a pose whose main target matches the focus is six times as likely to be picked. *Gentle* also caps difficulty at beginner and reduces the chance of standing and strength poses. *Surprise me* picks a focus at random.
+- **Focus** tilts both the block sizes and the choice of poses within a block: a pose whose main target matches the focus is six times as likely to be picked. *Gentle* also caps difficulty at beginner and reduces the chance of standing and strength poses. *Surprise me* picks a focus at random, excluding No Mat.
 - **Variety**: the selection weights for poses from your last three guided practices of the same style are multiplied by 0.12, 0.35 and 0.65, most recent first. A star multiplies a pose's weight by 1.8. Blocked poses never appear.
 - **Swap** replaces a pose with a random one from the same block that works similar areas, preferring the same body position so you don't have to get up from the floor. A counterpose can only be swapped for another valid counterpose.
 - **Zero poses** lets you practise Savasana alone in either style. In Hatha you can also do one or more Sun Salutation rounds, with or without Savasana. Get-ready time alone cannot make a practice.

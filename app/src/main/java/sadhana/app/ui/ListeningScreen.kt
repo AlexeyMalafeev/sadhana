@@ -178,7 +178,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                     StepSlider("Music", (s.musicVolume * 10).toInt(), 0..10, valueText = "${(s.musicVolume * 100).toInt()}%") { v ->
                         vm.setMusicVolume(v / 10f)
                     }
-                    StepSlider("Voice", (s.voiceVolume * 10).toInt(), 0..10, valueText = "${(s.voiceVolume * 100).toInt()}%") { v ->
+                    if (practice?.plan?.free != true) StepSlider("Voice", (s.voiceVolume * 10).toInt(), 0..10, valueText = "${(s.voiceVolume * 100).toInt()}%") { v ->
                         vm.updateSettings { it.copy(voiceVolume = v / 10f) }
                         if (v == 0) vm.controller.speaker.stop()
                     }
@@ -271,22 +271,22 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Section("Music lab", help = "Changing a switch restarts the music in the same key. Saved pieces remember their own settings.") {
                     SwitchRow("Ebb and flow", s.dynamics,
                         "The music thins and fills. In a practice it follows you: sparse at the start, fullest in the standing poses, " +
-                            "bare in savasana, at rest before the closing bowls. Here it rises and falls over several minutes. " +
+                            "bare in savasana, at rest before the closing bowls. In Free practice it builds towards the middle and settles at the end. Here it rises and falls over several minutes. " +
                             "Off: Mehfil follows its own rise and fall") { vm.setDynamics(it) }
                     SwitchRow("Tabla", if (shown in MusicPreset.withTabla) piece?.tabla ?: s.tabla else s.tabla,
-                        "Soft Indian hand drums for Bansuri, Shruti box and Night. After a minute Bansuri shares a six-beat rhythm with the drums. Solo Bansuri always plays alone. " +
+                        "Soft Indian hand drums for Bansuri, Shruti box with bells and Night. After a minute Bansuri shares a six-beat rhythm with the drums. " +
                             "With Ebb and flow they follow the practice. They always rest in savasana. Changing this also sets the default for new pieces.") { vm.setTabla(it) }
                     SwitchRow("Melodies with memory", s.melodies,
                         "The flute keeps to each raga's own way up and way down, and its phrases come back: answered, moved higher or lower, " +
                             "lengthened. It opens as an alap does: low around Sa, wider over the minutes, up to the high Sa and down again. " +
-                            "For Bansuri, Solo Bansuri and the Bansuri flute in Custom mix. Turn it off for a freer melody.") { vm.setMelodies(it) }
+                            "For Bansuri and the Bansuri flute in Custom mix. Turn it off for a freer melody.") { vm.setMelodies(it) }
                     SwitchRow("Raga by time of day", s.ragaByTime,
-                        "The starting hour guides the choice of raga for Bansuri, Solo Bansuri, Tanpura, Shruti box and bells, Santoor and Custom mix. " +
+                        "The starting hour guides the choice of raga for Bansuri, Tanpura, Shruti box and bells, Santoor and Custom mix. " +
                             "Mehfil uses a major scale in the morning and evening and a minor scale in the afternoon and at night. " +
                             "Turn this off to ignore the time of day.") { vm.setRagaByTime(it) }
                     SwitchRow("Pure tuning", s.pureTuning,
                         "Notes tuned to the drone by simple ratios, as in Indian music, instead of the piano's even steps. " +
-                            "For Deep drone, Tanpura, both Bansuri presets, Mehfil, both Shruti box presets, both Singing bowls presets, Choir, Santoor, Loops and Custom mix.") { vm.setPureTuning(it) }
+                            "For Deep drone, Tanpura, Bansuri, Mehfil, Shruti box and bells, both Singing bowls presets, Choir, Santoor, Loops and Custom mix.") { vm.setPureTuning(it) }
                 }
             }
             if (!inPractice) item {

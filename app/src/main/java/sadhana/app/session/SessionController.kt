@@ -287,8 +287,8 @@ class SessionController(private val context: Context, private val store: Store, 
         val ids = r.completed.mapNotNull { (plan.items.getOrNull(it) as? PlanItem.Pose)?.asana?.id }
         val elapsed = (r.state.elapsedMs / 1000).toInt()
         val rec = SessionRecord(startedAt, plan.params.style, plan.focus, elapsed, ids, finished, sunRounds = r.sunRoundsDone,
-            music = _music.value?.takeIf { _musicOn.value }?.piece, savasanaOnly = plan.items.isEmpty())
+            music = _music.value?.takeIf { _musicOn.value }?.piece, savasanaOnly = !plan.free && plan.items.isEmpty(), freePractice = plan.free)
         _lastRecord.value = rec
-        if (ids.isNotEmpty() || r.sunRoundsDone > 0 || elapsed >= 60) store.addSession(rec)
+        if ((plan.free && elapsed > 0) || ids.isNotEmpty() || r.sunRoundsDone > 0 || elapsed >= 60) store.addSession(rec)
     }
 }

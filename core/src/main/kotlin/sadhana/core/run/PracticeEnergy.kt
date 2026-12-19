@@ -17,6 +17,13 @@ private const val SETTLE_MS = 45_000L
  * the last 45 seconds. Yin stays in the lower half throughout.
  */
 fun practiceEnergy(s: RunnerState): Float {
+    if (s.phase == Phase.FREE) {
+        val total = s.plan.totalSec * 1000f
+        val settle = minOf(SETTLE_MS.toFloat(), total * .1f)
+        if (s.remainingMs <= settle) return 0f
+        val progress = s.elapsedMs / (total - settle)
+        return .18f + .82f * kotlin.math.sin(Math.PI * progress).toFloat()
+    }
     if (s.phase == Phase.DONE || s.totalRemainingMs < SETTLE_MS) return 0f
     return when (s.phase) {
         Phase.PREPARE -> 0.2f

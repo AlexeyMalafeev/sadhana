@@ -27,6 +27,7 @@ class Generator(
     private val startedRoles = mutableSetOf<Role>()
 
     fun generate(params: SessionParams): SessionPlan {
+        if (params.freeSec > 0) return SessionPlan(params, params.focus, emptyList())
         startedRoles.clear()
         val focus = resolveFocus(params)
         val p = effective(params, focus)
@@ -52,7 +53,7 @@ class Generator(
                 group.forEach { a -> items += PlanItem.Pose(a, role, Timing.holdFor(a, p.holdScale)) }
             }
         }
-        if (p.style == Style.HATHA && p.sunRounds > 0) {
+        if (!p.noMat && p.style == Style.HATHA && p.sunRounds > 0) {
             val afterWarmup = items.count { it is PlanItem.Pose && it.role == Role.WARMUP }
             items.add(afterWarmup, PlanItem.Sun(p.sunRounds, p.sunStepSec))
         }
@@ -62,11 +63,11 @@ class Generator(
     /** Extend the draft by one independent pose, preserving every existing group and edit. */
     fun addPose(plan: SessionPlan): SessionPlan? {
         val poses = plan.poses
-        if (poses.size >= plan.params.style.maxPoses) return null
+        if (plan.free || poses.size >= plan.params.style.maxPoses) return null
         val p = effective(plan.params, plan.focus)
         val counts = poses.groupingBy { it.role }.eachCount()
         val used = poses.mapTo(mutableSetOf()) { it.asana.id }
-        val options = Templates.order(p.style).filter { counts.getOrDefault(it, 0) < Templates.cap(it) }
+        val options = Templates.order(p.style).filter { counts.getOrDefault(it, 0) < Templates.cap(it, p.focus) }
             .associateWith { role ->
                 library.filter { a ->
                     a.style == p.style && role in a.roles && a.id !in used && allowed(a, p) &&
@@ -157,23 +158,28 @@ class Generator(
 
     private fun resolveFocus(p: SessionParams): Focus {
         if (p.focus != Focus.SURPRISE) return p.focus
-        return Focus.forStyle(p.style).filter { it != Focus.SURPRISE }.random(random)
+        return Focus.forStyle(p.style).filter { it != Focus.SURPRISE && it != Focus.NO_MAT }.random(random)
     }
 
     /** Gentle practices stay at beginner level, whatever the difficulty setting. */
     private fun effective(p: SessionParams, focus: Focus) = if (focus == Focus.GENTLE) p.copy(maxLevel = minOf(p.maxLevel, 1)) else p
 
     private fun allowed(a: Asana, p: SessionParams): Boolean {
+        if (p.noMat && a.position != Position.STANDING) return false
         val source = Library.sourceId(a.id)
         return a.level <= p.maxLevel && source !in prefs.excluded &&
             (source !in Library.optInPoses || source in learnedPoses)
+    }
+
+    fun standingCount(p: SessionParams) = library.count {
+        it.style == Style.HATHA && it.position == Position.STANDING && it.roles.isNotEmpty() && allowed(it, p)
     }
 
     private fun available(role: Role, p: SessionParams) =
         library.count { it.style == p.style && role in it.roles && allowed(it, p) }
 
     private fun allocate(p: SessionParams, focus: Focus, roles: List<Role>): Map<Role, Int> {
-        val cap = roles.associateWith { minOf(Templates.cap(it), available(it, p)) }
+        val cap = roles.associateWith { minOf(Templates.cap(it, p.focus), available(it, p)) }
         val counts = roles.associateWith { 0 }.toMutableMap()
         var left = p.poseCount
         for (role in Templates.skeleton(p.style, focus)) {
@@ -207,6 +213,9 @@ class Generator(
             if (role == Role.WARMUP && groups.isEmpty() && role !in startedRoles) {
                 options.filter { it.first.order <= Templates.STARTER_ORDER }.takeIf { it.isNotEmpty() }?.let { options = it }
                 startedRoles += role
+            }
+            if (p.noMat && role == Role.STANDING && used.isEmpty()) {
+                options = options.filter { it.first.order == 0 }.ifEmpty { options }
             }
             val lead = weighted(options) ?: break
             val group = preparedGroup(lead, left, p, used, dryRun = false)!!

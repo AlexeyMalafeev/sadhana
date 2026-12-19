@@ -24,6 +24,7 @@ data class MusicOptions(
     val meteredFlute: Boolean = true,
     val mehfil: MehfilArrangement? = null,
     val mehfilPercussion: Boolean = true,
+    val courtyardSpeed: Double = 0.9,
     val mehfilVersion: MehfilVersion = MehfilVersion.COURTYARD,
 )
 

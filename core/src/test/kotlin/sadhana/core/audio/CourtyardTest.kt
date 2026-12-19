@@ -15,9 +15,9 @@ class CourtyardTest {
         println("Distinct Courtyard themes in 256 starts: ${themes.distinct().size}")
     }
 
-    @Test fun percussionStartsAfterTwoSlowerBarsInEveryArrangement() {
-        for (arrangement in MehfilArrangement.entries) {
-            val music = CourtyardMusic(sr, 50L, options.copy(mehfil = arrangement), Part.TABLA)
+    @Test fun percussionStartsAfterTwoBarsAtEverySpeed() {
+        for (speed in listOf(.75, .90, 1.0)) for (arrangement in MehfilArrangement.entries) {
+            val music = CourtyardMusic(sr, 50L, options.copy(mehfil = arrangement, courtyardSpeed = speed), Part.TABLA)
             val bus = Bus(Mixer.BLOCK)
             var pos = 0
             while (pos < sr * 11) {
@@ -28,11 +28,11 @@ class CourtyardTest {
             }
             // Twilight and Moonlight skip the random choice of major or minor.
             val bpm = when (arrangement) {
-                MehfilArrangement.TWILIGHT -> 62.25
-                MehfilArrangement.MOONLIGHT -> 54.75
-                else -> 60.0
+                MehfilArrangement.TWILIGHT -> 83.0
+                MehfilArrangement.MOONLIGHT -> 73.0
+                else -> 80.0
             }
-            val start = sr / 3 + (8 * 60 * sr / bpm).toInt()
+            val start = sr / 3 + (8 * 60 * sr / (bpm * speed)).toInt()
             assertTrue(pos in start - Mixer.BLOCK..start + Mixer.BLOCK, "$arrangement at $pos")
         }
     }

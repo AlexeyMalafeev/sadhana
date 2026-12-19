@@ -89,10 +89,13 @@ and play over any Listening Room music.
    controller. The notification's buttons reach the same methods through the
    service.
 6. **End**: the controller creates a summary record and adds it to history
+   for Free practice after one active second, or for a guided practice
    if at least one pose or Sun Salutation round was completed or the clock ran for at least one
    minute. Both ways of ending open the summary. After a natural end,
    the bowls or gong ring out and the music fades. The audio and service
    stop about 13 s after the final bowls start, or 19 s after the gong.
+
+**Free practice** goes straight from Home to the same controller with an empty plan and a duration. It has its own clock phase. History and backup preserve `freePractice`, so the last three guided sessions still determine pose variety. No Mat uses the guided path with a standing filter and its own closing duration.
 
 ## Threads
 

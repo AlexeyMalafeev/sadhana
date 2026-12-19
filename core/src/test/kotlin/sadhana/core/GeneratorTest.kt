@@ -34,7 +34,10 @@ class GeneratorTest {
                 assertEquals(plan.focus, extended.focus)
                 assertEquals(plan.items, extended.items.filter { it in plan.items })
                 assertEquals(n, extended.params.poseCount)
-                if (style == Style.HATHA) {
+                if (focus == Focus.NO_MAT) {
+                    assertTrue(extended.items.all { it is PlanItem.Pose })
+                    assertTrue(gen.replacements(extended, 0).all { it.position == sadhana.core.model.Position.STANDING })
+                } else if (style == Style.HATHA) {
                     assertTrue(extended.items[extended.poses.count { it.role == Role.WARMUP }] is PlanItem.Sun)
                 }
                 plan = extended
@@ -94,7 +97,12 @@ class GeneratorTest {
                 val learned = if (seed % 2 == 0) Library.optInPoses else emptySet()
                 val plan = Generator(random = Random(seed), learnedPoses = learned).generate(params(style, focus, n, level))
                 assertTrue(plan.poses.none { it.asana.id in Library.optInPoses - learned })
-                checkPlan(plan, n, level)
+                if (focus == Focus.NO_MAT) {
+                    assertTrue(plan.poses.all { it.asana.position == sadhana.core.model.Position.STANDING })
+                    val available = Library.all.count { it.style == style && it.position == sadhana.core.model.Position.STANDING &&
+                        it.level <= level && it.id !in Library.optInPoses - learned && it.roles.isNotEmpty() }
+                    checkPlan(plan, minOf(n, available), level)
+                } else checkPlan(plan, n, level)
             }
         }
     }

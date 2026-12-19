@@ -24,7 +24,7 @@ internal class CourtyardMusic(
     override var energy = Energy.NEUTRAL
     private val tuning = Tuning(root, options.pureTuning)
     private val bpm = (if (night) 68 else 78) + form.int(12)
-    private val beat = (sr * 60.0 / (bpm * .75)).roundToInt()
+    private val beat = (sr * 60.0 / (bpm * options.courtyardSpeed)).roundToInt()
     private val swing = form.range(.018, .058)
     private val scale = if (minor) intArrayOf(0, 3, 5, 7, 10) else intArrayOf(0, 2, 4, 7, 9)
     // Bass, then a close guitar voicing with common tones between chords.
