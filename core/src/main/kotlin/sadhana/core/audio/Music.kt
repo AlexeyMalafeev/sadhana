@@ -27,7 +27,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     BOWLS("Singing bowls", "Bowls struck softly and left to ring, now and then one sung around its rim", trimDb = 0.5),
     BOWLS_PAD("Singing bowls and pad", "The same bowls over a soft, slowly shifting pad"),
     SHRUTI("Shruti box", "A reed drone on Sa and Pa that breathes with the bellows"),
-    SHRUTI_BELLS("Shruti box and bells", "A reed drone with soft bell melodies and optional tabla", trimDb = -0.5),
+    SHRUTI_BELLS("Shruti box and bells", "A reed drone with soft bell melodies", trimDb = -0.5),
     BANSURI("Bansuri", "A bamboo flute playing slow phrases in a raga over a soft celestial pad", trimDb = -1.0),
     BANSURI_SOLO("Solo Bansuri", "Bamboo flute on its own, with shorter pauses between phrases", trimDb = -1.0),
     MEHFIL("Mehfil", "Flute and plucked lute over fingerpicked guitar, bass and gentle hand percussion.", trimDb = 0.5, room = 0.81f),
@@ -40,9 +40,10 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     HANDPAN_GROOVES("Handpan grooves", "A fuller groove played eight times with small changes, then a new one", trimDb = 0.5, room = 0.75f),
     SANTOOR("Santoor", "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", trimDb = 1.5, room = 0.8f),
     LOOPS("Loops", "A few held notes and short piano phrases on loops of unequal length, falling together differently each time", trimDb = -0.5),
-    MYSTICAL("Mystical", "Bowed glass, low strings and distant bronze echoes over shifting minor harmonies", trimDb = -3.5),
-    CELESTIAL("Celestial", "Cascades of crystalline notes and reflected harmonics over floating chords"),
-    MAJESTIC("Majestic", "Broad horn calls and rising strings over a low frame drum", trimDb = -2.5, room = 0.82f),
+    MYSTICAL("Mystical I", "A quiet drone and bowed glass over slowly shifting minor harmonies", trimDb = -1.5),
+    MYSTICAL_II("Mystical II", "Bowed glass, low strings and distant bronze echoes over shifting minor harmonies", trimDb = -3.5),
+    CELESTIAL("Celestial", "Crystalline notes and distant reflections drifting over floating chords"),
+    MAJESTIC("Majestic", "A cor anglais solo over broad horn calls and rising strings", trimDb = -3.0, room = 0.82f),
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
@@ -53,14 +54,14 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     }
 
     companion object {
-        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI_BELLS, BANSURI, MEHFIL, ENSEMBLE, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL, CELESTIAL, MAJESTIC)
+        val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI_BELLS, BANSURI, MEHFIL, ENSEMBLE, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL, MYSTICAL_II, CELESTIAL, MAJESTIC)
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
         val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, MEHFIL, ENSEMBLE, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
         val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO)
-        val revisedInstruments = listOf(SANTOOR, LOOPS, HANDPAN, HANDPAN_GROOVES, MYSTICAL)
+        val revisedInstruments = listOf(SANTOOR, LOOPS, HANDPAN, HANDPAN_GROOVES, CELESTIAL, MAJESTIC)
         val withEcho = listOf(BANSURI, BANSURI_SOLO, KALIMBA, SANTOOR)
-        val withTabla = listOf(BANSURI, SHRUTI, SHRUTI_BELLS, NIGHT)
+        val withTabla = listOf(BANSURI, SHRUTI, NIGHT)
         /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
         val ragaBased = listOf(CUSTOM, TANPURA, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, MEHFIL, SANTOOR)
     }
@@ -77,7 +78,7 @@ fun MusicPreset.replayScaleName(seed: Long, options: MusicOptions): String =
 internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions = MusicOptions()): Music {
     if (preset == MusicPreset.SHUFFLE) return createMusic(preset.resolved(seed), sr, seed + 1, o)
     val m = createUntrimmed(preset, sr, seed, o)
-    val trim = if (preset == MusicPreset.MYSTICAL && o.legacyInstruments) -1.5 else preset.trimDb
+    val trim = if (preset == MusicPreset.MAJESTIC && o.legacyInstruments) -2.5 else preset.trimDb
     val lead = if (trim == 0.0) m else Trimmed(m, 10.0.pow(trim / 20).toFloat())
     return if (o.tabla && preset in MusicPreset.withTabla) WithTabla(lead, preset, sr, seed, m as? BansuriMusic) else lead
 }
@@ -120,9 +121,10 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, legacy = o.legacyInstruments, grooves = true, tonality = preset.chosenScale(seed, o))
     MusicPreset.SANTOOR -> SantoorMusic(sr, seed, legacy = o.legacyInstruments, echo = o.melodyEcho, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.LOOPS -> LoopsMusic(sr, seed, legacy = o.legacyInstruments, pure = o.pureTuning)
-    MusicPreset.MYSTICAL -> MysticalMusic(sr, seed, o.legacyInstruments)
-    MusicPreset.CELESTIAL -> CelestialMusic(sr, seed)
-    MusicPreset.MAJESTIC -> MajesticMusic(sr, seed)
+    MusicPreset.MYSTICAL -> MysticalMusic(sr, seed, legacy = true)
+    MusicPreset.MYSTICAL_II -> MysticalMusic(sr, seed)
+    MusicPreset.CELESTIAL -> CelestialMusic(sr, seed, o.legacyInstruments)
+    MusicPreset.MAJESTIC -> MajesticMusic(sr, seed, o.legacyInstruments)
     MusicPreset.SHUFFLE -> error("resolved in createMusic")
 }
 

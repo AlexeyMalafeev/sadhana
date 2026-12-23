@@ -166,16 +166,17 @@ piece draws a new seed. It can pick the same key again.
   across stops, other presets and restarts. Changing a Music lab switch
   keeps the current arrangement. The player, notification, Saved list,
   practice and history name the actual arrangement.
+- **Mystical I** keeps the original glass and drone. **Mystical II** adds low strings, harp, bronze and octave echoes. Each has its own Shuffle exclusion. Older Mystical settings select I. For saved music, `revisedInstrument` selects II when true and I otherwise.
 - New Bansuri, Kalimba and Santoor performances include
   Mehfil’s echo automatically. There is no echo setting. Saved pieces and
   history record `melodyEcho` for those presets and `revisedInstrument`
-  for Mystical, Santoor, Loops and both Handpan presets. Missing fields select the
+  for Celestial, Majestic, Santoor, Loops and both Handpan presets. Missing fields select the
   original sounds. Changing Music lab settings preserves these choices.
 - **Music lab** saves each switch. Changing a setting can restart the
   current piece with the same seed and a short crossfade, here or during
   practice. Switching Raga by time of day can change the raga.
-  **Tabla** (off by default) adds soft Indian hand drums to Bansuri,
-  Shruti box with bells and Night. Other presets
+  **Tabla** (off by default) adds soft Indian hand drums to Bansuri
+  and Night. Shruti box and bells stays drum-free. Other presets
   continue uninterrupted. For a
   supported piece the switch shows its actual accompaniment, including
   on replay. Changing it also sets the default for new pieces. The drums
@@ -263,7 +264,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Singing-bowl chimes | `chimesOn` | on/off | on |
 | Chime volume | `chimeVolume` | 10–100% | 80% |
 | Gong after savasana | `savasanaGong` | on/off | on |
-| Music (Listening Room) | `music` | Shuffle, Custom mix, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box and bells, Bansuri, Mehfil, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical, Celestial, Majestic | Shuffle |
+| Music (Listening Room) | `music` | Shuffle, Custom mix, Deep drone, Night, Tanpura, Singing bowls, Singing bowls and pad, Shruti box and bells, Bansuri, Mehfil, Choir, Kalimba, Handpan, Handpan grooves, Santoor, Loops, Mystical I, Mystical II, Celestial, Majestic | Shuffle |
 | Custom mix ground | `mixGround` | None, Deep drone, Shruti box, Tanpura | Tanpura |
 | Custom mix voice | `mixVoice` | None, Bansuri flute, Kalimba, Soft bells, Singing bowls | Bansuri flute |
 | Shuffle also tries new combinations | `shuffleMixes` | on/off | off |

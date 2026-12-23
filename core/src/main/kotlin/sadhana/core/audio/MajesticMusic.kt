@@ -1,7 +1,7 @@
 package sadhana.core.audio
 
 /** A processional in 6/8. Two horn phrases answer each other across four bars. */
-internal class MajesticMusic(private val sr: Int, seed: Long) : Music {
+internal class MajesticMusic(private val sr: Int, seed: Long, private val legacy: Boolean) : Music {
     private val rng = Rng(seed)
     override val root = 46 + rng.int(6)
     override val scaleName = "Dorian"
@@ -15,6 +15,7 @@ internal class MajesticMusic(private val sr: Int, seed: Long) : Music {
     private val paths = listOf("0123", "0453", "3520", "3410")
     private val refrain = rng.pick(paths)
     private var path = refrain
+    private val solo = if (legacy) null else CorAnglais.Player(sr, root, seed)
     private var next = 0
     private var bar = 0
     private var resting = false
@@ -23,6 +24,7 @@ internal class MajesticMusic(private val sr: Int, seed: Long) : Music {
     override fun restPercussion(rest: Boolean) { resting = rest }
 
     override fun render(b: Bus, n: Int) {
+        val barStart = next
         while (next < n) {
             val part = bar % 8
             if (part == 0) {
@@ -61,6 +63,7 @@ internal class MajesticMusic(private val sr: Int, seed: Long) : Music {
         }
         next -= n
         voices.renderAll(b, n)
+        solo?.render(b, n, energy, barStart)
     }
 
     private fun hz(note: Int) = midiToHz((root + note).toDouble())
@@ -73,6 +76,12 @@ internal class MajesticMusic(private val sr: Int, seed: Long) : Music {
 
     // Circular membrane modes. An edge tap brings out the upper modes.
     private fun drum(start: Int, gain: Float, edge: Boolean) {
+        // Preserve the random stream for the next horn and string parts. Each
+        // old strike drew five partial phases and one noise seed.
+        if (!legacy) {
+            repeat(6) { rng.nextLong() }
+            return
+        }
         voices += BellVoice(sr, hz(-12), doubleArrayOf(1.0, 1.59, 2.14, 2.30, 2.65),
             if (edge) floatArrayOf(.38f, 1f, .6f, .41f, .3f) else floatArrayOf(1f, .54f, .26f, .17f, .09f),
             doubleArrayOf(1.3, .76, .48, .35, .23), level = gain, pan = .07f, send = .32f,

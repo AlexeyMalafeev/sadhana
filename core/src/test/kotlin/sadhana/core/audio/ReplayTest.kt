@@ -18,6 +18,21 @@ class ReplayTest {
         return out
     }
 
+    @Test fun shrutiBellsIgnoreTablaAndMysticalVariantsRemainDistinct() {
+        val bells = MusicPreset.SHRUTI_BELLS
+        assertTrue(render(bells, 42, 1).contentEquals(render(bells, 42, 1, MusicOptions(tabla = true))))
+        val quiet = render(MusicPreset.MYSTICAL, 42, 1)
+        val full = render(MusicPreset.MYSTICAL_II, 42, 1)
+        assertFalse(quiet.contentEquals(full))
+    }
+
+    @Test fun revisedPresetsDifferFromTheirPreviewVersions() {
+        for (preset in listOf(MusicPreset.CELESTIAL, MusicPreset.MAJESTIC)) {
+            val previous = render(preset, 42, 1, MusicOptions(legacyInstruments = true))
+            assertFalse(previous.contentEquals(render(preset, 42, 1)))
+        }
+    }
+
     @Test
     fun handpanPairsDoNotCancelOnContact() {
         // The opening ding is centred and has the same velocity range in every key.

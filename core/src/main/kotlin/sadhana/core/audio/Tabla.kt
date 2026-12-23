@@ -17,12 +17,12 @@ internal class WithTabla(
     // Night uses the same truncated beat length and start offset as NightMusic, even on long plays.
     private val beat = when (preset) {
         MusicPreset.NIGHT -> NightMusic.beatSamples(sr)
-        MusicPreset.SHRUTI, MusicPreset.SHRUTI_BELLS -> (sr * (60.0 / rng.range(34.0, 41.0))).toLong()
+        MusicPreset.SHRUTI -> (sr * (60.0 / rng.range(34.0, 41.0))).toLong()
         else -> (sr * (60.0 / rng.range(43.0, 50.0))).toLong()
     }
     private val entrance = when (preset) {
         MusicPreset.NIGHT -> NightMusic.firstBar(sr) + 8 * beat
-        MusicPreset.SHRUTI, MusicPreset.SHRUTI_BELLS -> 12L * sr
+        MusicPreset.SHRUTI -> 12L * sr
         else -> 60L * sr
     }
     private val rhythm = if (preset == MusicPreset.NIGHT) Tala.KEHARWA else Tala.DADRA

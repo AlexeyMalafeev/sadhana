@@ -161,7 +161,9 @@ data class MusicPiece(
 ) {
     /** Record switches only for the presets they change, so replay labels describe what played. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
-        this(preset.name, seed, options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics,
+        // Both Mystical variants retain the saved identifiers used before the split.
+        this(if (preset == MusicPreset.MYSTICAL_II) MusicPreset.MYSTICAL.name else preset.name, seed,
+            options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics,
             options.memory && preset in MusicPreset.withMemory && (preset != MusicPreset.CUSTOM || options.voice == MixVoice.BANSURI), options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased },
             options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM },
             options.alternateScale == true,
@@ -175,15 +177,18 @@ data class MusicPiece(
             options.mehfilVersion.name.takeIf { preset == MusicPreset.MEHFIL && options.mehfilVersion != MehfilVersion.ORIGINAL },
             options.melodyEcho && preset in MusicPreset.withEcho,
             options.meteredFlute && preset == MusicPreset.BANSURI && options.tabla,
-            !options.legacyInstruments && preset in MusicPreset.revisedInstruments,
+            preset == MusicPreset.MYSTICAL_II || (!options.legacyInstruments && preset in MusicPreset.revisedInstruments),
             options.courtyardSpeed.takeIf { it != .75 && preset == MusicPreset.MEHFIL && options.mehfilVersion == MehfilVersion.COURTYARD })
     fun versionOrNull() = if (mehfilVersion == null) MehfilVersion.ORIGINAL else MehfilVersion.entries.find { it.name == mehfilVersion }
     fun mehfilOrNull() = MehfilArrangement.entries.find { it.name == arrangement }
     fun arrangementOrNull() = ChoirArrangement.entries.find { it.name == arrangement }
-    fun presetOrNull(): MusicPreset? = MusicPreset.entries.find { it.name == preset && it != MusicPreset.SHUFFLE }?.takeIf {
-        if (it == MusicPreset.MEHFIL) return@takeIf mehfilOrNull() != null && versionOrNull() != null
-        if (it == MusicPreset.ENSEMBLE) return@takeIf arrangementOrNull() != null
-        it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
+    fun presetOrNull(): MusicPreset? {
+        if (preset == MusicPreset.MYSTICAL.name && revisedInstrument) return MusicPreset.MYSTICAL_II
+        return MusicPreset.entries.find { it.name == preset && it != MusicPreset.SHUFFLE }?.takeIf {
+            if (it == MusicPreset.MEHFIL) return@takeIf mehfilOrNull() != null && versionOrNull() != null
+            if (it == MusicPreset.ENSEMBLE) return@takeIf arrangementOrNull() != null
+            it != MusicPreset.CUSTOM || (Ground.entries.any { g -> g.name == ground } && MixVoice.entries.any { v -> v.name == voice })
+        }
     }
     fun dayPartOrNull(): DayPart? = DayPart.entries.find { it.name == dayPart }
     fun options() = MusicOptions(mehfil = mehfilOrNull(),
@@ -193,7 +198,7 @@ data class MusicPiece(
         melodyEcho = melodyEcho, meteredFlute = !tabla || meteredFlute,
         mehfilVersion = if (preset == MusicPreset.MEHFIL.name) versionOrNull() ?: MehfilVersion.ORIGINAL else MehfilVersion.COURTYARD,
         mehfilPercussion = preset != MusicPreset.MEHFIL.name || tabla,
-        tabla = preset != MusicPreset.MEHFIL.name && tabla, arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
+        tabla = presetOrNull() in MusicPreset.withTabla && tabla, arrangement = arrangementOrNull(), ground = Ground.entries.find { it.name == ground } ?: Ground.TANPURA,
         voice = MixVoice.entries.find { it.name == voice } ?: MixVoice.BANSURI, pureTuning = pureTuning, dynamics = dynamics, memory = memory, dayPart = dayPartOrNull(),
         alternateScale = alternateScale.takeIf { scale == null && !presetOrNull()?.scales.isNullOrEmpty() },
         scale = PitchSet.entries.find { it.name == scale })

@@ -58,12 +58,16 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h1>Sadhana Listening Room</h1>
   <p class="lede">These are fixed recordings from several versions of Sadhana. In the app, starting a new piece can change the key, melody and rhythm.</p>
 
-  <h2>Celestial and Majestic</h2>
-  <p class="lede">Three performances each. In Celestial, follow the falling notes and their rising answer. In Majestic, listen for the low drum under the horns.</p>
+  <h2>Celestial</h2>
+  <p class="lede">Compare the timing of the crystal notes in each pair. The chords and instruments stay the same.</p>
   <div class="group" id="sky"></div>
 
-  <h2>Mystical</h2>
-  <p class="lede">Each pair shares a melody. Listen for low strings beneath the glass and a harp note answered by bronze.</p>
+  <h2>Majestic</h2>
+  <p class="lede">The same horn and string parts in each pair. In the new takes, a cor anglais plays in place of the frame drum.</p>
+  <div class="group" id="majestic"></div>
+
+  <h2>Mystical I and II</h2>
+  <p class="lede">Each pair shares a melody. I keeps the quiet glass and drone. II adds low strings, harp, bronze and an octave echo.</p>
   <div class="group" id="glass"></div>
 
   <h2>Shruti box and bells</h2>
@@ -159,19 +163,24 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
-  { g: "reed", f: "tabla-shruti_bells", n: "Shruti box and bells · with tabla", d: "The drums enter at 0:12", len: "1:30" },
-  { g: "glass", f: "take-mystical-42-before", n: "Mystical 1 · before", d: "", len: "1:30" },
-  { g: "glass", f: "take-mystical-42", n: "Mystical 1 · now", d: "", len: "1:30" },
-  { g: "glass", f: "take-mystical-153-before", n: "Mystical 2 · before", d: "", len: "1:30" },
-  { g: "glass", f: "take-mystical-153", n: "Mystical 2 · now", d: "", len: "1:30" },
-  { g: "glass", f: "take-mystical-708-before", n: "Mystical 3 · before", d: "", len: "1:30" },
-  { g: "glass", f: "take-mystical-708", n: "Mystical 3 · now", d: "", len: "1:30" },
-  { g: "sky", f: "take-celestial-42", n: "Celestial · 1", d: "", len: "1:30" },
-  { g: "sky", f: "take-celestial-153", n: "Celestial · 2", d: "", len: "1:30" },
-  { g: "sky", f: "take-celestial-708", n: "Celestial · 3", d: "", len: "1:30" },
-  { g: "sky", f: "take-majestic-42", n: "Majestic · 1", d: "", len: "1:30" },
-  { g: "sky", f: "take-majestic-153", n: "Majestic · 2", d: "", len: "1:30" },
-  { g: "sky", f: "take-majestic-708", n: "Majestic · 3", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-42-before", n: "Celestial 1 · before", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-42", n: "Celestial 1 · now", d: "", len: "1:30" },
+  { g: "majestic", f: "take-majestic-42-before", n: "Majestic 1 · before", d: "", len: "1:30" },
+  { g: "majestic", f: "take-majestic-42", n: "Majestic 1 · now", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical-42", n: "Mystical I · 1", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical_ii-42", n: "Mystical II · 1", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-153-before", n: "Celestial 2 · before", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-153", n: "Celestial 2 · now", d: "", len: "1:30" },
+  { g: "majestic", f: "take-majestic-153-before", n: "Majestic 2 · before", d: "", len: "1:30" },
+  { g: "majestic", f: "take-majestic-153", n: "Majestic 2 · now", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical-153", n: "Mystical I · 2", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical_ii-153", n: "Mystical II · 2", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-708-before", n: "Celestial 3 · before", d: "", len: "1:30" },
+  { g: "sky", f: "take-celestial-708", n: "Celestial 3 · now", d: "", len: "1:30" },
+  { g: "majestic", f: "take-majestic-708-before", n: "Majestic 3 · before", d: "", len: "1:30" },
+  { g: "majestic", f: "take-majestic-708", n: "Majestic 3 · now", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical-708", n: "Mystical I · 3", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical_ii-708", n: "Mystical II · 3", d: "", len: "1:30" },
   { g: "tempo", f: "tempo-darbar-75", n: "Darbar · 75%", d: "v2.9", len: "1:30" },
   { g: "tempo", f: "tempo-darbar-90", n: "Darbar · 90%", d: "Selected tempo", len: "1:30" },
   { g: "tempo", f: "tempo-darbar-100", n: "Darbar · 100%", d: "Original tempo", len: "1:30" },
@@ -230,7 +239,7 @@ const tracks = [
   { g: "music", f: "music-bowls", n: "Singing bowls", d: "Bowls struck softly and left to ring, now and then one sung around its rim", len: "3:00", tag: "+0.5 dB" },
   { g: "music", f: "music-bowls_pad", n: "Singing bowls and pad", d: "The same bowls over a soft, slowly shifting pad", len: "3:00" },
   { g: "music", f: "music-shruti", n: "Shruti box", d: "A reed drone on Sa and Pa that breathes with the bellows", len: "3:00" },
-  { g: "music", f: "music-shruti_bells", n: "Shruti box and bells", d: "The same drone with a soft bell playing sparse melodies above", len: "3:00", tag: "−0.5 dB" },
+  { g: "reed", f: "music-shruti_bells", n: "Shruti box and bells", d: "A reed drone with soft bell melodies and no tabla", len: "3:00", tag: "−0.5 dB" },
   { g: "music", f: "music-bansuri", n: "Bansuri", d: "A bamboo flute playing slow phrases in a raga over a quiet tanpura", len: "3:00", tag: "−1 dB" },
   { g: "music", f: "music-choir", n: "Choir", d: "Wordless voices on aah and ooh holding slow, shifting chords", len: "3:00" },
   { g: "music", f: "music-choir_uplifting", n: "Choir, uplifting", d: "The same voices in a major key, moving through bright, hymn-like chords", len: "3:00", tag: "+0.5 dB" },
@@ -278,7 +287,7 @@ const nowEl = document.getElementById("now");
 const timeEl = document.getElementById("time");
 const play = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
 const pause = '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
-const canLayerNature = new Set(["reed", "glass", "sky", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
+const canLayerNature = new Set(["reed", "glass", "sky", "majestic", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
 let current = null;
 let ambience = "";
 

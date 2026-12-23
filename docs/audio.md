@@ -1,8 +1,8 @@
 # Audio: music, chimes and mixing
 
-Everything audible except speech is synthesised in real time by plain
-Kotlin code in `core/src/main/kotlin/sadhana/core/audio/`; there are no audio
-files in the app. `app/.../audio/AudioOutput.kt` streams it to the speaker.
+Plain Kotlin code in `core/src/main/kotlin/sadhana/core/audio/` mixes the music,
+nature sounds and chimes live. Majestic uses one bundled cor anglais recording
+alongside synthesised voices. All playback works offline. `app/.../audio/AudioOutput.kt` streams it to the speaker.
 
 ## Signal path
 
@@ -142,7 +142,7 @@ pairs excerpts from 0:14 to 0:49 for each instrument.
 
 The Music lab **Tabla** switch is off by default. Mehfil has its own
 **Percussion** switch, on by default, for tabla, cajón and shaker.
-Bansuri, Shruti box with bells and Night can add a pair
+Bansuri and Night can add a pair
 of Indian hand drums. The lower drum (bayan) bends in pitch as palm
 pressure changes. The higher drum (dayan) rings on the tonic or gives a
 short, muted tap. Each strike combines decaying membrane tones with a
@@ -164,10 +164,10 @@ Each syllable names a stroke. A slash marks the halfway point.
 - **Night** uses eight-beat Keharwa, *Dha Ge Na Ti / Na Ke Dhin Na*.
   It enters on the second chord, about 9.4 seconds in. Each cycle shares
   Night’s 52 bpm clock and lasts exactly one chord.
-- **Bansuri** and **Shruti box** use six-beat Dadra, *Dha Dhin Na / Dha Tin Na*.
+- **Bansuri** and saved **plain Shruti box** pieces use six-beat Dadra, *Dha Dhin Na / Dha Tin Na*.
   Bansuri opens with a minute of flute and pad, then adds tabla at
   43–50 bpm. Shruti box starts the drums after 12 seconds at 34–41 bpm.
-  The bells keep their independent melody. Older plain Shruti recordings can replay with tabla.
+  Shruti box and bells ignores Tabla, including on replay.
 
 **One rhythm per piece.** The seed chooses one of eight written patterns
 for the cycle length. That choice lasts for the whole piece, including
@@ -413,7 +413,7 @@ concert at any hour, and Dhani has no fixed time.
 
 Each `Music` instance renders its notes, supplies the tonic for the chimes
 and reports its scale, raga, chord or drone tones. Shuffle is the default.
-It draws from 17 fixed presets, plus Custom mix if enabled, and prefers an
+It draws from 18 fixed presets, plus Custom mix if enabled, and prefers an
 eligible preset other than the one already playing. A practice begun while
 music plays keeps that preset and uses a fresh seed. If a saved piece
 was playing again, it restarts from the same seed and options instead.
@@ -895,15 +895,19 @@ The vocal writing is shared with the original recordings.
   and at the neutral level six of the seven play. At the peak each held
   note is doubled softly an octave above.
 
-### Mystical (`MysticalMusic.kt`)
+### Mystical I and II (`MysticalMusic.kt`)
 
-Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place as the harmony moves between five chords, each lasting 13–19 seconds. Like the Bansuri, the high bowed-glass voice moves by scale steps and occasional leaps. Its phrases start and finish on chord tones, with two to five notes, variable spacing and soft attacks. At low energy the phrase becomes a single note. At the lowest energy only the tonic and fifth remain, and at peak energy a high sustained voice joins. The current arrangement adds bowed bass, a harp answered by a bronze tone, and a quieter glass answer an octave lower, panned opposite the lead after 1.1 seconds. A separate random stream leaves the old melody intact. Recordings without `revisedInstrument` keep the earlier voices and trim.
+Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place as the harmony moves between five chords, each lasting 13–19 seconds. Like the Bansuri, the high bowed-glass voice moves by scale steps and occasional leaps. Its phrases start and finish on chord tones, with two to five notes, variable spacing and soft attacks. At low energy the phrase becomes a single note. At the lowest energy only the tonic and fifth remain, and at peak energy a high sustained voice joins. Mystical I stops there. Mystical II adds bowed bass, a harp answered by a bronze tone, and a quieter glass answer an octave lower, panned opposite the lead after 1.1 seconds. A separate random stream leaves the old melody intact. Both have independent choices in the picker and Shuffle. In settings, `MYSTICAL` selects I and `MYSTICAL_II` selects II. Saved music and history keep the original `MYSTICAL` key. The `revisedInstrument` flag selects II when true and I when false or absent.
 
 ### Celestial and Majestic
 
-**Celestial** chooses a Lydian progression. Over eight pulses a five-note figure falls, then its reverse enters across the stereo field 1½ pulses later. The highest octave joins at peak energy. As energy drops, the reflected line and alternate notes fall away. Only the sustained chord remains at rest.
+**Celestial** chooses a Lydian progression. The sustained voices keep their timing. The two crystal lines have independent starts and variable gaps. Each can leave notes out. Sometimes the rising reflection takes the lead. A separate random stream controls timing and levels without changing the underlying pitches or pads. The highest octave joins at peak energy. As energy drops, the reflected line and alternate notes fall away. Only the sustained chord remains at rest.
 
-**Majestic** uses a Dorian refrain in 6/8. Eight bars alternate with a changing response. A filter opens through each horn attack, above staggered bowed strings. A low frame drum uses five membrane resonances with different weights for centre and rim strokes. The drum rests during preparation and closing, and the horns give way to strings alone at the lowest energy.
+**Majestic** uses a Dorian refrain in 6/8. Eight bars alternate with a changing response. A filter opens through each horn attack, above staggered bowed strings. The frame drum is silent in new performances. The engine advances the random stream by the same amount each stroke used, so later horn and string parts retain their timing, notes and tone. The cor anglais and horns give way to strings alone at the lowest energy.
+
+The solo comes from a 65-second unaccompanied English horn performance generated with OpenAI Sound for Sadhana. Seven excerpts split at breaths total 37.8 seconds. The bundled file `core/src/main/resources/sadhana/cor-anglais.pcm` contains mono signed 16-bit little-endian samples at 16 kHz. The player shuffles all seven excerpts before repeating, prevents an immediate repeat across sets and starts the next passage on a bar boundary. It adjusts playback speed to match the tonic, correcting for the recording’s roughly 20-cent pitch offset. The mixer loads the shared samples before posting the start command. No file reads occur in the sample loop.
+
+Earlier Celestial and Majestic pieces without `revisedInstrument` replay with their original regular spacing and frame drum respectively.
 
 Free practice supplies a timed rise and fall to these and all other presets when Ebb and flow is enabled. See [the practice clock](practice_session.md).
 
@@ -1009,9 +1013,10 @@ quietly to keep the hammer strikes soft. Each `MusicPreset` has a fixed
 | Handpan grooves | +0.5 dB |
 | Santoor | +1.5 dB |
 | Loops | −0.5 dB |
-| Mystical | −3.5 dB (−1.5 dB on older recordings) |
+| Mystical I | −1.5 dB |
+| Mystical II | −3.5 dB |
 | Celestial | 0 dB |
-| Majestic | −2.5 dB |
+| Majestic | −3 dB (−2.5 dB for the frame drum preview) |
 | All remaining fixed presets | 0 |
 
 Choir applies a separate correction for each arrangement, listed in
@@ -1044,6 +1049,8 @@ over six seeds, down from −24.9 LUFS in v2.5.0. Keep the +1.5 dB trim.
 Matching the median would raise the hammer strikes by 6.5 dB and undo
 the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
 
+With the revised presets, the six-seed test using 90-second measurements gave a median of −24.8 LUFS. Both Mystical versions averaged −24.6 LUFS and Celestial −24.9 LUFS. Majestic measured −24.3 LUFS before a 0.5 dB reduction. The final 90-second Majestic comparisons measure −25.2 to −24.7 LUFS. The full check covered 156 renders, with the final changes checked again using `DEMO_ONLY=majestic` and `DEMO_ONLY=celestial`.
+
 The six-seed check for the standing and free practice update gave −24.8 LUFS for Celestial and −25.5 for Mehfil at 90%. Mystical measured −22.6 before reducing it by 2 dB and Majestic −22.2 before reducing it by 2.5 dB. The nine 90-second samples of the three new arrangements measure −25.5 to −24.4 LUFS with those changes. Render the comparisons with `DEMO_MINUTES=1.5` and `DEMO_ONLY=take-` or `DEMO_ONLY=tempo-`.
 
 At 75%, Mehfil averages −25.9 LUFS across six seeds, 1.1 loudness units below
@@ -1070,7 +1077,7 @@ The median was −24.8 LUFS. Santoor retains its deliberately quieter
 balance at −31.2 LUFS. The existing preset trims still fit. The full
 render covered 125 files with no invalid samples.
 
-The current three-minute renders of the changed presets have the following levels.
+The first No Mat preview used the following three-minute renders, before the Celestial and Majestic revisions.
 The full check with 90-second base tracks produced 148 renders with no invalid samples.
 
 | Render | Peak | RMS | Loudness | Energy split |

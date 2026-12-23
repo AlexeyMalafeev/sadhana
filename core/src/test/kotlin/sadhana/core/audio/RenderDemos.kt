@@ -28,8 +28,8 @@ fun main(args: Array<String>) {
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "previous-${preset.name.lowercase()}.wav"), sr)
     }
     for (seed in listOf(42L, 153L, 708L)) {
-        for (preset in listOf(MusicPreset.MYSTICAL, MusicPreset.CELESTIAL, MusicPreset.MAJESTIC)) {
-            for (old in if (preset == MusicPreset.MYSTICAL) listOf(true, false) else listOf(false)) {
+        for (preset in listOf(MusicPreset.MYSTICAL, MusicPreset.MYSTICAL_II, MusicPreset.CELESTIAL, MusicPreset.MAJESTIC)) {
+            for (old in if (preset in MusicPreset.revisedInstruments) listOf(true, false) else listOf(false)) {
                 val mixer = Mixer(sr, seed = 42)
                 mixer.startMusic(preset, fadeSec = 1.2, options = MusicOptions(legacyInstruments = old), seed = seed)
                 val name = "take-${preset.name.lowercase()}-$seed" + if (old) "-before" else ""

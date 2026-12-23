@@ -12,7 +12,8 @@ fun main() {
     val originals = listOf(MusicPreset.CHOIR, MusicPreset.CHOIR_UPLIFTING, MusicPreset.SHRUTI, MusicPreset.BANSURI_SOLO)
     val pieces = (MusicPreset.playable - MusicPreset.ENSEMBLE + originals).map { it to MusicOptions(mehfilVersion = MehfilVersion.ORIGINAL) } +
         ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) } +
-        (MusicPreset.MYSTICAL to MusicOptions(legacyInstruments = true)) +
+        (MusicPreset.CELESTIAL to MusicOptions(legacyInstruments = true)) +
+        (MusicPreset.MAJESTIC to MusicOptions(legacyInstruments = true)) +
         (MusicPreset.MEHFIL to MusicOptions(courtyardSpeed = .75)) +
         (MusicPreset.MEHFIL to MusicOptions())
     for ((preset, options) in pieces) for (o in listOf(options, options.copy(pureTuning = true))) {
@@ -24,7 +25,7 @@ fun main() {
         var h = 1125899906842597L
         for (v in out) h = 31 * h + v.toRawBits()
         val name = if (preset == MusicPreset.MEHFIL && o.mehfilVersion == MehfilVersion.COURTYARD) "MEHFIL/COURTYARD" + if (o.courtyardSpeed == .75) "/75" else ""
-            else if (o.legacyInstruments) "MYSTICAL/OLD"
+            else if (o.legacyInstruments) "${preset.name}/OLD"
             else o.arrangement?.let { "CHOIR/${it.name}" } ?: preset.name
         println("%-16s %-5s %016x".format(name, if (o.pureTuning) "pure" else "", h))
     }
