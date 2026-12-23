@@ -43,7 +43,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     MYSTICAL("Mystical I", "A quiet drone and bowed glass over slowly shifting minor harmonies", trimDb = -1.5),
     MYSTICAL_II("Mystical II", "Bowed glass, low strings and distant bronze echoes over shifting minor harmonies", trimDb = -3.5),
     CELESTIAL("Celestial", "Crystalline notes and distant reflections drifting over floating chords"),
-    MAJESTIC("Majestic", "A cor anglais solo over broad horn calls and rising strings", trimDb = -3.0, room = 0.82f),
+    MAJESTIC("Majestic", "Broad horn calls over rising bowed strings", trimDb = -2.5, room = 0.82f),
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
@@ -78,7 +78,7 @@ fun MusicPreset.replayScaleName(seed: Long, options: MusicOptions): String =
 internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions = MusicOptions()): Music {
     if (preset == MusicPreset.SHUFFLE) return createMusic(preset.resolved(seed), sr, seed + 1, o)
     val m = createUntrimmed(preset, sr, seed, o)
-    val trim = if (preset == MusicPreset.MAJESTIC && o.legacyInstruments) -2.5 else preset.trimDb
+    val trim = preset.trimDb
     val lead = if (trim == 0.0) m else Trimmed(m, 10.0.pow(trim / 20).toFloat())
     return if (o.tabla && preset in MusicPreset.withTabla) WithTabla(lead, preset, sr, seed, m as? BansuriMusic) else lead
 }

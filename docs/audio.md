@@ -1,8 +1,7 @@
 # Audio: music, chimes and mixing
 
 Plain Kotlin code in `core/src/main/kotlin/sadhana/core/audio/` mixes the music,
-nature sounds and chimes live. Majestic uses one bundled cor anglais recording
-alongside synthesised voices. All playback works offline. `app/.../audio/AudioOutput.kt` streams it to the speaker.
+nature sounds and chimes live. The phone synthesises all instruments. All playback works offline. `app/.../audio/AudioOutput.kt` streams it to the speaker.
 
 ## Signal path
 
@@ -903,9 +902,7 @@ Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place
 
 **Celestial** chooses a Lydian progression. The sustained voices keep their timing. The two crystal lines have independent starts and variable gaps. Each can leave notes out. Sometimes the rising reflection takes the lead. A separate random stream controls timing and levels without changing the underlying pitches or pads. The highest octave joins at peak energy. As energy drops, the reflected line and alternate notes fall away. Only the sustained chord remains at rest.
 
-**Majestic** uses a Dorian refrain in 6/8. Eight bars alternate with a changing response. A filter opens through each horn attack, above staggered bowed strings. The frame drum is silent in new performances. The engine advances the random stream by the same amount each stroke used, so later horn and string parts retain their timing, notes and tone. The cor anglais and horns give way to strings alone at the lowest energy.
-
-The solo comes from a 65-second unaccompanied English horn performance generated with OpenAI Sound for Sadhana. Seven excerpts split at breaths total 37.8 seconds. The bundled file `core/src/main/resources/sadhana/cor-anglais.pcm` contains mono signed 16-bit little-endian samples at 16 kHz. The player shuffles all seven excerpts before repeating, prevents an immediate repeat across sets and starts the next passage on a bar boundary. It adjusts playback speed to match the tonic, correcting for the recording’s roughly 20-cent pitch offset. The mixer loads the shared samples before posting the start command. No file reads occur in the sample loop.
+**Majestic** uses a Dorian refrain in 6/8. Eight bars alternate with a changing response. A filter opens through each horn attack, above staggered bowed strings. The frame drum is silent in new performances. The engine advances the random stream by the same amount each stroke used, so later horn and string parts retain their timing, notes and tone. At the lowest energy only strings remain.
 
 Earlier Celestial and Majestic pieces without `revisedInstrument` replay with their original regular spacing and frame drum respectively.
 
@@ -1016,7 +1013,7 @@ quietly to keep the hammer strikes soft. Each `MusicPreset` has a fixed
 | Mystical I | −1.5 dB |
 | Mystical II | −3.5 dB |
 | Celestial | 0 dB |
-| Majestic | −3 dB (−2.5 dB for the frame drum preview) |
+| Majestic | −2.5 dB |
 | All remaining fixed presets | 0 |
 
 Choir applies a separate correction for each arrangement, listed in
@@ -1049,7 +1046,7 @@ over six seeds, down from −24.9 LUFS in v2.5.0. Keep the +1.5 dB trim.
 Matching the median would raise the hammer strikes by 6.5 dB and undo
 the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
 
-With the revised presets, the six-seed test using 90-second measurements gave a median of −24.8 LUFS. Both Mystical versions averaged −24.6 LUFS and Celestial −24.9 LUFS. Majestic measured −24.3 LUFS before a 0.5 dB reduction. The final 90-second Majestic comparisons measure −25.2 to −24.7 LUFS. The full check covered 156 renders, with the final changes checked again using `DEMO_ONLY=majestic` and `DEMO_ONLY=celestial`.
+With the revised presets, the six-seed test using 90-second measurements gave a median of −24.8 LUFS. Both Mystical versions averaged −24.6 LUFS and Celestial −24.9 LUFS. With horns and strings alone, Majestic averaged −25.3 LUFS at −3 dB trim. Raising the trim to −2.5 dB brings it to the preset median.
 
 The six-seed check for the standing and free practice update gave −24.8 LUFS for Celestial and −25.5 for Mehfil at 90%. Mystical measured −22.6 before reducing it by 2 dB and Majestic −22.2 before reducing it by 2.5 dB. The nine 90-second samples of the three new arrangements measure −25.5 to −24.4 LUFS with those changes. Render the comparisons with `DEMO_MINUTES=1.5` and `DEMO_ONLY=take-` or `DEMO_ONLY=tempo-`.
 

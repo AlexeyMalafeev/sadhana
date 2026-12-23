@@ -16,8 +16,6 @@ WAV files on a Mac (`./gradlew :core:renderDemos`). The app module owns
 Android-specific behaviour such as navigation, storage and the session and
 listening lifecycles.
 
-The core JAR also contains Majestic’s cor anglais excerpts. The mixer reads the recording once on the calling thread before starting Majestic or an unresolved Shuffle. Each player has an independent playback position and shares the immutable sample data.
-
 ## Objects that live for the whole process
 
 `SadhanaApp` (the `Application`) creates three objects at start-up and keeps

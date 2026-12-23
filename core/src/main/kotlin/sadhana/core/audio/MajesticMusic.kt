@@ -15,7 +15,6 @@ internal class MajesticMusic(private val sr: Int, seed: Long, private val legacy
     private val paths = listOf("0123", "0453", "3520", "3410")
     private val refrain = rng.pick(paths)
     private var path = refrain
-    private val solo = if (legacy) null else CorAnglais.Player(sr, root, seed)
     private var next = 0
     private var bar = 0
     private var resting = false
@@ -24,7 +23,6 @@ internal class MajesticMusic(private val sr: Int, seed: Long, private val legacy
     override fun restPercussion(rest: Boolean) { resting = rest }
 
     override fun render(b: Bus, n: Int) {
-        val barStart = next
         while (next < n) {
             val part = bar % 8
             if (part == 0) {
@@ -63,7 +61,6 @@ internal class MajesticMusic(private val sr: Int, seed: Long, private val legacy
         }
         next -= n
         voices.renderAll(b, n)
-        solo?.render(b, n, energy, barStart)
     }
 
     private fun hz(note: Int) = midiToHz((root + note).toDouble())

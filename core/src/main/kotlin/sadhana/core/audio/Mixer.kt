@@ -69,13 +69,9 @@ class Mixer(private val sr: Int, private val seed: Long = System.nanoTime(),
     fun startMusic(
         preset: MusicPreset, fadeSec: Double = 8.0, ambience: Ambience = Ambience.NONE, options: MusicOptions = MusicOptions(),
         seed: Long? = null,
-    ) {
-        // Read the shared recording on the caller's thread before queuing playback.
-        if (preset == MusicPreset.MAJESTIC || preset == MusicPreset.SHUFFLE) CorAnglais.preload()
-        post {
-            begin(preset, seed ?: rng.nextLong(), options, fadeSec)
-            changeAmbience(ambience)
-        }
+    ) = post {
+        begin(preset, seed ?: rng.nextLong(), options, fadeSec)
+        changeAmbience(ambience)
     }
 
     /**
