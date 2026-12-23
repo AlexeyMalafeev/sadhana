@@ -6,12 +6,14 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.10.0] — 2026-12-23
+
+- Choose Free on the home screen for 1–120 minutes of practice without suggested poses or spoken cues. Music follows your Ebb and flow setting, bowls mark the end and the session counts towards your history and streak.
 - Hatha’s No Mat focus keeps every pose standing and offers an optional seated meditation in place of Savasana.
-- Choose Free on the home screen for 1–120 minutes of independent practice with music, Ebb and flow, closing bowls and a history entry. There are no suggested poses or spoken cues.
 - Mystical I keeps the original quiet sound. Mystical II adds low strings, harp, bronze tones and an octave echo.
-- Celestial’s two crystal lines move independently. Majestic plays live horns and strings alone. Pieces saved during the cor anglais preview replay without the recorded solo. Earlier previews keep the original Celestial timing and Majestic frame drum.
-- New Mehfil performances play at 90% of the original Courtyard tempo, up from 75%. Existing Mehfil and Mystical recordings retain their sound.
-- Solo Bansuri and plain Shruti box leave the picker and Shuffle. Saved pieces still play. Shruti box and bells plays without tabla, including on replay.
+- Two new presets join the Listening Room. Celestial layers two independent crystal melodies over held chords. Majestic pairs horn calls with rising bowed strings.
+- New Mehfil pieces play at 90% of the original Courtyard tempo, up from 75%. Saved Mehfil and Mystical pieces keep their original sound.
+- Solo Bansuri and plain Shruti box no longer appear in the picker or Shuffle. Saved pieces still play. Shruti box and bells now plays without tabla, including on replay.
 
 ## [v2.9.0] — 2026-12-16
 
