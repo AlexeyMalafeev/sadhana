@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.11.0] — 2026-12-24
+
 - Majestic now adds a live clarinet over the horns and strings when Melodies with memory is on. Turn it off in Music lab for the previous sound. Saved pieces and history keep their original instruments.
 
 ## [v2.10.0] — 2026-12-23
