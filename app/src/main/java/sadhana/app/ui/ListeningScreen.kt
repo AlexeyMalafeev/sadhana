@@ -269,7 +269,7 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
             item {
                 Section("Music lab", help = "Changing a switch restarts the music in the same key. Saved pieces remember their own settings.") {
-                    SwitchRow("Ebb and flow", s.dynamics,
+                    SwitchRow("Ebb and flow", if (shown == MusicPreset.MAJESTIC) piece?.dynamics ?: s.dynamics else s.dynamics,
                         "The music thins and fills. In a practice it follows you: sparse at the start, fullest in the standing poses, " +
                             "bare in savasana, at rest before the closing bowls. In Free practice it builds towards the middle and settles at the end. Here it rises and falls over several minutes. " +
                             "Off: Mehfil follows its own rise and fall") { vm.setDynamics(it) }
@@ -277,10 +277,12 @@ fun ListeningScreen(vm: MainViewModel, onBack: () -> Unit) {
                         if (shown in MusicPreset.withTabla) piece?.tabla ?: s.tabla else s.tabla,
                         "Soft Indian hand drums for Bansuri and Night. After a minute Bansuri shares a six-beat rhythm with the drums. " +
                             "With Ebb and flow they follow the practice. They always rest in savasana. Changing this also sets the default for new pieces.") { vm.setTabla(it) }
-                    SwitchRow("Melodies with memory", s.melodies,
-                        "The flute keeps to each raga's own way up and way down, and its phrases come back: answered, moved higher or lower, " +
-                            "lengthened. It opens as an alap does: low around Sa, wider over the minutes, up to the high Sa and down again. " +
-                            "For Bansuri and the Bansuri flute in Custom mix. Turn it off for a freer melody.") { vm.setMelodies(it) }
+                    SwitchRow("Melodies with memory",
+                        if (shown == MusicPreset.MAJESTIC && piece?.revisedInstrument == true) piece.memory else s.melodies,
+                        "In Majestic, a clarinet plays over the horns and strings. Turn this off for horns and strings alone. " +
+                            "Earlier pieces with a frame drum keep their original sound.\n\n" +
+                            "In Bansuri and Custom mix, the flute follows the raga’s ascent and descent. " +
+                            "Phrases return in different forms as the range opens up. Turn this off for a freer flute melody.") { vm.setMelodies(it) }
                     SwitchRow("Raga by time of day", s.ragaByTime,
                         "The starting hour guides the choice of raga for Bansuri, Tanpura, Shruti box and bells, Santoor and Custom mix. " +
                             "Mehfil uses a major scale in the morning and evening and a minor scale in the afternoon and at night. " +
@@ -331,7 +333,13 @@ private fun pieceLabel(piece: MusicPiece, scale: String? = null): String? {
         }
         scale?.let { add(it) }
         piece.dayPartOrNull()?.let { add(if (piece.versionOrNull() == MehfilVersion.COURTYARD) it.label else "${it.label} raga") }
-        if (piece.memory) add("with memory")
+        if (preset == MusicPreset.MAJESTIC) {
+            add(when {
+                !piece.revisedInstrument -> "frame drum"
+                piece.memory -> "clarinet"
+                else -> "horns and strings"
+            })
+        } else if (piece.memory) add("with memory")
         if (piece.pureTuning) add("pure tuning")
         if (piece.tabla && preset != MusicPreset.SHRUTI_BELLS) add(if (piece.versionOrNull() == MehfilVersion.COURTYARD) "percussion" else "tabla")
         if (piece.dynamics) add("ebb and flow")

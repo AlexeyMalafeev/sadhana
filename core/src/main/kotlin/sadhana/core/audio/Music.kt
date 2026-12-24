@@ -43,7 +43,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     MYSTICAL("Mystical I", "A quiet drone and bowed glass over slowly shifting minor harmonies", trimDb = -1.5),
     MYSTICAL_II("Mystical II", "Bowed glass, low strings and distant bronze echoes over shifting minor harmonies", trimDb = -3.5),
     CELESTIAL("Celestial", "Crystalline notes and distant reflections drifting over floating chords"),
-    MAJESTIC("Majestic", "Broad horn calls over rising bowed strings", trimDb = -2.5, room = 0.82f),
+    MAJESTIC("Majestic", "Horn calls over rising bowed strings. Melodies with memory adds a live clarinet.", trimDb = -2.5, room = 0.82f),
     CUSTOM("Custom mix", "A ground and a voice sharing one key and scale", room = 0.8f),
     SHUFFLE("Shuffle", "A different one each session");
 
@@ -58,7 +58,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
         /** The presets that [MusicOptions.pureTuning] changes: those built on a drone or on held chords. */
         val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, MEHFIL, ENSEMBLE, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
-        val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO)
+        val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO, MAJESTIC)
         val revisedInstruments = listOf(SANTOOR, LOOPS, HANDPAN, HANDPAN_GROOVES, CELESTIAL, MAJESTIC)
         val withEcho = listOf(BANSURI, BANSURI_SOLO, KALIMBA, SANTOOR)
         val withTabla = listOf(BANSURI, SHRUTI, NIGHT)
@@ -75,10 +75,13 @@ internal fun MusicPreset.resolved(seed: Long) =
 fun MusicPreset.replayScaleName(seed: Long, options: MusicOptions): String =
     createMusic(this, 24000, seed, options).scaleName
 
+/** Only the clarinet mix needs extra headroom. Keep both earlier Majestic mixes at their saved level. */
+internal fun MusicPreset.trimFor(o: MusicOptions) = if (this == MusicPreset.MAJESTIC && o.majesticClarinet) -3.0 else trimDb
+
 internal fun createMusic(preset: MusicPreset, sr: Int, seed: Long, o: MusicOptions = MusicOptions()): Music {
     if (preset == MusicPreset.SHUFFLE) return createMusic(preset.resolved(seed), sr, seed + 1, o)
     val m = createUntrimmed(preset, sr, seed, o)
-    val trim = preset.trimDb
+    val trim = preset.trimFor(o)
     val lead = if (trim == 0.0) m else Trimmed(m, 10.0.pow(trim / 20).toFloat())
     return if (o.tabla && preset in MusicPreset.withTabla) WithTabla(lead, preset, sr, seed, m as? BansuriMusic) else lead
 }
@@ -124,7 +127,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.MYSTICAL -> MysticalMusic(sr, seed, legacy = true)
     MusicPreset.MYSTICAL_II -> MysticalMusic(sr, seed)
     MusicPreset.CELESTIAL -> CelestialMusic(sr, seed, o.legacyInstruments)
-    MusicPreset.MAJESTIC -> MajesticMusic(sr, seed, o.legacyInstruments)
+    MusicPreset.MAJESTIC -> MajesticMusic(sr, seed, o)
     MusicPreset.SHUFFLE -> error("resolved in createMusic")
 }
 

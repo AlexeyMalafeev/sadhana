@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Majestic now adds a live clarinet over the horns and strings when Melodies with memory is on. Turn it off in Music lab for the previous sound. Saved pieces and history keep their original instruments.
+
 ## [v2.10.0] — 2026-12-23
 
 - Choose Free on the home screen for 1–120 minutes of practice without suggested poses or spoken cues. Music follows your Ebb and flow setting, bowls mark the end and the session counts towards your history and streak.

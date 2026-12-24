@@ -65,6 +65,48 @@ class BackupTest {
     private fun rec(t: Long, poses: List<String> = listOf("triangle")) =
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)
 
+    @Test fun majesticClarinetFollowsMelodiesForDirectAndShuffledPieces() {
+        val preset = MusicPreset.MAJESTIC
+        val skip = (MusicPreset.playable - preset).map { it.name }.toSet()
+        for (choice in listOf(preset, MusicPreset.SHUFFLE)) {
+            val settings = Settings(music = choice, shuffleSkip = skip)
+            val resolved = resolveMusic(choice, skip = skip)
+            assertEquals(preset, resolved)
+            val clarinet = MusicPiece(resolved, 42, settings.newMusicOptions(choice, resolved, null))
+            assertTrue(clarinet.memory && clarinet.revisedInstrument)
+            assertEquals(null, clarinet.dayPart)
+            val off = settings.copy(melodies = false)
+            val strings = MusicPiece(resolved, 42, off.newMusicOptions(choice, resolved, null))
+            assertEquals(clarinet.copy(memory = false), strings)
+            assertTrue(off.labOptions(preset, clarinet.options()) { it.copy(dynamics = false) }.memory)
+            assertEquals(false, settings.labOptions(preset, clarinet.options()) { it.copy(melodies = false) }.memory)
+        }
+    }
+
+    @Test fun majesticKeepsAllThreeVersionsInSavedMusicAndHistory() {
+        val preset = MusicPreset.MAJESTIC
+        val settings = Settings()
+        val drum = kotlinx.serialization.json.Json.decodeFromString<MusicPiece>("""{"preset":"MAJESTIC","seed":42}""")
+        val horns = kotlinx.serialization.json.Json.decodeFromString<MusicPiece>("""{"preset":"MAJESTIC","seed":42,"revisedInstrument":true}""")
+        val clarinet = MusicPiece(preset, 42, settings.newMusicOptions(preset, preset, null))
+        assertTrue(drum.options().legacyInstruments && !horns.options().legacyInstruments)
+        assertEquals(drum, MusicPiece(preset, drum.seed, drum.options().copy(memory = true)))
+        for (piece in listOf(drum, horns)) {
+            assertEquals(false, piece.options().memory)
+            val changed = settings.labOptions(preset, piece.options()) { it.copy(dynamics = true) }
+            assertEquals(piece.copy(dynamics = true), MusicPiece(preset, piece.seed, changed))
+            val toggled = settings.labOptions(preset, piece.options()) { it.copy(melodies = true) }
+            assertEquals(piece.copy(memory = piece == horns), MusicPiece(preset, piece.seed, toggled))
+        }
+        val pieces = listOf(drum, horns, clarinet)
+        val history = pieces.mapIndexed { i, piece -> rec(i.toLong()).copy(music = piece) }
+        val saved = pieces.map { SavedMusic(it, 1) }
+        val restored = Backup.decode(Backup.encode(Backup.create(settings, Preferences(), history, "test", savedMusic = saved)))
+        assertEquals(saved, restored.savedMusic)
+        assertEquals(history, restored.history.map { it.toRecord() })
+        for (piece in pieces) assertEquals(piece, MusicPiece(preset, piece.seed, piece.options()))
+    }
+
     @Test fun mehfilVersionsSurviveBackupAndOlderPiecesDefaultToOriginal() {
         val preset = MusicPreset.MEHFIL
         for (version in MehfilVersion.entries) {

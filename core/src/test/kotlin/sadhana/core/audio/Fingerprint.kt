@@ -14,6 +14,7 @@ fun main() {
         ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) } +
         (MusicPreset.CELESTIAL to MusicOptions(legacyInstruments = true)) +
         (MusicPreset.MAJESTIC to MusicOptions(legacyInstruments = true)) +
+        (MusicPreset.MAJESTIC to MusicOptions(memory = true)) +
         (MusicPreset.MEHFIL to MusicOptions(courtyardSpeed = .75)) +
         (MusicPreset.MEHFIL to MusicOptions())
     for ((preset, options) in pieces) for (o in listOf(options, options.copy(pureTuning = true))) {
@@ -26,6 +27,7 @@ fun main() {
         for (v in out) h = 31 * h + v.toRawBits()
         val name = if (preset == MusicPreset.MEHFIL && o.mehfilVersion == MehfilVersion.COURTYARD) "MEHFIL/COURTYARD" + if (o.courtyardSpeed == .75) "/75" else ""
             else if (o.legacyInstruments) "${preset.name}/OLD"
+            else if (o.memory) "${preset.name}/ALAP"
             else o.arrangement?.let { "CHOIR/${it.name}" } ?: preset.name
         println("%-16s %-5s %016x".format(name, if (o.pureTuning) "pure" else "", h))
     }

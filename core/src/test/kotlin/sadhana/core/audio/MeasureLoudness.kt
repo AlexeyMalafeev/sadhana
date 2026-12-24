@@ -12,10 +12,11 @@ fun main() {
     val frames = (minutes * 60 * sr).toInt()
     val skip = 10 * sr  // past the fade-in
     data class Row(val name: String, val trim: Double, val mean: Double, val min: Double, val max: Double, val phone: Double)
-    // Each preset as it always played, then the Bansuri with its melodies with memory, which share its trim.
+    // Keep the reference set fixed when comparing the optional clarinet to the old mix.
     val presets = MusicPreset.playable.map { it to MusicOptions() } + (MusicPreset.BANSURI to MusicOptions(memory = true))
+    val clarinet = MusicPreset.MAJESTIC to MusicOptions(memory = true)
     val arrangements = ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) }
-    val rows = (presets + arrangements).map { (preset, options) ->
+    val rows = (presets + clarinet + arrangements).map { (preset, options) ->
         val k = DoubleArray(seeds); val p = DoubleArray(seeds)
         for (s in 0 until seeds) {
             val mixer = Mixer(sr, seed = 1000L + s)
@@ -33,7 +34,7 @@ fun main() {
             k[s] = loudness(x, sr); p[s] = loudness(x, sr, phone = true)
         }
         val name = options.arrangement?.let { "Choir / ${it.name}" } ?: preset.name + if (options.memory) " + memory" else ""
-        Row(name, options.arrangement?.trimDb ?: preset.trimDb, k.average(), k.min(), k.max(), p.average())
+        Row(name, options.arrangement?.trimDb ?: preset.trimFor(options), k.average(), k.min(), k.max(), p.average())
     }
     val target = rows.take(presets.size).map { it.mean }.sorted().let { (it[(it.size - 1) / 2] + it[it.size / 2]) / 2 }
     println("%-26s %7s %13s %7s %6s %6s".format("preset", "LUFS", "seed range", "phone", "trim", "new"))

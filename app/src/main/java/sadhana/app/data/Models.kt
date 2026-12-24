@@ -72,7 +72,7 @@ data class Settings(
     // Ebb and flow: the music follows the practice, and rises and falls on its own in the Listening Room.
     // Off, every preset plays as it did before v1.7.0.
     val dynamics: Boolean = true,
-    // Melodies with memory: the Bansuri follows the raga's rules and its phrases return. Off, it wanders as before v1.8.0.
+    // Melodies with memory gives Bansuri its returning phrases and adds a clarinet to Majestic.
     val melodies: Boolean = true,
     // Raga by time of day, for the raga-based presets. Off, any raga at any hour, as before v1.8.0.
     val ragaByTime: Boolean = true,
@@ -91,6 +91,18 @@ data class Settings(
     /** The Music lab switches for a piece that starts at [hour] (0–23). */
     fun musicOptions(hour: Int = java.time.LocalTime.now().hour) = MusicOptions(
         ground = mixGround, voice = mixVoice, tabla = tabla, pureTuning = pureTuning, dynamics = dynamics, memory = melodies, dayPart = if (ragaByTime) DayPart.of(hour) else null)
+
+    /** Apply the switch to Majestic's actual replay so toggling the clarinet keeps the practice dynamics and vice versa. */
+    fun labOptions(preset: MusicPreset, current: MusicOptions, change: (Settings) -> Settings): MusicOptions {
+        if (preset == MusicPreset.MAJESTIC) {
+            val next = change(copy(melodies = current.memory, dynamics = current.dynamics))
+            return current.copy(memory = next.melodies && !current.legacyInstruments, dynamics = next.dynamics)
+        }
+        return change(this).musicOptions().copy(tabla = current.tabla, meteredFlute = current.meteredFlute,
+            courtyardSpeed = current.courtyardSpeed, melodyEcho = current.melodyEcho, legacyInstruments = current.legacyInstruments,
+            mehfilPercussion = current.mehfilPercussion)
+    }
+
     /** Only settings migrate. A saved CHOIR or CHOIR_UPLIFTING still plays the original voices. */
     fun currentMusicChoices(): Settings {
         val old = setOf(MusicPreset.CHOIR.name, MusicPreset.CHOIR_UPLIFTING.name)
@@ -164,7 +176,9 @@ data class MusicPiece(
         // Both Mystical variants retain the saved identifiers used before the split.
         this(if (preset == MusicPreset.MYSTICAL_II) MusicPreset.MYSTICAL.name else preset.name, seed,
             options.pureTuning && preset in MusicPreset.pureTunable, options.dynamics,
-            options.memory && preset in MusicPreset.withMemory && (preset != MusicPreset.CUSTOM || options.voice == MixVoice.BANSURI), options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased },
+            options.memory && preset in MusicPreset.withMemory && (preset != MusicPreset.CUSTOM || options.voice == MixVoice.BANSURI) &&
+                (preset != MusicPreset.MAJESTIC || !options.legacyInstruments),
+            options.dayPart?.name?.takeIf { preset in MusicPreset.ragaBased },
             options.ground.name.takeIf { preset == MusicPreset.CUSTOM }, options.voice.name.takeIf { preset == MusicPreset.CUSTOM },
             options.alternateScale == true,
             if (options.alternateScale == null) preset.chosenScale(seed, options)?.name else null,

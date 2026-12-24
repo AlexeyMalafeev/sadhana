@@ -1,11 +1,17 @@
 package sadhana.core.audio
 
+internal val MusicOptions.majesticClarinet get() = memory && !legacyInstruments
+
 /** A processional in 6/8. Two horn phrases answer each other across four bars. */
-internal class MajesticMusic(private val sr: Int, seed: Long, private val legacy: Boolean) : Music {
+internal class MajesticMusic(private val sr: Int, seed: Long, options: MusicOptions) : Music {
     private val rng = Rng(seed)
     override val root = 46 + rng.int(6)
-    override val scaleName = "Dorian"
+    override val scaleName = PitchSet.DORIAN.label
+    private val legacy = options.legacyInstruments
+    // The wind player owns its random stream. The horns and strings keep the original seed sequence.
+    private val clarinet = if (options.majesticClarinet) MajesticClarinet(sr, seed, root, options.dynamics) else null
     override var energy = Energy.NEUTRAL
+        set(value) { field = value; clarinet?.energy = value }
     private val voices = mutableListOf<Voice>()
     private val eighth = (sr * rng.range(.34, .46)).toInt()
     private val horn = listOf(OscSpec(Wave.SINE, 1.0, 1f), OscSpec(Wave.SINE, 2.0, .69f),
@@ -61,6 +67,7 @@ internal class MajesticMusic(private val sr: Int, seed: Long, private val legacy
         }
         next -= n
         voices.renderAll(b, n)
+        clarinet?.render(b, n)
     }
 
     private fun hz(note: Int) = midiToHz((root + note).toDouble())
@@ -83,5 +90,28 @@ internal class MajesticMusic(private val sr: Int, seed: Long, private val legacy
             if (edge) floatArrayOf(.38f, 1f, .6f, .41f, .3f) else floatArrayOf(1f, .54f, .26f, .17f, .09f),
             doubleArrayOf(1.3, .76, .48, .35, .23), level = gain, pan = .07f, send = .32f,
             strike = .06f, delaySamples = next + eighth * start, rng = rng, attackSec = .009)
+    }
+}
+
+/** Bhimpalasi already uses Majestic's Dorian pitch set. Only the instrument changes from the flute. */
+internal class MajesticClarinet(sr: Int, seed: Long, root: Int, dynamics: Boolean) : WindMusic(
+    sr, seed, MusicOptions(memory = true, dynamics = dynamics), root, Ragas.all.single { it.name == "Bhimpalasi" },
+    accompaniment = false, closerPhrases = false, level = .052f, vibrato = .35f,
+) {
+    private val reed = Svf()
+    private val bore = Svf()
+
+    override fun prepare(hz: Double) {
+        reed.set(1450.0, 1.3, sr)
+        bore.set(2100.0, .72, sr)
+    }
+
+    override fun sample(phase: Float, noise: Float, chiff: Float, pressure: Float): Float {
+        // The closed bore favours odd harmonics. Upper partials fade first as breath falls away.
+        val body = SineTable.at(phase) + .08f * SineTable.at(2f * phase)
+        val odd = .52f * SineTable.at(3f * phase) + .23f * SineTable.at(5f * phase) + .095f * SineTable.at(7f * phase)
+        reed.process(noise)
+        val air = reed.band * (.025f + .22f * chiff)
+        return bore.process(body + pressure * odd + air)
     }
 }

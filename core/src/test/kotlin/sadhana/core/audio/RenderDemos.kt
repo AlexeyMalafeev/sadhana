@@ -28,6 +28,9 @@ fun main(args: Array<String>) {
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "previous-${preset.name.lowercase()}.wav"), sr)
     }
     for (seed in listOf(42L, 153L, 708L)) {
+        val clarinet = Mixer(sr, seed = 42)
+        clarinet.startMusic(MusicPreset.MAJESTIC, fadeSec = 1.2, options = MusicOptions(memory = true), seed = seed)
+        renderScripted(clarinet, minutes * 60, emptyList(), File(dir, "take-majestic-$seed-clarinet.wav"), sr, fadeOut = true)
         for (preset in listOf(MusicPreset.MYSTICAL, MusicPreset.MYSTICAL_II, MusicPreset.CELESTIAL, MusicPreset.MAJESTIC)) {
             for (old in if (preset in MusicPreset.revisedInstruments) listOf(true, false) else listOf(false)) {
                 val mixer = Mixer(sr, seed = 42)
@@ -127,7 +130,7 @@ fun main(args: Array<String>) {
     for (preset in MusicPreset.playable) {
         val mixer = Mixer(sr, seed = 42)
         mixer.energy = FLOW_ARC.first().second
-        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(dynamics = true))
+        mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(dynamics = true, memory = preset == MusicPreset.MAJESTIC))
         renderScripted(mixer, FLOW_ARC.last().first, emptyList(), File(dir, "flow-${preset.name.lowercase()}.wav"), sr, FLOW_ARC)
     }
     // Melodies with memory and raga by time of day: seven minutes of the flute in a raga of each

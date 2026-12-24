@@ -167,6 +167,13 @@ piece draws a new seed. It can pick the same key again.
   keeps the current arrangement. The player, notification, Saved list,
   practice and history name the actual arrangement.
 - **Mystical I** keeps the original glass and drone. **Mystical II** adds low strings, harp, bronze and octave echoes. Each has its own Shuffle exclusion. Older Mystical settings select I. For saved music, `revisedInstrument` selects II when true and I otherwise.
+- **Majestic** adds a live clarinet when **Melodies with memory** is on.
+  Turning it off leaves the horns and strings. The Listening Room, Saved
+  and History identify the mix by its instruments. On replay, the switches
+  for Melodies with memory and Ebb and flow reflect the piece. Changing
+  either switch preserves the other and sets the default for new pieces.
+  The earliest previews with a frame drum always play without clarinet,
+  so the melody switch then controls only the default.
 - New Bansuri, Kalimba and Santoor performances include
   Mehfil’s echo automatically. There is no echo setting. Saved pieces and
   history record `melodyEcho` for those presets and `revisedInstrument`
@@ -188,10 +195,10 @@ piece draws a new seed. It can pick the same key again.
   the closing 45 seconds.
   **Ebb and flow** (on by default): the
   music thins and fills, following the practice or, in this room, a slow
-  wave. **Melodies with memory** (on by default; Bansuri
-  and the Bansuri flute layer in Custom mix): the flute
-  follows each raga's ascent and descent, its phrases return, and it opens
-  as an alap does (`audio.md`, Bansuri). **Raga by time of day** (on by
+  wave. **Melodies with memory** is on by default. It adds the clarinet
+  in Majestic. In Bansuri and the flute layer of Custom mix it makes the
+  flute follow each raga's ascent and descent and bring back earlier
+  phrases as its range opens up (`audio.md`, Bansuri). **Raga by time of day** (on by
   default) chooses a raga for Bansuri, Tanpura, Shruti box
   and bells, Santoor and Custom mix. Mehfil uses a major pentatonic scale
   in the morning and evening and minor in the afternoon and at night.

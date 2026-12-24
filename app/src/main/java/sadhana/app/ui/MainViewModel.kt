@@ -220,7 +220,7 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
     /** Music lab: whether the music ebbs and flows, or plays as it did before. */
     fun setDynamics(on: Boolean) = setLab { it.copy(dynamics = on) }
 
-    /** Music lab: whether the Bansuri's phrases follow the raga's rules and return, or wander as before. */
+    /** Music lab: returning Bansuri phrases and the Majestic clarinet. */
     fun setMelodies(on: Boolean) = setLab { it.copy(melodies = on) }
 
     /** Music lab: whether the raga-based presets play a raga of the hour, or any. */
@@ -251,12 +251,10 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
     }
 
     private fun setLab(change: (Settings) -> Settings) {
+        val s = store.settings.value
         store.update(change)
-        val o = store.settings.value.musicOptions()
-        fun keepArrangement(current: MusicOptions) = o.copy(tabla = current.tabla, meteredFlute = current.meteredFlute,
-            courtyardSpeed = current.courtyardSpeed, melodyEcho = current.melodyEcho, legacyInstruments = current.legacyInstruments, mehfilPercussion = current.mehfilPercussion)
-        if (inPractice) controller.music.value?.let { controller.setMusicOptions(keepArrangement(it.options)) }
-        else listening.state.value?.let { listening.setOptions(keepArrangement(it.options)) }
+        if (inPractice) controller.music.value?.let { controller.setMusicOptions(s.labOptions(it.preset, it.options, change)) }
+        else listening.state.value?.let { listening.setOptions(s.labOptions(it.preset, it.options, change)) }
     }
 
     // ───── backup and restore ─────

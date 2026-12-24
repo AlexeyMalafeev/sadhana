@@ -12,13 +12,41 @@ package sadhana.core.audio
  * the original six.
  */
 class BansuriMusic(
-    private val sr: Int, seed: Long, o: MusicOptions = MusicOptions(), harmony: MixHarmony? = null,
-    accompaniment: Boolean = true, private val closerPhrases: Boolean = false,
+    sr: Int, seed: Long, o: MusicOptions = MusicOptions(), harmony: MixHarmony? = null,
+    accompaniment: Boolean = true, closerPhrases: Boolean = false,
+) : WindMusic(sr, seed, o, harmony?.root, harmony?.raga, accompaniment, closerPhrases, level = .11f) {
+    private val breath = Svf()
+    private val tone = Svf()
+
+    override fun prepare(hz: Double) {
+        breath.set(hz * 2.0, 1.2, sr)
+        tone.set(3200.0, 0.7, sr)
+    }
+
+    override fun sample(phase: Float, noise: Float, chiff: Float, pressure: Float): Float {
+        val p2 = (phase * 2f).let { it - it.toInt() }
+        val p3 = (phase * 3f).let { it - it.toInt() }
+        val body = SineTable.at(phase) + 0.2f * SineTable.at(p2) + 0.07f * SineTable.at(p3)
+        breath.process(noise)
+        val air = breath.band * (0.11f + 0.8f * chiff)
+        return tone.process(body + air)
+    }
+}
+
+/** The original Bansuri player. Both instruments share its phrase clock, glides and breath envelope. */
+abstract class WindMusic internal constructor(
+    protected val sr: Int, seed: Long, o: MusicOptions, fixedRoot: Int?, fixedRaga: Raga?,
+    accompaniment: Boolean, private val closerPhrases: Boolean, private val level: Float,
+    private val vibrato: Float = 1f,
 ) : Music {
+    protected abstract fun prepare(hz: Double)
+    protected abstract fun sample(phase: Float, noise: Float, chiff: Float, pressure: Float): Float
+
+    // Keep both seeded draws even when another part supplies the key, for exact replay.
     private val rng = Rng(seed)
-    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { harmony?.root ?: it }
+    override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { fixedRoot ?: it }
     private val padSeed = rng.nextLong()
-    private val raga = rng.pick(o.dayPart?.let { Ragas.at(it) } ?: Ragas.original).let { harmony?.raga ?: it }
+    private val raga = rng.pick(o.dayPart?.let { Ragas.at(it) } ?: Ragas.original).let { fixedRaga ?: it }
     override val scaleName = raga.name
     /** The raga's name, for the tests and the demo renderer. */
     internal val ragaName get() = raga.name
@@ -46,7 +74,7 @@ class BansuriMusic(
 
     internal val metered = o.meteredFlute
     private var pulse: FlutePulse? = null
-    private val echoEnabled = o.melodyEcho && harmony == null && (accompaniment || closerPhrases)
+    private val echoEnabled = o.melodyEcho && fixedRaga == null && (accompaniment || closerPhrases)
     private var repeats = if (echoEnabled && !(o.tabla && accompaniment)) EchoLayer(sr, .7943f) else null
 
     internal fun joinTabla(entrance: Long, beat: Long) {
@@ -70,7 +98,7 @@ class BansuriMusic(
         return at >= start + beat / 4 && at + beat <= nextEvent
     }
 
-    // The flute itself.
+    // Breath and pitch.
     private val env = Env(sr)
     private var phase = 0f
     private var hz = midiToHz(sa.toDouble())
@@ -81,9 +109,6 @@ class BansuriMusic(
     private var vibTarget = 0f
     private var chiff = 0f
     private val noise = Rng(rng.nextLong())
-    private val breath = Svf()
-    private val tone = Svf()
-    private val level = 0.11f
     private val gl: Float
     private val gr: Float
     private val send = 0.55f
@@ -166,12 +191,11 @@ class BansuriMusic(
 
     override fun render(b: Bus, n: Int) {
         for (voice in pad) voice.render(b, n)
-        repeats?.render(b, n) { renderFlute(it, n) } ?: renderFlute(b, n)
+        repeats?.render(b, n) { renderWind(it, n) } ?: renderWind(b, n)
     }
 
-    private fun renderFlute(b: Bus, n: Int) {
-        breath.set(hz * 2.0, 1.2, sr)
-        tone.set(3200.0, 0.7, sr)
+    private fun renderWind(b: Bus, n: Int) {
+        prepare(hz)
         val vibInc = 5.2f / sr
         val vibRate = 1f / (0.9f * sr)
         val chiffDecay = 1f - 1f / (0.05f * sr)
@@ -208,16 +232,12 @@ class BansuriMusic(
             vibDepth += (vibTarget - vibDepth) * vibRate
             vibPhase += vibInc
             if (vibPhase >= 1f) vibPhase -= 1f
-            val f = hz * (1f + SineTable.at(vibPhase) * vibDepth)
+            val f = hz * (1f + SineTable.at(vibPhase) * vibDepth * vibrato)
             phase += (f / sr).toFloat()
             if (phase >= 1f) phase -= 1f
-            val p2 = (phase * 2f).let { it - it.toInt() }
-            val p3 = (phase * 3f).let { it - it.toInt() }
-            val body = SineTable.at(phase) + 0.2f * SineTable.at(p2) + 0.07f * SineTable.at(p3)
-            breath.process(noise.bipolar())
-            val air = breath.band * (0.11f + 0.8f * chiff)
+            val pressure = env.next()
+            val y = sample(phase, noise.bipolar(), chiff, pressure) * pressure * lv
             chiff *= chiffDecay
-            val y = tone.process(body + air) * env.next() * lv
             b.l[i] += y * gl; b.r[i] += y * gr
             b.sl[i] += y * send * gl; b.sr[i] += y * send * gr
         }

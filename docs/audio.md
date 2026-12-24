@@ -88,6 +88,8 @@ passed through four allpasses. Around that core:
   | Handpan | 0.8 | about 2.8 s |
   | Handpan grooves | 0.75 | about 2.3 s |
   | Santoor, Custom mix | 0.8 | about 2.8 s |
+  | Mehfil | 0.81 | about 2.9 s |
+  | Majestic | 0.82 | about 3 s |
   | All other presets | 0.9 | about 4.5 s |
 
   `Mixer` sets the room when a preset starts (Shuffle is resolved first)
@@ -902,9 +904,27 @@ Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place
 
 **Celestial** chooses a Lydian progression. The sustained voices keep their timing. The two crystal lines have independent starts and variable gaps. Each can leave notes out. Sometimes the rising reflection takes the lead. A separate random stream controls timing and levels without changing the underlying pitches or pads. The highest octave joins at peak energy. As energy drops, the reflected line and alternate notes fall away. Only the sustained chord remains at rest.
 
-**Majestic** uses a Dorian refrain in 6/8. Eight bars alternate with a changing response. A filter opens through each horn attack, above staggered bowed strings. The frame drum is silent in new performances. The engine advances the random stream by the same amount each stroke used, so later horn and string parts retain their timing, notes and tone. At the lowest energy only strings remain.
+**Majestic** uses a Dorian refrain in 6/8. Eight bars alternate with a changing response. A filter opens through each horn attack, above staggered bowed strings. The frame drum is silent in new performances. The engine advances the random stream by the same amount each stroke used, so later horn and string parts retain their timing, notes and tone. At the lowest energy only strings start new notes.
 
-Earlier Celestial and Majestic pieces without `revisedInstrument` replay with their original regular spacing and frame drum respectively.
+With **Melodies with memory** on (the app default), a synthesised
+clarinet joins the horns and strings after 10–16 seconds. It shares
+the Bansuri's `WindMusic` player and `Alap` generator. The existing
+Bhimpalasi raga uses the same set of notes as Dorian. The clarinet
+takes Majestic's tonic, so time of day and Pure tuning leave the key
+and scale alone. It has its own random stream, no flute pad, echo or
+tabla, and uses the same pauses and glides as the flute. With Ebb and
+flow on, its range follows the practice. At rest it finishes its phrase
+and waits. With Ebb and flow off, Alap follows its own arc.
+
+`MajesticClarinet` emphasises odd harmonics and softens them as the
+breath falls away. Filtered air gives the reed its onset. Vibrato depth
+is 35% of the flute's. The player synthesises the sound as it goes.
+
+Earlier Celestial and Majestic pieces without `revisedInstrument` replay
+with their original regular spacing and frame drum respectively. Majestic
+with `revisedInstrument` but no `memory` plays horns and strings alone.
+Both flags must be true to hear the clarinet. The [listening page](../tools/listening/index.html)
+compares all three mixes for each of three seeds.
 
 Free practice supplies a timed rise and fall to these and all other presets when Ebb and flow is enabled. See [the practice clock](practice_session.md).
 
@@ -993,8 +1013,9 @@ tonic moved by octaves into 280–470 Hz (D4 with the music off).
 ### Even loudness
 
 Most presets aim for similar loudness in Shuffle. Santoor plays more
-quietly to keep the hammer strikes soft. Each `MusicPreset` has a fixed
-`trimDb` applied to both the dry signal and the reverb send.
+quietly to keep the hammer strikes soft. Each `MusicPreset` has a base
+`trimDb`. The mixer applies the level from `trimFor` to both the dry
+signal and the reverb send.
 
 | Preset | Trim |
 |---|---|
@@ -1013,7 +1034,8 @@ quietly to keep the hammer strikes soft. Each `MusicPreset` has a fixed
 | Mystical I | −1.5 dB |
 | Mystical II | −3.5 dB |
 | Celestial | 0 dB |
-| Majestic | −2.5 dB |
+| Majestic with clarinet | −3 dB |
+| Majestic without clarinet, including frame drum previews | −2.5 dB |
 | All remaining fixed presets | 0 |
 
 Choir applies a separate correction for each arrangement, listed in
@@ -1047,6 +1069,12 @@ Matching the median would raise the hammer strikes by 6.5 dB and undo
 the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
 
 With the revised presets, the six-seed test using 90-second measurements gave a median of −24.8 LUFS. Both Mystical versions averaged −24.6 LUFS and Celestial −24.9 LUFS. With horns and strings alone, Majestic averaged −25.3 LUFS at −3 dB trim. Raising the trim to −2.5 dB brings it to the preset median.
+
+Adding the clarinet at that level brought Majestic to −24.2 LUFS.
+With the extra 0.5 dB attenuation, six 90-second measurements averaged
+−24.7 LUFS with clarinet and −24.8 without. The three clarinet mixes
+on the listening page peak between −13.2 and −11.2 dBFS. Recreate
+the comparison with `DEMO_ONLY=majestic DEMO_MINUTES=1.5 ./gradlew :core:renderDemos`.
 
 The six-seed check for the standing and free practice update gave −24.8 LUFS for Celestial and −25.5 for Mehfil at 90%. Mystical measured −22.6 before reducing it by 2 dB and Majestic −22.2 before reducing it by 2.5 dB. The nine 90-second samples of the three new arrangements measure −25.5 to −24.4 LUFS with those changes. Render the comparisons with `DEMO_MINUTES=1.5` and `DEMO_ONLY=take-` or `DEMO_ONLY=tempo-`.
 
