@@ -45,23 +45,37 @@ them for the life of the process:
   practice's music through `SessionController.setMusic`, `setNature` and
   `setMusicVolume`; `MainViewModel.chooseMusic`, `setNature` and
   `setMusicVolume` save the choice and route it to whichever is playing.
-  `resolveMusic` (same file) turns Shuffle into a preset, passing over
-  those left out of Shuffle. Choir and Mehfil each have one entry. After resolving the preset,
-  both players use `Store.newMusicOptions` to resolve the fixed or shuffled
-  arrangement for a new Choir or Mehfil piece. New Mehfil pieces use Courtyard.
-  Only saved pieces and history retain a version for replay. Replay uses the recorded seed and
-  options directly. Both players keep the current seed in their state.
-  That lets the star save the piece and the controller record it in
-  `SessionRecord`;
-  `play(MusicPiece)` and `SessionController.setMusic(MusicPiece)` start a
-  recorded piece again (`MainViewModel.playAgain` routes to whichever is
-  playing).
 
 `MainViewModel` (`app/ui/MainViewModel.kt`) holds the chosen focus and
 draft practice. The focus starts at Full body or takes the requested
 focus of a restored draft. Android saved state lets draft edits survive
 process recreation. Settings chime previews use their own `AudioOutput`
 and play over any Listening Room music.
+
+## Choosing and replaying music
+
+`resolveMusic` in `app/listen/ListeningPlayer.kt` draws Shuffle choices
+from `MusicPreset.playable` and optionally Custom mix. It skips excluded
+presets and tries to avoid the current one. If the pool is empty it uses
+all fixed presets. Choir and Mehfil each have one entry. Both players
+call `Store.newMusicOptions` to choose the arrangement
+for a new piece. New Mehfil pieces use Courtyard.
+
+Custom mix uses the same player and mixer queue as the fixed presets.
+`MusicOptions` carries the current layers into practice, even when Shuffle
+picked the pair. Editing the mix later leaves saved pairs unchanged.
+
+Both players keep the seed and options for the piece in progress. The
+star saves them with the preset as a `MusicPiece`. The practice controller
+also records the piece in `SessionRecord` if music is on at the end.
+`MainViewModel.playAgain` sends it to `ListeningPlayer.play(MusicPiece)`
+or `SessionController.setMusic(MusicPiece)` during practice.
+
+For [Majestic](audio.md#celestial-and-majestic), `revisedInstrument` and
+`memory` together identify the recorded instruments. When the listener
+changes Melodies with memory or Ebb and flow, `Settings.labOptions` starts
+from the playing piece's options so the other switch keeps its value.
+The earliest frame drum pieces always replay without clarinet.
 
 ## A practice from start to finish
 
@@ -139,9 +153,3 @@ to the release build and has its own settings and history. It is labelled
 confused on a phone: they don't share data, and the release can't update it. The release build
 is minified with R8 (`app/proguard-rules.pro` keeps the serializers) and
 signed with the key described in `AGENTS.md`.
-
-Custom mixes use the same player, mixer command queue and persistence path
-as fixed presets. Layer choices travel in `MusicOptions`; practice handover
-carries the currently playing options, so a shuffled custom pair survives
-handover. `MusicPiece` stores the layer names alongside the seed and lab
-options, independently of the editable Custom mix settings.

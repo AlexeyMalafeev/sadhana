@@ -212,6 +212,11 @@ it draws a different one, including when a choir was already playing in
 the Listening Room. Replaying a saved piece keeps its arrangement and seed.
 History records the arrangement actually playing when the practice ends.
 
+For [Majestic](audio.md#celestial-and-majestic), the summary and History
+identify the mix heard at the end of practice. Replaying a piece keeps
+its original instruments. With Ebb and flow on, the clarinet responds
+to the new practice and rests after finishing its phrase at low energy.
+
 Custom mix follows the same handover and history rules as presets. A new
 practice carries the Listening Room's current layer options (including a
 pair chosen by Shuffle), with a fresh seed unless replaying saved music.

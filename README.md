@@ -1,6 +1,6 @@
 # Sadhana
 
-A personal, ad-free Android yoga app for short daily Hatha and Yin practices.
+A personal, ad-free Android yoga app for guided Hatha and Yin sessions or timed Free practice.
 
 - **Hatha or Yin**, chosen per session, with a **focus** such as hips, spine, hamstrings or shoulders. Hatha also offers **Legs & strength** and **Balance & core**. Yin offers **Digestion**. Hatha’s **No Mat** focus uses standing poses and an optional seated meditation.
 - **Free practice** gives you 1–120 minutes with music and closing bowls. Choose your own poses without spoken cues. Your time counts towards your streak.
@@ -10,15 +10,41 @@ A personal, ad-free Android yoga app for short daily Hatha and Yin practices.
 - **Swap** a pose for a similar one when an eligible replacement is available, or pick a replacement in the preview. During practice you can skip, pause or end early. In the library you can star or block poses, and copy or move them between styles.
 - The **pose library** includes 91 Hatha poses and 37 Yin poses. Open any pose marked “Opt in to include” and turn on **Include in practices** when you know it. Your difficulty limit and blocks still apply.
 - **Voice cues** through the phone's text-to-speech, preferring an Indian English voice. Optional spoken pose instructions read the main setup or add detailed cues when time allows. Change the level in Settings or during a practice.
-- **Singing-bowl chimes** and **live generative music** (eighteen presets, from a deep drone and a tanpura to singing bowls, a bansuri flute, the Mehfil Indian ensemble, a choir with 13 instrumental arrangements, a handpan, a santoor and slow overlapping loops, with optional rain, stream, forest, wind, ocean, crickets or fire underneath), synthesised on the phone. The music can be turned off to play your own.
-- **Sadhana Listening Room** has separate music, nature and voice sliders. Tap the music name during practice to adjust them. Save and replay pieces, combine instruments in Custom mix, or enable optional tabla for Bansuri and Night. Bansuri, Kalimba and Santoor use Mehfil’s soft echo. Choose Mystical I for quiet bowed glass or Mystical II for a fuller sound. Celestial lets crystal notes drift over held chords. Majestic adds a live clarinet to the horns and bowed strings when Melodies with memory is on. Standalone listening has a timer that fades the sound out.
+- The phone synthesises **singing-bowl chimes** and [live music](#music) offline. Turn off the music to play your own.
 - The practice clock, voice and chimes keep running with the screen off. Going to Android Home or switching apps pauses the clock and practice music. Tap Play to resume the clock. The practice notification offers Pause, Skip and End.
 - History tracks streaks and includes manually logged practices. Back up settings, pose preferences, saved music and history from Settings.
 
-To preview the music, open the [local listening page](tools/listening/index.html)
-in a browser from a checkout of this repository. It plays recordings from
-`docs/samples/`. In the app, choose **Mehfil** for six arrangements with
-optional tabla, cajón and shaker.
+## Music
+
+Tap the music name during practice to open the **Listening Room**. Adjust
+music, nature sounds and voice separately. Free practice has no voice
+cues. Outside practice, you can set a timer that fades the music out.
+
+Choose from 18 presets, let **Shuffle** pick one or pair instruments in
+**Custom mix**. Add rain, stream, forest, wind, ocean, crickets or fire
+underneath.
+
+- **Bansuri** and **Night** can add tabla. Bansuri, Kalimba and Santoor
+  share Mehfil’s soft echo.
+- **Mehfil** has six arrangements with optional tabla, cajón and shaker.
+  **Choir** pairs wordless voices with 13 instrumental arrangements.
+- **Mystical I** features quiet bowed glass. **Mystical II** adds low
+  strings, harp and bronze. **Celestial** lets crystal notes drift over
+  held chords.
+
+**Majestic** plays horns over bowed strings. The live clarinet,
+[added after v2.10.0](CHANGELOG.md), is on by default. Turn off
+**Listening Room › Music lab › Melodies with memory** for horns and
+strings alone.
+
+Star a piece to keep it in **Saved**. Replaying Majestic from Saved or
+History keeps the instruments you heard, including the frame drum in
+early previews.
+
+To compare the three Majestic mixes, open the [local listening
+page](tools/listening/index.html#majestic) in a browser from a checkout of
+this repository. It plays recordings from `docs/samples/`. The clarinet
+enters about 16 seconds into the first recording.
 
 ## Install on the phone
 

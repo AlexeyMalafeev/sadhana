@@ -346,36 +346,28 @@ at 1 (always ×1 at 0.5).
 | Deep drone | pads quieter (×0.25) and darker, in a lower register (below 0.3); bells 2.5 times rarer, none below 0.2; no shimmer below 0.3; the ground stops wandering below 0.25 | pads louder (×1.25), brighter (cutoffs ×1.25–1.3); bells and shimmer more often, the second bell twice as likely | the ground returns to the tonic at once | up to five shimmer voices, pads up to a fourth higher |
 | Night | chord and bass quieter (×0.6), the sweep darker; only the chord's two lowest notes below 0.25; bells left out at random | chord louder (×1.2), brighter; up to two more bells a bar | the tonic chord only, no bells | the chord's fifth note (the ninth), some bells an octave up |
 | Tanpura | gaps ×1.8, softer plucks (×0.75); the walk keeps to the strings up to two above Sa (below 0.3); no harp below 0.3 | gaps ×0.75, plucks ×1.1, harp sweeps more often | only Sa and the Pa below | each harp sweep is answered by one the other way |
-| Singing bowls | strikes 1.6 times rarer and softer (×0.7), no answering bowl; the three larger bowls only (below 0.3); the pad at ×0.4 | strikes up to 1.7 times more often, an answer twice as likely; the pad louder and brighter | root, fifth and octave only; the sung bowl is the root | two bowls sung together |
-| Shruti box | quieter (×0.7) and darker; the upper reed closed (below 0.3); no Ma (below 0.2); bell phrases 2.2 times rarer, none below 0.15 | a little louder (×1.1) and brighter; bell phrases more often | as low energy: Sa, Pa and low Sa | a high Pa reed opens |
+| Singing bowls, with or without pad | strikes 1.6 times rarer and softer (×0.7), no answering bowl; the three larger bowls only (below 0.3); the pad at ×0.4 | strikes up to 1.7 times more often, an answer twice as likely; the pad louder and brighter | root, fifth and octave only; the sung bowl is the root | two bowls sung together |
+| Shruti box and bells | quieter (×0.7) and darker; the upper reed closed (below 0.3); no Ma (below 0.2); bell phrases 2.2 times rarer, none below 0.15 | a little louder (×1.1) and brighter; bell phrases more often | as low energy: Sa, Pa and low Sa | a high Pa reed opens |
 | Bansuri | silences ×2.2, phrases two notes shorter, the line stays within two notes above Sa (below 0.3); flute softer | silences ×0.6, phrases a note longer, the line may go nine notes above Sa | the flute rests; the pad plays on | the line is drawn up to the upper Sa |
 | Bansuri with Melodies with memory | silences ×2.2, phrases a note shorter (below 0.25), the range closed around Sa; flute softer | silences ×0.6, phrases a note longer (above 0.75), the range fully open from 0.55 | the flute rests; what follows doesn't answer what came before | as high energy |
 | Mehfil | sparse guitar below 0.32, no new drum patterns at or below 0.23 | bass pickups, bowed strings and fuller percussion | drone and fading notes | as high energy |
 | Choir | sopranos fade out (×0), altos ×0.25, tenors ×0.6, basses ×0.8; chords change 1.6 times more slowly; "ooh" below 0.25 | all parts a little louder, sopranos most (×1.25); chords change faster | the tonic chord | sopranos up to a fourth higher, "aah" |
 | Kalimba | pauses ×2.2, softer; single notes and the odd low one only (below 0.25); lower tines; the drone stays put (below 0.25) | pauses ×0.65, more runs, higher tines | only the tonic tines; the drone returns to the tonic | runs two notes longer |
-| Handpan | notes left out by their place in the bar: pickups and ghosts below 0.45, off-beat eighths below 0.35, quarters below 0.2, the rest below 0.1; softer; more bars of ding alone | louder; ghost notes fill some gaps (above 0.75) | one ding every two bars | the ding's octave marks the middle of each bar |
+| Both Handpan presets | notes left out by their place in the bar: pickups and ghosts below 0.45, off-beat eighths below 0.35, quarters below 0.2, the rest below 0.1; softer; more bars of ding alone | louder; ghost notes fill some gaps (above 0.75) | one ding every two bars | the ding's octave marks the middle of each bar |
+| Santoor | single strikes below 0.25 | higher register and more bounces above 0.75 | Sa, its octave and the Pa below | runs end with a bounce |
+| Loops | extra held notes join at 0.15 and 0.30, piano phrases at 0.20 and 0.40 | the last piano phrase joins at 0.60 | only Sa and Pa | held notes doubled an octave up |
+| Mystical I and II | one glass note per phrase below 0.35 | longer phrases, with harp, bronze and lower echoes in II | two sustained tones | an extra high glass tone |
+| Celestial | alternate notes drop out below 0.35 | the reflected line can join above 0.38 | only the held tonic chord | the lead doubles an octave up |
+| Majestic | no horn answers at or below 0.32, narrower clarinet range | horn answers and wider clarinet range | only strings start new notes once the clarinet finishes its phrase | a horn doubles the top note an octave up |
 
 Measured over 90 s of one seed, a preset at energy 0 is 2–11 dB quieter
 than at neutral and at energy 1 up to 3.5 dB louder (the handpans and
 Bansuri fall furthest, since they nearly stop). The loudness trims are
 measured with the switch off and still apply.
 
-**Instrument versions.** New Santoor, Loops, Handpan and Handpan grooves
-pieces record `MusicPiece.revisedInstrument`. On replay, a missing or false
-value for those presets selects the earlier synthesis via `legacyInstruments`.
-The separate `melodyEcho` field preserves the effect heard when the piece
-was saved. A missing field means no echo. Neither is a Music lab switch.
-The [listening page](../tools/listening/index.html) compares 30-second
-excerpts with matching notes. The Santoor pair uses seed 42 with echo.
-The remaining pairs use the standard demo render and its `previous-`
-counterpart.
-
-**Playing a piece again.** A piece heard with the switch on is saved with
-`dynamics = true` and replays with it. In the Listening Room the wave
-comes from the seed, so the replay is the same sample for sample
-(`ReplayTest`). A piece heard in a practice followed that practice's clock;
-replayed, it has the same key, scale and instrument but follows the
-room's wave (or the new practice), so it is not the same note for note.
+Saved pieces record Ebb and flow as `MusicPiece.dynamics`. See
+[Playing a piece again](#playing-a-piece-again) for how the energy
+changes between the Listening Room and practice.
 
 `EnergyTest` checks that every preset is louder at energy 1 than at 0 and
 stays finite, and that without the switch the energy is ignored.
@@ -414,32 +406,52 @@ concert at any hour, and Dhani has no fixed time.
 
 Each `Music` instance renders its notes, supplies the tonic for the chimes
 and reports its scale, raga, chord or drone tones. Shuffle is the default.
-It draws from 18 fixed presets, plus Custom mix if enabled, and prefers an
-eligible preset other than the one already playing. A practice begun while
-music plays keeps that preset and uses a fresh seed. If a saved piece
-was playing again, it restarts from the same seed and options instead.
+It draws from the 18 fixed presets in `MusicPreset.playable`, plus Custom
+mix if enabled, and tries to avoid the preset already playing. Plain
+Shruti box, Solo Bansuri and the two voices-only Choir presets remain
+available for replay only.
 
-**Instrument versions.** New Santoor, Loops, Handpan and Handpan grooves
-pieces record `MusicPiece.revisedInstrument`. On replay, a missing or false
-value for those presets selects the earlier synthesis via `legacyInstruments`.
-The separate `melodyEcho` field preserves the effect heard when the piece
-was saved. A missing field means no echo. Neither is a Music lab switch.
-The [listening page](../tools/listening/index.html) compares 30-second
-excerpts with matching notes. The Santoor pair uses seed 42 with echo.
-The remaining pairs use the standard demo render and its `previous-`
-counterpart.
+A practice begun while music plays keeps that preset and uses a fresh
+seed. If a saved piece was playing, the practice restarts it with the
+recorded seed and options.
 
-**Playing a piece again.** The app stores the preset, seed and replay
-options in Saved and History. `ReplayTest` checks that identical inputs
-produce the same samples under the same render conditions. Playback also
-depends on live inputs. With Ebb and flow enabled, a standalone replay
-uses its own energy wave, while a practice replay follows the new practice.
-The current nature choice and volume settings apply. A new release can
-change the sound of an old piece. For example, v2.6.0 changed some Night
-bell notes while keeping the chords and rhythm, and lowered Santoor's
-strikes while strengthening its drone.
-Night, Kalimba and both Handpans draw one named scale per new piece, independently of the random choices that shape the performance. Saved music and history record that scale. Older pieces still use the original seeded tuning or the Night and Kalimba alternative they recorded. Document any release that changes the notes of a saved piece in the changelog. `./gradlew :core:fingerprint` shows which
-presets a change touched.
+### Playing a piece again
+
+Saved and History store a `MusicPiece` with the preset, seed and replay
+options. `ReplayTest` checks that identical inputs produce the same
+samples under the same render conditions. With Ebb and flow on, the
+Listening Room derives its energy wave from the seed. A practice supplies
+its own energy curve, so the same piece can differ in timing and notes.
+The current nature sound and volume settings always apply.
+
+Night, Kalimba and both Handpans draw a named scale for each new piece.
+The choice is independent of the random decisions shaping the performance.
+Older pieces use the original seeded tuning or the Night and Kalimba
+alternative they recorded.
+
+**Instrument versions.** New pieces in `MusicPreset.revisedInstruments`
+set `MusicPiece.revisedInstrument` to true. A missing or false value selects
+the previous sound through `MusicOptions.legacyInstruments`. This applies
+to Santoor, Loops, both Handpans, Celestial and Majestic. Mystical I and II
+both save the name `MYSTICAL` and use the same flag to distinguish I
+(false or absent) from II (true).
+
+Two other fields preserve how the melody sounded.
+
+- `melodyEcho` preserves the echo on Bansuri, Solo Bansuri, Kalimba and
+  Santoor. Pieces without the field play without echo.
+- `memory` records Melodies with memory for Bansuri, Solo Bansuri and the
+  flute in Custom mix. In [Majestic](#celestial-and-majestic) it adds a
+  clarinet only when `revisedInstrument` is also true.
+
+The [instrument comparisons](../tools/listening/index.html#instruments)
+pair matching 30-second excerpts. The Santoor pair uses seed 42 with
+echo. The other pairs use the standard demo and its `previous-` version.
+
+Run `./gradlew :core:fingerprint` before and after an audio change. Note
+any change to saved playback in the changelog. For example, v2.6.0 changed
+some Night bell notes while keeping the chords and rhythm, and lowered
+Santoor's strikes while strengthening its drone.
 
 ### Deep drone (`DroneMusic.kt`)
 
@@ -513,10 +525,10 @@ two tanpuras drifting in and out of step, so the strings now wander.
   each pluck, mixed in at the pluck's buzz amount, then a 4.5 kHz low-pass.
 - A faint reed drone (saws on low Sa and on Pa below Sa, fading in over
   15–20 s) keeps the sound continuous.
-- As Bansuri's accompaniment (`solo = false`) the strings are only Sa and
-  Pa, the gaps are 40% longer and there is no harp, so it never competes
-  with the flute. For a raga without Pa (`second = 5`) the strings and the
-  reed drone take Ma instead.
+- In Custom mix and early Mehfil replays, the tanpura can accompany
+  another instrument (`solo = false`). The strings play only Sa and Pa,
+  the gaps are 40% longer and there is no harp. For a raga without Pa
+  (`second = 5`) the strings and reed drone take Ma instead.
 
 ### Singing bowls (`BowlsMusic.kt`)
 
@@ -592,16 +604,17 @@ it leaves a little more space at low energy and continues to play softly
 through the final rest. Both presets support pure tuning, Melodies with
 memory and Raga by time of day.
 
-The Bansuri phrase timings above describe the flute with Melodies with
-memory, Tabla and Raga by time of day off: the original six ragas as plain scales (a
-raga with different notes up and down uses those of its descent) and a
-random walk. `BansuriMusic` keeps that code path untouched.
+With Melodies with memory, Tabla and Raga by time of day off, the flute
+uses the timings above and walks through one of the six original scales.
+Where ascent and descent differ, it uses the descending notes.
 
-**Melodies with memory** (`MusicOptions.memory`, on by default in the app;
-`Alap.kt`). The flute's instrument, pad and silences are the same;
-what it plays is composed by `Alap`, which has no sound code and is tested
-on its own (`AlapTest`; `./gradlew :core:alapSamples` prints melodies in
-sargam for reading).
+**Melodies with memory** (`MusicOptions.memory`, on by default in the app)
+lets `Alap` choose the phrases. The flute keeps its tone and backing pad.
+`WindMusic` handles timing and glides for both the flute and the
+[Majestic clarinet](#celestial-and-majestic). With the switch off, the
+flute returns to its random walk and the clarinet is silent.
+`AlapTest` checks the phrase generator separately from the sound engine.
+`./gradlew :core:alapSamples` prints sample melodies in sargam.
 
 - **The raga.** Each of the eighteen ragas (`Ragas.all`) has the notes of
   its ascent (aroha) and of its descent (avaroha), its resting tones, a
@@ -902,12 +915,21 @@ Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place
 
 ### Celestial and Majestic
 
-**Celestial** chooses a Lydian progression. The sustained voices keep their timing. The two crystal lines have independent starts and variable gaps. Each can leave notes out. Sometimes the rising reflection takes the lead. A separate random stream controls timing and levels without changing the underlying pitches or pads. The highest octave joins at peak energy. As energy drops, the reflected line and alternate notes fall away. Only the sustained chord remains at rest.
+**Celestial** (`CelestialMusic.kt`) chooses a Lydian progression. The
+sustained voices keep their timing. The two crystal lines have independent
+starts and variable gaps. Each can leave notes out. Sometimes the rising
+reflection takes the lead. A separate random stream controls timing and
+levels without changing the pitches or pads. Earlier pieces with a missing
+or false `revisedInstrument` keep their regular spacing.
 
-**Majestic** uses a Dorian refrain in 6/8. Eight bars alternate with a changing response. A filter opens through each horn attack, above staggered bowed strings. The frame drum is silent in new performances. The engine advances the random stream by the same amount each stroke used, so later horn and string parts retain their timing, notes and tone. At the lowest energy only strings start new notes.
+**Majestic** (`MajesticMusic.kt`) uses a Dorian refrain in 6/8. Eight
+bars alternate with a changing response. A filter opens through each
+horn attack above staggered bowed strings. New pieces omit the frame
+drum. The engine still advances the random stream for each drum stroke
+so the horns and strings keep their timing, notes and tone.
 
 With **Melodies with memory** on (the app default), a synthesised
-clarinet joins the horns and strings after 10–16 seconds. It shares
+clarinet usually joins the horns and strings after 10–16 seconds. It shares
 the Bansuri's `WindMusic` player and `Alap` generator. The existing
 Bhimpalasi raga uses the same set of notes as Dorian. The clarinet
 takes Majestic's tonic, so time of day and Pure tuning leave the key
@@ -920,13 +942,21 @@ and waits. With Ebb and flow off, Alap follows its own arc.
 breath falls away. Filtered air gives the reed its onset. Vibrato depth
 is 35% of the flute's. The player synthesises the sound as it goes.
 
-Earlier Celestial and Majestic pieces without `revisedInstrument` replay
-with their original regular spacing and frame drum respectively. Majestic
-with `revisedInstrument` but no `memory` plays horns and strings alone.
-Both flags must be true to hear the clarinet. The [listening page](../tools/listening/index.html)
-compares all three mixes for each of three seeds.
+Saved and History identify the Majestic mix by two fields. The last
+column gives the matching line in `./gradlew :core:fingerprint`.
 
-Free practice supplies a timed rise and fall to these and all other presets when Ebb and flow is enabled. See [the practice clock](practice_session.md).
+| Majestic instruments | `revisedInstrument` | `memory` | Fingerprint |
+|---|---|---|---|
+| Horns, strings and original frame drum | false or absent | ignored | `MAJESTIC/OLD` |
+| Horns and strings | true | false or absent | `MAJESTIC` |
+| Horns, strings and live clarinet | true | true | `MAJESTIC/ALAP` |
+
+The [Majestic recordings](../tools/listening/index.html#majestic) compare
+all three mixes for seeds 42, 153 and 708. The clarinet enters at about
+16, 15 and 13 seconds respectively.
+
+With Ebb and flow on, [Free practice](practice_session.md) supplies a
+timed rise and fall to every preset.
 
 
 ## Ambience (`Ambience.kt`)
@@ -1176,7 +1206,9 @@ For percussion, see [Percussion for future presets](#percussion-for-future-prese
    levels, jumps and energy split against the table above, set its trim
    with `measureLoudness` (Even loudness, above), and convert a sample for
    the user (`AGENTS.md`).
-4. Update this file and the Settings description in `docs/ui.md`.
+4. Describe the new preset here and update the [settings table](ui.md#settings).
+   Check the fixed preset count against `MusicPreset.playable` here, in
+   the [README](../README.md#music) and in the [project layout](../AGENTS.md#layout).
 
 ## Custom mix
 
@@ -1192,7 +1224,7 @@ rules when memory is on.
 The deep drone contributes only its low ground, held on the tonic; the
 shruti keeps its second reed on Pa or Ma rather than switching. Tanpura
 uses its accompaniment mode, without harp sweeps. Voice layers remove the
-flute's built-in tanpura and the kalimba's drone; Soft bells uses the shruti
+flute's built-in pad and the kalimba's drone; Soft bells uses the shruti
 bell voice without reeds or air. Bowls use notes of the shared scale.
 Each layer receives the same energy. When both play, the ground is reduced
 to 55% before adding the voice; the shared reverb room is 0.8. These initial

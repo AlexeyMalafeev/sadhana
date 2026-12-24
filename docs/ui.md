@@ -125,7 +125,9 @@ piece draws a new seed. It can pick the same key again.
 - **Nature sounds**: Off, Rain, Stream, Forest, Wind, Ocean, Crickets,
   Fire and Shuffle. Shuffle picks a sound for each piece and skips the one currently playing. Changing it while
   playing crossfades only the nature sound (about 4 s); the music carries on.
-- **Volume**: Independent music, nature and voice sliders, each 0–100%. Voice applies to the next cue or voice test. Zero stops speech immediately.
+- **Volume** has independent music, nature and voice sliders, each
+  0–100%. Free practice hides the voice slider. Voice changes apply to
+  the next cue or voice test. Zero stops speech immediately.
 - **Saved** (shown once something is kept): the list opens collapsed on a new
   visit. Tap the Saved heading to hide or show the pieces. The list shows
   the newest first, each with the time it was saved and its star. Tapping
@@ -138,15 +140,15 @@ piece draws a new seed. It can pick the same key again.
   while a replayed piece plays starts that same piece from its beginning;
   begun during any other music it starts a new piece of that preset. A
   release that changes the synthesiser can change how saved pieces sound.
-  See [playing a piece again](audio.md#the-presets).
-- **Music**: Shuffle first, then every playable preset. The chosen one's
-  name is gold; the one sounding has an equaliser icon. Tapping one saves it
-  and starts it, or crossfades to it over 5 s if something is playing.
-  Tapping Shuffle again moves on to another preset. Each preset has a small
-  shuffle mark on the right: tapping it leaves the preset out of Shuffle
-  (the mark dims and "Left out of Shuffle" appears) or brings it back. The
-  preset can still be chosen by hand. If every preset is left out, Shuffle
-  ignores the marks.
+  See [playing a piece again](audio.md#playing-a-piece-again).
+- **Music** lists Shuffle, Custom mix and the 18 fixed presets in that
+  order. Gold marks the saved choice and an equaliser marks the preset
+  playing now. Choosing another preset saves it and starts it with a
+  five-second crossfade if music is playing. Tap Shuffle again to change
+  pieces. Each fixed preset has a shuffle icon on the right. Tap it to
+  exclude the preset or bring it back. Excluded presets remain available
+  by hand. [Custom mix](#custom-mix-controls) has its own Shuffle switch.
+  If no choices remain, Shuffle falls back to all 18 fixed presets.
 - **Mehfil** has one row in Shuffle. Tap it to start a piece and reveal
   the arrangement picker and Percussion switch. Tap Mehfil again for a new piece.
   New Mehfil pieces play at 90% of the original Courtyard tempo. Earlier Courtyard pieces replay at 75%.
@@ -172,8 +174,8 @@ piece draws a new seed. It can pick the same key again.
   and History identify the mix by its instruments. On replay, the switches
   for Melodies with memory and Ebb and flow reflect the piece. Changing
   either switch preserves the other and sets the default for new pieces.
-  The earliest previews with a frame drum always play without clarinet,
-  so the melody switch then controls only the default.
+  On [early frame drum previews](audio.md#celestial-and-majestic), the
+  melody switch affects future pieces only. The clarinet stays silent.
 - New Bansuri, Kalimba and Santoor performances include
   Mehfil’s echo automatically. There is no echo setting. Saved pieces and
   history record `melodyEcho` for those presets and `revisedInstrument`
@@ -378,18 +380,47 @@ misread.
 - Settings and history have no schema version field (BACKLOG, Engineering
   5). The backup file has one.
 
-To seed settings in the **debug** build for a quick test (see `AGENTS.md`),
-write the preferences file through `run-as`; for example a three-minute
-practice:
+### Temporary debug settings
+
+Use the [debug build on the emulator](../AGENTS.md#android-app). The
+settings file also holds saved music, stars, blocks and the active history
+filename. These commands set it aside and give the test its own history.
+If `files/practice-test` already exists, restore the previous test first.
 
 ```bash
 P=io.github.alexeymalafeev.sadhana.debug
-JSON='{"style":"HATHA","hatha":{"poseCount":4,"holdScale":0.5,"restSec":5,"savasanaSec":20},"prepSec":0,"switchSec":2}'
-printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="settings">%s</string></map>\n' \
-  "$(printf '%s' "$JSON" | sed 's/"/\&quot;/g')" > /tmp/sadhana.xml
-adb shell am force-stop $P
-adb push /tmp/sadhana.xml /data/local/tmp/sadhana.xml
-adb shell "run-as $P sh -c 'mkdir -p shared_prefs && cp /data/local/tmp/sadhana.xml shared_prefs/sadhana.xml'"
+adb shell am force-stop "$P" &&
+adb shell -T run-as "$P" sh -e <<'DEVICE'
+mkdir -p files shared_prefs
+mkdir files/practice-test
+mv shared_prefs files/practice-test/original
+mkdir shared_prefs
+printf '%s\n' '<map>
+  <string name="settings">{"style":"HATHA","hatha":{"poseCount":4,"holdScale":0.5,"restSec":5,"savasanaSec":20},"prepSec":0,"switchSec":2,"freeMinutes":1,"music":"MAJESTIC"}</string>
+  <string name="historyFile">practice-test/history.json</string>
+</map>' > shared_prefs/sadhana.xml
+DEVICE
+```
+
+Launch Sadhana Debug. Choose Hatha for roughly three minutes of guided
+practice or Free for a one-minute timer. To check replay, open the
+Listening Room, star the Majestic piece, expand **Saved** and tap the
+piece. Return to Home and start Free practice. At the end, check that
+the summary and the expanded History entry both show “Majestic · Dorian ·
+clarinet · ebb and flow” and a filled star.
+
+After testing, restore the original preferences and discard the temporary
+practice and saved pieces before stopping the emulator.
+
+```bash
+P=io.github.alexeymalafeev.sadhana.debug
+adb shell am force-stop "$P" &&
+adb shell -T run-as "$P" sh -e <<'DEVICE'
+test -d files/practice-test/original
+mv shared_prefs files/practice-test/test-prefs
+mv files/practice-test/original shared_prefs
+rm -r files/practice-test
+DEVICE
 ```
 
 ## Custom mix controls
