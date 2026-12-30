@@ -87,7 +87,7 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
                 val group = plan.removalGroup(index)
                 val names = group.map { (plan.items[it] as PlanItem.Pose).asana.english }
                 changes += "Removed ${names.joinToString()}"
-                plan = plan.copy(items = plan.items.filterIndexed { i, _ -> i !in group })
+                plan = plan.withItems(plan.items.filterIndexed { i, _ -> i !in group })
             }
         }
         if (changes.isEmpty()) return null
@@ -123,7 +123,8 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
 
     fun createPlan() {
         val p = params()
-        saveDraft(generator(p.style).generate(p))
+        val request = if (p.noMat) p.copy(poseCount = minOf(p.poseCount, standingLimit())) else p
+        saveDraft(generator(p.style).generate(request))
     }
 
     fun replacementChoices(plan: SessionPlan, index: Int) = generator(plan.params.style).replacements(plan, index).sortedBy { it.english }
@@ -159,7 +160,7 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         val plan = _draft.value ?: return
         val group = plan.removalGroup(index)
         if (group.count() == plan.items.size && plan.params.savasanaSec == 0) return
-        saveDraft(plan.copy(items = plan.items.filterIndexed { i, _ -> i !in group }))
+        saveDraft(plan.withItems(plan.items.filterIndexed { i, _ -> i !in group }))
     }
 
     fun begin(): Boolean {

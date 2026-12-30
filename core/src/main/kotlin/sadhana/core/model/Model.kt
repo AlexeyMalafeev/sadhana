@@ -106,5 +106,7 @@ data class Asana(
     val spoken: String? = null,
     val holdStyle: Style = style,
 ) {
+    /** One count per timed hold, with both sides kept together in the plan. */
+    val poseCount get() = if (sides) 2 else 1
     val spokenName get() = spoken ?: english
 }

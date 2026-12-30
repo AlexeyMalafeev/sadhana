@@ -24,7 +24,6 @@ import sadhana.core.audio.Ambience
 import sadhana.core.audio.MusicOptions
 import sadhana.core.audio.MusicPreset
 import sadhana.core.plan.Generator
-import sadhana.core.plan.PlanItem
 import sadhana.core.plan.SessionPlan
 import sadhana.core.run.Chime
 import sadhana.core.run.Cue
@@ -281,14 +280,17 @@ class SessionController(private val context: Context, private val store: Store, 
 
     private fun record(finished: Boolean) {
         if (recorded) return
-        val r = synchronized(lock) { runner } ?: return
+        val rec = synchronized(lock) {
+            val r = runner ?: return
+            val plan = r.plan
+            val (ids, holds) = r.completedPoses.unzip()
+            val elapsed = (r.state.elapsedMs / 1000).toInt()
+            SessionRecord(startedAt, plan.params.style, plan.focus, elapsed, ids, finished, sunRounds = r.sunRoundsDone,
+                music = _music.value?.takeIf { _musicOn.value }?.piece, savasanaOnly = !plan.free && plan.items.isEmpty(),
+                freePractice = plan.free, poseHolds = holds)
+        }
         recorded = true
-        val plan = r.plan
-        val ids = r.completed.mapNotNull { (plan.items.getOrNull(it) as? PlanItem.Pose)?.asana?.id }
-        val elapsed = (r.state.elapsedMs / 1000).toInt()
-        val rec = SessionRecord(startedAt, plan.params.style, plan.focus, elapsed, ids, finished, sunRounds = r.sunRoundsDone,
-            music = _music.value?.takeIf { _musicOn.value }?.piece, savasanaOnly = !plan.free && plan.items.isEmpty(), freePractice = plan.free)
         _lastRecord.value = rec
-        if ((plan.free && elapsed > 0) || ids.isNotEmpty() || r.sunRoundsDone > 0 || elapsed >= 60) store.addSession(rec)
+        if ((rec.freePractice && rec.durationSec > 0) || rec.poseCount > 0 || rec.sunRounds > 0 || rec.durationSec >= 60) store.addSession(rec)
     }
 }

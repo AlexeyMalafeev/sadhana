@@ -53,6 +53,14 @@ data class RunnerState(
     val totalRemainingMs: Long = 0,
 ) {
     val item: PlanItem? get() = plan.items.getOrNull(itemIndex)
+
+    /** Prepare, rest and switch show the number of the upcoming hold. */
+    val poseNumber: Int?
+        get() {
+            if (item !is PlanItem.Pose) return null
+            val before = plan.items.subList(0, itemIndex).sumOf { it.poseCount }
+            return before + if (phase == Phase.SWITCH || side == Side.LEFT) 2 else 1
+        }
 }
 
 /**
@@ -102,8 +110,13 @@ class SessionRunner(
         instructions = level
     }
 
-    /** Items practised at least partly (indices into the plan). */
-    val completed = sortedSetOf<Int>()
+    /** Item index to finished holds. A completed Sun Salutation block contributes no poses. */
+    private val completedHolds = sortedMapOf<Int, Int>()
+    val completed: Set<Int> get() = completedHolds.keys
+    val completedPoses: List<Pair<String, Int>> get() = completedHolds.mapNotNull { (i, holds) ->
+        val pose = plan.items[i] as? PlanItem.Pose ?: return@mapNotNull null
+        pose.asana.id to holds
+    }
     var skipped = 0
         private set
     /** Sun Salutation rounds actually finished; a skipped round doesn't count. */
@@ -177,7 +190,7 @@ class SessionRunner(
         plan = newPlan
         val a = (plan.items[index] as PlanItem.Pose).asana
         if (phase == Phase.HOLD || phase == Phase.SWITCH) {
-            completed -= index
+            completedHolds.remove(index)
             side = if (a.sides) Side.RIGHT else null
             enter(Phase.HOLD, (plan.items[index] as PlanItem.Pose).holdSec)
             sound(Chime.START)
@@ -193,7 +206,7 @@ class SessionRunner(
             Phase.HOLD -> {
                 val pose = plan.items[index] as PlanItem.Pose
                 if (side == Side.RIGHT) {
-                    completed += index
+                    completedHolds[index] = 1
                     sound(Chime.SWITCH)
                     if (p.waitForSide) {
                         enter(Phase.SWITCH, 0)
@@ -204,7 +217,7 @@ class SessionRunner(
                         if (p.switchSec > 0) enter(Phase.SWITCH, p.switchSec) else holdLeft(pose)
                     }
                 } else {
-                    completed += index
+                    completedHolds[index] = pose.poseCount
                     sound(Chime.END)
                     rest(index + 1)
                 }
@@ -218,7 +231,7 @@ class SessionRunner(
                 sunStep++
                 if (sunStep == SunSalutation.round.size) { sunStep = 0; sunRound++; sunRoundsDone++ }
                 if (sunRound >= sun.rounds) {
-                    completed += index
+                    completedHolds[index] = 0
                     sound(Chime.END)
                     rest(index + 1)
                 } else {

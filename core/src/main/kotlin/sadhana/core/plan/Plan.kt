@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 data class SessionParams(
     val style: Style,
     val focus: Focus,
+    /** Requested holds, counting each side separately. */
     val poseCount: Int,
     val holdScale: Double,
     val restSec: Int,
@@ -41,14 +42,18 @@ data class Preferences(
 
 @Serializable
 sealed interface PlanItem {
+    val poseCount: Int
+
     @Serializable
     data class Pose(val asana: Asana, val role: Role, val holdSec: Int) : PlanItem {
         val sides get() = asana.sides
+        override val poseCount get() = asana.poseCount
     }
 
     @Serializable
     data class Sun(val rounds: Int, val stepSec: Int) : PlanItem {
         val steps get() = rounds * SunSalutation.round.size
+        override val poseCount get() = 0
     }
 }
 
@@ -76,7 +81,11 @@ data class SessionPlan(
     }
 
     val poses get() = items.filterIsInstance<PlanItem.Pose>()
+    val poseCount get() = items.sumOf { it.poseCount }
     val totalSec get() = Timing.total(this)
+
+    fun withItems(items: List<PlanItem>) =
+        copy(params = params.copy(poseCount = items.sumOf { it.poseCount }), items = items)
 }
 
 object Timing {
@@ -99,13 +108,21 @@ object Timing {
         return p.prepSec + plan.items.sumOf { itemSec(it, p) } + restCount(plan.items.size, p) * p.restSec + p.savasanaSec
     }
 
-    /** A rough duration before a plan exists, from the average pose of the style. */
+    /** Estimate seconds per hold. A pair has one switch and only one rest between it and the next item. */
     fun estimate(p: SessionParams, library: List<Asana> = Library.all): Int {
         if (p.freeSec > 0) return p.freeSec
-        val pool = library.filter { (!p.noMat || it.position == Position.STANDING) && it.style == p.style && it.roles.isNotEmpty() && it.level <= p.maxLevel }
-        val avg = pool.map { a -> holdFor(a, p.holdScale).let { if (a.sides) it * 2 + p.timedSwitchSec else it } }.average().takeIf { it.isFinite() } ?: 0.0
+        val pool = library.filter {
+            (!p.noMat || it.position == Position.STANDING) && it.style == p.style && it.roles.isNotEmpty() &&
+                it.level <= p.maxLevel && it.poseCount <= p.poseCount
+        }
+        val holds = pool.sumOf { it.poseCount }
+        val seconds = pool.sumOf { a ->
+            holdFor(a, p.holdScale) * a.poseCount + (if (a.sides) p.timedSwitchSec else 0) + p.restSec
+        }
+        val poses = if (holds == 0) 0.0 else seconds.toDouble() * p.poseCount / holds
         val sun = if (!p.noMat && p.style == Style.HATHA) p.sunRounds * SunSalutation.round.size * p.sunStepSec else 0
-        val items = p.poseCount + if (sun > 0) 1 else 0
-        return (p.prepSec + p.poseCount * avg + sun + restCount(items, p) * p.restSec + p.savasanaSec).roundToInt()
+        val sunRest = if (sun > 0) p.restSec else 0
+        val lastRest = if (p.savasanaSec == 0 && (holds > 0 || sun > 0)) p.restSec else 0
+        return (p.prepSec + poses + sun + sunRest - lastRest + p.savasanaSec).roundToInt()
     }
 }

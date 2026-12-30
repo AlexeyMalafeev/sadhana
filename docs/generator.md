@@ -25,6 +25,12 @@ me replaced by a concrete one) and a list of `PlanItem`s, each either a
 `Pose` (asana, the role it fills, hold seconds per side) or a `Sun` block
 (rounds, seconds per movement).
 
+`SessionParams.poseCount` requests a number of holds. `SessionPlan.poseCount`
+sums the holds in the actual plan. An ordinary pose counts once, a pose
+practised on each side counts twice and a Sun block counts zero. A pair
+stays in one item so the clock can use a side change between holds and
+the preview can edit both together. The closing time is separate.
+
 ## Steps
 
 ### 1. Resolve the focus
@@ -33,29 +39,33 @@ Surprise me picks uniformly among the style's other foci (Full body
 included, No Mat excluded). **Gentle** also caps difficulty at beginner for this practice;
 Swap applies the same cap.
 
-Hatha **No Mat** filters every candidate, including additions, swaps, preparations and counterposes, by `Position.STANDING`. The first four slots favour standing, standing, balance and standing, in that priority order. The style limit replaces the normal block caps. The first standing pick has order zero when possible. Home caps the displayed count at the available pool. No Sun Salutations are inserted, even if requested directly. The optional closing time is seated meditation.
+Hatha **No Mat** filters every candidate, including additions, swaps, preparations and counterposes, by `Position.STANDING`. The first four groups favour standing, standing, balance and standing, in that priority order. The style limit replaces the normal block caps. The first standing pick has order zero when possible. Home caps the request at the number of available standing holds or 24, whichever is lower. No Sun Salutations are inserted, even if requested directly. The optional closing time is seated meditation.
 
 Free practice bypasses selection. A plan with positive `freeSec` has no items and lasts exactly that long.
 
-For Yin **Digestion**, the first slots go to twist, backbend, opening, forward fold, closing and hips, still performed in the usual Yin block order. Within each block the eight poses in `Templates.digestionPoses` have six times their usual selection weight. This lets Reclining Twist or Sphinx come up more often while leaving room for other choices and respecting exclusions, difficulty and recency.
+For Yin **Digestion**, the first groups go to twist, backbend, opening, forward fold, closing and hips, still performed in the usual Yin block order. Within each block the eight poses in `Templates.digestionPoses` have six times their usual selection weight. This lets Reclining Twist or Sphinx come up more often while leaving room for other choices and respecting exclusions, difficulty and recency.
 
-### 2. Allocate slots to blocks (`allocate`)
+### 2. Choose blocks and groups together (`pickGroups`)
 
-Each block (role) gets a cap: `Templates.cap(role)` (for example 8 standing
-poses, 3 twists, 2 Yin twists), lowered to the number of poses actually
-eligible for that role after applying pose exclusions, difficulty and
-pose opt-ins.
+`eligibleGroups` starts with every pose allowed by style, difficulty, blocks
+and individual opt-ins. Each lead with a role has a group for each valid
+combination of preparation and counterposes. A pose that needs neither is
+a group by itself. A group's cost is the total number of holds in it.
+For example, Half Pigeon, One-Legged King Pigeon and Child's Pose cost
+five holds. The generator checks the remaining practice length before each
+draw, so even the first group can use both sides.
 
-1. **Skeleton**: `Templates.skeleton(style, focus)` is an ordered list of
-   blocks, most important first; a block may appear twice. The first N
-   entries get one slot each, so a 4-pose Hatha practice with the Full body
-   focus is standing, seated, warm-up, backbend. The skeletons for each focus
-   put that focus's blocks first (Spine starts backbend, twist; Hips starts
-   seated, standing).
-2. **The rest** are handed out one at a time at random, each block's chance
-   proportional to `weight / (1 + slots so far)^1.3`. The diminishing return
-   keeps any one block from swelling; the randomness is a large part of the
-   day-to-day variety.
+1. **Priorities** come from `Templates.skeleton(style, focus)`. Pick the
+   first block with a group that fits and remove one occurrence of that
+   block from the list. Spine starts with backbend and twist. Hips starts
+   with seated and standing in Hatha. A preparation and recovery count
+   towards length but do not fill a second priority.
+2. **Remaining groups** use a random choice of block, with probability
+   proportional to `weight / (1 + entries so far)^1.3`. The diminishing
+   return keeps any one block from swelling. The block caps in
+   `Templates.cap` still count named entries, including preparations and
+   counterposes. For instance, two different twists held on both sides
+   use two places in a block and four holds in the practice.
 
 Base weights: Hatha warm-up 1.2, standing 2.4, balance 1.0, core 0.5,
 backbend 1.3, seated 1.8, twist 0.9, inversion 0.6, cool-down 0.9; Yin
@@ -64,14 +74,11 @@ closing 0.7. Each focus multiplies some of them (`Templates.weights`), for
 example Spine doubles backbends and twists, Balance & core multiplies balance
 by 2.6 and core by 3, Shoulders multiplies the Yin upper-body block by 4.
 
-### 3. Pick poses for each block (`pickGroups`)
+### 3. Pick a group in the chosen block
 
-Blocks are filled in practice order. For each block, poses are drawn one
-**group** at a time until its slots are used:
-
-- **Candidates**: poses of the style that can fill the block, not used yet in
-  this practice, not blocked, within the difficulty limit, and whose
-  counterpose chain fits in the slots left (`chain`, below).
+- **Candidates** are distinct leads for groups that still fit. Each
+  lead enters the draw once even if it has several possible preparations
+  or recoveries.
 - **Weights**:
   - focus: ×6 if the pose's first target is one of the focus's targets, ×4
     if its second is, ×2 if any later one is, ×1 otherwise. Full body and
@@ -87,28 +94,31 @@ Blocks are filled in practice order. For each block, poses are drawn one
 - **The first warm-up pose** of a Hatha practice is drawn only from poses
   with `order` ≤ 2 (seated, supine, all fours, Child's Pose), if any are
   allowed.
-- **Groups**: Bow reserves a preceding slot for Cobra or Locust. Wheel and One-Legged Wheel require Bridge, One-Legged King Pigeon requires Half Pigeon and Kneeling Pigeon requires Low Lunge. The preparation must be unused, available in the style and allowed. All members must fit. Swaps preserve the preparation for any remaining peak pose, and removing a preparation selects the linked group. Poses in `Library.optInPoses` require an explicit choice on the original pose or its cross-style copy. If the drawn pose has a `counter` list, one of its
-  counterposes follows it, chosen at random among those allowed (a
-  counterpose that needs its own counterpose, like Plough, is chosen with
-  weight 0.7 against 1.0, and only if there is room for its chain). The
-  group takes as many slots as it has poses. Counterposes may repeat a pose
-  already used in the practice; leads never do.
+- **Preparations and counterposes** follow the [pairings in the methodology](../METHODOLOGY.md#hatha).
+  The preparation must be unused. Among a lead's eligible combinations,
+  the generator gives a counterpose that itself needs a counterpose
+  (Plough) weight 0.7 against 1.0 for the others. Counterposes may repeat
+  an earlier pose. Used poses cannot become new leads or preparations.
 
-### 4. Fill shortfalls
+### 4. Restricted choices
 
-A block can come up short: its poses were used in an earlier block (Knees to
-Chest fills either the warm-up or the cool-down), or all remaining
-candidates need counterposes that don't fit. The missing slots go, one group
-at a time, to the heaviest block that can still provide a pose (⚠️ BACKLOG,
-Needs a decision 4: this ignores the block caps). If nothing anywhere can
-fill a slot, the practice is shorter than requested. Blocks and moves can
-reduce the number of poses available.
+`fittingGroups` excludes groups that would exceed the remaining count.
+When there are too few independent single holds to guarantee a finish,
+`fillable` compares how many holds can still fit after each choice. It
+counts single holds and pairs directly and tries linked groups with and
+without their required members. With only Mountain and Tree available,
+requesting two picks Tree. Requesting three gives Mountain and both sides
+of Tree. With only pairs available, an odd request falls one short.
+
+When no block has room for the best-fitting options, the heaviest eligible
+block may exceed its usual cap (⚠️ BACKLOG, Needs a decision 4). If no
+whole group fits, the preview shows the shorter total.
 
 ### 5. Order
 
 Blocks run in role order. Inside a block, groups are sorted by
 `Templates.flowRank` (Yin only: standing, seated, kneeling and all fours,
-prone, inverted, supine) and then by the lead pose's `order`; a group's
+prone, inverted, supine) and then by the first member's `order`. A group's
 poses stay together.
 
 ### 6. Sun Salutations
@@ -136,8 +146,10 @@ the number of poses.
   preview shows this; the practice clock matches it to the millisecond
   (tested).
 - **Estimate** (`Timing.estimate`), shown on the home screen as "About N
-  min" before a practice exists: uses the average pose of the style instead
-  of real ones, so it can be off by a couple of minutes.
+  min" before a practice exists, averages the total hold, switch and rest
+  seconds of the pool over its number of holds. A pair contributes one
+  switch and one rest. The estimate accounts separately for Sun Salutations
+  and the final rest. The actual choice of poses can still change the time.
 
 ## Swap (`replace`)
 
@@ -155,7 +167,9 @@ For the pose at index *i*:
   counterpose or preparation, the adjacent slot must already contain it.
   A candidate replacing a preparation must still prepare the next pose.
   Individual opt-ins still apply.
-  The manual picker shows all eligible choices. The random swap prefers
+  The manual picker allows a change of one hold either way within the
+  style limit. The random swap requires the same number of holds, including
+  for counterposes. Among the remaining candidates it prefers
   poses in the same block and otherwise considers poses that share at
   least two targets with the old one. It weights each candidate by
   (1 + shared targets),
@@ -171,14 +185,17 @@ Remove deletes a single independent item. For adjacent poses connected by
 required preparation or recovery, the preview names the whole chain and
 asks before removing it. Manual removal must leave a pose, Sun Salutations or Savasana.
 
+The preview updates both the count and duration after each edit. A
+two-sided item is always removed, added or replaced as a pair.
+
 With zero poses, the generator skips the pose blocks. Hatha can still include
 Sun Salutations. Either style can end with Savasana or use it alone.
 
 In the preview, `Generator.addPose` counts the existing poses in each role
-and subtracts their roles from the resolved focus’s skeleton. It picks the
+and subtracts one role per group from the resolved focus’s skeleton. It picks the
 first remaining role with an eligible independent pose, or draws a role
 with the usual diminishing weights. Block limits and the Home limits of 24
-Hatha or 10 Yin poses apply. The normal exclusions, difficulty, individual pose
+Hatha or 10 Yin holds apply. A single remaining place rules out a pair. The normal exclusions, difficulty, individual pose
 choices, starter preference and pose weights apply. A new pose must be
 unused and require neither preparation nor a counterpose. Insertion compares
 group leaders in block, flow and pose order and skips entire linked groups.
@@ -188,8 +205,9 @@ the draft stays unchanged. Home settings stay unchanged after preview edits.
 ## Tests
 
 `core/src/test/kotlin/sadhana/core/GeneratorTest.kt` generates practices for
-every style and available focus at lengths of 1, 3, 5, 8, 12, 16 and 20
-poses (up to 12 for Yin), with 40 seeds per combination. The tests cycle
+every style and available focus at every length from 1 to 24 holds for
+Hatha and 1 to 12 for Yin (including two beyond the UI limit), with
+40 seeds per combination. The tests cycle
 through difficulty levels and alternate pose opt-ins. They check
 exact pose count, blocks in order, every counterpose in place, no over-level pose, no
 duplicate leads. Other tests cover exclusions, the recency penalty (under 3

@@ -86,9 +86,18 @@ private fun SessionRecord.practiceContents(): String {
     if (freePractice) return "Unguided"
     if (savasanaOnly) return if (focus == Focus.NO_MAT) "Seated meditation" else "Savasana"
     val rounds = if (sunRounds == 1) "1 Sun Salutation round" else "$sunRounds Sun Salutation rounds"
-    if (poseIds.isEmpty() && sunRounds > 0) return rounds
-    val poses = if (poseIds.size == 1) "1 pose" else "${poseIds.size} poses"
+    if (poseCount == 0 && sunRounds > 0) return rounds
+    val poses = if (poseCount == 1) "1 pose" else "$poseCount poses"
     return if (sunRounds > 0) "$poses and $rounds" else poses
+}
+
+private fun SessionRecord.poseLabel(index: Int, pose: Asana): String {
+    val holds = poseHolds.getOrNull(index)
+    return when {
+        holds == 2 -> "${pose.english} · both sides"
+        holds == 1 && pose.sides -> "${pose.english} · right side only"
+        else -> pose.english
+    }
 }
 
 @Composable
@@ -102,10 +111,10 @@ fun SummaryScreen(vm: MainViewModel, onDone: () -> Unit) {
             Text("${if (r.freePractice) "Free practice" else "${r.style.label} · ${r.focus.label}"} · ${formatTime(r.durationSec)}", color = Palette.gold)
             Text(r.practiceContents(), color = Palette.textDim)
             Spacer(Modifier.height(8.dp))
-            for (id in r.poseIds) Library[id]?.let { a ->
+            for ((index, id) in r.poseIds.withIndex()) Library[id]?.let { a ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PoseImage(a.id, Modifier.size(44.dp), corner = 10.dp)
-                    Text(a.english, modifier = Modifier.padding(start = 12.dp))
+                    Text(r.poseLabel(index, a), modifier = Modifier.padding(start = 12.dp))
                 }
             }
             r.music?.let { MusicPieceRow(vm, it, "The music of this practice. Star it to keep it in the Listening Room", play = false) }
@@ -482,8 +491,8 @@ private fun StreakBreak(daysOff: Long) {
 @Composable
 private fun HistoryPoses(r: SessionRecord, onPose: (String) -> Unit) {
     Column(Modifier.padding(top = 6.dp, start = 8.dp)) {
-        for (id in r.poseIds) Library[id]?.let { a ->
-            Text("•  ${a.english}", style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
+        for ((index, id) in r.poseIds.withIndex()) Library[id]?.let { a ->
+            Text("•  ${r.poseLabel(index, a)}", style = MaterialTheme.typography.bodyMedium, color = Palette.textDim,
                 modifier = Modifier.clickable { onPose(id) }.padding(vertical = 2.dp))
         }
     }

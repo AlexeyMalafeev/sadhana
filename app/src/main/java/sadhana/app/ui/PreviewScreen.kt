@@ -54,7 +54,6 @@ import sadhana.core.library.Library
 import sadhana.core.model.Asana
 import sadhana.core.model.Focus
 import sadhana.core.plan.PlanItem
-import sadhana.core.plan.Timing
 
 @Composable
 fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Unit, onBegin: () -> Unit) {
@@ -73,8 +72,9 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
     var removing by remember(p) { mutableStateOf<IntRange?>(null) }
     removing?.let { group ->
         val names = group.map { (p.items[it] as PlanItem.Pose).asana.english }
+        val count = group.sumOf { p.items[it].poseCount }
         AlertDialog(onDismissRequest = { removing = null }, title = { Text("Remove linked poses?") },
-            text = { Text("${names.joinToString()} belong together in this practice. Remove all ${group.count()} poses?") },
+            text = { Text("${names.joinToString()} belong together in this practice. Remove all $count poses?") },
             confirmButton = { TextButton(onClick = { removing = null; vm.remove(group.first) }) { Text("Remove all") } },
             dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } })
     }
@@ -104,11 +104,15 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
             item {
                 val focus = if (p.params.focus == Focus.SURPRISE) "Surprise: ${p.focus.label}" else p.focus.label
                 Text("${p.params.style.label} · $focus", style = MaterialTheme.typography.titleMedium, color = Palette.gold)
-                Text("${p.poses.size} ${if (p.poses.size == 1) "pose" else "poses"} · ${formatMinutes(Timing.total(p))} total",
+                Text("${p.poseCount} ${if (p.poseCount == 1) "pose" else "poses"} · ${formatMinutes(p.totalSec)} total",
                     style = MaterialTheme.typography.bodyMedium, color = Palette.textDim, modifier = Modifier.padding(bottom = 8.dp))
+                if (p.poseCount < p.params.poseCount) {
+                    Text("The available poses can’t fill the requested length. Both sides and linked poses stay together.",
+                        style = MaterialTheme.typography.bodySmall, color = Palette.textDim)
+                }
                 OutlinedButton(onClick = {
-                    if (!vm.addPose()) scope.launch { snackbar.showSnackbar("No suitable single pose available") }
-                }, enabled = p.poses.size < p.params.style.maxPoses) { Text("Add pose") }
+                    if (!vm.addPose()) scope.launch { snackbar.showSnackbar("No suitable pose fits") }
+                }, enabled = p.poseCount < p.params.style.maxPoses) { Text("Add pose") }
             }
             fun roleOf(item: PlanItem?) = (item as? PlanItem.Pose)?.role?.label ?: "Sun Salutation"
             itemsIndexed(p.items) { i, item ->
@@ -187,7 +191,12 @@ private fun ReplacementPicker(pose: Asana, choices: List<Asana>, onDismiss: () -
                                 PoseImage(choice.id, Modifier.size(40.dp), corner = 8.dp)
                                 Column(Modifier.padding(start = 12.dp)) {
                                     Text(choice.english, style = MaterialTheme.typography.titleSmall)
-                                    Text(listOfNotNull(choice.sanskrit, levelLabel(choice.level)).joinToString(" · "),
+                                    val change = when (choice.poseCount - pose.poseCount) {
+                                        1 -> "Both sides (+1 pose)"
+                                        -1 -> "−1 pose"
+                                        else -> null
+                                    }
+                                    Text(listOfNotNull(choice.sanskrit, levelLabel(choice.level), change).joinToString(" · "),
                                         style = MaterialTheme.typography.bodySmall)
                                 }
                             }

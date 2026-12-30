@@ -40,7 +40,7 @@ public. The APK is delivered through GitHub Releases.
   generator, practice clock and audio. The tests generate thousands of
   practices across styles, focuses and lengths, using 40 seeds per
   combination and varying difficulty and pose opt-ins. They check the
-  requested pose count (capped at the eligible standing poses for No Mat),
+  requested hold count (one per side, capped at eligible standing holds for No Mat),
   block order, counterposes, exclusions, difficulty limits and duplicates.
   They also check swaps, the variety penalty, how focus affects the mix,
   the position of Sun Salutations after the warm-up, total duration and

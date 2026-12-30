@@ -48,19 +48,21 @@ Back on the practice screen asks whether to end the practice.
   icon, while music plays outside a practice; tapping it opens the
   Listening Room.
 - **Practice** offers Hatha, Yin and Free. Free remembers 1–120 minutes (`freeMinutes`, initially 20). Begin opens the timer directly. Music and pause controls remain available. History shows Free practice and the elapsed time.
-- **No Mat** is Hatha only. The pose slider stops at the number of eligible standing poses. Seated meditation (`meditationSec`, initially off, 0–15 minutes) replaces Savasana. The usual Sun Salutations and Savasana settings are retained for other foci.
+- **No Mat** is Hatha only. The pose slider stops at the number of eligible standing holds, up to 24. Seated meditation (`meditationSec`, initially off, 0–15 minutes) replaces Savasana. The usual Sun Salutations and Savasana settings are retained for other foci.
 - **Focus** starts at Full body, or the focus requested in a draft Android
   restored. Choose any focus available for the current style. Switching
   style returns to Full body if the chosen focus is unavailable. Yin's
   Digestion focus favours reclining twists, gentle backbends and folds.
-- **Length**: the sliders in the table below, for the selected style.
+- **Length** uses the sliders in the table below. Each side counts separately. Saved pose settings keep their numbers, so a practice with two-sided poses will generally be shorter than before.
 - "About N min": `Timing.estimate` (`generator.md`).
 
 ## Practice preview
 
 Create practice requires a pose, seated meditation, Savasana or a Hatha Sun Salutation round.
 Add pose inserts one suitable pose before Begin, up to the style’s limit.
-The preview updates the count and duration. Begin stays disabled if blocking
+Both sides share one row marked × 2. Adding or removing that row changes
+the total by two. The preview explains when the available poses cannot fill
+the requested count. Begin stays disabled if blocking
 poses has emptied the draft and no Savasana remains.
 
 Android saves the draft with the task, including additions, swaps, removals and the
@@ -69,11 +71,12 @@ opt-ins again before beginning. A newly unavailable pose gets a similar
 replacement where possible. If none fits, its linked group is removed.
 The preview reports changes made while it is open.
 
-Each pose has a shuffle button for a random similar pose and a list button
+Each pose has a shuffle button for a random similar pose with the same number of holds and a list button
 to choose a replacement. The picker searches English and Sanskrit names
 and body areas. It shows eligible poses in the practice's style and keeps
-the current difficulty, blocks and any required counterpose. Picking a
-pose updates its hold and the total practice time immediately.
+the current difficulty, blocks and any required counterpose. It marks
+choices that add or subtract one pose and omits any that would exceed the
+style limit. Picking a pose updates the count and total time immediately.
 
 ## Pose library
 
@@ -228,7 +231,8 @@ piece draws a new seed. It can pick the same key again.
 ## Practice screen
 
 The top row shows End (✕), "Pose k of n" (or "Sun Salutation", "Savasana"),
-time left and the Practice voice button. This button opens spoken cues and
+time left and the Practice voice button. The number advances for the left
+side as soon as the right hold finishes. Practice voice opens spoken cues and
 the instruction level without pausing the clock. Changes also apply to future
 practices. A thin progress bar sits below the row. Then the photo (letterboxed, never cropped; a moon
 drawing during savasana) with a gold "NEXT" tag during get-ready and rests;
@@ -245,7 +249,9 @@ the summary screen.
 ## History
 
 The summary and history name Savasana-only practices and show completed Sun
-Salutation rounds even with no other poses. Backups preserve these labels.
+Salutation rounds even with no other poses. Both screens count finished
+holds and mark a two-sided pose “both sides” or “right side only”. Earlier
+records keep one count per saved pose because they lack side information.
 
 Guided practices starting before 03:00 local time appear on the previous date. Home, History and the default date in Add practice all use the same practice day, including when displaying old history.
 
@@ -263,7 +269,7 @@ separately for Hatha (`hatha`) and Yin (`yin`).
 | Setting | Field | Range | Default |
 |---|---|---|---|
 | Style | `style` | Hatha, Yin | Hatha |
-| Poses | `poseCount` | Hatha 0–24, Yin 0–10 | Hatha 12, Yin 5 |
+| Poses (each side counts) | `poseCount` | Hatha 0–24, Yin 0–10 | Hatha 12, Yin 5 |
 | Hold time | `holdScale` | ×0.5–×2.0, steps of 0.1 | Hatha ×1.0, Yin ×0.8 |
 | Rest between poses | `restSec` | 0–60 s, steps of 5 | Hatha 15 s, Yin 30 s |
 | Savasana | `savasanaSec` | 0–15 min | 5 min |
@@ -335,7 +341,8 @@ provider). The file, `sadhana-backup-YYYY-MM-DD.json`, is built by
 - `history`: each `SessionRecord`'s fields plus `date` (local time,
   `yyyy-MM-dd HH:mm` for guided practices, `yyyy-MM-dd` for manually logged
   practices) and `poseNames` (English names). Those two are for reading the
-  file. Restoring uses `manualDate` for the calendar day of a manual entry.
+  file. The optional `poseHolds` list preserves the number of finished holds
+  per pose ID. Restoring uses `manualDate` for the calendar day of a manual entry.
 
 Restore opens any file type, because cloud providers often don't label
 `.json` files as JSON, and checks the content instead: a file without the

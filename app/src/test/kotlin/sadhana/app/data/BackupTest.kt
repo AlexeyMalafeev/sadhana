@@ -65,6 +65,21 @@ class BackupTest {
     private fun rec(t: Long, poses: List<String> = listOf("triangle")) =
         SessionRecord(t, Style.HATHA, Focus.BALANCED, 900, poses, finished = true, sunRounds = 2)
 
+    @Test fun historyAndBackupKeepCompletedSidesAndLeaveEarlierCountsAlone() {
+        val json = kotlinx.serialization.json.Json
+        val old = json.decodeFromString<SessionRecord>(
+            """{"startedAt":1,"style":"HATHA","focus":"BALANCED","durationSec":60,"poseIds":["triangle"],"finished":true}""")
+        assertEquals(1, old.poseCount)
+        assertTrue(old.poseHolds.isEmpty())
+        val current = rec(2, listOf("mountain", "triangle", "tree")).copy(poseHolds = listOf(1, 2, 1))
+        assertEquals(4, current.poseCount)
+        assertEquals(current, json.decodeFromString<SessionRecord>(json.encodeToString(SessionRecord.serializer(), current)))
+        val encoded = Backup.encode(Backup.create(Settings(), Preferences(), listOf(current, old), "test"))
+        val restored = Backup.decode(encoded.replace(Regex(""",\s*"poseHolds": \[]"""), ""))
+        assertEquals(listOf(current, old), restored.history.map { it.toRecord() })
+        assertEquals(listOf("Mountain Pose", "Triangle", "Tree"), restored.history.first().poseNames)
+    }
+
     @Test fun majesticClarinetFollowsMelodiesForDirectAndShuffledPieces() {
         val preset = MusicPreset.MAJESTIC
         val skip = (MusicPreset.playable - preset).map { it.name }.toSet()

@@ -118,7 +118,6 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
     }
 
     val plan = st.plan
-    val poseNumber = plan.items.take(st.itemIndex + 1).count { it is PlanItem.Pose }
     val total = plan.totalSec * 1000f
     val elapsedFraction = if (total > 0) (1f - st.totalRemainingMs / total).coerceIn(0f, 1f) else 0f
 
@@ -133,7 +132,7 @@ fun PracticeScreen(vm: MainViewModel, onFinished: () -> Unit, onLeave: () -> Uni
                     plan.free -> "Free practice"
                     st.phase == Phase.SAVASANA || st.phase == Phase.DONE || st.item == null -> plan.params.closingName
                     st.item is PlanItem.Sun -> "Sun Salutation"
-                    else -> "Pose ${poseNumber.coerceAtLeast(1)} of ${plan.poses.size}"
+                    else -> "Pose ${st.poseNumber} of ${plan.poseCount}"
                 },
                 style = MaterialTheme.typography.bodyMedium, color = Palette.textDim, textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
             )
