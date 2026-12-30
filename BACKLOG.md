@@ -242,9 +242,6 @@ for comparison.
    Reclining Butterfly followed by Butterfly (same shape, lying then
    sitting). A notion of pose "families" that shouldn't sit next to each
    other would prevent it.
-7. **Clarify the Yin Twist heading.** Banana and Half Butterfly Side Bend
-   appear under Twist. Consider “Twists & side bends” to make both movements
-   visible in the preview without changing the sequence.
 
 ## Engineering
 

@@ -135,7 +135,7 @@ Each row counts entries with at least one matching target, including entries tha
 
 ## Pose-by-pose reference
 
-A block is a part of the practice such as Warm-up or Backbend. The table lists every block the original pose may fill. In Yin, Twist includes side bends.
+A block is a part of the practice such as Warm-up or Backbend. The table uses the original block names. Yin’s Twist block is now called **Twists & side bends**.
 
 The original generator gave ×6 for the first target, ×4 for the second and ×2 for any later match. These historical weights applied within each block. The [current generator](generator.md) also considers movement and uses ×6, ×3 and ×1 for direct, supporting and other poses. Hatha Crocodile appears only as a required recovery, so it counts in the tables above but has no independent selection weight.
 

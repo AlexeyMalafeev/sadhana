@@ -53,7 +53,7 @@ enum class Role(val label: String, val style: Style) {
     YIN_BACKBEND("Backbend", Style.YIN),
     YIN_FORWARD("Forward fold", Style.YIN),
     YIN_UPPER("Upper body", Style.YIN),
-    YIN_TWIST("Twist", Style.YIN),
+    YIN_TWIST("Twists & side bends", Style.YIN),
     YIN_CLOSING("Closing", Style.YIN),
 }
 

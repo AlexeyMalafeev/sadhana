@@ -54,7 +54,7 @@ transfers and practice filters such as difficulty.
 | Balance | 7 | | Backbend | 7 |
 | Core | 10 | | Forward fold | 7 |
 | Backbend | 13 | | Upper body | 4 |
-| Seated | 14 | | Twist | 5 |
+| Seated | 14 | | Twists & side bends | 5 |
 | Twist | 5 | | Closing | 6 |
 | Inversion | 6 | | | |
 | Cool-down | 8 | | | |

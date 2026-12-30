@@ -43,7 +43,7 @@ Hatha **No Mat** filters every candidate, including additions, swaps, preparatio
 
 Free practice bypasses selection. A plan with positive `freeSec` has no items and lasts exactly that long.
 
-For Yin **Digestion**, the first groups go to twist, backbend, opening, forward fold, closing and hips, still performed in the usual Yin block order. The eight poses in `Templates.digestionPoses` are direct matches. Other rotations count as supporting poses. Side bends share the Twist block and keep their ordinary weight.
+For Yin **Digestion**, the first groups go to Twists & side bends, Backbend, Opening, Forward fold, Closing and Hips & legs, still performed in the usual Yin block order. The eight poses in `Templates.digestionPoses` are direct matches. Other rotations count as supporting poses. Side bends keep their ordinary weight.
 
 ### 2. Choose blocks and groups together (`pickGroups`)
 
@@ -78,8 +78,9 @@ still apply.
 
 Full body uses the generator's seeded coin toss. Hatha gives sixth priority
 to either Core or Balance and tenth to the other. Yin gives second priority
-to either Upper body or Twist. When Upper body goes first, Twist replaces a
-second Hips & legs choice further down the list. Closing stays seventh.
+to either Upper body or Twists & side bends. When Upper body goes first,
+Twists & side bends replaces a second Hips & legs choice further down the list.
+Closing stays seventh.
 
 Hatha Hips, Hamstrings and Shoulders have two warm-ups among the first
 five priorities. Hamstrings gives a second seated group fourth priority
@@ -102,9 +103,9 @@ upper-body block by 4.
   lead enters the draw once even if it has several possible preparations
   or recoveries.
 - **Spine & back** tracks forward bends, backbends, rotations and side bends
-  in groups already chosen. Standing and Seated in Hatha and Twist in Yin
-  prefer movements still missing whenever possible. Yin gives two early
-  choices to Twist so both a rotation and a side bend can fit.
+  in groups already chosen. Hatha’s Standing and Seated blocks and Yin’s
+  Twists & side bends block prefer movements still missing whenever possible.
+  Yin gives the block two early choices so both types of movement can fit.
 - **Weights** come from [FocusRules.kt](../core/src/main/kotlin/sadhana/core/plan/FocusRules.kt)
   and personal preferences. They compare eligible leads within this draw.
   - Body focuses and Digestion give ×6 to a direct match, ×3 to a supporting

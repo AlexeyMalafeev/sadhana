@@ -86,7 +86,7 @@ Sadhana enforces its chosen counterposes: a pose that needs one is always follow
 3. **Backbend** (spinal extension): Sphinx, Seal, Saddle, Supported Bridge. Seal and Saddle are followed by Child's Pose.
 4. **Forward fold** (spinal flexion): Caterpillar, Dragonfly, Snail. Snail is followed by a supine pose.
 5. **Upper body**, mainly when you choose the shoulders focus.
-6. **Twist** or side bend.
+6. **Twists & side bends**, including Reclining Twist and Banana.
 7. **Closing**: a passive pose, such as Reclining Butterfly or Crocodile Rest.
 8. **Savasana**.
 
@@ -108,7 +108,7 @@ Within a block, a direct match has weight **6**, a supporting pose **3** and ano
 |---|---|
 | Full body | No target bonus. Hatha varies whether Core or Balance gets space first. Yin sometimes makes room for Upper body early, alongside hips and legs. |
 | Hips | Outer hips, inner thighs and hip flexors, as in Half Pigeon and Dragon. Using the glutes in Chair or the hip flexors in Boat earns no bonus. |
-| Spine & back | Backbends, folds, rotations and side bends. Longer practices favour directions still missing, including both a rotation and a side bend in Yin’s Twist block. |
+| Spine & back | Backbends, folds, rotations and side bends. Longer practices favour directions still missing, including both a rotation and a side bend in Yin’s Twists & side bends block. |
 | Hamstrings & forward folds | Direct hamstring stretches such as Seated Forward Bend and Caterpillar. Other folds such as Child’s Pose get a smaller bonus. Lower-back or ankle work alone earns none. A second seated choice in Hatha or forward fold in Yin gets space earlier. |
 | Shoulders & chest | Shoulder mobility and chest opening, including Cow Face and Melting Heart. Neck or arm work alone earns no bonus. Yin gives the Upper body block two of the first three choices. |
 | Legs & strength (Hatha) | Active leg work such as Chair, Goddess, the Warriors, High Lunge and Bridge. Half Moon and Tree support the focus. Passive leg stretches such as Hero receive no bonus. |

@@ -6,6 +6,7 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Yin’s “Twist” block is now called “Twists & side bends” so the heading also describes poses such as Banana.
 - Guided practices make room for a direct match to your focus whenever one fits. Legs & strength favours active effort, Shoulders & chest favours mobility and opening, and Hamstrings & forward folds no longer rewards ankle or lower-back work alone. Short practices can include a second targeted warm-up, fold or upper-body pose. Full body varies the blocks, Gentle favours supported poses and Digestion gives rotations priority over side bends.
 - Shruti box and bells now varies the openings, timing and direction of its melodies. An opening pair can return with a different ending. The reed drone, Custom mix's Soft bells and earlier pieces in Saved and History keep their original sound.
 - Choir's cello now varies the length and shape of its melodies in three arrangements. Cello plays longer lines and shorter answers, Cello and harp lets either instrument lead, and Contemplative leaves more space for the piano. Older pieces in Saved and History keep their original cello parts.
