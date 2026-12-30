@@ -58,18 +58,18 @@ enum class Role(val label: String, val style: Style) {
 }
 
 /** What the person chooses to emphasise in a session. */
-enum class Focus(val label: String, val styles: Set<Style>, val targets: Set<Target>) {
-    BALANCED("Full body", setOf(Style.HATHA, Style.YIN), emptySet()),
-    HIPS("Hips", setOf(Style.HATHA, Style.YIN), setOf(Target.HIPS, Target.GROIN, Target.HIP_FLEXORS, Target.GLUTES)),
-    SPINE("Spine & back", setOf(Style.HATHA, Style.YIN), setOf(Target.SPINE, Target.LOWER_BACK, Target.UPPER_BACK, Target.SIDE_BODY)),
-    HAMSTRINGS("Hamstrings & forward folds", setOf(Style.HATHA, Style.YIN), setOf(Target.HAMSTRINGS, Target.CALVES, Target.LOWER_BACK)),
-    SHOULDERS("Shoulders & chest", setOf(Style.HATHA, Style.YIN), setOf(Target.SHOULDERS, Target.CHEST, Target.UPPER_BACK, Target.NECK, Target.ARMS)),
-    LEGS("Legs & strength", setOf(Style.HATHA), setOf(Target.LEGS, Target.QUADS, Target.GLUTES, Target.CALVES)),
-    BALANCE_CORE("Balance & core", setOf(Style.HATHA), setOf(Target.BALANCE, Target.CORE)),
-    DIGESTION("Digestion", setOf(Style.YIN), emptySet()),
-    GENTLE("Gentle", setOf(Style.HATHA, Style.YIN), emptySet()),
-    NO_MAT("No Mat", setOf(Style.HATHA), emptySet()),
-    SURPRISE("Surprise me", setOf(Style.HATHA, Style.YIN), emptySet());
+enum class Focus(val label: String, val styles: Set<Style>) {
+    BALANCED("Full body", setOf(Style.HATHA, Style.YIN)),
+    HIPS("Hips", setOf(Style.HATHA, Style.YIN)),
+    SPINE("Spine & back", setOf(Style.HATHA, Style.YIN)),
+    HAMSTRINGS("Hamstrings & forward folds", setOf(Style.HATHA, Style.YIN)),
+    SHOULDERS("Shoulders & chest", setOf(Style.HATHA, Style.YIN)),
+    LEGS("Legs & strength", setOf(Style.HATHA)),
+    BALANCE_CORE("Balance & core", setOf(Style.HATHA)),
+    DIGESTION("Digestion", setOf(Style.YIN)),
+    GENTLE("Gentle", setOf(Style.HATHA, Style.YIN)),
+    NO_MAT("No Mat", setOf(Style.HATHA)),
+    SURPRISE("Surprise me", setOf(Style.HATHA, Style.YIN));
 
     companion object {
         fun forStyle(style: Style) = entries.filter { style in it.styles }

@@ -242,10 +242,9 @@ for comparison.
    Reclining Butterfly followed by Butterfly (same shape, lying then
    sitting). A notion of pose "families" that shouldn't sit next to each
    other would prevent it.
-7. **Review which targets qualify for each practice focus.** The
-   [pose target audit](docs/pose_target_audit.md) found that Sphinx and
-   Yin Ankle Stretch get the strongest target bonus for Hamstrings & forward
-   folds. Decide when lower back or calves & ankles should qualify.
+7. **Clarify the Yin Twist heading.** Banana and Half Butterfly Side Bend
+   appear under Twist. Consider “Twists & side bends” to make both movements
+   visible in the preview without changing the sequence.
 
 ## Engineering
 

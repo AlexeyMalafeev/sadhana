@@ -43,7 +43,7 @@ Hatha **No Mat** filters every candidate, including additions, swaps, preparatio
 
 Free practice bypasses selection. A plan with positive `freeSec` has no items and lasts exactly that long.
 
-For Yin **Digestion**, the first groups go to twist, backbend, opening, forward fold, closing and hips, still performed in the usual Yin block order. Within each block the eight poses in `Templates.digestionPoses` have six times their usual selection weight. This lets Reclining Twist or Sphinx come up more often while leaving room for other choices and respecting exclusions, difficulty and recency.
+For Yin **Digestion**, the first groups go to twist, backbend, opening, forward fold, closing and hips, still performed in the usual Yin block order. The eight poses in `Templates.digestionPoses` are direct matches. Other rotations count as supporting poses. Side bends share the Twist block and keep their ordinary weight.
 
 ### 2. Choose blocks and groups together (`pickGroups`)
 
@@ -55,10 +55,19 @@ For example, Half Pigeon, One-Legged King Pigeon and Child's Pose cost
 five holds. The generator checks the remaining practice length before each
 draw, so even the first group can use both sides.
 
-1. **Priorities** come from `Templates.skeleton(style, focus)`. Pick the
+For a body focus or Digestion, `keepMatchPossible` reserves space for one
+directly relevant lead. Until one is chosen, the generator considers a
+group if its lead is a direct match or a matching group can still fit
+afterwards. With few single holds available it checks the best achievable
+length again after the proposed choice. Later warm-ups need room for a
+quiet starter when available. If no match fits, generation continues
+with the ordinary eligible groups. The length and linked-pose checks
+still apply.
+
+1. **Priorities** come from `Templates.skeleton(style, focus, random)`. Pick the
    first block with a group that fits and remove one occurrence of that
-   block from the list. Spine starts with backbend and twist. Hips starts
-   with seated and standing in Hatha. A preparation and recovery count
+   block from the list. In Hatha, Spine starts with backbend and twist,
+   and Hips starts with seated and standing. A preparation and recovery count
    towards length but do not fill a second priority.
 2. **Remaining groups** use a random choice of block, with probability
    proportional to `weight / (1 + entries so far)^1.3`. The diminishing
@@ -67,24 +76,45 @@ draw, so even the first group can use both sides.
    counterposes. For instance, two different twists held on both sides
    use two places in a block and four holds in the practice.
 
+Full body uses the generator's seeded coin toss. Hatha gives sixth priority
+to either Core or Balance and tenth to the other. Yin gives second priority
+to either Upper body or Twist. When Upper body goes first, Twist replaces a
+second Hips & legs choice further down the list. Closing stays seventh.
+
+Hatha Hips, Hamstrings and Shoulders have two warm-ups among the first
+five priorities. Hamstrings gives a second seated group fourth priority
+in Hatha and a second forward fold third priority in Yin. Yin Shoulders
+selects Upper body first and third. Hatha Legs offers three standing groups
+in its first six choices. Gentle moves Cool-down or Closing to third place.
+All these priorities affect selection. Playback always follows block order.
+
 Base weights: Hatha warm-up 1.2, standing 2.4, balance 1.0, core 0.5,
 backbend 1.3, seated 1.8, twist 0.9, inversion 0.6, cool-down 0.9; Yin
 opening 0.8, hips 2.4, forward 1.3, backbend 1.1, upper body 0.4, twist 0.9,
 closing 0.7. Each focus multiplies some of them (`Templates.weights`), for
-example Spine doubles backbends and twists, Balance & core multiplies balance
-by 2.6 and core by 3, Shoulders multiplies the Yin upper-body block by 4.
+example Hatha Spine multiplies backbends by 2 and twists by 2.2. Balance &
+core multiplies balance by 2.6 and core by 3. Shoulders multiplies the Yin
+upper-body block by 4.
 
 ### 3. Pick a group in the chosen block
 
 - **Candidates** are distinct leads for groups that still fit. Each
   lead enters the draw once even if it has several possible preparations
   or recoveries.
-- **Weights**:
-  - focus: ×6 if the pose's first target is one of the focus's targets, ×4
-    if its second is, ×2 if any later one is, ×1 otherwise. Full body and
-    Gentle have no targets, so for them this factor is always 1;
-  - Gentle: ×0.4 for standing poses, ×0.3 for poses that work leg strength,
-    core or arms;
+- **Spine & back** tracks forward bends, backbends, rotations and side bends
+  in groups already chosen. Standing and Seated in Hatha and Twist in Yin
+  prefer movements still missing whenever possible. Yin gives two early
+  choices to Twist so both a rotation and a side bend can fit.
+- **Weights** come from [FocusRules.kt](../core/src/main/kotlin/sadhana/core/plan/FocusRules.kt)
+  and personal preferences. They compare eligible leads within this draw.
+  - Body focuses and Digestion give ×6 to a direct match, ×3 to a supporting
+    pose and ×1 otherwise. Rules combine ordered targets with the movement
+    and original pose ID, so transfers retain their purpose. For instance,
+    Chair and Hero both target the quadriceps. Only Chair gets the Legs &
+    strength bonus. See [the focus table](../METHODOLOGY.md#how-a-focus-changes-the-practice).
+  - Full body and No Mat leave the pose weights neutral.
+  - Gentle multiplies standing poses by 0.4. Strength work gets a factor
+    of 0.3. Other supine poses, Child's Pose and Yin Crocodile Rest get ×2.
   - starred: ×1.8;
   - recency: ×0.12 if the pose was in the last practice, ×0.35 if in the
     one before, ×0.65 if in the one before that (multiplied if it was in
@@ -207,8 +237,9 @@ With zero poses, the generator skips the pose blocks. Hatha can still include
 Sun Salutations. Either style can end with Savasana or use it alone.
 
 In the preview, `Generator.addPose` counts the existing poses in each role
-and subtracts one role per group from the resolved focus’s skeleton. It picks the
-first remaining role with an eligible independent pose, or draws a role
+and subtracts one role per group from the resolved focus’s skeleton. If the
+draft lacks a direct match and one is available, it narrows the candidates
+to direct matches. It picks the first remaining role with an eligible independent pose, or draws a role
 with the usual diminishing weights. Block limits and the Home limits of 24
 Hatha or 10 Yin holds apply. A single remaining place rules out a pair. The normal exclusions, difficulty, individual pose
 choices, starter preference and pose weights apply. A new pose must be
@@ -225,8 +256,14 @@ Hatha and 1 to 12 for Yin (including two beyond the UI limit), with
 40 seeds per combination. The tests cycle
 through difficulty levels and alternate pose opt-ins. They check
 exact pose count, blocks in order, every counterpose in place, no over-level pose, no
-duplicate leads. Other tests cover exclusions, the recency penalty (under 3
+duplicate leads, quiet warm-ups and at least one direct match for body
+focuses and Digestion with the built-in library. Other tests cover exclusions, the recency penalty (under 3
 repeats in a 12-pose practice on average), that a focus raises its blocks'
 share by at least 10 percentage points, Sun Salutation placement, swaps, and
 library consistency. Manual picker tests cover ranking, the fallback within
 the assigned block and the restrictions on the full list.
+
+`FocusTest.kt` compares the share of relevant holds with Full body over
+200 seeds per focus and style. It also checks movement variety, the specific
+pose weights, short practices, later warm-ups, transfers and restricted
+libraries where a direct match would leave a hold unfilled.

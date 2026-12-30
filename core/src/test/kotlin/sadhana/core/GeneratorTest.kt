@@ -5,6 +5,7 @@ import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Role
 import sadhana.core.model.Style
+import sadhana.core.plan.FocusRules
 import sadhana.core.plan.Generator
 import sadhana.core.plan.PlanItem
 import sadhana.core.plan.Preferences
@@ -146,7 +147,7 @@ class GeneratorTest {
         // Every pose that needs a counterpose gets it right after.
         poses.forEachIndexed { i, pose ->
             val preparation = Library.preparations(pose.asana.id)
-            if (preparation.isNotEmpty()) assertTrue(poses.getOrNull(i - 1)?.asana?.id in preparation)
+            if (preparation.isNotEmpty()) assertTrue(poses.getOrNull(i - 1)?.asana?.id?.let(Library::sourceId) in preparation)
             if (pose.asana.counter.isNotEmpty()) {
                 val next = poses.getOrNull(i + 1) ?: fail("${pose.asana.id} is last but needs a counterpose")
                 assertTrue(next.asana.id in pose.asana.counter, "${pose.asana.id} followed by ${next.asana.id}")
@@ -167,7 +168,13 @@ class GeneratorTest {
                 val level = 1 + seed % 3
                 val learned = if (seed % 2 == 0) Library.optInPoses else emptySet()
                 val plan = Generator(random = Random(seed), learnedPoses = learned).generate(params(style, focus, n, level))
-                assertTrue(plan.poses.none { it.asana.id in Library.optInPoses - learned })
+                assertTrue(plan.poses.none { Library.sourceId(it.asana.id) in Library.optInPoses - learned })
+                val first = plan.poses.first()
+                if (first.role == Role.WARMUP) assertTrue(first.asana.order <= Templates.STARTER_ORDER)
+                if (plan.focus !in setOf(Focus.BALANCED, Focus.NO_MAT, Focus.GENTLE)) {
+                    assertTrue(plan.poses.any { FocusRules.weight(it.asana, plan.focus) == FocusRules.PRIMARY },
+                        "no direct match in $style/${plan.focus} at $n holds, seed $seed")
+                }
                 if (focus == Focus.NO_MAT) {
                     assertTrue(plan.poses.all { it.asana.position == sadhana.core.model.Position.STANDING })
                     val available = Library.all.filter { it.style == style && it.position == sadhana.core.model.Position.STANDING &&

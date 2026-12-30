@@ -1,6 +1,6 @@
 # Which poses make good replacements?
 
-Audit of Sadhana’s 128 built-in poses, 30 December 2026. The [preview](ui.md#practice-preview) now uses the recommended replacement list and fallback. Pose targets, focus mappings and random swaps are unchanged. The findings below describe the picker at the time of the audit.
+Audit of Sadhana’s 128 built-in poses, 30 December 2026. The [preview](ui.md#practice-preview) now uses the recommended replacement list and fallback. The [new focus rules](../METHODOLOGY.md#how-a-focus-changes-the-practice) also account for the purpose of each movement. The library tags and random swaps are unchanged. The findings and pose weights below describe the original behaviour.
 
 **The manual picker was the main reason unrelated poses appeared.** It started with every eligible replacement in the style, sorted by English name. In the version before the counting change, 57% of Hatha options and 53% of Yin options shared no target with the pose being replaced. Removing secondary targets from the library would leave those unfiltered lists just as long.
 
@@ -120,7 +120,7 @@ The first target in each entry is its main target. The totals in the “All” c
 | neck | 2 | 6 | 0 | 3 | 2 | 9 |
 | feet | 1 | 3 | 1 | 3 | 2 | 6 |
 
-## How targets match a practice focus
+## How targets matched a practice focus at the time of the audit
 
 Each row counts entries with at least one matching target, including entries that require individual opt-in. One entry may match several focuses. Legs & strength and Balance & core are available only in Hatha. Digestion uses a separate list of Yin poses. Full body, Gentle, No Mat and Surprise me have no target list.
 
@@ -137,7 +137,7 @@ Each row counts entries with at least one matching target, including entries tha
 
 A block is a part of the practice such as Warm-up or Backbend. The table lists every block the original pose may fill. In Yin, Twist includes side bends.
 
-When generating a practice, the first matching target sets the weight for that focus. The first target gives ×6, the second gives ×4 and any later target gives ×2. These multipliers apply to a pose’s weight among eligible poses in the same block. The generator also takes stars and recent practices into account. Choosing a focus can change the number of places in each block. Hatha Crocodile appears only as a required recovery, so it counts in the tables above but has no independent selection weight.
+The original generator gave ×6 for the first target, ×4 for the second and ×2 for any later match. These historical weights applied within each block. The [current generator](generator.md) also considers movement and uses ×6, ×3 and ×1 for direct, supporting and other poses. Hatha Crocodile appears only as a required recovery, so it counts in the tables above but has no independent selection weight.
 
 ### Hatha
 

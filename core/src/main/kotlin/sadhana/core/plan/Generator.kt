@@ -6,7 +6,6 @@ import sadhana.core.model.Focus
 import sadhana.core.model.Position
 import sadhana.core.model.Role
 import sadhana.core.model.Style
-import sadhana.core.model.Target
 import kotlin.math.pow
 import kotlin.random.Random
 
@@ -54,14 +53,21 @@ class Generator(
         val p = effective(plan.params, plan.focus)
         val counts = poses.groupingBy { it.role }.eachCount()
         val used = poses.mapTo(mutableSetOf()) { it.asana.id }
-        val options = Templates.order(p.style).filter { counts.getOrDefault(it, 0) < Templates.cap(it, p.focus) }
+        val available = Templates.order(p.style).filter { counts.getOrDefault(it, 0) < Templates.cap(it, plan.focus) }
             .associateWith { role ->
-                library.filter { a ->
+                val pool = library.filter { a ->
                     a.style == p.style && role in a.roles && a.id !in used && allowed(a, p) &&
                         a.poseCount <= remaining && a.counter.isEmpty() && Library.preparations(a.id).isEmpty()
                 }
+                if (role == Role.WARMUP && role !in counts) {
+                    pool.filter { it.order <= Templates.STARTER_ORDER }.ifEmpty { pool }
+                } else pool
             }.filterValues { it.isNotEmpty() }
-        val missing = Templates.skeleton(p.style, plan.focus).toMutableList()
+        fun primary(a: Asana) = FocusRules.weight(a, plan.focus) == FocusRules.PRIMARY
+        val options = if (poses.any { primary(it.asana) }) available else {
+            available.mapValues { (_, pool) -> pool.filter(::primary) }.filterValues { it.isNotEmpty() }.ifEmpty { available }
+        }
+        val missing = Templates.skeleton(p.style, plan.focus, random).toMutableList()
         plan.items.forEachIndexed { i, item ->
             if (item is PlanItem.Pose && plan.removalGroup(i).first == i) missing.remove(item.role)
         }
@@ -69,10 +75,7 @@ class Generator(
         val role = missing.firstOrNull { it in options } ?: weighted(options.keys.map {
             it to weights.getValue(it) / (1.0 + counts.getOrDefault(it, 0)).pow(1.3)
         }) ?: return null
-        val pool = options.getValue(role)
-        val candidates = if (role == Role.WARMUP && role !in counts) {
-            pool.filter { it.order <= Templates.STARTER_ORDER }.ifEmpty { pool }
-        } else pool
+        val candidates = variedLeads(options.getValue(role), plan.focus, role) { poses.map { it.asana } }
         val pick = weighted(candidates.map { it to weight(it, plan.focus) }) ?: return null
         var index = 0
         while (index < plan.items.size) {
@@ -192,13 +195,20 @@ class Generator(
     private fun pickGroups(p: SessionParams, focus: Focus, roles: List<Role>): Map<Role, List<List<Asana>>> {
         val picked = roles.associateWith { mutableListOf<List<Asana>>() }
         val counts = roles.associateWith { 0 }.toMutableMap()
-        val skeleton = Templates.skeleton(p.style, focus).toMutableList()
+        val skeleton = Templates.skeleton(p.style, focus, random).toMutableList()
         val weights = Templates.weights(p.style, focus)
         var left = p.poseCount
         var groups = eligibleGroups(p)
+        val primary = groups.mapNotNullTo(mutableSetOf()) {
+            if (FocusRules.weight(it.lead, focus) == FocusRules.PRIMARY) it.lead.id else null
+        }
+        var needsMatch = primary.isNotEmpty()
         while (left > 0) {
-            val options = fittingGroups(groups, left)
-            if (options.isEmpty()) break
+            val fitting = fittingGroups(groups, left)
+            if (fitting.isEmpty()) break
+            val options = if (needsMatch) {
+                keepMatchPossible(groups, fitting, primary, left, counts[Role.WARMUP] == 0)
+            } else fitting
             val byRole = roles.associateWith { role ->
                 val room = Templates.cap(role, focus) - counts.getValue(role)
                 options.filter { role in it.lead.roles && it.members.size <= room }
@@ -216,17 +226,50 @@ class Generator(
             }
             // Extra choices of preparation or counterpose must not increase the chance of the lead.
             val variants = pool.groupBy { it.lead }
-            val lead = weighted(variants.keys.map { it to weight(it, focus) })!!
+            val leads = variedLeads(variants.keys, focus, role) { picked.values.flatten().flatten() }
+            val lead = weighted(leads.map { it to weight(it, focus) })!!
             val group = weighted(variants.getValue(lead).map {
                 it to if (it.members.any { a -> a != lead && a.counter.isNotEmpty() }) 0.7 else 1.0
             })!!
             picked.getValue(role) += group.members
+            if (lead.id in primary) needsMatch = false
             counts[role] = counts.getValue(role) + group.members.size
             skeleton.remove(role)
             left -= group.count
             groups = groups.filter { it.availableAfter(group.members) }
         }
         return picked
+    }
+
+    /** Leave room for a direct match without forcing the same opening on every practice. */
+    private fun keepMatchPossible(
+        groups: List<Group>, fitting: List<Group>, primary: Set<String>, left: Int, firstWarmup: Boolean,
+    ): List<Group> {
+        val matches = fitting.filter { it.lead.id in primary }
+        if (matches.isEmpty()) return fitting
+        // A late warm-up can follow a quiet starter, but cannot displace one to fill the last hold.
+        val quiet = firstWarmup && fitting.any { Role.WARMUP in it.lead.roles && it.lead.order <= Templates.STARTER_ORDER }
+        fun needsStarter(g: Group) = quiet && g.lead.roles.singleOrNull() == Role.WARMUP &&
+            g.lead.order > Templates.STARTER_ORDER
+        val plenty = fitting.count { it.count == 1 } >= left
+        return fitting.filter { group ->
+            if (needsStarter(group)) return@filter false
+            if (group.lead.id in primary) return@filter true
+            val after = left - group.count
+            fun canFollow(match: Group) = !needsStarter(match) || Role.WARMUP in group.lead.roles
+            if (plenty) matches.any { it.count <= after && canFollow(it) && it.availableAfter(group.members) }
+            else fittingGroups(groups.filter { it.availableAfter(group.members) }, after).any {
+                it.lead.id in primary && canFollow(it)
+            }
+        }.ifEmpty { fitting }
+    }
+
+    private inline fun variedLeads(
+        leads: Collection<Asana>, focus: Focus, role: Role, previous: () -> List<Asana>,
+    ): Collection<Asana> {
+        if (focus != Focus.SPINE || role != Role.STANDING && role != Role.SEATED && role != Role.YIN_TWIST) return leads
+        val used = previous().mapNotNull(FocusRules::movement)
+        return leads.filter { a -> FocusRules.movement(a)?.let { it !in used } == true }.ifEmpty { leads }
     }
 
     /** Avoid stranding the last hold when blocks or transfers leave very few choices. */
@@ -274,23 +317,7 @@ class Generator(
         }
     }
 
-    private fun weight(a: Asana, focus: Focus): Double {
-        var w = 1.0
-        if (focus.targets.isNotEmpty()) {
-            w *= when {
-                a.targets.first() in focus.targets -> 6.0
-                a.targets.take(2).any { it in focus.targets } -> 4.0
-                a.targets.any { it in focus.targets } -> 2.0
-                else -> 1.0
-            }
-        }
-        if (focus == Focus.DIGESTION && a.id in Templates.digestionPoses) w *= 6.0
-        if (focus == Focus.GENTLE) {
-            if (a.position == Position.STANDING) w *= 0.4
-            if (a.targets.any { it == Target.LEGS || it == Target.CORE || it == Target.ARMS }) w *= 0.3
-        }
-        return w * personal(a)
-    }
+    private fun weight(a: Asana, focus: Focus) = FocusRules.weight(a, focus) * personal(a)
 
     /** Favourites up, recently practised poses down. */
     private fun personal(a: Asana): Double {

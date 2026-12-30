@@ -6,6 +6,7 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Guided practices make room for a direct match to your focus whenever one fits. Legs & strength favours active effort, Shoulders & chest favours mobility and opening, and Hamstrings & forward folds no longer rewards ankle or lower-back work alone. Short practices can include a second targeted warm-up, fold or upper-body pose. Full body varies the blocks, Gentle favours supported poses and Digestion gives rotations priority over side bends.
 - Shruti box and bells now varies the openings, timing and direction of its melodies. An opening pair can return with a different ending. The reed drone, Custom mix's Soft bells and earlier pieces in Saved and History keep their original sound.
 - Choir's cello now varies the length and shape of its melodies in three arrangements. Cello plays longer lines and shorter answers, Cello and harp lets either instrument lead, and Contemplative leaves more space for the piano. Older pieces in Saved and History keep their original cello parts.
 - The replacement picker suggests poses from the same part of the practice with a shared target. It compares the first two targets of each pose, then checks all targets if needed. **Show all eligible poses** opens the full list and keeps your search.
