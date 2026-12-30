@@ -6,6 +6,7 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Shruti box and bells now varies the openings, timing and direction of its melodies. An opening pair can return with a different ending. The reed drone, Custom mix's Soft bells and earlier pieces in Saved and History keep their original sound.
 - Choir's cello now varies the length and shape of its melodies in three arrangements. Cello plays longer lines and shorter answers, Cello and harp lets either instrument lead, and Contemplative leaves more space for the piano. Older pieces in Saved and History keep their original cello parts.
 - The replacement picker suggests poses from the same part of the practice with a shared target. It compares the first two targets of each pose, then checks all targets if needed. **Show all eligible poses** opens the full list and keeps your search.
 - Each side now counts as a pose in guided practices. Choosing 10 gives 10 holds when the available poses fit. Both sides stay together in the preview. The practice counter advances on each side, and History counts the holds you finished. Earlier records keep their original totals.

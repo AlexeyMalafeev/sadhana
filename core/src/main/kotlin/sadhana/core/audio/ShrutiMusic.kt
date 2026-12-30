@@ -7,13 +7,16 @@ package sadhana.core.audio
  * push. Every minute or so the upper reed is closed or opened, and now and then Pa gives way
  * to Ma for a while.
  *
- * With [bells], a soft mallet bell plays sparse melodies an octave and more above: phrases of
- * two to five notes a second or two apart, separated by long rests, walking a pentatonic
- * scale that fits the drone and coming to rest on Sa or Pa. While the Ma reed sounds, Ga
+ * With [bells], a soft mallet bell plays sparse melodies an octave and more above. Lines
+ * climb, descend or turn back to Sa or Pa, with long rests. While the Ma reed sounds, Ga
  * becomes Ma so the bells never rub against it. The bells have their own randomness, so the
  * drone plays exactly as it would without them.
  */
-class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = false, pure: Boolean = false, dayPart: DayPart? = null, private val harmony: MixHarmony? = null, private val bellsOnly: Boolean = false) : Music {
+class ShrutiMusic(
+    private val sr: Int, seed: Long, private val bells: Boolean = false, pure: Boolean = false,
+    dayPart: DayPart? = null, private val harmony: MixHarmony? = null, private val bellsOnly: Boolean = false,
+    legacy: Boolean = false,
+) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     override val root: Int = rng.pick(listOf(48, 49, 50, 51, 52)).let { harmony?.root ?: it }
@@ -59,14 +62,28 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
     private val bellPitches = (root + 19..root + 31).filter { Math.floorMod(it - root, 12) in bellScale }.toIntArray()
     private val bellHome = bellPitches.indexOf(root + 24)
     private var bellPos = bellHome
-    private val noteAt = LongArray(5)
-    private val noteMidi = IntArray(5)
+    // Custom mix uses its own raga, which need not have a Pa.
+    private val melody = if (bells && !legacy && harmony == null) ShrutiPhrases(seed, bellPitches, bellHome) else null
+    private val noteAt = LongArray(6)
+    private val noteMidi = IntArray(6)
     private var noteCount = 0
     private var noteIdx = 0
     private var nextPhrase = sec(bellRng.range(8.0, 14.0))
     private val bellVoices = mutableListOf<Voice>()
 
     private fun composePhrase(start: Long) {
+        if (melody == null) return originalPhrase(start)
+        melody.next(energy)
+        noteCount = melody.size
+        noteIdx = 0
+        for (i in 0 until noteCount) {
+            noteMidi[i] = bellPitches[melody.notes[i]]
+            noteAt[i] = start + sec(melody.times[i])
+        }
+        nextPhrase = noteAt[noteCount - 1] + sec(melody.rest)
+    }
+
+    private fun originalPhrase(start: Long) {
         noteCount = 2 + bellRng.int(4)
         var at = start
         for (k in 0 until noteCount) {
@@ -96,7 +113,7 @@ class ShrutiMusic(private val sr: Int, seed: Long, private val bells: Boolean = 
         while (noteIdx < noteCount && noteAt[noteIdx] < end) {
             var m = noteMidi[noteIdx]
             if (onMa && Math.floorMod(m - root, 12) == 4) m += 1
-            val vel = if (noteIdx == noteCount - 1) 0.9f else bellRng.range(0.6, 0.85).toFloat()
+            val vel = melody?.strength?.get(noteIdx) ?: if (noteIdx == noteCount - 1) 0.9f else bellRng.range(0.6, 0.85).toFloat()
             bellVoices += BellVoice(sr, tuning.hz(m),
                 ratios = doubleArrayOf(1.0, 2.0, 3.98), amps = floatArrayOf(1f, 0.12f, 0.22f),
                 t60 = doubleArrayOf(4.5, 2.5, 1.2), beats = doubleArrayOf(0.5, 0.8, 1.3),

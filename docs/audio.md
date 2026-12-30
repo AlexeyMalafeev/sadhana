@@ -432,7 +432,8 @@ alternative they recorded.
 **Instrument versions.** New pieces in `MusicPreset.revisedInstruments`
 set `MusicPiece.revisedInstrument` to true. A missing or false value selects
 the previous sound through `MusicOptions.legacyInstruments`. This applies
-to Santoor, Loops, both Handpans, Celestial and Majestic. Mystical I and II
+to Shruti box and bells, Santoor, Loops, both Handpans, Celestial and
+Majestic. Mystical I and II
 both save the name `MYSTICAL` and use the same flag to distinguish I
 (false or absent) from II (true).
 
@@ -570,13 +571,28 @@ The plain Shruti box and Solo Bansuri identifiers are reserved for replay. Both 
 - **Shruti box and bells** (`SHRUTI_BELLS`, `bells = true`): the same drone
   with a soft mallet bell (partials 1, 2 and 3.98 × f, slowly beating,
   ringing 4.5 s) playing sparse melodies from Pa to Pa around the Sa two
-  octaves above the drone's. Phrases of two to five notes 1–2.6 s apart,
-  walking by steps of up to a third in a pentatonic scale picked per
-  practice (Sa Re Ga Pa Dha, Sa Re Ma Pa Dha or Sa Re Ma Pa komal Ni; with
-  Raga by time of day, one for the hour, above),
-  ending on Sa or Pa, then 7–15 s of rest; the first starts after 8–14 s.
-  While the Ma reed sounds, Ga is played as Ma. The bells have their own
-  random generator, so the drone is the same as in the plain variant.
+  octaves above the drone's. The scale is Bhupali, Durga or Madhmad Sarang
+  unless Raga by time of day selects one for the hour. The first phrase
+  starts after 8–14 s. Rests between phrases are 7–15 s at neutral energy.
+  Below 0.15 energy the bell finishes its current phrase and rests.
+- `ShrutiPhrases.kt` chooses a landing on Sa or Pa and a starting pitch
+  different from both the previous opening and landing. The melody moves
+  straight to the landing or turns back, sometimes skipping a scale step.
+  Phrases have two to six notes, or two to four below 0.35 energy. The
+  same length never occurs three times in succession. Longer lines leave
+  a pause before the last note or partway through. A pair of opening notes
+  can return with the same timing and a different ending after other phrases.
+- The bell part uses separate random numbers for the melody and for the
+  sound of each strike. Neither affects the reeds. At each strike while
+  the Ma reed sounds, Ga is played as Ma. Older Saved and History pieces
+  without `revisedInstrument` set to true replay the original two-to-five-note
+  walk (`SHRUTI_BELLS/OLD`).
+
+The [listening page](../tools/listening/index.html#shruti-phrases) pairs
+90-second performances of each version with Raga by time of day off.
+Steady uses seed 708 with Ebb and flow off. Quiet and Fuller use seeds
+153 and 3 with practice energy set to 0.22 and 0.9 respectively. Recreate
+all three pairs with `DEMO_ONLY=shruti- DEMO_MINUTES=1.5 ./gradlew :core:renderDemos`.
 
 ### Bansuri and Solo Bansuri (`BansuriMusic.kt`)
 
@@ -1149,6 +1165,9 @@ With varied phrases, Celestial averaged −24.8 LUFS across six seeds
 (−25.4 to −24.5 LUFS, 90 seconds each). That matches the preset median
 at the existing 0 dB trim.
 
+Using the same six-seed test, Shruti box and bells averaged −24.9 LUFS
+with both the original and revised phrases. It keeps its −0.5 dB trim.
+
 With the revised presets, the six-seed test using 90-second measurements gave a median of −24.8 LUFS. Both Mystical versions averaged −24.6 LUFS and Celestial −24.9 LUFS. With horns and strings alone, Majestic averaged −25.3 LUFS at −3 dB trim. Raising the trim to −2.5 dB brings it to the preset median.
 
 Adding the clarinet at that level brought Majestic to −24.2 LUFS.
@@ -1275,8 +1294,9 @@ rules when memory is on.
 The deep drone contributes only its low ground, held on the tonic; the
 shruti keeps its second reed on Pa or Ma rather than switching. Tanpura
 uses its accompaniment mode, without harp sweeps. Voice layers remove the
-flute's built-in pad and the kalimba's drone; Soft bells uses the shruti
-bell voice without reeds or air. Bowls use notes of the shared scale.
+flute's built-in pad and the kalimba's drone. Soft bells keeps the original
+Shruti bell melody generator without reeds or air. It follows the shared
+raga, which can omit Pa. Bowls use notes of the shared scale.
 Each layer receives the same energy. When both play, the ground is reduced
 to 55% before adding the voice; the shared reverb room is 0.8. These initial
 balances need a listening verdict on the phone. None/None is silent music,

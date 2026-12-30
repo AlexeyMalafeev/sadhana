@@ -6,9 +6,10 @@ The ⚠️ marks in `docs/*.md` point at the same items.
 
 ## Next release
 
-The chosen codename is **Crystal Steps**. Celestial's varied phrases
-are approved for new performances. Keep the earlier tunes for Saved
-and History replays. Publication is on hold.
+The chosen codename is **Crystal Steps**. The new Celestial phrases and
+Choir cello parts in *Cello*, *Cello and harp* and *Contemplative* are
+approved for new performances. Keep earlier tunes for Saved and History
+replays. Publication is on hold.
 
 ## Features (requested)
 
@@ -76,19 +77,16 @@ and History replays. Publication is on hold.
 
 ## Melody review (2026-12-30)
 
-These are ideas for listening tests. Start with the [Choir examples](tools/listening/index.html#choir-phrases).
+These are ideas for listening tests. Start with the [Shruti box and bells examples](tools/listening/index.html#shruti-phrases).
 The counts below come from the notes the instruments played. They
 exclude chords where the instrument sat out.
 
-1. **Choir.** Compare the new cello with the old one in *Cello*, *Cello
-   and harp* and *Contemplative*. In the same 796 passages, 274 new
-   phrases used three notes, down from 780. The new phrases ranged
-   from one to seven notes. Check the harp and Choir's own flute
-   separately. Both draw on a small set of shapes.
-2. **Shruti box and bells.** The next phrase starts on the previous
-   landing note. In 95 of 346 phrases all strikes used the same pitch.
-   Try a new opening after a repeated pair, keeping the long silences.
-   Custom mix's Soft bells shares the same player.
+1. **Choir.** Check the harp and Choir's own flute separately.
+   Both draw on a small set of shapes.
+2. **Shruti box and bells.** Compare the older and revised phrases.
+   In 95 of 346 earlier phrases all strikes used the same pitch. All
+   348 new phrases moved between pitches. Custom mix's Soft bells
+   still uses the earlier player with the mix's own scale.
 3. **Handpan.** Keep the low strike and first bar, then vary the answer
    in the second bar. In quiet Handpan grooves, 140 of 201 consecutive
    pairs of two-bar patterns matched in pitch and beat placement.
@@ -102,10 +100,9 @@ exclude chords where the instrument sat out.
 
 Checks used seeds 3, 42, 50, 153, 207 and 708. Each seed had four
 four-minute runs. Three held energy steady at 0.22, 0.5 or 0.9. The
-fourth spent a minute each at 0.22, 0.5, 0.9 and 0.15. Cello and bell
-counts include original phrases starting before 3:50 with Raga by time of day
-off. The cello comparison uses the same chords even when the new cello
-enters later. The Handpan grooves comparison uses complete passes at 0.22 and
+fourth spent a minute each at 0.22, 0.5, 0.9 and 0.15. Bell counts include
+phrases starting before 3:50 with Raga by time of day off. The Handpan
+grooves comparison uses complete passes at 0.22 and
 ignores small differences in strike timing and strength.
 
 ## Music (audit of 2026-11-10)
@@ -137,7 +134,7 @@ for comparison.
    pose); whether the catch phrases sound like their ragas (written from
    memory of the usual textbook forms, not checked by a musician); whether
    the morning ragas with komal Re and Dha (Bhairav, Ahir Bhairav) suit a
-   practice. Left: the kalimba, shruti bells and tanpura still pick each
+   practice. Left: the kalimba, Custom mix's Soft bells and tanpura still pick each
    note by a random walk; rare ornaments (grace notes, andolan on
    Bhairav's Re and Dha) are not attempted.
 3. **Pure tuning: awaiting the user's verdict.** The Music
@@ -213,7 +210,11 @@ for comparison.
 
 ### Confirmed bugs
 
-None open.
+1. **The star can appear empty when replaying older Shruti box and bells
+   pieces saved with tabla.** The player drops the obsolete drum setting,
+   so the piece no longer matches the saved entry. Starring it again can
+   create a duplicate. Ignore that setting when comparing pieces for this
+   preset, keeping the old and new bell melodies distinct.
 
 ### Unverified / needs a decision
 

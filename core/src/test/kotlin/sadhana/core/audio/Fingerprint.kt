@@ -13,6 +13,7 @@ fun main() {
     val pieces = (MusicPreset.playable - MusicPreset.ENSEMBLE + originals).map { it to MusicOptions(mehfilVersion = MehfilVersion.ORIGINAL) } +
         ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it, variedCello = !it.hasSoloCello) } +
         ChoirArrangement.entries.filter { it.hasSoloCello }.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) } +
+        (MusicPreset.SHRUTI_BELLS to MusicOptions(legacyInstruments = true)) +
         (MusicPreset.CELESTIAL to MusicOptions(legacyInstruments = true)) +
         (MusicPreset.CELESTIAL to MusicOptions(variedCelestial = false)) +
         (MusicPreset.MAJESTIC to MusicOptions(legacyInstruments = true)) +

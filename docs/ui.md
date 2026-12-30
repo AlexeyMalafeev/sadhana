@@ -194,7 +194,7 @@ piece draws a new seed. It can pick the same key again.
 - New Bansuri, Kalimba and Santoor performances include
   Mehfil’s echo automatically. There is no echo setting. Saved pieces and
   history record `melodyEcho` for those presets and `revisedInstrument`
-  for Celestial, Majestic, Santoor, Loops and both Handpan presets.
+  for Shruti box and bells, Celestial, Majestic, Santoor, Loops and both Handpan presets.
   New [Celestial pieces](audio.md#celestial-and-majestic) also record
   `variedCelestial`. Older pieces keep their original phrasing.
   Changing Music lab settings preserves these choices.
@@ -202,8 +202,10 @@ piece draws a new seed. It can pick the same key again.
   current piece with the same seed and a short crossfade, here or during
   practice. Switching Raga by time of day can change the raga.
   **Tabla** (off by default) adds soft Indian hand drums to Bansuri
-  and Night. Shruti box and bells stays drum-free. Other presets
-  continue uninterrupted. For a
+  and Night. Shruti box and bells stays drum-free. ⚠️ When replaying a
+  Shruti box and bells piece once saved with tabla, the player can show
+  an empty star even though the piece is still in Saved.
+  Other presets continue uninterrupted. For a
   supported piece the switch shows its actual accompaniment, including
   on replay. Changing it also sets the default for new pieces. The drums
   build up, thin out and repeat, even with Ebb and flow off. Each piece

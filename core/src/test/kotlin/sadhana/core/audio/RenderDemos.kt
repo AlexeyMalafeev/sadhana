@@ -27,6 +27,16 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(legacyInstruments = true))
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "previous-${preset.name.lowercase()}.wav"), sr)
     }
+    for ((name, seed, energy) in listOf(Triple("steady", 708L, .5f), Triple("quiet", 153L, .22f), Triple("full", 3L, .9f))) {
+        for (old in listOf(true, false)) {
+            val mixer = Mixer(sr, seed = 42)
+            mixer.energy = energy
+            val options = MusicOptions(dynamics = energy != Energy.NEUTRAL, legacyInstruments = old)
+            mixer.startMusic(MusicPreset.SHRUTI_BELLS, fadeSec = 3.0, options = options, seed = seed)
+            val version = if (old) "before" else "after"
+            renderScripted(mixer, minutes * 60, emptyList(), File(dir, "shruti-$name-$version.wav"), sr, fadeOut = true)
+        }
+    }
     for (varied in listOf(false, true)) {
         val mixer = Mixer(sr, seed = 42)
         mixer.energy = .22f

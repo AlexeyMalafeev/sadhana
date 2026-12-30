@@ -59,7 +59,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
         val pureTunable = listOf(CUSTOM, DRONE, TANPURA, BOWLS, BOWLS_PAD, SHRUTI, SHRUTI_BELLS, BANSURI, BANSURI_SOLO, MEHFIL, ENSEMBLE, CHOIR, CHOIR_UPLIFTING, SANTOOR, LOOPS)
         /** The presets that [MusicOptions.memory] changes. */
         val withMemory = listOf(CUSTOM, BANSURI, BANSURI_SOLO, MAJESTIC)
-        val revisedInstruments = listOf(SANTOOR, LOOPS, HANDPAN, HANDPAN_GROOVES, CELESTIAL, MAJESTIC)
+        val revisedInstruments = listOf(SANTOOR, LOOPS, HANDPAN, HANDPAN_GROOVES, CELESTIAL, MAJESTIC, SHRUTI_BELLS)
         val withEcho = listOf(BANSURI, BANSURI_SOLO, KALIMBA, SANTOOR)
         val withTabla = listOf(BANSURI, SHRUTI, NIGHT)
         /** The presets that [MusicOptions.dayPart] changes: those that play in a raga. */
@@ -108,7 +108,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.BOWLS -> BowlsMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.BOWLS_PAD -> BowlsMusic(sr, seed, pad = true, pure = o.pureTuning)
     MusicPreset.SHRUTI -> ShrutiMusic(sr, seed, pure = o.pureTuning)
-    MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning, dayPart = o.dayPart)
+    MusicPreset.SHRUTI_BELLS -> ShrutiMusic(sr, seed, bells = true, pure = o.pureTuning, dayPart = o.dayPart, legacy = o.legacyInstruments)
     MusicPreset.BANSURI -> BansuriMusic(sr, seed, o)
     MusicPreset.BANSURI_SOLO -> BansuriMusic(sr, seed, o, accompaniment = false, closerPhrases = true)
     MusicPreset.MEHFIL -> if (o.mehfilVersion == MehfilVersion.COURTYARD) CourtyardMusic(sr, seed, o) else MehfilMusic(sr, seed, o)
