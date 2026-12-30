@@ -146,7 +146,7 @@ fun HomeScreen(
             if (vm.focus == Focus.GENTLE) Text("Gentle favours easier poses. Some standing and strength work can still appear.")
             Section("Length") {
                 if (limit == 0) Text("No standing poses available. Check your pose blocks and difficulty.")
-                else StepSlider("Poses", count, 0..limit, valueText = "$count") { v ->
+                else StepSlider("Poses (each side counts)", count, 0..limit, valueText = "$count") { v ->
                     vm.updateSettings { it.withStyle(it.style, st.copy(poseCount = v)) }
                 }
                 StepSlider("Hold time", (st.holdScale * 10).toInt(), 5..20, valueText = "×%.1f".format(st.holdScale)) { v ->

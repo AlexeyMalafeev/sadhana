@@ -146,7 +146,11 @@ data class SessionRecord(
     val manualDate: String? = null,
     val savasanaOnly: Boolean = false,
     val freePractice: Boolean = false,
-)
+    /** Finished holds per pose ID. Older records have no information about the second side. */
+    val poseHolds: List<Int> = emptyList(),
+) {
+    val poseCount get() = if (poseHolds.isEmpty()) poseIds.size else poseHolds.sum()
+}
 
 /**
  * One piece of music, enough to play it again: the preset, the seed that decides its key and

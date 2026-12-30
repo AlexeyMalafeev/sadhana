@@ -5,9 +5,11 @@ import sadhana.core.library.PosePlacement
 import sadhana.core.model.Focus
 import sadhana.core.model.Role
 import sadhana.core.model.Style
+import sadhana.core.plan.FocusRules
 import sadhana.core.plan.Generator
 import sadhana.core.plan.PlanItem
 import sadhana.core.plan.Preferences
+import sadhana.core.plan.ReplacementChoices
 import sadhana.core.plan.SessionParams
 import sadhana.core.plan.SessionPlan
 import sadhana.core.plan.Templates
@@ -24,12 +26,82 @@ class GeneratorTest {
         SessionParams(style, focus, n, 1.0, 15, 300, maxLevel = level)
 
     @Test
+    fun bothSidesFitTogetherEvenWhenTheStandingPoolIsSmall() {
+        val p = params(Style.HATHA, Focus.NO_MAT, 3)
+        val tree = Library.require("tree")
+        val g = Generator(library = listOf(tree, Library.require("mountain")))
+        assertEquals(3, g.standingCount(p))
+        assertEquals(listOf("mountain"), g.generate(p.copy(poseCount = 1)).poses.map { it.asana.id })
+        assertEquals(listOf("tree"), g.generate(p.copy(poseCount = 2)).poses.map { it.asana.id })
+        assertEquals(listOf("mountain", "tree"), g.generate(p).poses.map { it.asana.id })
+
+        val pairs = Generator(library = listOf(tree, Library.require("triangle")))
+        assertEquals(0, pairs.generate(p.copy(poseCount = 1)).poseCount)
+        assertEquals(2, pairs.generate(p).poseCount)
+        assertEquals(4, pairs.generate(p.copy(poseCount = 5)).poseCount)
+    }
+
+    @Test
+    fun linkedGroupsLeaveRoomForTheRemainingHolds() {
+        val p = params(Style.HATHA, Focus.SPINE, 3)
+        val g = Generator(library = listOf("bridge", "wheel", "knees_to_chest").map(Library::require))
+        assertEquals(listOf("bridge", "wheel", "knees_to_chest"), g.generate(p.copy(maxLevel = 3)).poses.map { it.asana.id })
+        val recovery = Library.require("y_reclining_twist").copy(roles = emptySet())
+        val yin = Generator(library = listOf(Library.require("y_snail"), recovery), learnedPoses = setOf("y_snail"))
+        val request = params(Style.YIN, Focus.BALANCED, 3)
+        assertEquals(0, yin.generate(request.copy(poseCount = 2)).poseCount)
+        assertEquals(listOf("y_snail", recovery.id), yin.generate(request).poses.map { it.asana.id })
+    }
+
+    @Test
+    fun aLaterChainCanReuseAnEarlierPoseForRecovery() {
+        val ids = setOf("fish", "plough", "shoulderstand")
+        val transfers = Library.withPlacements(ids.associateWith { PosePlacement.COPY })
+            .filter { it.style == Style.YIN && Library.sourceId(it.id) in ids }
+        val g = Generator(library = transfers, learnedPoses = ids)
+        val plan = g.generate(params(Style.YIN, Focus.SHOULDERS, 6, level = 3))
+        checkPlan(plan, 6, 3)
+    }
+
+    @Test
+    fun lengthEstimateIncludesOneRestPerPairAndTheTimedSwitchOnly() {
+        val library = listOf(Library.require("y_dragon"))
+        val g = Generator(library = library)
+        for (manual in listOf(false, true)) for (closing in listOf(0, 60)) {
+            val p = params(Style.YIN, Focus.HIPS, 2).copy(manualYinSides = manual, savasanaSec = closing)
+            assertEquals(g.generate(p).totalSec, Timing.estimate(p, library))
+        }
+    }
+
+    @Test
+    fun editsCountBothSidesAndNeverExceedTheStyleLimit() {
+        val p = params(Style.YIN, Focus.BALANCED, 8)
+        val g = Generator(library = listOf(Library.require("y_dragon")))
+        val singles = Library.forStyle(Style.YIN).filter { !it.sides && it.counter.isEmpty() }.take(10)
+            .map { PlanItem.Pose(it, it.roles.first(), it.hold) }
+        val eight = SessionPlan(p, p.focus, singles.take(8))
+        val ten = assertNotNull(g.addPose(eight))
+        assertEquals(10, ten.poseCount)
+        assertEquals(10, ten.params.poseCount)
+        assertEquals(null, g.addPose(eight.withItems(singles.take(9))))
+        assertEquals(null, g.replace(eight.withItems(singles), 0, "y_dragon"))
+        val nine = assertNotNull(g.replace(eight, 0, "y_dragon"))
+        assertEquals(9, nine.poseCount)
+        assertEquals(9, nine.params.poseCount)
+        assertEquals(null, g.replace(eight, 0)) // Random swaps preserve the count.
+        val restored = assertNotNull(Generator().replace(nine, 0, singles.first().asana.id))
+        assertEquals(eight, restored)
+    }
+
+    @Test
     fun additionsKeepExistingGroupsAndSunInPlace() {
         for (style in Style.entries) for (focus in Focus.forStyle(style)) for (seed in 0..19) {
             val gen = Generator(random = Random(seed))
             var plan = gen.generate(params(style, focus, 5).copy(sunRounds = 1))
-            for (n in 6..7) {
+            repeat(2) {
                 val extended = assertNotNull(gen.addPose(plan))
+                val inserted = (extended.poses - plan.poses.toSet()).single()
+                val n = plan.poseCount + if (inserted.sides) 2 else 1
                 checkPlan(extended, n, 2)
                 assertEquals(plan.focus, extended.focus)
                 assertEquals(plan.items, extended.items.filter { it in plan.items })
@@ -67,14 +139,15 @@ class GeneratorTest {
 
     private fun checkPlan(plan: SessionPlan, n: Int, level: Int, swapped: Boolean = false) {
         val poses = plan.poses
-        assertEquals(n, poses.size, "pose count for ${plan.params.style}/${plan.focus}")
+        assertEquals(n, poses.size + poses.count { it.sides }, "pose count for ${plan.params.style}/${plan.focus}")
+        assertEquals(n, plan.poseCount)
         val order = Templates.order(plan.params.style)
         // Roles never go backwards.
         poses.zipWithNext().forEach { (a, b) -> assertTrue(order.indexOf(a.role) <= order.indexOf(b.role), "order ${a.asana.id} -> ${b.asana.id}") }
         // Every pose that needs a counterpose gets it right after.
         poses.forEachIndexed { i, pose ->
             val preparation = Library.preparations(pose.asana.id)
-            if (preparation.isNotEmpty()) assertTrue(poses.getOrNull(i - 1)?.asana?.id in preparation)
+            if (preparation.isNotEmpty()) assertTrue(poses.getOrNull(i - 1)?.asana?.id?.let(Library::sourceId) in preparation)
             if (pose.asana.counter.isNotEmpty()) {
                 val next = poses.getOrNull(i + 1) ?: fail("${pose.asana.id} is last but needs a counterpose")
                 assertTrue(next.asana.id in pose.asana.counter, "${pose.asana.id} followed by ${next.asana.id}")
@@ -90,17 +163,22 @@ class GeneratorTest {
 
     @Test
     fun plansAreValidAcrossManySeeds() {
-        for (style in Style.entries) for (focus in Focus.forStyle(style)) for (n in listOf(1, 3, 5, 8, 12, 16, 20)) {
-            if (style == Style.YIN && n > 12) continue
+        for (style in Style.entries) for (focus in Focus.forStyle(style)) for (n in 1..maxOf(style.maxPoses, 12)) {
             for (seed in 0 until 40) {
                 val level = 1 + seed % 3
                 val learned = if (seed % 2 == 0) Library.optInPoses else emptySet()
                 val plan = Generator(random = Random(seed), learnedPoses = learned).generate(params(style, focus, n, level))
-                assertTrue(plan.poses.none { it.asana.id in Library.optInPoses - learned })
+                assertTrue(plan.poses.none { Library.sourceId(it.asana.id) in Library.optInPoses - learned })
+                val first = plan.poses.first()
+                if (first.role == Role.WARMUP) assertTrue(first.asana.order <= Templates.STARTER_ORDER)
+                if (plan.focus !in setOf(Focus.BALANCED, Focus.NO_MAT, Focus.GENTLE)) {
+                    assertTrue(plan.poses.any { FocusRules.weight(it.asana, plan.focus) == FocusRules.PRIMARY },
+                        "no direct match in $style/${plan.focus} at $n holds, seed $seed")
+                }
                 if (focus == Focus.NO_MAT) {
                     assertTrue(plan.poses.all { it.asana.position == sadhana.core.model.Position.STANDING })
-                    val available = Library.all.count { it.style == style && it.position == sadhana.core.model.Position.STANDING &&
-                        it.level <= level && it.id !in Library.optInPoses - learned && it.roles.isNotEmpty() }
+                    val available = Library.all.filter { it.style == style && it.position == sadhana.core.model.Position.STANDING &&
+                        it.level <= level && it.id !in Library.optInPoses - learned && it.roles.isNotEmpty() }.sumOf { it.poseCount }
                     checkPlan(plan, minOf(n, available), level)
                 } else checkPlan(plan, n, level)
             }
@@ -161,7 +239,7 @@ class GeneratorTest {
         val sunAt = plan.items.indexOfFirst { it is PlanItem.Sun }
         assertTrue(sunAt >= 0)
         assertTrue(plan.items.take(sunAt).all { (it as PlanItem.Pose).role == Role.WARMUP })
-        assertEquals(10, plan.poses.size)
+        assertEquals(10, plan.poseCount)
     }
 
     @Test
@@ -189,6 +267,65 @@ class GeneratorTest {
                 assertTrue(a.level <= 1, "swap brought ${a.id} (level ${a.level}) into a Gentle practice")
             }
         }
+    }
+
+    @Test
+    fun pickerMatchesBothPosesFirstTwoTargetsAndRanksCloserPosesFirst() {
+        val p = params(Style.HATHA, Focus.BALANCED, 1)
+        fun choices(id: String, role: Role): ReplacementChoices {
+            val pose = PlanItem.Pose(Library.require(id), role, 30)
+            return Generator().replacementChoices(SessionPlan(p, p.focus, listOf(pose)), 0)
+        }
+        val sphinx = choices("sphinx", Role.BACKBEND)
+        assertEquals(listOf("cobra", "locust", "fish"), sphinx.similar.map { it.id })
+        assertTrue(sphinx.all.any { it.id == "bridge" }) // Only its later targets match.
+        assertEquals(sphinx.all.sortedBy { it.english }, sphinx.all)
+
+        val plank = choices("plank", Role.CORE).similar.map { it.id }
+        assertTrue("low_plank" in plank) // Same two targets in reverse order.
+        assertTrue("side_plank" in plank && "boat" in plank)
+        assertTrue(plank.indexOf("side_plank") < plank.indexOf("boat")) // Same position before seated.
+    }
+
+    @Test
+    fun pickerFallsBackToAnyTargetOnlyInTheAssignedBlock() {
+        val p = params(Style.HATHA, Focus.BALANCED, 2)
+        val pose = PlanItem.Pose(Library.require("bird_dog"), Role.WARMUP, 20)
+        val plan = SessionPlan(p, p.focus, listOf(pose))
+        val g = Generator()
+        val warmup = g.replacementChoices(plan, 0)
+        assertEquals(listOf("knees_to_chest"), warmup.similar.map { it.id }) // Glutes is third on Balancing Table.
+        assertTrue(warmup.all.any { it.id == "plank" })
+        val core = g.replacementChoices(plan.withItems(listOf(pose.copy(role = Role.CORE))), 0)
+        assertTrue(core.similar.any { it.id == "plank" })
+        assertTrue(core.similar.all { Role.CORE in it.roles })
+        assertEquals(warmup.all, core.all)
+    }
+
+    @Test
+    fun pickerKeepsTheFullEligibleListWhenThereIsNoSimilarPose() {
+        val p = params(Style.YIN, Focus.GENTLE, 1)
+        val plan = SessionPlan(p, p.focus, listOf(PlanItem.Pose(Library.require("y_ankle_stretch"), Role.YIN_OPENING, 60)))
+        assertEquals(listOf("y_squat"), Generator().replacementChoices(plan, 0).similar.map { it.id })
+        val g = Generator(Preferences(excluded = setOf("y_squat")))
+        val choices = g.replacementChoices(plan, 0)
+        assertTrue(choices.similar.isEmpty())
+        assertEquals(g.replacements(plan, 0).sortedBy { it.english }, choices.all)
+        assertTrue(choices.all.none { it.id == "y_squat" || it.level > 1 })
+        assertTrue(choices.all.any { it.id == "y_eagle_arms" })
+        assertNotNull(g.replace(plan, 0, "y_eagle_arms"))
+    }
+
+    @Test
+    fun showingAllCannotBypassRequiredPreparationsOrRecoveries() {
+        val p = params(Style.HATHA, Focus.BALANCED, 3)
+        val items = listOf("cobra", "bow", "childs_pose").map { PlanItem.Pose(Library.require(it), Role.BACKBEND, 20) }
+        val plan = SessionPlan(p, p.focus, items)
+        val g = Generator()
+        assertEquals(listOf("locust"), g.replacementChoices(plan, 0).all.map { it.id })
+        assertEquals(listOf("crocodile"), g.replacementChoices(plan, 2).all.map { it.id })
+        val blocked = Generator(Preferences(excluded = setOf("crocodile")))
+        assertTrue(blocked.replacementChoices(plan, 2).all.isEmpty())
     }
 
     @Test
@@ -247,7 +384,7 @@ class GeneratorTest {
         assertEquals(Library.require(triangle.id), Library.withPlacements(placements, mapOf("triangle" to 91)).find { it.id == triangle.id })
         assertEquals(Library.all, Library.withPlacements(emptyMap(), holds))
 
-        val p = params(Style.YIN, Focus.BALANCED, 1).copy(holdScale = 0.8, restSec = 0, savasanaSec = 0)
+        val p = params(Style.YIN, Focus.BALANCED, 2).copy(holdScale = 0.8, restSec = 0, savasanaSec = 0)
         val generator = Generator(library = listOf(triangle))
         val plan = generator.generate(p)
         assertEquals(75, plan.poses.single().holdSec)
@@ -284,7 +421,7 @@ class GeneratorTest {
             val group = Library.preparations(id).toList() + id + pose.counter
             val items = group.map { PlanItem.Pose(Library.require(it), pose.roles.first(), 15) }
             val index = group.indexOf(id)
-            val plan = SessionPlan(p.copy(poseCount = group.size), p.focus, items)
+            val plan = SessionPlan(p.copy(poseCount = items.sumOf { it.poseCount }), p.focus, items)
             assertEquals(group.indices, plan.removalGroup(index))
             val draft = plan.copy(items = items.toMutableList().apply {
                 this[index] = PlanItem.Pose(Library.require("mountain"), Role.STANDING, 30)
@@ -298,6 +435,7 @@ class GeneratorTest {
             assertTrue(Generator(library = pool).generate(plan.params).items.isEmpty())
             val gen = Generator(library = pool, learnedPoses = setOf(id))
             assertEquals(group, gen.generate(plan.params).poses.map { it.asana.id }, id)
+            assertTrue(gen.generate(plan.params.copy(poseCount = plan.poseCount - 1)).poses.isEmpty(), id)
         }
     }
 

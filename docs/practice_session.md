@@ -36,6 +36,11 @@ No Mat uses the normal closing phase for seated meditation. Preparation, final r
 | `SAVASANA` | savasana time | after the last rest; skipped if 0 |
 | `DONE` | — | the practice is over |
 
+Each hold gets a number on the practice screen. For example, Triangle can
+be pose 2 on the right and pose 3 on the left. Get-ready, rest and side
+changes show the upcoming hold's number. Skipping ahead keeps the planned
+numbering. Sun Salutations and the closing time have no pose number.
+
 Rests follow every item, including the last one when there is a savasana.
 Skipping the preparation for Bow or Wheel also skips its linked peak and recovery.
 With rest set to 0 the next item starts straight away.
@@ -106,22 +111,20 @@ practice clock in place. Skip moves the energy target with the clock.
 
 - **Pause** stops the clock. Music and any speech in progress carry on.
   Paused time isn't counted in the practice's duration.
-- **Skip**:
-  - during get-ready or a rest: start the next item now;
-  - during a pose (either side), a side switch or a Sun Salutation: end
-    chime, then the rest before the next item. A bilateral pose counts as
-    done if its right side was finished (skipping during the left side or
-    the switch); a one-sided pose or a Sun Salutation skipped part-way
-    counts as not done;
-  - during savasana: finish.
-- **Swap** works during get-ready, rests, holds and side switches, never
-  during Sun Salutations or savasana. It asks the generator for a
-  replacement (`generator.md`):
-  - during get-ready or a rest it replaces the *upcoming* pose and says
-    "Instead: *name*"; the rest's timer carries on;
-  - during a hold or switch it replaces the *current* pose and restarts it
-    from the right side, with a start chime and its name.
-  If nothing fits, nothing happens.
+- **Skip** during get-ready or a rest starts the next item immediately.
+  During a hold, side change or Sun Salutation it sounds the end chime
+  and starts the next rest. Skipping during the right side counts neither
+  side. Skipping during the switch or the left side counts the right side
+  alone. Only complete Sun Salutation rounds count. Skipping Savasana ends
+  the practice.
+- **Swap** asks the generator for a replacement with the same number of
+  holds (`generator.md`). During get-ready or a rest it replaces the
+  *upcoming* pose and announces the new name while the timer carries on.
+  During a hold or switch it restarts the *current* pose with the new
+  name and a start chime. A two-sided replacement starts on the right,
+  discarding any right side already finished for the replaced pose.
+  Swap is unavailable during Sun Salutations and Savasana. If nothing
+  fits, the practice continues unchanged.
 - **Music** (the note icon) turns this practice's music off or on without
   changing the setting. It fades over about a second.
 - **What plays** (the dim line beside the note icon, "Choir · Cello · Dorian · rain", or
@@ -134,7 +137,7 @@ practice clock in place. Skip moves the energy target with the clock.
 - **How to** pauses the practice clock and opens a dialogue with the pose
   instructions. Close the dialogue and press Play to continue.
 - **End** (the ✕, or Back) asks for confirmation, then stops and records the
-  practice as ended early. Finishing the right-side hold counts the pose for both End and Skip.
+  practice as ended early. As with Skip, each finished hold counts.
 
 The notification offers Pause/Resume, Skip and End; they call the same
 methods.
@@ -188,7 +191,8 @@ stop (about 13 s in all; about 19 s after the gong, which rings longer). The Lis
 | `manualDate` | calendar day chosen for a manual entry (ISO date), or null for a guided practice |
 | `style`, `focus` | the focus actually used (Surprise me resolved) |
 | `durationSec` | time the clock ran, pauses excluded |
-| `poseIds` | poses that count as done (see Skip), in practice order; Sun Salutations aren't included |
+| `poseIds` | one ID for each item with a finished hold, in practice order, excluding Sun Salutations |
+| `poseHolds` | number of finished holds for each ID, one or two. The summary and History add these up and label two-sided poses “both sides” or “right side only”. Older records and backups lack this field, so they keep the original count of one per ID and omit side labels. |
 | `finished` | false if ended early |
 | `savasanaOnly` | true for a closing-only plan, including seated meditation under No Mat |
 | `freePractice` | independent timer, with no pose IDs. The stored style is the last guided selection and is hidden in History. Defaults to false. |

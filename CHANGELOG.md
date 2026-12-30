@@ -6,6 +6,14 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [v2.12.0] — 2026-12-31
+
+- Each side now counts as one pose. Requesting 10 poses gives 10 timed holds when the available poses fit. Both sides stay together in the preview, the practice counter advances on each side, and History counts the holds you finish. Earlier records keep their original totals.
+- The replacement picker starts with similar poses from the same part of the practice. It checks each pose’s first two targets, then all targets if needed. **Show all eligible poses** keeps your search and opens the full list.
+- Guided practices make room for a direct match to your focus when one fits. Legs & strength favours active effort, Shoulders & chest favours mobility and opening, and Hamstrings & forward folds gives no bonus for ankle or lower-back work alone.
+- Short practices can include a second targeted warm-up, fold or upper-body pose. Full body varies the blocks, Gentle favours supported poses and Digestion favours rotations over side bends.
+- Yin’s “Twist” block is now called “Twists & side bends” so the heading also describes poses such as Banana.
+
 ## [v2.11.0] — 2026-12-24
 
 - Majestic now adds a live clarinet over the horns and strings when Melodies with memory is on. Turn it off in Music lab for the previous sound. Saved pieces and history keep their original instruments.

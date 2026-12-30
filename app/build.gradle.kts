@@ -21,8 +21,8 @@ android {
         applicationId = "io.github.alexeymalafeev.sadhana"
         minSdk = 26
         targetSdk = 34
-        versionCode = 27
-        versionName = "2.11.0"
+        versionCode = 28
+        versionName = "2.12.0"
     }
 
     signingConfigs {

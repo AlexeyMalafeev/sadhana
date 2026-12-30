@@ -1,11 +1,13 @@
 package sadhana.core
 
+import sadhana.core.library.Library
 import sadhana.core.library.SunSalutation
 import sadhana.core.model.Focus
 import sadhana.core.model.Style
 import sadhana.core.plan.Generator
 import sadhana.core.plan.PlanItem
 import sadhana.core.plan.SessionParams
+import sadhana.core.plan.SessionPlan
 import sadhana.core.run.Chime
 import sadhana.core.run.Cue
 import sadhana.core.run.Phase
@@ -53,6 +55,8 @@ class RunnerTest {
     private fun plan(sun: Int = 0, savasana: Int = 300, rest: Int = 15) = Generator(random = Random(7)).generate(
         SessionParams(Style.HATHA, Focus.BALANCED, 8, 1.0, rest, savasana, sunRounds = sun))
 
+    private fun pose(id: String, seconds: Int = 30) = Library.require(id).let { PlanItem.Pose(it, it.roles.first(), seconds) }
+
     @Test
     fun zeroPosePracticesRunForExactlyThePlannedTime() {
         for (style in Style.entries) for (sun in 0..1) for (rest in listOf(0, 15)) for (end in listOf(0, 60)) {
@@ -74,37 +78,74 @@ class RunnerTest {
 
     @Test
     fun immediateStartNamesTheFirstPoseAndCountsTheFinishedSide() {
-        val base = plan()
-        val pose = base.poses.first { it.sides }
-        val plan = base.copy(params = base.params.copy(prepSec = 0), items = listOf(pose))
+        val p = SessionParams(Style.HATHA, Focus.BALANCED, 2, 1.0, 0, 0, prepSec = 0)
+        val plan = SessionPlan(p, p.focus, listOf(pose("triangle")))
         val cues = mutableListOf<Cue>()
         val runner = SessionRunner(plan) { cues += it }
         runner.start()
-        assertEquals(listOf(Cue.Sound(Chime.START), Cue.Say("${pose.asana.spokenName}, right side")), cues)
+        assertEquals(listOf(Cue.Sound(Chime.START), Cue.Say("Triangle, right side")), cues)
+        assertEquals(1, runner.state.poseNumber)
         assertTrue(runner.completed.isEmpty())
-        runner.advance(pose.holdSec * 1000L)
+        runner.advance(30_000)
         assertEquals(setOf(0), runner.completed)
-        runner.applyReplacement(plan)
+        assertEquals(listOf("triangle" to 1), runner.completedPoses)
+        assertEquals(2, runner.state.poseNumber)
+        runner.applyReplacement(plan.copy(items = listOf(pose("tree"))))
         assertTrue(runner.completed.isEmpty())
+        assertEquals(1, runner.state.poseNumber)
+        runner.advance(plan.totalSec * 1000L)
+        assertEquals(listOf("tree" to 2), runner.completedPoses)
+    }
+
+    @Test
+    fun progressNumbersCountPlannedSidesButHistoryCountsOnlyFinishedHolds() {
+        val p = SessionParams(Style.HATHA, Focus.BALANCED, 5, 1.0, 5, 0, sunRounds = 1)
+        val items = listOf(pose("easy_pose"), PlanItem.Sun(1, 4), pose("triangle"), pose("tree"))
+        for (elapsed in listOf(0L, 30_000L, 36_000L)) {
+            val r = SessionRunner(SessionPlan(p, p.focus, items)) {}
+            r.start()
+            assertEquals(1, r.state.poseNumber)
+            r.skip() // Get ready
+            r.advance(30_000)
+            assertEquals(null, r.state.poseNumber) // Rest before Sun Salutations
+            r.skip()
+            r.advance(SunSalutation.round.size * 4_000L)
+            assertEquals(1, r.sunRoundsDone)
+            assertEquals(2, r.state.poseNumber)
+            r.skip() // Rest before Triangle
+            r.advance(elapsed) // Skip during right hold, switch or left hold
+            r.skip()
+            assertEquals(4, r.state.poseNumber)
+            r.advance(5_000 + 30_000 + 5_000L)
+            assertEquals(5, r.state.poseNumber)
+            r.advance(30_000)
+            assertTrue(r.isDone)
+            val triangle = if (elapsed == 0L) emptyList() else listOf("triangle" to 1)
+            assertEquals(listOf("easy_pose" to 1) + triangle + ("tree" to 2), r.completedPoses)
+        }
     }
 
     @Test
     fun manualYinSwitchWaitsEvenWhenATickCrossesTheBoundary() {
-        val base = plan(rest = 0, savasana = 0)
-        val pose = PlanItem.Pose(sadhana.core.library.Library.require("y_dragon"), sadhana.core.model.Role.YIN_HIPS, 30)
-        val plan = base.copy(params = base.params.copy(style = Style.YIN, prepSec = 0, manualYinSides = true), items = listOf(pose))
+        val p = SessionParams(Style.YIN, Focus.BALANCED, 2, 1.0, 0, 0, prepSec = 0, manualYinSides = true)
+        val plan = SessionPlan(p, p.focus, listOf(pose("y_dragon")))
         val r = SessionRunner(plan) {}
         r.start()
+        assertEquals(1, r.state.poseNumber)
         assertEquals(60, plan.totalSec)
         r.advance(80_000)
         assertEquals(Phase.SWITCH, r.state.phase)
+        assertEquals(2, r.state.poseNumber)
+        assertEquals(listOf("y_dragon" to 1), r.completedPoses)
         assertTrue(r.state.paused)
         r.advance(10_000)
         assertEquals(30_000L, r.state.totalRemainingMs)
         r.togglePause()
         assertEquals(sadhana.core.run.Side.LEFT, r.state.side)
+        assertEquals(2, r.state.poseNumber)
         r.advance(30_000)
         assertTrue(r.isDone)
+        assertEquals(listOf("y_dragon" to 2), r.completedPoses)
         assertEquals(60_000L, r.state.elapsedMs)
     }
 
@@ -130,9 +171,9 @@ class RunnerTest {
     @Test
     fun bothStylesReadTheSelectedHowToTextOnceAcrossGetReadyAndBothSides() {
         for (style in Style.entries) for (level in SpokenInstructions.entries) {
-            val base = Generator(random = Random(7)).generate(SessionParams(style, Focus.BALANCED, 8, 1.0, 0, 0))
-            val pose = base.poses.first { it.sides }.copy(holdSec = 60)
-            val plan = base.copy(items = listOf(pose))
+            val p = SessionParams(style, Focus.BALANCED, 2, 1.0, 0, 0)
+            val pose = pose(if (style == Style.HATHA) "triangle" else "y_dragon", 60)
+            val plan = SessionPlan(p, p.focus, listOf(pose))
             val speech = mutableListOf<String>()
             val runner = SessionRunner(plan, instructions = level) { if (it is Cue.Say) speech += it.text }
             runner.start()
@@ -247,6 +288,7 @@ class RunnerTest {
             assertTrue(r.isDone)
             assertEquals(plan.totalSec * 1000L, t, "sun=$sun sav=$sav rest=$rest")
             assertEquals(plan.items.size, r.completed.size)
+            assertEquals(plan.poses.map { it.asana.id to it.poseCount }, r.completedPoses)
             assertEquals(sun, r.sunRoundsDone)
             assertEquals(Cue.Sound(Chime.FINISH), cues.filterIsInstance<Cue.Sound>().last())
             val bilateral = plan.poses.count { it.sides }
@@ -282,7 +324,8 @@ class RunnerTest {
 
     @Test
     fun skipMovesOnAndReplaceRestarts() {
-        val plan = plan()
+        val p = SessionParams(Style.HATHA, Focus.BALANCED, 3, 1.0, 15, 0)
+        val plan = SessionPlan(p, p.focus, listOf(pose("mountain"), pose("triangle")))
         val r = SessionRunner(plan) {}
         r.start()
         r.skip() // skip "get ready"

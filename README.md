@@ -4,10 +4,10 @@ A personal, ad-free Android yoga app for guided Hatha and Yin sessions or timed 
 
 - **Hatha or Yin**, chosen per session, with a **focus** such as hips, spine, hamstrings or shoulders. Hatha also offers **Legs & strength** and **Balance & core**. Yin offers **Digestion**. Hatha’s **No Mat** focus uses standing poses and an optional seated meditation.
 - **Free practice** gives you 1–120 minutes with music and closing bowls. Choose your own poses without spoken cues. Your time counts towards your streak.
-- **Length controls**: number of poses, one hold-time scale for all poses, rest between poses, savasana length, optional Sun Salutations.
+- **Length controls** include the pose count, hold time scale, rest between poses, Savasana and optional Sun Salutations. Each side counts as one pose, so Mountain followed by both sides of Triangle counts as three.
 - **Randomly generated but structured** practices based on the app's [sequencing rules](METHODOLOGY.md). Poses from your last three guided practices of the same style are less likely to appear again.
 - **Add pose** extends a preview without reshuffling. Set the pose count to zero for Savasana alone or, in Hatha, Sun Salutations with optional Savasana.
-- **Swap** a pose for a similar one when an eligible replacement is available, or pick a replacement in the preview. During practice you can skip, pause or end early. In the library you can star or block poses, and copy or move them between styles.
+- **Swap** a pose for a similar one or pick a replacement in the preview. Choose from similar poses in the same part of the practice or select **Show all eligible poses**. During practice you can skip, pause or end early. In the library you can star or block poses, and copy or move them between styles.
 - The **pose library** includes 91 Hatha poses and 37 Yin poses. Open any pose marked “Opt in to include” and turn on **Include in practices** when you know it. Your difficulty limit and blocks still apply.
 - **Voice cues** through the phone's text-to-speech, preferring an Indian English voice. Optional spoken pose instructions read the main setup or add detailed cues when time allows. Change the level in Settings or during a practice.
 - The phone synthesises **singing-bowl chimes** and [live music](#music) offline. Turn off the music to play your own.

@@ -86,7 +86,7 @@ Sadhana enforces its chosen counterposes: a pose that needs one is always follow
 3. **Backbend** (spinal extension): Sphinx, Seal, Saddle, Supported Bridge. Seal and Saddle are followed by Child's Pose.
 4. **Forward fold** (spinal flexion): Caterpillar, Dragonfly, Snail. Snail is followed by a supine pose.
 5. **Upper body**, mainly when you choose the shoulders focus.
-6. **Twist** or side bend.
+6. **Twists & side bends**, including Reclining Twist and Banana.
 7. **Closing**: a passive pose, such as Reclining Butterfly or Crocodile Rest.
 8. **Savasana**.
 
@@ -96,21 +96,46 @@ Clark suggests choosing hold time according to the person, pose and sensations t
 
 **Digestion** is a Yin focus. Short practices give priority to a twist and a backbend. Longer ones make room for folds, hip poses and a quiet close. The generator favours poses such as Reclining Twist, Sphinx, Supported Bridge and Child’s Pose, drawn from Janice Quirt’s digestion practice and Nancy Nelson’s stomach-meridian sequence. The pose choices and their weights are Sadhana’s adaptation. [Quirt’s sequence](https://yogainternational.com/article/view/yin-yoga-for-digestion/) · [Nelson’s sequence](https://www.nancynelsonyoga.com/blog/2018/04/17/yin-yoga-video-written-sequence-for-the-stomach-meridian)
 
+## How a focus changes the practice
+
+A focus changes which blocks get space first and which poses are more likely within each block. The practice still follows the Hatha or Yin order above. A second warm-up may be chosen late in planning but you still do it near the start.
+
+For a body focus or Digestion, Sadhana keeps room for at least one direct match when it fits the length, difficulty, quiet start and other practice rules. A two-sided pose needs room for both holds. If no direct match fits, the practice can still use the available poses.
+
+Within a block, a direct match has weight **6**, a supporting pose **3** and another eligible pose **1**. Suppose a Legs & strength practice already has one direct match. If the remaining standing choices are Goddess, Extended Side Angle and Standing Forward Bend, with equal recent use and no stars, their chances in that draw are 60%, 30% and 10%.
+
+| Focus | What to expect |
+|---|---|
+| Full body | No target bonus. Hatha varies whether Core or Balance gets space first. Yin sometimes makes room for Upper body early, alongside hips and legs. |
+| Hips | Outer hips, inner thighs and hip flexors, as in Half Pigeon and Dragon. Using the glutes in Chair or the hip flexors in Boat earns no bonus. |
+| Spine & back | Backbends, folds, rotations and side bends. Longer practices favour directions still missing, including both a rotation and a side bend in Yin’s Twists & side bends block. |
+| Hamstrings & forward folds | Direct hamstring stretches such as Seated Forward Bend and Caterpillar. Other folds such as Child’s Pose get a smaller bonus. Lower-back or ankle work alone earns none. A second seated choice in Hatha or forward fold in Yin gets space earlier. |
+| Shoulders & chest | Shoulder mobility and chest opening, including Cow Face and Melting Heart. Neck or arm work alone earns no bonus. Yin gives the Upper body block two of the first three choices. |
+| Legs & strength (Hatha) | Active leg work such as Chair, Goddess, the Warriors, High Lunge and Bridge. Half Moon and Tree support the focus. Passive leg stretches such as Hero receive no bonus. |
+| Balance & core (Hatha) | Balances and core work such as Tree and Boat. Mountain is a supporting pose. The balance involved in Pyramid earns no bonus. |
+| Digestion (Yin) | Child’s Pose, Squat, Dangling, Swan, Butterfly, Sphinx, Supported Bridge and Reclining Twist get the strongest preference. Other rotations take priority over side bends. |
+| Gentle | Beginner poses only. Earlier opportunities for a quiet finish, more reclining and supported poses, and less standing and strength work. |
+| No Mat (Hatha) | Standing poses and balances only, with optional seated meditation. |
+| Surprise me | An equal chance of each other focus available in the style, apart from No Mat. |
+
+Hatha Hips, Hamstrings & forward folds and Shoulders & chest give a second warm-up an early place in the plan. That lets Low Lunge, Half Split or Extended Puppy follow a quiet opening.
+
 ## Length, focus and variety
 
-- **Number of poses** is the requested length. A heavily restricted library can produce fewer poses. The first slots go to a skeleton of the most important blocks for the chosen focus, so short practices concentrate on the selected focus. The remaining slots are spread at random across the blocks, with diminishing returns so no block swells.
+- **Number of poses** counts each hold. Mountain counts as one and Triangle counts as two, right then left. With ten selected, four poses held once and three held on both sides fill the practice. Sun Salutations and the closing time are separate. Hold lengths, rests and side changes still affect total time.
+- **Choosing poses** starts with the most important blocks for the chosen focus. The generator draws whole groups, counting each side of every preparation, main pose and counterpose. It shares any remaining places among blocks at random, favouring those with fewer poses. A restricted library can give a shorter practice. For example, if only two-sided poses are available, a request for five gives four holds.
 - **Hold time scale** multiplies every pose's base hold. Hatha holds round to 5 seconds (minimum 10), Yin holds to 15 seconds (minimum 30). Bilateral poses are held for that time on each side.
-- **Focus** tilts both the block sizes and the choice of poses within a block: a pose whose main target matches the focus is six times as likely to be picked. *Gentle* also caps difficulty at beginner and reduces the chance of standing and strength poses. *Surprise me* picks a focus at random, excluding No Mat.
 - **Variety**: the selection weights for poses from your last three guided practices of the same style are multiplied by 0.12, 0.35 and 0.65, most recent first. A star multiplies a pose's weight by 1.8. Blocked poses never appear.
-- **Swap** replaces a pose with a random one from the same block that works similar areas, preferring the same body position so you don't have to get up from the floor. A counterpose can only be swapped for another valid counterpose.
+- **Swap** keeps the count the same. It prefers a pose from the same block and gives more weight to similar targets and body positions. If that block has no alternatives, another pose must share at least two targets. A required counterpose can only be swapped for another valid counterpose.
 - **Zero poses** lets you practise Savasana alone in either style. In Hatha you can also do one or more Sun Salutation rounds, with or without Savasana. Get-ready time alone cannot make a practice.
-- **Add pose** in the preview fills a missing part of the chosen focus first. Otherwise it favours blocks with room to grow according to the usual weights. Each tap inserts one independent pose in sequence, keeping all existing poses in order and linked groups together. Warm-ups stay before Sun Salutations.
+- **Add pose** in the preview favours a direct match if the draft has none and one fits. It then follows the block priorities and weights for the chosen focus. Each tap inserts one independent pose in sequence, adding one or two holds. All existing poses stay in order and linked groups stay together. Warm-ups stay before Sun Salutations.
 - **Remove** keeps required preparations, peak poses and counterposes together. The preview names the linked poses and asks before removing them together.
-- **Choose a replacement** in the preview to pick a pose manually. The picker considers all roles in your practice style and respects difficulty, blocks, pose opt-ins and required preparation and recovery.
+- **Choose a replacement** in the preview to see similar poses from the same part of the practice. The picker compares the first two targets of each pose and looks for one in common. If it finds none, it checks all targets within that part of the practice. **Show all eligible poses** lets you choose from other parts too. Your difficulty, blocked poses, opt-ins, length limit and required preparations and recoveries still apply. The picker marks choices that change the pose count.
 - **Move or copy a pose** from the pose library to make it available in the other style. It appears under Transfers and keeps the original instructions and timing by default. You can set a custom base hold for the transferred entry. The practice style's hold scale still applies, and a custom hold uses that style's rounding and minimum. If the pose needs a counterpose, that counterpose must be available in the same style.
 
 ## Changing the rules
 
 - Poses: `core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt` and `YinLibrary.kt`.
+- The [focus rules](core/src/main/kotlin/sadhana/core/plan/FocusRules.kt) describe how a pose contributes to each focus.
 - Block order, skeletons, weights and caps: `core/src/main/kotlin/sadhana/core/plan/Templates.kt`.
 - Run `./gradlew :core:test` to check every generated plan still respects the rules, and `./gradlew :core:samples` to print example practices.

@@ -44,8 +44,10 @@ data class Backup(
         val music: MusicPiece? = null,
         val manualDate: String? = null,
         val freePractice: Boolean = false,
+        val poseHolds: List<Int> = emptyList(),
     ) {
-        fun toRecord() = SessionRecord(startedAt, style, focus, durationSec, poseIds, finished, sunRounds, music, manualDate, savasanaOnly, freePractice)
+        fun toRecord() = SessionRecord(startedAt, style, focus, durationSec, poseIds, finished, sunRounds, music,
+            manualDate, savasanaOnly, freePractice, poseHolds)
     }
 
     class Invalid(message: String) : Exception(message)
@@ -70,7 +72,7 @@ data class Backup(
                     startedAt = r.startedAt, style = r.style, focus = r.focus, durationSec = r.durationSec,
                     finished = r.finished, sunRounds = r.sunRounds, savasanaOnly = r.savasanaOnly, freePractice = r.freePractice, poseIds = r.poseIds,
                     poseNames = r.poseIds.map { Library[it]?.english ?: it },
-                    music = r.music, manualDate = r.manualDate,
+                    music = r.music, manualDate = r.manualDate, poseHolds = r.poseHolds,
                 )
             },
             savedMusic = savedMusic,

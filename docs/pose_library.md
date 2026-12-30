@@ -18,9 +18,9 @@ around it. Seated Eagle Arms uses the arm position only.
 | `style` | `HATHA` or `YIN`. A practice uses entries assigned to its style, including transfers. Poses supplied in both styles, such as Child's Pose, have separate built-in entries. |
 | `roles` | The blocks of a practice the pose can fill (below). A pose can have several (Knees to Chest is both warm-up and cool-down). An empty set means the pose is never picked on its own and only appears as a counterpose (Crocodile). |
 | `position` | `STANDING`, `ALL_FOURS`, `KNEELING`, `PRONE`, `SEATED`, `SUPINE` or `INVERTED`. Used to order Yin blocks, to make Swap prefer poses you don't have to get up for, and to reduce the chance of standing poses in Gentle practices. |
-| `targets` | Body areas the pose works, **most important first**. The first target decides most of how strongly a focus pulls the pose in (see `generator.md`). |
+| `targets` | Body areas the pose works, **most important first**. Search and replacement suggestions use these labels. [Practice focuses](generator.md) also consider the movement and what the pose asks you to do. |
 | `level` | 1 beginner, 2 intermediate, 3 advanced. Poses above the person's difficulty setting are never used. Hatha: 59 / 22 / 10. Yin: 31 / 6. |
-| `sides` | True for poses held once per side, right first. 43 Hatha and 17 Yin poses. |
+| `sides` | True for poses held once per side, right first. The two holds count as two poses towards the requested length and stay together as one plan item. 43 Hatha and 17 Yin poses. |
 | `hold` | Hold time **per side** in seconds at hold scale ×1.0. |
 | `holdStyle` | Style used for hold rounding and the minimum. A transfer keeps its original hold style until it has a custom base hold. |
 | `order` | Position inside its block: lower comes first. Values only matter relative to other poses of the same block. |
@@ -54,7 +54,7 @@ transfers and practice filters such as difficulty.
 | Balance | 7 | | Backbend | 7 |
 | Core | 10 | | Forward fold | 7 |
 | Backbend | 13 | | Upper body | 4 |
-| Seated | 14 | | Twist | 5 |
+| Seated | 14 | | Twists & side bends | 5 |
 | Twist | 5 | | Closing | 6 |
 | Inversion | 6 | | | |
 | Cool-down | 8 | | | |
@@ -154,7 +154,8 @@ poses that depend on it unavailable there.
 1. Add an entry to the right library file. Pick a new id, the roles it can
    fill, its position, its targets in order of importance, its level, sides,
    hold and an `order` that places it sensibly among the poses of each of
-   its blocks.
+   its blocks. Check `plan/FocusRules.kt` for movement and strength rules
+   that need the new pose's ID.
 2. If it needs a counterpose, list it in `counter`, and check the
    counterpose is allowed at every difficulty level the pose is.
 3. Run `./gradlew :core:test` (the library test checks ids and counterposes;
