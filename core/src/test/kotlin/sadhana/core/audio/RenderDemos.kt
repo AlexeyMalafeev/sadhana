@@ -27,14 +27,25 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(legacyInstruments = true))
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "previous-${preset.name.lowercase()}.wav"), sr)
     }
+    for (varied in listOf(false, true)) {
+        val mixer = Mixer(sr, seed = 42)
+        mixer.energy = .22f
+        mixer.startMusic(MusicPreset.CELESTIAL, fadeSec = 1.2, seed = 42L,
+            options = MusicOptions(dynamics = true, variedCelestial = varied))
+        val name = if (varied) "celestial-quiet" else "celestial-quiet-before"
+        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "$name.wav"), sr, fadeOut = true)
+    }
     for (seed in listOf(42L, 153L, 708L)) {
+        val celestial = Mixer(sr, seed = 42)
+        celestial.startMusic(MusicPreset.CELESTIAL, fadeSec = 1.2, seed = seed)
+        renderScripted(celestial, minutes * 60, emptyList(), File(dir, "take-celestial-$seed-varied.wav"), sr, fadeOut = true)
         val clarinet = Mixer(sr, seed = 42)
         clarinet.startMusic(MusicPreset.MAJESTIC, fadeSec = 1.2, options = MusicOptions(memory = true), seed = seed)
         renderScripted(clarinet, minutes * 60, emptyList(), File(dir, "take-majestic-$seed-clarinet.wav"), sr, fadeOut = true)
         for (preset in listOf(MusicPreset.MYSTICAL, MusicPreset.MYSTICAL_II, MusicPreset.CELESTIAL, MusicPreset.MAJESTIC)) {
             for (old in if (preset in MusicPreset.revisedInstruments) listOf(true, false) else listOf(false)) {
                 val mixer = Mixer(sr, seed = 42)
-                mixer.startMusic(preset, fadeSec = 1.2, options = MusicOptions(legacyInstruments = old), seed = seed)
+                mixer.startMusic(preset, fadeSec = 1.2, options = MusicOptions(legacyInstruments = old, variedCelestial = false), seed = seed)
                 val name = "take-${preset.name.lowercase()}-$seed" + if (old) "-before" else ""
                 renderScripted(mixer, minutes * 60, emptyList(), File(dir, "$name.wav"), sr, fadeOut = true)
             }

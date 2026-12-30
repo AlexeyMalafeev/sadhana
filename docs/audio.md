@@ -357,7 +357,7 @@ at 1 (always ×1 at 0.5).
 | Santoor | single strikes below 0.25 | higher register and more bounces above 0.75 | Sa, its octave and the Pa below | runs end with a bounce |
 | Loops | extra held notes join at 0.15 and 0.30, piano phrases at 0.20 and 0.40 | the last piano phrase joins at 0.60 | only Sa and Pa | held notes doubled an octave up |
 | Mystical I and II | one glass note per phrase below 0.35 | longer phrases, with harp, bronze and lower echoes in II | two sustained tones | an extra high glass tone |
-| Celestial | alternate notes drop out below 0.35 | the reflected line can join above 0.38 | only the held tonic chord | the lead doubles an octave up |
+| Celestial | two to five more widely spaced notes below 0.35 | the reflected line can join above 0.38 | only the held tonic chord | the lead doubles an octave up |
 | Majestic | no horn answers at or below 0.32, narrower clarinet range | horn answers and wider clarinet range | only strings start new notes once the clarinet finishes its phrase | a horn doubles the top note an octave up |
 
 Measured over 90 s of one seed, a preset at energy 0 is 2–11 dB quieter
@@ -915,12 +915,26 @@ Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place
 
 ### Celestial and Majestic
 
-**Celestial** (`CelestialMusic.kt`) chooses a Lydian progression. The
-sustained voices keep their timing. The two crystal lines have independent
-starts and variable gaps. Each can leave notes out. Sometimes the rising
-reflection takes the lead. A separate random stream controls timing and
-levels without changing the pitches or pads. Earlier pieces with a missing
-or false `revisedInstrument` keep their regular spacing.
+**Celestial** (`CelestialMusic.kt`) holds each Lydian chord for eight
+pulses. A crystal melody rises, falls or turns between chord tones. It
+plays two to seven notes, or two to five with wider gaps below 0.35
+energy. Phrases of four or more notes include a longer pause. An opening
+interval can return over the next chord with a different phrase length.
+Consecutive phrases of equal length start on different chord tones, and
+the same length never occurs three times in a row.
+
+Above 0.38 energy a softer voice often answers from the other side,
+playing the first two to four notes in reverse with its own timing.
+At peak energy the lead also sounds an octave higher. At rest only the
+tonic chord plays.
+
+Saved and History use `variedCelestial` for new pieces (fingerprint
+`CELESTIAL`). When it is absent or false, `revisedInstrument` selects
+the v2.10–2.11 five-note descent with gaps (`CELESTIAL/V2.11`) or,
+when false or absent, the evenly spaced preview (`CELESTIAL/OLD`).
+Both older versions play just the first, middle and last notes at low
+energy. To render the quiet comparison and three fuller examples on
+the listening page, run `DEMO_ONLY=celestial DEMO_MINUTES=1.5 ./gradlew :core:renderDemos`.
 
 **Majestic** (`MajesticMusic.kt`) uses a Dorian refrain in 6/8. Eight
 bars alternate with a changing response. A filter opens through each
@@ -1097,6 +1111,10 @@ With the softer strings and stronger drone, Santoor averages −31.3 LUFS
 over six seeds, down from −24.9 LUFS in v2.5.0. Keep the +1.5 dB trim.
 Matching the median would raise the hammer strikes by 6.5 dB and undo
 the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
+
+With varied phrases, Celestial averaged −24.8 LUFS across six seeds
+(−25.4 to −24.5 LUFS, 90 seconds each). That matches the preset median
+at the existing 0 dB trim.
 
 With the revised presets, the six-seed test using 90-second measurements gave a median of −24.8 LUFS. Both Mystical versions averaged −24.6 LUFS and Celestial −24.9 LUFS. With horns and strings alone, Majestic averaged −25.3 LUFS at −3 dB trim. Raising the trim to −2.5 dB brings it to the preset median.
 

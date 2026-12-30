@@ -179,8 +179,10 @@ piece draws a new seed. It can pick the same key again.
 - New Bansuri, Kalimba and Santoor performances include
   Mehfil’s echo automatically. There is no echo setting. Saved pieces and
   history record `melodyEcho` for those presets and `revisedInstrument`
-  for Celestial, Majestic, Santoor, Loops and both Handpan presets. Missing fields select the
-  original sounds. Changing Music lab settings preserves these choices.
+  for Celestial, Majestic, Santoor, Loops and both Handpan presets.
+  New [Celestial pieces](audio.md#celestial-and-majestic) also record
+  `variedCelestial`. Older pieces keep their original phrasing.
+  Changing Music lab settings preserves these choices.
 - **Music lab** saves each switch. Changing a setting can restart the
   current piece with the same seed and a short crossfade, here or during
   practice. Switching Raga by time of day can change the raga.

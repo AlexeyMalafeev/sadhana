@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Celestial now varies the length, direction and pauses of its crystal melodies. Quiet passages mix two to five notes per phrase, and fuller passages can reach seven. Saved pieces and History keep their original phrasing.
+
 ## [v2.11.0] — 2026-12-24
 
 - Majestic now adds a live clarinet over the horns and strings when Melodies with memory is on. Turn it off in Music lab for the previous sound. Saved pieces and history keep their original instruments.

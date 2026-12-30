@@ -126,7 +126,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.LOOPS -> LoopsMusic(sr, seed, legacy = o.legacyInstruments, pure = o.pureTuning)
     MusicPreset.MYSTICAL -> MysticalMusic(sr, seed, legacy = true)
     MusicPreset.MYSTICAL_II -> MysticalMusic(sr, seed)
-    MusicPreset.CELESTIAL -> CelestialMusic(sr, seed, o.legacyInstruments)
+    MusicPreset.CELESTIAL -> CelestialMusic(sr, seed, o)
     MusicPreset.MAJESTIC -> MajesticMusic(sr, seed, o)
     MusicPreset.SHUFFLE -> error("resolved in createMusic")
 }

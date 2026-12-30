@@ -26,6 +26,36 @@ class ReplayTest {
         assertFalse(quiet.contentEquals(full))
     }
 
+    @Test fun celestialVariesLengthDirectionAndTimingEvenAtLowEnergy() {
+        for (energy in listOf(.2f, Energy.NEUTRAL, .9f)) {
+            val melody = CelestialPhrases(Rng(42))
+            val lengths = mutableListOf<Int>()
+            val contours = mutableSetOf<List<Int>>()
+            var previous = emptyList<Int>()
+            repeat(128) {
+                melody.next(energy)
+                lengths += melody.size
+                val notes = melody.notes.take(melody.size)
+                assertTrue(notes != previous)
+                previous = notes
+                val beats = melody.beats.take(melody.size)
+                assertTrue(notes.all { it in 0..9 })
+                assertTrue(notes.first() % 7 in listOf(0, 2, 4) && notes.last() % 7 in listOf(0, 2, 4))
+                assertTrue(beats.first() > 0 && beats.last() < 8 && beats.zipWithNext().all { (a, b) -> a < b })
+                val steps = notes.zipWithNext { a, b -> b - a }
+                assertTrue(0 !in steps)
+                contours += steps
+            }
+            val range = if (energy < .35f) 2..5 else 2..7
+            assertEquals(range.toSet(), lengths.toSet())
+            assertTrue(lengths.windowed(3).none { it.distinct().size == 1 })
+            assertTrue(contours.size > 40)
+            assertTrue(contours.any { it.all { step -> step > 0 } })
+            assertTrue(contours.any { it.all { step -> step < 0 } })
+            assertTrue(contours.any { steps -> steps.min() < 0 && steps.max() > 0 })
+        }
+    }
+
     @Test fun revisedPresetsDifferFromTheirPreviewVersions() {
         for (preset in listOf(MusicPreset.CELESTIAL, MusicPreset.MAJESTIC)) {
             val previous = render(preset, 42, 1, MusicOptions(legacyInstruments = true))

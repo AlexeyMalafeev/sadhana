@@ -100,7 +100,7 @@ data class Settings(
         }
         return change(this).musicOptions().copy(tabla = current.tabla, meteredFlute = current.meteredFlute,
             courtyardSpeed = current.courtyardSpeed, melodyEcho = current.melodyEcho, legacyInstruments = current.legacyInstruments,
-            mehfilPercussion = current.mehfilPercussion)
+            mehfilPercussion = current.mehfilPercussion, variedCelestial = current.variedCelestial)
     }
 
     /** Only settings migrate. A saved CHOIR or CHOIR_UPLIFTING still plays the original voices. */
@@ -170,6 +170,7 @@ data class MusicPiece(
     val meteredFlute: Boolean = false,
     val revisedInstrument: Boolean = false,
     val courtyardSpeed: Double? = null,
+    val variedCelestial: Boolean = false,
 ) {
     /** Record switches only for the presets they change, so replay labels describe what played. */
     constructor(preset: MusicPreset, seed: Long, options: MusicOptions) :
@@ -192,7 +193,8 @@ data class MusicPiece(
             options.melodyEcho && preset in MusicPreset.withEcho,
             options.meteredFlute && preset == MusicPreset.BANSURI && options.tabla,
             preset == MusicPreset.MYSTICAL_II || (!options.legacyInstruments && preset in MusicPreset.revisedInstruments),
-            options.courtyardSpeed.takeIf { it != .75 && preset == MusicPreset.MEHFIL && options.mehfilVersion == MehfilVersion.COURTYARD })
+            options.courtyardSpeed.takeIf { it != .75 && preset == MusicPreset.MEHFIL && options.mehfilVersion == MehfilVersion.COURTYARD },
+            preset == MusicPreset.CELESTIAL && !options.legacyInstruments && options.variedCelestial)
     fun versionOrNull() = if (mehfilVersion == null) MehfilVersion.ORIGINAL else MehfilVersion.entries.find { it.name == mehfilVersion }
     fun mehfilOrNull() = MehfilArrangement.entries.find { it.name == arrangement }
     fun arrangementOrNull() = ChoirArrangement.entries.find { it.name == arrangement }
@@ -209,6 +211,7 @@ data class MusicPiece(
         courtyardSpeed = if (preset == MusicPreset.MEHFIL.name && versionOrNull() == MehfilVersion.COURTYARD)
             courtyardSpeed?.takeIf { it in 0.75..1.0 } ?: 0.75 else 0.9,
         legacyInstruments = !revisedInstrument && presetOrNull() in MusicPreset.revisedInstruments,
+        variedCelestial = preset != MusicPreset.CELESTIAL.name || variedCelestial,
         melodyEcho = melodyEcho, meteredFlute = !tabla || meteredFlute,
         mehfilVersion = if (preset == MusicPreset.MEHFIL.name) versionOrNull() ?: MehfilVersion.ORIGINAL else MehfilVersion.COURTYARD,
         mehfilPercussion = preset != MusicPreset.MEHFIL.name || tabla,

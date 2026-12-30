@@ -83,6 +83,27 @@ class BackupTest {
         }
     }
 
+    @Test fun celestialKeepsEachPhraseStyleThroughBackupAndLabChanges() {
+        val preset = MusicPreset.CELESTIAL
+        val settings = Settings()
+        val preview = kotlinx.serialization.json.Json.decodeFromString<MusicPiece>("""{"preset":"CELESTIAL","seed":42}""")
+        val previous = preview.copy(revisedInstrument = true)
+        val fresh = MusicPiece(preset, 42, settings.newMusicOptions(preset, preset, null))
+        assertTrue(preview.options().legacyInstruments && !previous.options().legacyInstruments)
+        assertTrue(!previous.options().variedCelestial && fresh.options().variedCelestial)
+        val pieces = listOf(preview, previous, fresh)
+        val saved = pieces.map { SavedMusic(it, 1) }
+        val history = pieces.mapIndexed { i, piece -> rec(i.toLong()).copy(music = piece) }
+        val restored = Backup.decode(Backup.encode(Backup.create(settings, Preferences(), history, "test", savedMusic = saved)))
+        assertEquals(saved, restored.savedMusic)
+        assertEquals(history, restored.history.map { it.toRecord() })
+        for (piece in pieces) {
+            assertEquals(piece, MusicPiece(preset, piece.seed, piece.options()))
+            val changed = settings.labOptions(preset, piece.options()) { it.copy(dynamics = !piece.dynamics) }
+            assertEquals(piece.copy(dynamics = !piece.dynamics), MusicPiece(preset, piece.seed, changed))
+        }
+    }
+
     @Test fun majesticKeepsAllThreeVersionsInSavedMusicAndHistory() {
         val preset = MusicPreset.MAJESTIC
         val settings = Settings()
