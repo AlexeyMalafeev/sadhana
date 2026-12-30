@@ -40,6 +40,7 @@ import sadhana.core.library.SunSalutation
 /** Pose images live in assets/images/<id>.jpg; credits in assets/credits.json. */
 object PoseImages {
     private val cache = LruCache<String, ImageBitmap>(24)
+    private val creditsJson = Json { ignoreUnknownKeys = true }
     private var names: Set<String>? = null
     private var credits: Map<String, Credit>? = null
 
@@ -53,8 +54,8 @@ object PoseImages {
 
     fun credit(context: Context, id: String): Credit? {
         val c = credits ?: runCatching {
-            Json { ignoreUnknownKeys = true }.decodeFromString(MapSerializer(String.serializer(), Credit.serializer()),
-                context.assets.open("credits.json").bufferedReader().readText())
+            val text = context.assets.open("credits.json").bufferedReader().use { it.readText() }
+            creditsJson.decodeFromString(MapSerializer(String.serializer(), Credit.serializer()), text)
         }.getOrDefault(emptyMap()).also { credits = it }
         return c[Library.sourceId(id)]
     }
