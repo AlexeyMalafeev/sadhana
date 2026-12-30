@@ -768,17 +768,28 @@ its own envelope and vibrato. Five players make a section. Solo cello
 adds body resonances and bow noise. The bansuri uses the existing flute
 sound with phrases supplied by the choir in place of the raga composer.
 
-In *Cello*, *Cello and harp* and *Contemplative*, the cello plays three
-notes when it has at least ten seconds left in the chord and two
-when it has less. The [Cello recording](samples/choir-cello.m4a) has three descending
-phrases at 0:21, 0:39 and 0:55. In [Cello and harp](samples/choir-cello_harp.m4a)
-the cello rises and falls at 0:04, 0:20 and 0:39. Both use seed 3
-with Ebb and flow off and fade out at the end of 90 seconds.
+`CelloPhrases.kt` starts each solo phrase on a chord tone near the previous
+landing. Shorter, softer notes can connect the long bows. The cello varies
+the number of notes, direction and timing, avoiding three phrases in a row
+with the same note count. It uses its own random numbers so the singers,
+harp and piano keep their parts.
 
-`DEMO_ONLY=choir- ./gradlew :core:renderDemos` renders each arrangement
-with seed 3 for the original choir and 2 for the uplifting choir. These
-match the singers in the listening studies. The app composes fresh
-instrumental parts throughout playback.
+- *Cello* can stretch to seven notes, then answer with a shorter line.
+- *Cello and harp* lets the cello sustain through the first plucks or
+  enter after the harp. After two cello leads, the harp leads the next time.
+- *Contemplative* favours a lower register and one to four notes. The
+  cello often leaves space for the first piano notes before resuming.
+
+Saved and History record `variedCello` for these three arrangements
+(fingerprints ending in `/VARIED`). An absent or false value replays the
+old two or three notes per chord. *Uplifting* keeps its rising cello part.
+
+The [listening page](../tools/listening/index.html#choir-phrases) pairs
+each earlier recording with its new cello part. Run
+`DEMO_ONLY=choir- DEMO_MINUTES=1.5 ./gradlew :core:renderDemos`
+to reproduce the 90-second comparisons with Ebb and flow off.
+Files ending in `-varied.wav` contain the new parts. The renders use
+seed 3 for the original choir and 2 for the uplifting choir.
 
 The vocal writing is shared with the original recordings.
 
@@ -1103,7 +1114,10 @@ signal and the reverb send.
 
 Choir applies a separate correction for each arrangement, listed in
 `ChoirArrangement.trimDb`. The loudness report measures all 13 individually
-and counts the family once when computing the overall median.
+and counts the family once when computing the overall median. With the
+new cello phrases, the six-seed 90-second averages were −24.5 LUFS for
+Cello, −25.1 for Cello and harp and −24.9 for Contemplative. All were
+within 0.3 LU of the median, so their corrections stayed the same.
 
 Loudness is measured after ITU-R BS.1770 (LUFS, the broadcast standard):
 a filter that weights the bands roughly as the ear hears them, then the

@@ -118,10 +118,14 @@ fun main(args: Array<String>) {
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "tabla-${preset.name.lowercase()}.wav"), sr)
     }
     for (a in ChoirArrangement.entries) {
-        val mixer = Mixer(sr, seed = 42)
-        mixer.startMusic(MusicPreset.ENSEMBLE, fadeSec = 3.0, options = MusicOptions(arrangement = a),
-            seed = if (a.uplifting) 2L else 3L)
-        renderScripted(mixer, minutes * 60, emptyList(), File(dir, "choir-${a.name.lowercase()}.wav"), sr)
+        // Keep the original listening-page filenames for the earlier cello parts.
+        for (varied in if (a.hasSoloCello) listOf(false, true) else listOf(true)) {
+            val name = "choir-${a.name.lowercase()}" + if (a.hasSoloCello && varied) "-varied" else ""
+            val mixer = Mixer(sr, seed = 42)
+            mixer.startMusic(MusicPreset.ENSEMBLE, fadeSec = 3.0, options = MusicOptions(arrangement = a, variedCello = varied),
+                seed = if (a.uplifting) 2L else 3L)
+            renderScripted(mixer, minutes * 60, emptyList(), File(dir, "$name.wav"), sr, fadeOut = a.hasSoloCello)
+        }
     }
     for (ground in Ground.entries) for (voice in MixVoice.entries) {
         if (ground == Ground.NONE && voice == MixVoice.NONE) continue

@@ -114,7 +114,7 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.MEHFIL -> if (o.mehfilVersion == MehfilVersion.COURTYARD) CourtyardMusic(sr, seed, o) else MehfilMusic(sr, seed, o)
     MusicPreset.ENSEMBLE -> {
         val arrangement = o.choirFor(seed)
-        val choir = ChoirMusic(sr, seed, arrangement.uplifting, o.pureTuning, arrangement)
+        val choir = ChoirMusic(sr, seed, arrangement.uplifting, o.pureTuning, arrangement, o.variedCello)
         Trimmed(choir, 10.0.pow(arrangement.trimDb / 20).toFloat())
     }
     MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)

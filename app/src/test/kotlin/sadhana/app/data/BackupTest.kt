@@ -198,6 +198,33 @@ class BackupTest {
         }
     }
 
+    @Test fun choirKeepsOldAndNewCelloPhrasesAcrossShuffleLabChangesAndBackup() {
+        val choir = MusicPreset.ENSEMBLE
+        val cello = setOf(ChoirArrangement.CELLO, ChoirArrangement.CELLO_HARP, ChoirArrangement.CONTEMPLATIVE)
+        val pieces = mutableListOf<MusicPiece>()
+        for (a in ChoirArrangement.entries) {
+            val settings = Settings(choirArrangement = a)
+            val fresh = MusicPiece(choir, 42, settings.newMusicOptions(choir, choir, null))
+            assertEquals(a in cello, fresh.variedCello)
+            assertEquals(fresh, MusicPiece(choir, 42, settings.newMusicOptions(MusicPreset.SHUFFLE, choir, null)))
+            if (a !in cello) continue
+            val old = kotlinx.serialization.json.Json.decodeFromString<MusicPiece>(
+                """{"preset":"ENSEMBLE","seed":42,"arrangement":"${a.name}","dynamics":true}""")
+            assertTrue(!old.options().variedCello && fresh.options().variedCello)
+            for (piece in listOf(old, fresh)) {
+                assertEquals(piece, MusicPiece(choir, piece.seed, piece.options()))
+                val changed = Settings().labOptions(choir, piece.options()) { it.copy(pureTuning = true) }
+                assertEquals(piece.variedCello, changed.variedCello)
+                pieces += piece
+            }
+        }
+        val saved = pieces.map { SavedMusic(it, 1) }
+        val history = pieces.mapIndexed { i, piece -> rec(i.toLong()).copy(music = piece) }
+        val restored = Backup.decode(Backup.encode(Backup.create(Settings(), Preferences(), history, "test", savedMusic = saved)))
+        assertEquals(saved, restored.savedMusic)
+        assertEquals(history, restored.history.map { it.toRecord() })
+    }
+
     @Test fun choirBackupsKeepTheActualArrangementAndBothOriginalPerformances() {
         val choir = MusicPreset.ENSEMBLE
         val old = listOf(MusicPreset.CHOIR, MusicPreset.CHOIR_UPLIFTING)

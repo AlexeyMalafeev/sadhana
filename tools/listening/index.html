@@ -58,13 +58,13 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h1>Sadhana Listening Room</h1>
   <p class="lede">These are fixed recordings from several versions of Sadhana. In the app, starting a new piece can change the key, melody and rhythm.</p>
 
+  <h2 id="choir-phrases">Choir · cello phrases</h2>
+  <p class="lede">Each pair follows the same singers for 90 seconds. Only the cello part changes. Start with the opening of Cello, then compare the two duets around 0:40.</p>
+  <div class="group" id="cello"></div>
+
   <h2>Celestial</h2>
   <p class="lede">Start with the quiet pair to hear the melody on its own over the held chords. In the three fuller examples, listen for a softer answer on the other side. Each comparison uses the same key, chords and instruments.</p>
   <div class="group" id="sky"></div>
-
-  <h2 id="choir-phrases">Choir · cello phrases</h2>
-  <p class="lede">The singers follow the same chords in both recordings. Listen for the three long cello notes over each chord, with the occasional pause for the voices alone.</p>
-  <div class="group" id="cello"></div>
 
   <h2>Majestic</h2>
   <p class="lede">Each set keeps the same horn and string parts. Listen for the clarinet after the opening, then compare the same piece with Melodies with memory off or with the original frame drum.</p>
@@ -167,13 +167,17 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
+  { g: "cello", f: "choir-cello", n: "Cello · before", d: "Listen for three descending notes at 0:21, 0:39 and 0:55.", len: "1:30" },
+  { g: "cello", f: "choir-cello-varied", n: "Cello · after", d: "A seven-note descent at 0:04 gives way to three notes at 0:21 and a four-note turn at 0:39.", len: "1:30" },
+  { g: "cello", f: "choir-cello_harp", n: "Cello and harp · before", d: "The cello leads with a rise and fall at 0:04, 0:20 and 0:39.", len: "1:30" },
+  { g: "cello", f: "choir-cello_harp-varied", n: "Cello and harp · after", d: "The harp leads at 0:41. The cello answers in four notes, climbing and turning back.", len: "1:30" },
+  { g: "cello", f: "choir-contemplative", n: "Contemplative · before", d: "The cello plays three notes under the piano at 0:04, 0:39 and 0:56.", len: "1:30" },
+  { g: "cello", f: "choir-contemplative-varied", n: "Contemplative · after", d: "One low note opens the piece. Listen for the piano between the cello notes at 0:39 and 0:46.", len: "1:30" },
   { g: "sky", f: "celestial-quiet", n: "Quiet · varied phrases", d: "Listen for two notes at 0:20, then five at 0:29.", len: "1:30" },
   { g: "sky", f: "celestial-quiet-before", n: "Quiet · v2.11", d: "Each phrase descends in three notes.", len: "1:30" },
   { g: "sky", f: "take-celestial-42-varied", n: "Celestial 1 · varied phrases", d: "The lead climbs through five notes at 0:11.", len: "1:30" },
   { g: "sky", f: "take-celestial-42", n: "Celestial 1 · v2.11", d: "", len: "1:30" },
   { g: "sky", f: "take-celestial-42-before", n: "Celestial 1 · early preview", d: "", len: "1:30" },
-  { g: "cello", f: "choir-cello", n: "Choir · Cello", d: "Listen for three descending cello notes at 0:21, 0:39 and 0:55.", len: "1:30" },
-  { g: "cello", f: "choir-cello_harp", n: "Choir · Cello and harp", d: "The cello rises and falls at 0:04, 0:20 and 0:39.", len: "1:30" },
   { g: "majestic", f: "take-majestic-42-clarinet", n: "Majestic 1 · clarinet", d: "The clarinet enters around 0:16.", len: "1:30" },
   { g: "majestic", f: "take-majestic-42", n: "Majestic 1 · horns and strings", d: "The two-note horn call returns at 0:05, 0:10 and 0:16.", len: "1:30" },
   { g: "majestic", f: "take-majestic-42-before", n: "Majestic 1 · frame drum", d: "", len: "1:30" },

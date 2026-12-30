@@ -180,7 +180,9 @@ piece draws a new seed. It can pick the same key again.
   all 13 except the last one heard. The device remembers that last choice
   across stops, other presets and restarts. Changing a Music lab switch
   keeps the current arrangement. The player, notification, Saved list,
-  practice and history name the actual arrangement.
+  practice and history name the actual arrangement. New pieces in Cello,
+  Cello and harp and Contemplative record `variedCello` so Saved and
+  History replay the same phrasing. Older pieces keep their original cello.
 - **Mystical I** keeps the original glass and drone. **Mystical II** adds low strings, harp, bronze and octave echoes. Each has its own Shuffle exclusion. Older Mystical settings select I. For saved music, `revisedInstrument` selects II when true and I otherwise.
 - **Majestic** adds a live clarinet when **Melodies with memory** is on.
   Turning it off leaves the horns and strings. The Listening Room, Saved

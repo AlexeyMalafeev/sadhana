@@ -11,7 +11,8 @@ fun main() {
     val frames = sr * 120
     val originals = listOf(MusicPreset.CHOIR, MusicPreset.CHOIR_UPLIFTING, MusicPreset.SHRUTI, MusicPreset.BANSURI_SOLO)
     val pieces = (MusicPreset.playable - MusicPreset.ENSEMBLE + originals).map { it to MusicOptions(mehfilVersion = MehfilVersion.ORIGINAL) } +
-        ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) } +
+        ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it, variedCello = !it.hasSoloCello) } +
+        ChoirArrangement.entries.filter { it.hasSoloCello }.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) } +
         (MusicPreset.CELESTIAL to MusicOptions(legacyInstruments = true)) +
         (MusicPreset.CELESTIAL to MusicOptions(variedCelestial = false)) +
         (MusicPreset.MAJESTIC to MusicOptions(legacyInstruments = true)) +
@@ -30,7 +31,7 @@ fun main() {
             else if (o.legacyInstruments) "${preset.name}/OLD"
             else if (!o.variedCelestial) "CELESTIAL/V2.11"
             else if (o.memory) "${preset.name}/ALAP"
-            else o.arrangement?.let { "CHOIR/${it.name}" } ?: preset.name
+            else o.arrangement?.let { "CHOIR/${it.name}" + if (it.hasSoloCello && o.variedCello) "/VARIED" else "" } ?: preset.name
         println("%-16s %-5s %016x".format(name, if (o.pureTuning) "pure" else "", h))
     }
 }

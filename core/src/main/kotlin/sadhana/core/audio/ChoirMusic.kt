@@ -13,7 +13,7 @@ package sadhana.core.audio
  */
 class ChoirMusic(
     private val sr: Int, seed: Long, private val uplifting: Boolean = false, pure: Boolean = false,
-    arrangement: ChoirArrangement? = null,
+    arrangement: ChoirArrangement? = null, variedCello: Boolean = true,
 ) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
@@ -24,7 +24,7 @@ class ChoirMusic(
 
     /** Each chord is tuned against its own root, the root against the tonic. */
     private val tuning = Tuning(root, pure)
-    private val instruments = arrangement?.let { ChoirParts(sr, seed, it, tuning, root, mode) }
+    private val instruments = arrangement?.let { ChoirParts(sr, seed, it, tuning, root, mode, variedCello) }
 
     /** A vowel: any of the three, or mostly "aah" when [uplifting]; the dark "ooh" at low energy, "aah" at the peak. */
     private fun pickVowel(): Int = if (energy < 0.25f) 2 else if (atPeak) 0 else if (!uplifting) rng.int(3) else rng.d().let { if (it < 0.55) 0 else if (it < 0.9) 1 else 2 }

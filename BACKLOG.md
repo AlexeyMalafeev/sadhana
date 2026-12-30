@@ -80,13 +80,11 @@ These are ideas for listening tests. Start with the [Choir examples](tools/liste
 The counts below come from the notes the instruments played. They
 exclude chords where the instrument sat out.
 
-1. **Choir's cello.** Across *Cello*, *Cello and harp* and *Contemplative*,
-   780 of 796 cello phrases had three notes, including all 346 at quiet
-   and neutral energy. The remaining 16 phrases had two notes.
-   Let a single note carry over a chord change, a short answer leave
-   space for the singers, or a longer phrase grow out of the same opening.
-   Check the harp and Choir's own flute separately. Both draw on a small
-   set of shapes.
+1. **Choir.** Compare the new cello with the old one in *Cello*, *Cello
+   and harp* and *Contemplative*. In the same 796 passages, 274 new
+   phrases used three notes, down from 780. The new phrases ranged
+   from one to seven notes. Check the harp and Choir's own flute
+   separately. Both draw on a small set of shapes.
 2. **Shruti box and bells.** The next phrase starts on the previous
    landing note. In 95 of 346 phrases all strikes used the same pitch.
    Try a new opening after a repeated pair, keeping the long silences.
@@ -105,8 +103,9 @@ exclude chords where the instrument sat out.
 Checks used seeds 3, 42, 50, 153, 207 and 708. Each seed had four
 four-minute runs. Three held energy steady at 0.22, 0.5 or 0.9. The
 fourth spent a minute each at 0.22, 0.5, 0.9 and 0.15. Cello and bell
-counts include phrases starting before 3:50 with Raga by time of day
-off. The Handpan grooves comparison uses complete passes at 0.22 and
+counts include original phrases starting before 3:50 with Raga by time of day
+off. The cello comparison uses the same chords even when the new cello
+enters later. The Handpan grooves comparison uses complete passes at 0.22 and
 ignores small differences in strike timing and strength.
 
 ## Music (audit of 2026-11-10)

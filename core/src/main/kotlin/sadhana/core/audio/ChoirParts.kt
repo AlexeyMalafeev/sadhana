@@ -17,14 +17,16 @@ enum class ChoirArrangement(val label: String, val uplifting: Boolean = false, v
     CELLO("Cello", trimDb = -2.0),
     HARP("Harp"),
     ORGAN("Pipe organ", true),
-    BELLS("Low bells", true, trimDb = -0.5),
+    BELLS("Low bells", true, trimDb = -0.5);
+
+    val hasSoloCello get() = this == CELLO || this == CELLO_HARP || this == CONTEMPLATIVE
 }
 
 /** Compose in scale degrees relative to the current chord. A separate stream leaves the singers
  * identical for a given seed across arrangements with the same choir. */
 internal class ChoirParts(
     private val sr: Int, seed: Long, private val arrangement: ChoirArrangement,
-    private val tuning: Tuning, private val root: Int, private val mode: IntArray,
+    private val tuning: Tuning, private val root: Int, private val mode: IntArray, variedCello: Boolean,
 ) {
     private val rng = Rng(seed xor 0x24753D48B913L)
     // Bow noise consumes one draw per sample. Keep it and the partial counts out of the score.
@@ -35,6 +37,7 @@ internal class ChoirParts(
     private var degree = 0
     private var first = true
     private var rested = false
+    private val solo = if (variedCello && arrangement.hasSoloCello) CelloPhrases(seed, arrangement, root, mode) else null
     private var lastCello = 48
     private var motif = rng.int(3)
     private var gain = 0f
@@ -61,17 +64,29 @@ internal class ChoirParts(
         val bass = near(d, 51)
         when (arrangement) {
             ChoirArrangement.PIANO -> keys(bass, start, span, false, 0.24f)
-            ChoirArrangement.CELLO_HARP -> {
-                cello(start, span)
-                keys(bass, start + 1.5, span - 1.5, true, 0.13f)
+            ChoirArrangement.CELLO, ChoirArrangement.CELLO_HARP, ChoirArrangement.CONTEMPLATIVE -> {
+                if (solo == null) cello(start, span)
+                else {
+                    // Preserve the old bow seeds and duration draws in the accompaniment's stream.
+                    repeat(if (span < 10) 3 else 5) { rng.nextLong() }
+                }
+                val entrance = when (arrangement) {
+                    ChoirArrangement.CELLO_HARP -> keys(bass, start + 1.5, span - 1.5, true, 0.13f)
+                    ChoirArrangement.CONTEMPLATIVE -> keys(bass, start + span * 0.3, span * 0.65, false, 0.19f, sparse = true)
+                    else -> start
+                }
+                if (solo != null) {
+                    solo.compose(d, span, energy, entrance - start)
+                    val level = if (arrangement == ChoirArrangement.CELLO) .070f else .061f
+                    for (i in 0 until solo.size) {
+                        voices += BowedVoice(sr, hz(solo.notes[i]), solo.lengths[i], true, level * solo.strength[i],
+                            -.18f, samples(start + solo.starts[i]), Rng(solo.bows[i]))
+                    }
+                }
             }
             ChoirArrangement.ORGAN_HARP -> {
                 organ(bass, start, span)
                 keys(bass, start + 1, span - 1, true, 0.09f)
-            }
-            ChoirArrangement.CONTEMPLATIVE -> {
-                cello(start, span)
-                keys(bass, start + span * 0.3, span * 0.65, false, 0.19f, sparse = true)
             }
             ChoirArrangement.CELESTIAL -> {
                 strings(start, span, high = true)
@@ -88,7 +103,6 @@ internal class ChoirParts(
             }
             ChoirArrangement.STRINGS -> strings(start, span, high = false)
             ChoirArrangement.BANSURI -> flute(start, span, opening)
-            ChoirArrangement.CELLO -> cello(start, span)
             ChoirArrangement.HARP -> keys(bass, start, span, true, 0.15f)
             ChoirArrangement.ORGAN -> organ(bass, start, span)
             ChoirArrangement.BELLS -> {
@@ -99,7 +113,7 @@ internal class ChoirParts(
     }
 
     // Broken chords alternate with a short answer, sometimes returning with a different ending.
-    private fun keys(bass: Int, start: Double, span: Double, harp: Boolean, level: Float, sparse: Boolean = false) {
+    private fun keys(bass: Int, start: Double, span: Double, harp: Boolean, level: Float, sparse: Boolean = false): Double {
         val pattern = when {
             sparse -> if (rng.chance(0.5)) intArrayOf(4, 9, 7) else intArrayOf(11, 9, 8, 7)
             harp && rng.chance(0.62) -> intArrayOf(0, 4, 9, 11, 14, 11)
@@ -107,7 +121,8 @@ internal class ChoirParts(
             motif == 1 -> intArrayOf(0, 4, 9, 11, 8, 7)
             else -> intArrayOf(11, 9, 7, 8, 4)
         }
-        var at = start + rng.range(0.0, 1.2)
+        val entrance = start + rng.range(0.0, 1.2)
+        var at = entrance
         val count = pattern.size - rng.int(2)
         for (i in 0 until count) {
             val d = bass + pattern[i]
@@ -120,6 +135,7 @@ internal class ChoirParts(
             }
             if (at > start + span * 0.91) break
         }
+        return entrance
     }
 
     private fun cello(start: Double, span: Double, rising: Boolean = false) {
