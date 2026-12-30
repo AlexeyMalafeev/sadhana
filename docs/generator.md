@@ -155,29 +155,44 @@ the number of poses.
 
 The preview offers a searchable picker and a random swap. The practice
 screen offers a random swap for the current or upcoming pose.
-For the pose at index *i*:
 
-- **If the preceding pose requires a counterpose**:
-  only the other valid counterposes of that pose can take its place, each
-  equally likely. If there are none (Camel has only Child's Pose), nothing
-  happens and the preview says "No similar pose available".
+### Which poses are eligible?
+
+- **If the preceding pose requires a counterpose**, only its other valid
+  counterposes can take this slot. Camel has only Child's Pose, for example,
+  so the picker offers no alternative.
 - **Otherwise**, candidates are poses of the same style that aren't already
   in the practice, are unblocked, meet the difficulty limit (beginner for
   Gentle), and can be picked on their own. If a candidate needs a
   counterpose or preparation, the adjacent slot must already contain it.
   A candidate replacing a preparation must still prepare the next pose.
   Individual opt-ins still apply.
-  The manual picker allows a change of one hold either way within the
-  style limit. The random swap requires the same number of holds, including
-  for counterposes. Among the remaining candidates it prefers
-  poses in the same block and otherwise considers poses that share at
-  least two targets with the old one. It weights each candidate by
-  (1 + shared targets),
-  doubles the weight for the same body position, and applies the star and
-  recency factors.
 - The new pose keeps the old one's role, gets its own hold time, and leaves
   any counterpose after it in place (⚠️ BACKLOG, Needs a decision 2). Swap
   doesn't apply the gentle-first-pose rule (⚠️ Needs a decision 3).
+
+### Manual picker
+
+`Generator.replacementChoices` starts with the full list from `replacements`,
+sorted by English name. A choice can add or subtract one hold within the
+style limit. The default list includes only poses that can fill the slot's
+assigned block and share a target among the first two targets of each pose.
+If that list is empty, any shared target in the same block qualifies.
+An identical first target takes priority, followed by the same body
+position, then English name.
+
+Search filters the selected list after this fallback. **Show all eligible
+poses** opens the full list even if the default list is empty. Selecting a
+pose checks eligibility again.
+
+### Random swap
+
+A random swap requires the same number of holds, including for counterposes.
+It picks uniformly among valid alternatives for a required counterpose.
+Otherwise it prefers poses in the same block. If none qualify, it considers
+poses that share at least two targets with the old one. It weights each
+candidate by (1 + shared targets), doubles the weight for the same body
+position, and applies the star and recency factors.
 
 ## Removing a pose (preview only)
 
@@ -213,4 +228,5 @@ exact pose count, blocks in order, every counterpose in place, no over-level pos
 duplicate leads. Other tests cover exclusions, the recency penalty (under 3
 repeats in a 12-pose practice on average), that a focus raises its blocks'
 share by at least 10 percentage points, Sun Salutation placement, swaps, and
-library consistency.
+library consistency. Manual picker tests cover ranking, the fallback within
+the assigned block and the restrictions on the full list.

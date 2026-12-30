@@ -6,6 +6,7 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- The replacement picker suggests poses from the same part of the practice with a shared target. It compares the first two targets of each pose, then checks all targets if needed. **Show all eligible poses** opens the full list and keeps your search.
 - Each side now counts as a pose in guided practices. Choosing 10 gives 10 holds when the available poses fit. Both sides stay together in the preview. The practice counter advances on each side, and History counts the holds you finished. Earlier records keep their original totals.
 - Celestial now varies the length, direction and pauses of its crystal melodies. Quiet passages mix two to five notes per phrase, and fuller passages can reach seven. Saved pieces and History keep their original phrasing.
 

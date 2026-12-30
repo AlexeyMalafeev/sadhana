@@ -71,12 +71,22 @@ opt-ins again before beginning. A newly unavailable pose gets a similar
 replacement where possible. If none fits, its linked group is removed.
 The preview reports changes made while it is open.
 
-Each pose has a shuffle button for a random similar pose with the same number of holds and a list button
-to choose a replacement. The picker searches English and Sanskrit names
-and body areas. It shows eligible poses in the practice's style and keeps
-the current difficulty, blocks and any required counterpose. It marks
-choices that add or subtract one pose and omits any that would exceed the
-style limit. Picking a pose updates the count and total time immediately.
+Each pose has a shuffle button for a random similar pose with the same number
+of holds and a list button to choose a replacement. The list opens with
+poses from the same block that share one of their first two targets with
+one of the original pose's first two targets. If there are no matches,
+the picker accepts any shared target within that block.
+
+**Show all eligible poses** appears whenever there are more choices,
+including when the block has no similar poses. It keeps the practice's
+style, difficulty, exclusions, opt-ins, length limit and required
+preparations and recoveries. Search checks English and Sanskrit names and
+body areas within the selected list. Switching lists keeps the search text.
+
+The picker marks choices that add or subtract one pose and labels choices
+from other blocks. Picking a pose updates the count and total time immediately.
+The pose stays in its original slot. If an independent pose belongs to a
+different block, the preview shows its usual block below its name.
 
 ## Pose library
 

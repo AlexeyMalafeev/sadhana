@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -54,6 +58,7 @@ import sadhana.core.library.Library
 import sadhana.core.model.Asana
 import sadhana.core.model.Focus
 import sadhana.core.plan.PlanItem
+import sadhana.core.plan.ReplacementChoices
 
 @Composable
 fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Unit, onBegin: () -> Unit) {
@@ -81,8 +86,8 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
     var choosingIndex by remember(p) { mutableStateOf<Int?>(null) }
     choosingIndex?.let { index ->
         val item = p.items[index] as PlanItem.Pose
-        val choices = remember(p, index, prefs) { vm.replacementChoices(p, index) }
-        ReplacementPicker(item.asana, choices, onDismiss = { choosingIndex = null }) { replacement ->
+        val choices = remember(p, index, prefs, settings) { vm.replacementChoices(p, index) }
+        ReplacementPicker(item, choices, onDismiss = { choosingIndex = null }) { replacement ->
             choosingIndex = null
             if (!vm.swap(index, replacement.id)) scope.launch { snackbar.showSnackbar("That pose is no longer available") }
         }
@@ -122,7 +127,8 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
                         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
                 }
                 when (item) {
-                    is PlanItem.Pose -> PoseRow(item, onClick = { onPose(item.asana.id) },
+                    is PlanItem.Pose -> PoseRow(item, showBlock = item.role !in item.asana.roles && p.removalGroup(i).count() == 1,
+                        onClick = { onPose(item.asana.id) },
                         onSwap = { if (!vm.swap(i)) scope.launch { snackbar.showSnackbar("No similar pose available") } },
                         onChoose = { choosingIndex = i },
                         onRemove = {
@@ -155,11 +161,12 @@ fun PreviewScreen(vm: MainViewModel, onBack: () -> Unit, onPose: (String) -> Uni
 }
 
 @Composable
-private fun PoseRow(item: PlanItem.Pose, onClick: () -> Unit, onSwap: () -> Unit, onChoose: () -> Unit, onRemove: () -> Unit) {
+private fun PoseRow(item: PlanItem.Pose, showBlock: Boolean, onClick: () -> Unit, onSwap: () -> Unit, onChoose: () -> Unit, onRemove: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp)) {
         PoseImage(item.asana.id, Modifier.size(56.dp), corner = 12.dp)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(item.asana.english, style = MaterialTheme.typography.titleMedium)
+            if (showBlock) Text(item.asana.blockLabel(), style = MaterialTheme.typography.labelMedium, color = Palette.gold)
             Text(listOfNotNull(item.asana.sanskrit, holdLabel(item)).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = Palette.textDim, fontStyle = FontStyle.Normal)
         }
@@ -169,36 +176,41 @@ private fun PoseRow(item: PlanItem.Pose, onClick: () -> Unit, onSwap: () -> Unit
     }
 }
 
+private fun Asana.blockLabel() = roles.joinToString(" · ") { it.label }.ifEmpty { "Counterpose" }
+
 @Composable
-private fun ReplacementPicker(pose: Asana, choices: List<Asana>, onDismiss: () -> Unit, onPick: (Asana) -> Unit) {
+private fun ReplacementPicker(item: PlanItem.Pose, choices: ReplacementChoices, onDismiss: () -> Unit, onPick: (Asana) -> Unit) {
+    var showAll by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    val visible = remember(choices, query) { choices.filter { it.matchesSearch(query) } }
+    val pool = if (showAll) choices.all else choices.similar
+    val visible = remember(pool, query) { pool.filter { it.matchesSearch(query.trim()) } }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Replace ${pose.english}") },
+        title = { Text("Replace ${item.asana.english}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (choices.isEmpty()) {
-                    Text("No pose fits this slot with the current difficulty, blocked poses and counterposes.")
+                if (choices.all.isEmpty()) {
+                    Text("No eligible replacement for this pose.")
+                    return@Column
+                }
+                if (choices.similar.size < choices.all.size) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(showAll, role = Role.Checkbox, onValueChange = { showAll = it }),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Checkbox(checked = showAll, onCheckedChange = null)
+                        Text("Show all eligible poses")
+                    }
+                }
+                if (pool.isEmpty()) {
+                    Text("No similar poses in ${item.role.label}.")
                 } else {
                     OutlinedTextField(query, { query = it }, placeholder = { Text("Search poses") },
                         singleLine = true, modifier = Modifier.fillMaxWidth())
                     if (visible.isEmpty()) Text("No matching poses.")
-                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                        items(visible, key = { it.id }) { choice ->
-                            Row(Modifier.fillMaxWidth().clickable { onPick(choice) }.padding(vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                PoseImage(choice.id, Modifier.size(40.dp), corner = 8.dp)
-                                Column(Modifier.padding(start = 12.dp)) {
-                                    Text(choice.english, style = MaterialTheme.typography.titleSmall)
-                                    val change = when (choice.poseCount - pose.poseCount) {
-                                        1 -> "Both sides (+1 pose)"
-                                        -1 -> "−1 pose"
-                                        else -> null
-                                    }
-                                    Text(listOfNotNull(choice.sanskrit, levelLabel(choice.level), change).joinToString(" · "),
-                                        style = MaterialTheme.typography.bodySmall)
-                                }
+                    key(showAll, query) {
+                        LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                            items(visible, key = { it.id }) { choice ->
+                                ReplacementRow(item, choice) { onPick(choice) }
                             }
                         }
                     }
@@ -207,4 +219,23 @@ private fun ReplacementPicker(pose: Asana, choices: List<Asana>, onDismiss: () -
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+@Composable
+private fun ReplacementRow(item: PlanItem.Pose, choice: Asana, onPick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onPick).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        PoseImage(choice.id, Modifier.size(40.dp), corner = 8.dp)
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(choice.english, style = MaterialTheme.typography.titleSmall)
+            val change = when (choice.poseCount - item.poseCount) {
+                1 -> "Both sides (+1 pose)"
+                -1 -> "−1 pose"
+                else -> null
+            }
+            val block = if (item.role !in choice.roles) choice.blockLabel() else null
+            Text(listOfNotNull(choice.sanskrit, block, levelLabel(choice.level), change).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }

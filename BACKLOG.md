@@ -195,11 +195,10 @@ None open.
    Reclining Butterfly followed by Butterfly (same shape, lying then
    sitting). A notion of pose "families" that shouldn't sit next to each
    other would prevent it.
-7. **Focus the manual replacement list.** The [pose target audit](docs/pose_target_audit.md)
-   found that about half of the choices shared no target with the original.
-   A seated twist can keep the Standing heading after replacement. Review
-   the proposed same-block list, the option to show all eligible poses and
-   the target rules for Hamstrings & forward folds before changing them.
+7. **Review which targets qualify for each practice focus.** The
+   [pose target audit](docs/pose_target_audit.md) found that Sphinx and
+   Yin Ankle Stretch get the strongest target bonus for Hamstrings & forward
+   folds. Decide when lower back or calves & ankles should qualify.
 
 ## Engineering
 

@@ -10,6 +10,8 @@ import sadhana.core.model.Target
 import kotlin.math.pow
 import kotlin.random.Random
 
+data class ReplacementChoices(val similar: List<Asana>, val all: List<Asana>)
+
 /**
  * Builds random but structured practices.
  *
@@ -130,6 +132,21 @@ class Generator(
                 (Library.preparations(a.id).isEmpty() || prev?.let { Library.sourceId(it.id) } in Library.preparations(a.id)) &&
                 (next == null || Library.preparations(next.id).isEmpty() || Library.sourceId(a.id) in Library.preparations(next.id))
         }
+    }
+
+    /** The manual picker narrows the eligible list without changing what a person may choose. */
+    fun replacementChoices(plan: SessionPlan, index: Int): ReplacementChoices {
+        val item = plan.items.getOrNull(index) as? PlanItem.Pose ?: return ReplacementChoices(emptyList(), emptyList())
+        val all = replacements(plan, index).sortedBy { it.english }
+        val block = all.filter { item.role in it.roles }
+        val old = item.asana
+        val main = old.targets.take(2)
+        val similar = block.filter { a -> a.targets.take(2).any { it in main } }
+            .ifEmpty { block.filter { a -> a.targets.any { it in old.targets } } }
+            .sortedWith(compareByDescending<Asana> { it.targets.first() == old.targets.first() }
+                .thenByDescending { it.position == old.position }
+                .thenBy { it.english })
+        return ReplacementChoices(similar, all)
     }
 
     fun replace(plan: SessionPlan, index: Int, poseId: String): SessionPlan? {

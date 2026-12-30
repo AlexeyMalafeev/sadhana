@@ -1,12 +1,12 @@
 # Which poses make good replacements?
 
-Audit of Sadhana’s 128 built-in poses, 30 December 2026. The recommendations below have not been applied.
+Audit of Sadhana’s 128 built-in poses, 30 December 2026. The [preview](ui.md#practice-preview) now uses the recommended replacement list and fallback. Pose targets, focus mappings and random swaps are unchanged. The findings below describe the picker at the time of the audit.
 
-**The manual picker is the main reason unrelated poses appear.** It starts with every eligible replacement in the style, sorted by English name. In the version before the counting change, 57% of Hatha options and 53% of Yin options shared no target with the pose being replaced. Removing secondary targets from the library would leave those unfiltered lists just as long.
+**The manual picker was the main reason unrelated poses appeared.** It started with every eligible replacement in the style, sorted by English name. In the version before the counting change, 57% of Hatha options and 53% of Yin options shared no target with the pose being replaced. Removing secondary targets from the library would leave those unfiltered lists just as long.
 
 I recommend showing poses from the same part of the practice that share a main or second target first. If that leaves no choices, allow a match on any target in the same part. Keep **Show all eligible poses** for intentional changes and for poses without a close match. Keep all existing restrictions on difficulty, opt-ins, blocks, preparation, recovery and length.
 
-## What the picker does
+## How the original picker worked
 
 A **block** is a part of a practice, such as Standing, Balance or Backbend. A **target** is a body area or skill, such as quadriceps or balance. A **focus** is a choice on Home, such as Legs & strength, which changes the mix of blocks and the weights of poses within them. A pose can have several targets while belonging to just one block.
 
@@ -21,7 +21,7 @@ I compared the existing picker with four filters on the same lists. Each cell gi
 
 | Rule for showing a replacement | Hatha | Yin |
 |---|---:|---:|
-| All eligible, as shown now | 63 · 0% empty | 23 · 0% empty |
+| All eligible, as shown at the time of the audit | 63 · 0% empty | 23 · 0% empty |
 | Same block only | 7 · 0.6% empty | 4 · 0.1% empty |
 | Same block and any shared target | 5 · 1.5% empty | 3 · 3.4% empty |
 | Same block and identical first target | 1 · 33.6% empty | 1 · 39.6% empty |
@@ -88,7 +88,11 @@ I ran the [generator](../core/src/main/kotlin/sadhana/core/plan/Generator.kt) wi
 
 The second run checks that the conclusion still holds with the [new counting rule](https://github.com/AlexeyMalafeev/sadhana/commit/f557b0a). Ten holds usually occupy fewer rows. Yin is also at its ten-hold limit, so a single hold cannot be replaced with a pair there. These samples describe the built-in library under the settings above. Individual lists will vary with the practice and personal settings.
 
-The [pose model](../core/src/main/kotlin/sadhana/core/model/Model.kt) defines the groups and [the preview](../app/src/main/java/sadhana/app/ui/PreviewScreen.kt) displays the [alphabetically sorted choices](../app/src/main/java/sadhana/app/ui/MainViewModel.kt). The reference below lists all [Hatha](../core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt) and [Yin](../core/src/main/kotlin/sadhana/core/library/YinLibrary.kt) entries.
+### Check after implementation
+
+I repeated the second run with the new picker. For independent poses, the median list fell from 67 to 4 choices in Hatha and from 13 to 2 in Yin. Checking later targets found alternatives for 103 Hatha and 164 Yin rows. Even after that fallback, 16 Hatha and 150 Yin rows had no similar pose. **Show all eligible poses** lets the user see any remaining alternatives.
+
+The [pose model](../core/src/main/kotlin/sadhana/core/model/Model.kt) defines the groups and [the preview](../app/src/main/java/sadhana/app/ui/PreviewScreen.kt) displays the [ranked suggestions and full list](generator.md#manual-picker). The reference below lists all [Hatha](../core/src/main/kotlin/sadhana/core/library/HathaLibrary.kt) and [Yin](../core/src/main/kotlin/sadhana/core/library/YinLibrary.kt) entries.
 
 ## Target counts across the 128 built-in poses
 

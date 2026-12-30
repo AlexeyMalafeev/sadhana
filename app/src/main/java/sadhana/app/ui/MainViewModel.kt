@@ -127,7 +127,7 @@ class MainViewModel(app: Application, private val savedState: SavedStateHandle) 
         saveDraft(generator(p.style).generate(request))
     }
 
-    fun replacementChoices(plan: SessionPlan, index: Int) = generator(plan.params.style).replacements(plan, index).sortedBy { it.english }
+    fun replacementChoices(plan: SessionPlan, index: Int) = generator(plan.params.style).replacementChoices(plan, index)
 
     /** Returns false when the requested pose or a random replacement is unavailable. */
     fun swap(index: Int, poseId: String? = null): Boolean {

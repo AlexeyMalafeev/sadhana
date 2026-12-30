@@ -8,6 +8,7 @@ import sadhana.core.model.Style
 import sadhana.core.plan.Generator
 import sadhana.core.plan.PlanItem
 import sadhana.core.plan.Preferences
+import sadhana.core.plan.ReplacementChoices
 import sadhana.core.plan.SessionParams
 import sadhana.core.plan.SessionPlan
 import sadhana.core.plan.Templates
@@ -259,6 +260,65 @@ class GeneratorTest {
                 assertTrue(a.level <= 1, "swap brought ${a.id} (level ${a.level}) into a Gentle practice")
             }
         }
+    }
+
+    @Test
+    fun pickerMatchesBothPosesFirstTwoTargetsAndRanksCloserPosesFirst() {
+        val p = params(Style.HATHA, Focus.BALANCED, 1)
+        fun choices(id: String, role: Role): ReplacementChoices {
+            val pose = PlanItem.Pose(Library.require(id), role, 30)
+            return Generator().replacementChoices(SessionPlan(p, p.focus, listOf(pose)), 0)
+        }
+        val sphinx = choices("sphinx", Role.BACKBEND)
+        assertEquals(listOf("cobra", "locust", "fish"), sphinx.similar.map { it.id })
+        assertTrue(sphinx.all.any { it.id == "bridge" }) // Only its later targets match.
+        assertEquals(sphinx.all.sortedBy { it.english }, sphinx.all)
+
+        val plank = choices("plank", Role.CORE).similar.map { it.id }
+        assertTrue("low_plank" in plank) // Same two targets in reverse order.
+        assertTrue("side_plank" in plank && "boat" in plank)
+        assertTrue(plank.indexOf("side_plank") < plank.indexOf("boat")) // Same position before seated.
+    }
+
+    @Test
+    fun pickerFallsBackToAnyTargetOnlyInTheAssignedBlock() {
+        val p = params(Style.HATHA, Focus.BALANCED, 2)
+        val pose = PlanItem.Pose(Library.require("bird_dog"), Role.WARMUP, 20)
+        val plan = SessionPlan(p, p.focus, listOf(pose))
+        val g = Generator()
+        val warmup = g.replacementChoices(plan, 0)
+        assertEquals(listOf("knees_to_chest"), warmup.similar.map { it.id }) // Glutes is third on Balancing Table.
+        assertTrue(warmup.all.any { it.id == "plank" })
+        val core = g.replacementChoices(plan.withItems(listOf(pose.copy(role = Role.CORE))), 0)
+        assertTrue(core.similar.any { it.id == "plank" })
+        assertTrue(core.similar.all { Role.CORE in it.roles })
+        assertEquals(warmup.all, core.all)
+    }
+
+    @Test
+    fun pickerKeepsTheFullEligibleListWhenThereIsNoSimilarPose() {
+        val p = params(Style.YIN, Focus.GENTLE, 1)
+        val plan = SessionPlan(p, p.focus, listOf(PlanItem.Pose(Library.require("y_ankle_stretch"), Role.YIN_OPENING, 60)))
+        assertEquals(listOf("y_squat"), Generator().replacementChoices(plan, 0).similar.map { it.id })
+        val g = Generator(Preferences(excluded = setOf("y_squat")))
+        val choices = g.replacementChoices(plan, 0)
+        assertTrue(choices.similar.isEmpty())
+        assertEquals(g.replacements(plan, 0).sortedBy { it.english }, choices.all)
+        assertTrue(choices.all.none { it.id == "y_squat" || it.level > 1 })
+        assertTrue(choices.all.any { it.id == "y_eagle_arms" })
+        assertNotNull(g.replace(plan, 0, "y_eagle_arms"))
+    }
+
+    @Test
+    fun showingAllCannotBypassRequiredPreparationsOrRecoveries() {
+        val p = params(Style.HATHA, Focus.BALANCED, 3)
+        val items = listOf("cobra", "bow", "childs_pose").map { PlanItem.Pose(Library.require(it), Role.BACKBEND, 20) }
+        val plan = SessionPlan(p, p.focus, items)
+        val g = Generator()
+        assertEquals(listOf("locust"), g.replacementChoices(plan, 0).all.map { it.id })
+        assertEquals(listOf("crocodile"), g.replacementChoices(plan, 2).all.map { it.id })
+        val blocked = Generator(Preferences(excluded = setOf("crocodile")))
+        assertTrue(blocked.replacementChoices(plan, 2).all.isEmpty())
     }
 
     @Test
