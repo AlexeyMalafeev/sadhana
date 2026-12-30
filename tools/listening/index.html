@@ -62,12 +62,16 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <p class="lede">Start with the quiet pair to hear the melody on its own over the held chords. In the three fuller examples, listen for a softer answer on the other side. Each comparison uses the same key, chords and instruments.</p>
   <div class="group" id="sky"></div>
 
+  <h2 id="choir-phrases">Choir · cello phrases</h2>
+  <p class="lede">The singers follow the same chords in both recordings. Listen for the three long cello notes over each chord, with the occasional pause for the voices alone.</p>
+  <div class="group" id="cello"></div>
+
   <h2>Majestic</h2>
   <p class="lede">Each set keeps the same horn and string parts. Listen for the clarinet after the opening, then compare the same piece with Melodies with memory off or with the original frame drum.</p>
   <div class="group" id="majestic"></div>
 
   <h2>Mystical I and II</h2>
-  <p class="lede">Each pair shares a melody. I keeps the quiet glass and drone. II adds low strings, harp, bronze and an octave echo.</p>
+  <p class="lede">Each pair shares a melody. I keeps the quiet glass and drone. II adds low strings, harp, bronze and softer glass notes an octave below the melody.</p>
   <div class="group" id="glass"></div>
 
   <h2>Shruti box and bells</h2>
@@ -168,11 +172,13 @@ const tracks = [
   { g: "sky", f: "take-celestial-42-varied", n: "Celestial 1 · varied phrases", d: "The lead climbs through five notes at 0:11.", len: "1:30" },
   { g: "sky", f: "take-celestial-42", n: "Celestial 1 · v2.11", d: "", len: "1:30" },
   { g: "sky", f: "take-celestial-42-before", n: "Celestial 1 · early preview", d: "", len: "1:30" },
+  { g: "cello", f: "choir-cello", n: "Choir · Cello", d: "Listen for three descending cello notes at 0:21, 0:39 and 0:55.", len: "1:30" },
+  { g: "cello", f: "choir-cello_harp", n: "Choir · Cello and harp", d: "The cello rises and falls at 0:04, 0:20 and 0:39.", len: "1:30" },
   { g: "majestic", f: "take-majestic-42-clarinet", n: "Majestic 1 · clarinet", d: "The clarinet enters around 0:16.", len: "1:30" },
-  { g: "majestic", f: "take-majestic-42", n: "Majestic 1 · horns and strings", d: "", len: "1:30" },
+  { g: "majestic", f: "take-majestic-42", n: "Majestic 1 · horns and strings", d: "The two-note horn call returns at 0:05, 0:10 and 0:16.", len: "1:30" },
   { g: "majestic", f: "take-majestic-42-before", n: "Majestic 1 · frame drum", d: "", len: "1:30" },
   { g: "glass", f: "take-mystical-42", n: "Mystical I · 1", d: "", len: "1:30" },
-  { g: "glass", f: "take-mystical_ii-42", n: "Mystical II · 1", d: "", len: "1:30" },
+  { g: "glass", f: "take-mystical_ii-42", n: "Mystical II · 1", d: "The lower glass notes enter together at 0:01. The higher melody starts at 0:04.", len: "1:30" },
   { g: "sky", f: "take-celestial-153-varied", n: "Celestial 2 · varied phrases", d: "The seven-note phrase at 1:06 falls, rises and falls again.", len: "1:30" },
   { g: "sky", f: "take-celestial-153", n: "Celestial 2 · v2.11", d: "", len: "1:30" },
   { g: "sky", f: "take-celestial-153-before", n: "Celestial 2 · early preview", d: "", len: "1:30" },
@@ -203,7 +209,7 @@ const tracks = [
   { g: "instruments", f: "instrument-loops-before", n: "Loops · before", d: "The piano enters at 0:07", len: "0:30" },
   { g: "instruments", f: "instrument-loops-after", n: "Loops · now", d: "", len: "0:30" },
   { g: "instruments", f: "instrument-handpan-before", n: "Handpan · before", d: "Follow the softer notes between the low strikes", len: "0:30" },
-  { g: "instruments", f: "instrument-handpan-after", n: "Handpan · now", d: "", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan-after", n: "Handpan · now", d: "Listen for the pattern at 0:06, 0:12, 0:18 and 0:25.", len: "0:30" },
   { g: "instruments", f: "instrument-handpan_grooves-before", n: "Handpan grooves · before", d: "Listen to the quick notes leading into each beat", len: "0:30" },
   { g: "instruments", f: "instrument-handpan_grooves-after", n: "Handpan grooves · now", d: "", len: "0:30" },
   { g: "tabla", f: "tabla-bansuri-legacy", n: "Original timing", d: "Free flute over six beats", len: "2:00" },
@@ -247,7 +253,7 @@ const tracks = [
   { g: "music", f: "music-bowls", n: "Singing bowls", d: "Bowls struck softly and left to ring, now and then one sung around its rim", len: "3:00", tag: "+0.5 dB" },
   { g: "music", f: "music-bowls_pad", n: "Singing bowls and pad", d: "The same bowls over a soft, slowly shifting pad", len: "3:00" },
   { g: "music", f: "music-shruti", n: "Shruti box", d: "A reed drone on Sa and Pa that breathes with the bellows", len: "3:00" },
-  { g: "reed", f: "music-shruti_bells", n: "Shruti box and bells", d: "A reed drone with soft bell melodies and no tabla", len: "3:00", tag: "−0.5 dB" },
+  { g: "reed", f: "music-shruti_bells", n: "Shruti box and bells", d: "Over the reed drone, the bells strike the same pitch twice at 2:28, 2:40 and 2:53.", len: "3:00", tag: "−0.5 dB" },
   { g: "music", f: "music-bansuri", n: "Bansuri", d: "A bamboo flute playing slow phrases in a raga over a quiet tanpura", len: "3:00", tag: "−1 dB" },
   { g: "music", f: "music-choir", n: "Choir", d: "Wordless voices on aah and ooh holding slow, shifting chords", len: "3:00" },
   { g: "music", f: "music-choir_uplifting", n: "Choir, uplifting", d: "The same voices in a major key, moving through bright, hymn-like chords", len: "3:00", tag: "+0.5 dB" },
@@ -295,7 +301,7 @@ const nowEl = document.getElementById("now");
 const timeEl = document.getElementById("time");
 const play = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
 const pause = '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
-const canLayerNature = new Set(["reed", "glass", "sky", "majestic", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
+const canLayerNature = new Set(["reed", "glass", "sky", "cello", "majestic", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
 let current = null;
 let ambience = "";
 

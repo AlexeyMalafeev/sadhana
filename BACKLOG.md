@@ -4,6 +4,12 @@ Open work, ordered roughly by priority within each section (higher first).
 Fixed or shipped entries move to `CHANGELOG.md` and are pruned from here.
 The ⚠️ marks in `docs/*.md` point at the same items.
 
+## Next release
+
+The chosen codename is **Crystal Steps**. Celestial's varied phrases
+are approved for new performances. Keep the earlier tunes for Saved
+and History replays. Publication is on hold.
+
 ## Features (requested)
 
 1. **Intro splash screen, with an on/off toggle in Settings.** A short intro
@@ -67,6 +73,41 @@ The ⚠️ marks in `docs/*.md` point at the same items.
 13. **Health Connect (optional).** Write each practice as a yoga exercise
     session; needs no network.
 14. **Add more poses** to the Hatha and Yin libraries.
+
+## Melody review (2026-12-30)
+
+These are ideas for listening tests. Start with the [Choir examples](tools/listening/index.html#choir-phrases).
+The counts below come from the notes the instruments played. They
+exclude chords where the instrument sat out.
+
+1. **Choir's cello.** Across *Cello*, *Cello and harp* and *Contemplative*,
+   780 of 796 cello phrases had three notes, including all 346 at quiet
+   and neutral energy. The remaining 16 phrases had two notes.
+   Let a single note carry over a chord change, a short answer leave
+   space for the singers, or a longer phrase grow out of the same opening.
+   Check the harp and Choir's own flute separately. Both draw on a small
+   set of shapes.
+2. **Shruti box and bells.** The next phrase starts on the previous
+   landing note. In 95 of 346 phrases all strikes used the same pitch.
+   Try a new opening after a repeated pair, keeping the long silences.
+   Custom mix's Soft bells shares the same player.
+3. **Handpan.** Keep the low strike and first bar, then vary the answer
+   in the second bar. In quiet Handpan grooves, 140 of 201 consecutive
+   pairs of two-bar patterns matched in pitch and beat placement.
+   Keep the eight passes and consider a different ending on the last pass.
+4. **Majestic and Mehfil.** Try letting the strings take an occasional
+   horn call in quiet Majestic. In quiet Mehfil try a short answer
+   between returns of the refrain. Keep the pulse and the main themes.
+5. **Kalimba and Santoor.** Runs can get stuck repeating the highest or
+   lowest note. Try turning back at the limit. At peak energy occasionally
+   let a Santoor run ring out without the finishing rebounds.
+
+Checks used seeds 3, 42, 50, 153, 207 and 708. Each seed had four
+four-minute runs. Three held energy steady at 0.22, 0.5 or 0.9. The
+fourth spent a minute each at 0.22, 0.5, 0.9 and 0.15. Cello and bell
+counts include phrases starting before 3:50 with Raga by time of day
+off. The Handpan grooves comparison uses complete passes at 0.22 and
+ignores small differences in strike timing and strength.
 
 ## Music (audit of 2026-11-10)
 
@@ -176,6 +217,12 @@ for comparison.
 None open.
 
 ### Unverified / needs a decision
+
+1. **Mystical II's lower glass notes start together.** ⚠️ The player
+   schedules all of them 1.1 seconds after the chord change, before the
+   upper melody. See [Mystical I and II](docs/audio.md#mystical-i-and-ii-mysticalmusickt).
+   Try answering part of the upper melody during a pause. Preserve the
+   existing timing on replay if the new answer is adopted.
 
 2. **Swapping a pose that had a counterpose keeps the counterpose**: swap
    Camel for Cobra and the Child's Pose after it stays. Harmless, but the

@@ -356,7 +356,7 @@ at 1 (always ×1 at 0.5).
 | Both Handpan presets | notes left out by their place in the bar: pickups and ghosts below 0.45, off-beat eighths below 0.35, quarters below 0.2, the rest below 0.1; softer; more bars of ding alone | louder; ghost notes fill some gaps (above 0.75) | one ding every two bars | the ding's octave marks the middle of each bar |
 | Santoor | single strikes below 0.25 | higher register and more bounces above 0.75 | Sa, its octave and the Pa below | runs end with a bounce |
 | Loops | extra held notes join at 0.15 and 0.30, piano phrases at 0.20 and 0.40 | the last piano phrase joins at 0.60 | only Sa and Pa | held notes doubled an octave up |
-| Mystical I and II | one glass note per phrase below 0.35 | longer phrases, with harp, bronze and lower echoes in II | two sustained tones | an extra high glass tone |
+| Mystical I and II | one glass note per phrase below 0.35 | longer phrases, with harp, bronze and lower glass notes in II | two sustained tones | an extra high glass tone |
 | Celestial | two to five more widely spaced notes below 0.35 | the reflected line can join above 0.38 | only the held tonic chord | the lead doubles an octave up |
 | Majestic | no horn answers at or below 0.32, narrower clarinet range | horn answers and wider clarinet range | only strings start new notes once the clarinet finishes its phrase | a horn doubles the top note an octave up |
 
@@ -768,6 +768,13 @@ its own envelope and vibrato. Five players make a section. Solo cello
 adds body resonances and bow noise. The bansuri uses the existing flute
 sound with phrases supplied by the choir in place of the raga composer.
 
+In *Cello*, *Cello and harp* and *Contemplative*, the cello plays three
+notes when it has at least ten seconds left in the chord and two
+when it has less. The [Cello recording](samples/choir-cello.m4a) has three descending
+phrases at 0:21, 0:39 and 0:55. In [Cello and harp](samples/choir-cello_harp.m4a)
+the cello rises and falls at 0:04, 0:20 and 0:39. Both use seed 3
+with Ebb and flow off and fade out at the end of 90 seconds.
+
 `DEMO_ONLY=choir- ./gradlew :core:renderDemos` renders each arrangement
 with seed 3 for the original choir and 2 for the uplifting choir. These
 match the singers in the listening studies. The app composes fresh
@@ -823,8 +830,11 @@ The vocal writing is shared with the original recordings.
 - 66–76 bpm in sixteenth notes, in two-bar grooves: the ding on the first
   beat of each bar, the fields on about 60% of the eighth notes in a line of
   small steps, and 30% of the time a quiet ghost note just before a beat.
-  A groove repeats four to eight times, changing a note 35% of the time,
-  before a new one; 8% of bars are ding alone. Timing jitter ±10 ms.
+  A pattern plays once, then repeats four to eight times. Each repeat
+  has a 35% chance of attempting a change in one slot. The new note can
+  match the old one or fall on a beat that is silent at low energy.
+  At neutral energy each two-bar pass has an 8% chance of ding alone.
+  Timing jitter is up to 10 ms.
 - Each note: partials at 1, 2 and 3 × f (a handpan's tuned fundamental,
   octave and compound fifth), each a beating pair 0.35–1.1 Hz apart,
   ringing about 5 s (the ding 7.5 s, higher fields a little less), with a
@@ -839,9 +849,10 @@ The vocal writing is shared with the original recordings.
   fuller two-bar groove (the ding on each bar, fields on 78% of the eighth
   notes, two or three sixteenth pickups leading into the next note, ghost
   notes before the beats on one fixed field) is played eight times. Each
-  time round, 60% of the time, it carries one small change that is undone
-  the next time (a note moved to its neighbour, a note left out, or an
-  extra ghost note); then a new groove takes over. No bars of ding alone.
+  pass has a 60% chance of attempting one small change to the original
+  pattern. A note may move to its neighbour, drop out or gain a quiet
+  pickup. The next pass starts from the original again. There is no
+  separate choice to play the ding alone.
 
 ### Santoor (`SantoorMusic.kt`)
 
@@ -911,7 +922,15 @@ The vocal writing is shared with the original recordings.
 
 ### Mystical I and II (`MysticalMusic.kt`)
 
-Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place as the harmony moves between five chords, each lasting 13–19 seconds. Like the Bansuri, the high bowed-glass voice moves by scale steps and occasional leaps. Its phrases start and finish on chord tones, with two to five notes, variable spacing and soft attacks. At low energy the phrase becomes a single note. At the lowest energy only the tonic and fifth remain, and at peak energy a high sustained voice joins. Mystical I stops there. Mystical II adds bowed bass, a harp answered by a bronze tone, and a quieter glass answer an octave lower, panned opposite the lead after 1.1 seconds. A separate random stream leaves the old melody intact. Both have independent choices in the picker and Shuffle. In settings, `MYSTICAL` selects I and `MYSTICAL_II` selects II. Saved music and history keep the original `MYSTICAL` key. The `revisedInstrument` flag selects II when true and I when false or absent.
+Each piece chooses Dorian, natural minor or Phrygian. A low tonic stays in place as the harmony moves between five chords, each lasting 13–19 seconds. Like the Bansuri, the high bowed-glass voice moves by scale steps and occasional leaps. Its phrases start and finish on chord tones, with two to five notes, variable spacing and soft attacks. At low energy the phrase becomes a single note. At the lowest energy only the tonic and fifth remain, and at peak energy a high sustained voice joins. Mystical I stops there. Mystical II adds bowed bass and, above 0.26 energy, a harp answered by a bronze tone 0.68 seconds later. A separate random stream leaves the original melody intact.
+
+⚠️ Above 0.32 energy, Mystical II also plays a quieter copy of each
+glass note an octave lower on the opposite side. The lower notes all
+start together 1.1 seconds after the chord change. The lead begins
+1.5–4 seconds after the change, so the lower notes precede it.
+See [the open question about the lower glass notes](../BACKLOG.md#unverified--needs-a-decision).
+
+Both have independent choices in the picker and Shuffle. In settings, `MYSTICAL` selects I and `MYSTICAL_II` selects II. Saved music and history keep the original `MYSTICAL` key. The `revisedInstrument` flag selects II when true and I when false or absent.
 
 ### Celestial and Majestic
 
