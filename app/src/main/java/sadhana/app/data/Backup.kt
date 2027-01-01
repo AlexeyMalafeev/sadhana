@@ -102,8 +102,8 @@ data class Backup(
 
         /** Saved pieces from a backup added to [current], skipping those already there; newest first. */
         fun mergeSavedMusic(current: List<SavedMusic>, backup: List<SavedMusic>): List<SavedMusic> {
-            val seen = current.mapTo(HashSet()) { it.piece }
-            return (current + backup.filter { seen.add(it.piece) }).sortedByDescending { it.savedAt }
+            val seen = current.mapTo(HashSet()) { it.piece.playbackKey }
+            return (current + backup.filter { seen.add(it.piece.playbackKey) }).sortedByDescending { it.savedAt }
         }
     }
 }

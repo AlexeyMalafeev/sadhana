@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Handpan varies its replies and pauses over the same low pulse. Handpan grooves keeps the first bar across eight passes, with changing answers and a low ending. Older pieces in Saved and History keep their original patterns.
+- The star stays filled when replaying Shruti box and bells pieces saved with tabla. Saved and backup restore now treat entries that differ only in that retired setting as one piece.
 - Shruti box and bells now varies the openings, timing and direction of its melodies. An opening pair can return with a different ending. The reed drone, Custom mix's Soft bells and earlier pieces in Saved and History keep their original sound.
 - Choir's cello now varies the length and shape of its melodies in three arrangements. Cello plays longer lines and shorter answers, Cello and harp lets either instrument lead, and Contemplative leaves more space for the piano. Older pieces in Saved and History keep their original cello parts.
 - Celestial now varies the length, direction and pauses of its crystal melodies. Quiet passages mix two to five notes per phrase, and fuller passages can reach seven. Saved pieces and History keep their original phrasing.

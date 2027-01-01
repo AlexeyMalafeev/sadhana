@@ -64,6 +64,68 @@ class ReplayTest {
     }
 
     @Test
+    fun handpanAnswersVaryOnStrongBeatsAndBringBackTheTheme() {
+        for (grooves in listOf(false, true)) for (energy in listOf(.22f, .5f, .9f)) {
+            val replies = mutableSetOf<List<Int>>()
+            var same = 0
+            var rests = 0
+            for (seed in 1L..64L) {
+                val line = HandpanPhrases(seed, grooves, 8)
+                val theme = IntArray(32) { -1 }
+                theme[0] = -2
+                theme[16] = -2
+                theme[4] = 2
+                theme[12] = 5
+                theme[20] = 7
+                theme[28] = 4
+                val play = IntArray(32)
+                var previous = emptyList<Int>()
+                var returned = false
+                for (left in 7 downTo 0) {
+                    val rest = line.next(theme, play, left == 7, left, energy)
+                    assertEquals(-2, play[0])
+                    assertEquals(-2, play[16])
+                    assertTrue(play.all { it in -3..7 })
+                    if (grooves) assertEquals(theme.take(16), play.take(16))
+                    if (rest) {
+                        assertTrue(!grooves && left in 1..6 && previous.isNotEmpty())
+                        previous = emptyList()
+                        rests++
+                        continue
+                    }
+                    assertTrue(play[8] >= 0 && play[24] >= 0)
+                    if (left in 1..5 && play.contentEquals(theme)) returned = true
+                    if (left == 0) {
+                        assertTrue(play[24] in 0..2)
+                        assertEquals(-1, play[30])
+                    }
+                    val reply = listOf(play[20], play[24], play[28])
+                    replies += reply
+                    if (reply == previous) same++
+                    previous = reply
+                }
+                assertTrue(returned)
+            }
+            assertTrue(same < 64)
+            assertTrue(replies.size > 40)
+            if (!grooves && energy < .35f) assertTrue(rests > 0)
+        }
+    }
+
+    @Test
+    fun handpanKeepsBothEarlierVersionsSeparate() {
+        for (preset in MusicPreset.playable.filter { it.isHandpan }) {
+            val v212 = MusicOptions(variedHandpan = false)
+            val old = v212.copy(legacyInstruments = true)
+            val previous = render(preset, 42, 1, v212)
+            assertContentEquals(previous, render(preset, 42, 2, v212))
+            assertFalse(previous.contentEquals(render(preset, 42, 1)))
+            assertFalse(previous.contentEquals(render(preset, 42, 1, old)))
+            assertContentEquals(render(preset, 42, 1, old), render(preset, 42, 1, old.copy(variedHandpan = true)))
+        }
+    }
+
+    @Test
     fun handpanPairsDoNotCancelOnContact() {
         // The opening ding is centred and has the same velocity range in every key.
         fun spread(legacy: Boolean): Double {

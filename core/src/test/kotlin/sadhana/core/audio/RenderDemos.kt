@@ -27,6 +27,18 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(legacyInstruments = true))
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "previous-${preset.name.lowercase()}.wav"), sr)
     }
+    for (preset in listOf(MusicPreset.HANDPAN, MusicPreset.HANDPAN_GROOVES)) {
+        for (quiet in listOf(false, true)) for (varied in listOf(false, true)) {
+            val mixer = Mixer(sr, seed = 42)
+            mixer.energy = .22f
+            val options = MusicOptions(dynamics = quiet, variedHandpan = varied)
+            mixer.startMusic(preset, fadeSec = 1.2, options = options, seed = if (quiet) 153L else 42L)
+            val take = if (quiet) "quiet" else "steady"
+            val version = if (varied) "after" else "before"
+            val file = File(dir, "pan-${preset.name.lowercase()}-$take-$version.wav")
+            renderScripted(mixer, minutes * 60, emptyList(), file, sr, fadeOut = true)
+        }
+    }
     for ((name, seed, energy) in listOf(Triple("steady", 708L, .5f), Triple("quiet", 153L, .22f), Triple("full", 3L, .9f))) {
         for (old in listOf(true, false)) {
             val mixer = Mixer(sr, seed = 42)

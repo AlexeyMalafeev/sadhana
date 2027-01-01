@@ -37,7 +37,7 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
     CHOIR_UPLIFTING("Choir, uplifting (voices only)", "The same voices in a major key, moving through bright, hymn-like chords", trimDb = 0.5),
     KALIMBA("Kalimba", "A thumb piano played freely, notes and little runs at irregular times, over a faint drone", trimDb = 2.0, room = 0.78f),
     HANDPAN("Handpan", "Slow grooves on a steel handpan around its deep central note", trimDb = 1.5, room = 0.8f),
-    HANDPAN_GROOVES("Handpan grooves", "A fuller groove played eight times with small changes, then a new one", trimDb = 0.5, room = 0.75f),
+    HANDPAN_GROOVES("Handpan grooves", "A steady opening bar with changing answers across eight passes", trimDb = 0.5, room = 0.75f),
     SANTOOR("Santoor", "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", trimDb = 1.5, room = 0.8f),
     LOOPS("Loops", "A few held notes and short piano phrases on loops of unequal length, falling together differently each time", trimDb = -0.5),
     MYSTICAL("Mystical I", "A quiet drone and bowed glass over slowly shifting minor harmonies", trimDb = -1.5),
@@ -52,6 +52,8 @@ enum class MusicPreset(val label: String, val description: String, val trimDb: D
         this == ENSEMBLE && arrangement != null -> "$label · ${arrangement.label}"
         else -> label
     }
+
+    val isHandpan get() = this == HANDPAN || this == HANDPAN_GROOVES
 
     companion object {
         val playable = listOf(DRONE, NIGHT, TANPURA, BOWLS, BOWLS_PAD, SHRUTI_BELLS, BANSURI, MEHFIL, ENSEMBLE, KALIMBA, HANDPAN, HANDPAN_GROOVES, SANTOOR, LOOPS, MYSTICAL, MYSTICAL_II, CELESTIAL, MAJESTIC)
@@ -120,8 +122,8 @@ private fun createUntrimmed(preset: MusicPreset, sr: Int, seed: Long, o: MusicOp
     MusicPreset.CHOIR -> ChoirMusic(sr, seed, pure = o.pureTuning)
     MusicPreset.CHOIR_UPLIFTING -> ChoirMusic(sr, seed, uplifting = true, pure = o.pureTuning)
     MusicPreset.KALIMBA -> KalimbaMusic(sr, seed, echo = o.melodyEcho, tonality = preset.chosenScale(seed, o))
-    MusicPreset.HANDPAN -> HandpanMusic(sr, seed, legacy = o.legacyInstruments, tonality = preset.chosenScale(seed, o))
-    MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, legacy = o.legacyInstruments, grooves = true, tonality = preset.chosenScale(seed, o))
+    MusicPreset.HANDPAN, MusicPreset.HANDPAN_GROOVES -> HandpanMusic(sr, seed, grooves = preset == MusicPreset.HANDPAN_GROOVES,
+        tonality = preset.chosenScale(seed, o), legacy = o.legacyInstruments, varied = o.variedHandpan)
     MusicPreset.SANTOOR -> SantoorMusic(sr, seed, legacy = o.legacyInstruments, echo = o.melodyEcho, pure = o.pureTuning, dayPart = o.dayPart)
     MusicPreset.LOOPS -> LoopsMusic(sr, seed, legacy = o.legacyInstruments, pure = o.pureTuning)
     MusicPreset.MYSTICAL -> MysticalMusic(sr, seed, legacy = true)

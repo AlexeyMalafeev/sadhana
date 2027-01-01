@@ -341,6 +341,45 @@ class BackupTest {
         assertEquals(listOf("triangle"), merged.last().poseIds) // the phone's copy wins
     }
 
+    @Test fun handpanVersionsSurviveShuffleLabChangesAndBackup() {
+        val pieces = mutableListOf<MusicPiece>()
+        for (preset in listOf(MusicPreset.HANDPAN, MusicPreset.HANDPAN_GROOVES)) {
+            val settings = Settings()
+            val fresh = MusicPiece(preset, 42, settings.newMusicOptions(MusicPreset.SHUFFLE, preset, null))
+            assertTrue(fresh.variedHandpan && fresh.revisedInstrument)
+            val earlier = kotlinx.serialization.json.Json.decodeFromString<MusicPiece>(
+                """{"preset":"${preset.name}","seed":42,"revisedInstrument":true,"scale":"LYDIAN"}""")
+            assertTrue(!earlier.options().variedHandpan && !earlier.options().legacyInstruments)
+            for (piece in listOf(MusicPiece(preset.name, 42), earlier, fresh)) {
+                val options = piece.options()
+                assertEquals(piece, MusicPiece(preset, 42, options))
+                val lab = settings.labOptions(preset, options) { it.copy(dynamics = !it.dynamics) }
+                assertEquals(piece.variedHandpan, lab.variedHandpan)
+                pieces += piece
+            }
+        }
+        val saved = pieces.map { SavedMusic(it, 1) }
+        val history = pieces.mapIndexed { i, piece -> rec(i.toLong()).copy(music = piece) }
+        val restored = Backup.decode(Backup.encode(Backup.create(Settings(), Preferences(), history, "test", savedMusic = saved)))
+        assertEquals(saved, restored.savedMusic)
+        assertEquals(history, restored.history.map { it.toRecord() })
+    }
+
+    @Test fun replayAndBackupIgnoreOnlyTheRetiredShrutiBellsTablaFlag() {
+        val old = MusicPiece("SHRUTI_BELLS", 153, tabla = true)
+        val replay = MusicPiece(MusicPreset.SHRUTI_BELLS, old.seed, old.options())
+        assertEquals(old.playbackKey, replay.playbackKey)
+        val fresh = replay.copy(revisedInstrument = true)
+        val saved = SavedMusic(old, 2)
+        val merged = Backup.mergeSavedMusic(listOf(saved), listOf(SavedMusic(replay, 3), SavedMusic(fresh, 1)))
+        assertEquals(listOf(saved, SavedMusic(fresh, 1)), merged)
+        assertEquals(2, Backup.mergeSavedMusic(emptyList(), merged + SavedMusic(replay, 3)).size)
+        for (preset in MusicPreset.withTabla) {
+            val tabla = old.copy(preset = preset.name)
+            assertTrue(tabla.playbackKey != tabla.copy(tabla = false).playbackKey)
+        }
+    }
+
     @Test fun mergeSavedMusicSkipsDuplicates() {
         val a = MusicPiece("DRONE", 1); val b = MusicPiece("DRONE", 2); val pure = a.copy(pureTuning = true)
         val merged = Backup.mergeSavedMusic(listOf(SavedMusic(a, 10)), listOf(SavedMusic(a, 99), SavedMusic(b, 20), SavedMusic(pure, 5)))

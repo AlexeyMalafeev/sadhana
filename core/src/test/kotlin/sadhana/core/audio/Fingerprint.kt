@@ -13,6 +13,8 @@ fun main() {
     val pieces = (MusicPreset.playable - MusicPreset.ENSEMBLE + originals).map { it to MusicOptions(mehfilVersion = MehfilVersion.ORIGINAL) } +
         ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it, variedCello = !it.hasSoloCello) } +
         ChoirArrangement.entries.filter { it.hasSoloCello }.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) } +
+        (MusicPreset.HANDPAN to MusicOptions(variedHandpan = false)) +
+        (MusicPreset.HANDPAN_GROOVES to MusicOptions(variedHandpan = false)) +
         (MusicPreset.SHRUTI_BELLS to MusicOptions(legacyInstruments = true)) +
         (MusicPreset.CELESTIAL to MusicOptions(legacyInstruments = true)) +
         (MusicPreset.CELESTIAL to MusicOptions(variedCelestial = false)) +
@@ -30,6 +32,7 @@ fun main() {
         for (v in out) h = 31 * h + v.toRawBits()
         val name = if (preset == MusicPreset.MEHFIL && o.mehfilVersion == MehfilVersion.COURTYARD) "MEHFIL/COURTYARD" + if (o.courtyardSpeed == .75) "/75" else ""
             else if (o.legacyInstruments) "${preset.name}/OLD"
+            else if (!o.variedHandpan) "${preset.name}/V2.12"
             else if (!o.variedCelestial) "CELESTIAL/V2.11"
             else if (o.memory) "${preset.name}/ALAP"
             else o.arrangement?.let { "CHOIR/${it.name}" + if (it.hasSoloCello && o.variedCello) "/VARIED" else "" } ?: preset.name

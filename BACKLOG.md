@@ -6,10 +6,10 @@ The ⚠️ marks in `docs/*.md` point at the same items.
 
 ## Next release
 
-The chosen codename is **Crystal Steps**. The new Celestial phrases and
-Choir cello parts in *Cello*, *Cello and harp* and *Contemplative* are
-approved for new performances. Keep earlier tunes for Saved and History
-replays. Publication is on hold.
+The chosen codename is **Crystal Steps**. The new melodies in Celestial,
+Shruti box and bells and the three Choir arrangements (*Cello*, *Cello
+and harp* and *Contemplative*) are approved for new performances.
+Keep earlier tunes for Saved and History replays. Publication is on hold.
 
 ## Features (requested)
 
@@ -77,20 +77,16 @@ replays. Publication is on hold.
 
 ## Melody review (2026-12-30)
 
-These are ideas for listening tests. Start with the [Shruti box and bells examples](tools/listening/index.html#shruti-phrases).
-The counts below come from the notes the instruments played. They
-exclude chords where the instrument sat out.
+Start with the [Handpan comparisons](tools/listening/index.html#handpan-phrases).
 
 1. **Choir.** Check the harp and Choir's own flute separately.
    Both draw on a small set of shapes.
-2. **Shruti box and bells.** Compare the older and revised phrases.
-   In 95 of 346 earlier phrases all strikes used the same pitch. All
-   348 new phrases moved between pitches. Custom mix's Soft bells
-   still uses the earlier player with the mix's own scale.
-3. **Handpan.** Keep the low strike and first bar, then vary the answer
-   in the second bar. In quiet Handpan grooves, 140 of 201 consecutive
-   pairs of two-bar patterns matched in pitch and beat placement.
-   Keep the eight passes and consider a different ending on the last pass.
+2. **Custom mix.** Soft bells still uses the earlier Shruti melody
+   generator with the mix's own scale. Check whether it needs more variety.
+3. **Handpan.** Check the balance between a familiar opening and a new
+   answer. At quiet energy, consecutive two-bar patterns matched in pitch
+   and beat placement in 1 of 201 pairs for Handpan (previously 93) and
+   0 of 201 for Handpan grooves (previously 140).
 4. **Majestic and Mehfil.** Try letting the strings take an occasional
    horn call in quiet Majestic. In quiet Mehfil try a short answer
    between returns of the refrain. Keep the pulse and the main themes.
@@ -100,9 +96,8 @@ exclude chords where the instrument sat out.
 
 Checks used seeds 3, 42, 50, 153, 207 and 708. Each seed had four
 four-minute runs. Three held energy steady at 0.22, 0.5 or 0.9. The
-fourth spent a minute each at 0.22, 0.5, 0.9 and 0.15. Bell counts include
-phrases starting before 3:50 with Raga by time of day off. The Handpan
-grooves comparison uses complete passes at 0.22 and
+fourth spent a minute each at 0.22, 0.5, 0.9 and 0.15. The Handpan
+comparison uses complete passes at 0.22 and
 ignores small differences in strike timing and strength.
 
 ## Music (audit of 2026-11-10)
@@ -210,11 +205,7 @@ for comparison.
 
 ### Confirmed bugs
 
-1. **The star can appear empty when replaying older Shruti box and bells
-   pieces saved with tabla.** The player drops the obsolete drum setting,
-   so the piece no longer matches the saved entry. Starring it again can
-   create a duplicate. Ignore that setting when comparing pieces for this
-   preset, keeping the old and new bell melodies distinct.
+None open.
 
 ### Unverified / needs a decision
 

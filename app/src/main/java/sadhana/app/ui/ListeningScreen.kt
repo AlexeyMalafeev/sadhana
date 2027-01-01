@@ -361,7 +361,8 @@ fun recordedPieceLabel(piece: MusicPiece): String? {
 /** The star that keeps a piece of music, or lets it go. */
 @Composable
 fun KeepButton(vm: MainViewModel, piece: MusicPiece, saved: List<SavedMusic>) {
-    val kept = saved.any { it.piece == piece }
+    val key = piece.playbackKey
+    val kept = saved.any { it.piece.playbackKey == key }
     IconButton(onClick = { vm.store.toggleSavedMusic(piece) }) {
         if (kept) Icon(Icons.Filled.Star, "Remove from Saved", tint = Palette.gold)
         else Icon(Icons.Outlined.StarOutline, "Keep this music", tint = Palette.textDim)
@@ -379,7 +380,8 @@ fun MusicPieceRow(vm: MainViewModel, piece: MusicPiece, detail: String, play: Bo
     val room by vm.listening.state.collectAsState()
     val practiceMusic by vm.controller.music.collectAsState()
     val practiceMusicOn by vm.controller.musicOn.collectAsState()
-    val sounding = room?.piece == piece || (practiceMusic?.piece == piece && practiceMusicOn)
+    val key = piece.playbackKey
+    val sounding = room?.piece?.playbackKey == key || (practiceMusic?.piece?.playbackKey == key && practiceMusicOn)
     Row(verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().then(if (play) Modifier.clickable { vm.playAgain(piece) } else Modifier).padding(vertical = 4.dp, horizontal = 4.dp)) {
         Icon(when { sounding -> Icons.Filled.GraphicEq; play -> Icons.Filled.PlayArrow; else -> Icons.Outlined.MusicNote }, null,

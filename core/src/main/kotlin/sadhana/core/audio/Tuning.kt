@@ -28,6 +28,7 @@ data class MusicOptions(
     val mehfilVersion: MehfilVersion = MehfilVersion.COURTYARD,
     val variedCelestial: Boolean = true,
     val variedCello: Boolean = true,
+    val variedHandpan: Boolean = true,
 )
 
 /** Direct core callers can also request a seeded choice. Saved pieces always name the result. */

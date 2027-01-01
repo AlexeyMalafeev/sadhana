@@ -58,6 +58,14 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h1>Sadhana Listening Room</h1>
   <p class="lede">These are fixed recordings from several versions of Sadhana. In the app, starting a new piece can change the key, melody and rhythm.</p>
 
+  <h2 id="handpan-phrases">Handpan</h2>
+  <p class="lede">Each pair uses the same key, tuning and tempo. Follow the low strike at the start of every bar. In the new pieces the higher notes can answer it with a run or leave it ringing alone.</p>
+  <div class="group" id="pan"></div>
+
+  <h2>Handpan grooves</h2>
+  <p class="lede">Listen for the same opening bar eight times. Compare the second bars, especially in the quiet pair where the softer in-between notes drop away.</p>
+  <div class="group" id="grooves"></div>
+
   <h2 id="shruti-phrases">Shruti box and bells</h2>
   <p class="lede">Each pair keeps the same reed drone, key and scale. Start with the steady pair around 0:24. The quiet and fuller pairs show how the bells change as practice energy rises.</p>
   <div class="group" id="reed"></div>
@@ -168,6 +176,14 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
+  { g: "pan", f: "pan-handpan-steady-before", n: "Handpan · steady · before", d: "Compare the endings around 0:05 and 0:18. At 0:27 only the low note remains.", len: "1:30" },
+  { g: "pan", f: "pan-handpan-steady-after", n: "Handpan · steady · after", d: "A long climb at 0:17 turns back at the top. The opening returns at 0:20, then the melody descends at 0:30.", len: "1:30" },
+  { g: "pan", f: "pan-handpan-quiet-before", n: "Handpan · quiet · before", d: "The same high note starts the answer at 0:12, 0:20 and 0:27.", len: "1:30" },
+  { g: "pan", f: "pan-handpan-quiet-after", n: "Handpan · quiet · after", d: "A short reply at 0:12 leaves two low strikes on their own. The opening returns at 0:22.", len: "1:30" },
+  { g: "grooves", f: "pan-handpan_grooves-steady-before", n: "Grooves · steady · before", d: "The repeated high figure changes very little over the first 50 seconds.", len: "1:30" },
+  { g: "grooves", f: "pan-handpan_grooves-steady-after", n: "Grooves · steady · after", d: "Listen for a rising answer at 0:11 and a falling one at 0:18. The first answer returns at 0:30.", len: "1:30" },
+  { g: "grooves", f: "pan-handpan_grooves-quiet-before", n: "Grooves · quiet · before", d: "The same three-note answer comes back at 0:12, 0:20 and 0:27.", len: "1:30" },
+  { g: "grooves", f: "pan-handpan_grooves-quiet-after", n: "Grooves · quiet · after", d: "At 0:20 the answer shortens to two notes. Compare the upward run at 0:48 with the low ending at 0:55.", len: "1:30" },
   { g: "reed", f: "shruti-steady-before", n: "Steady · before", d: "From 0:25 to 1:16, four phrases repeat one low pitch. Count the five strikes starting at 0:57.", len: "1:30" },
   { g: "reed", f: "shruti-steady-after", n: "Steady · after", d: "The bells turn back up at 0:26, then descend in five notes at 0:53. Listen for the pause before the last one.", len: "1:30" },
   { g: "reed", f: "shruti-quiet-before", n: "Quiet · before", d: "Each phrase opens on the same note. At 1:01 the bells rock between two pitches.", len: "1:30" },
@@ -219,10 +235,10 @@ const tracks = [
   { g: "instruments", f: "instrument-santoor-after", n: "Santoor · now", d: "", len: "0:30" },
   { g: "instruments", f: "instrument-loops-before", n: "Loops · before", d: "The piano enters at 0:07", len: "0:30" },
   { g: "instruments", f: "instrument-loops-after", n: "Loops · now", d: "", len: "0:30" },
-  { g: "instruments", f: "instrument-handpan-before", n: "Handpan · before", d: "Follow the softer notes between the low strikes", len: "0:30" },
-  { g: "instruments", f: "instrument-handpan-after", n: "Handpan · now", d: "Listen for the pattern at 0:06, 0:12, 0:18 and 0:25.", len: "0:30" },
-  { g: "instruments", f: "instrument-handpan_grooves-before", n: "Handpan grooves · before", d: "Listen to the quick notes leading into each beat", len: "0:30" },
-  { g: "instruments", f: "instrument-handpan_grooves-after", n: "Handpan grooves · now", d: "", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan-before", n: "Handpan · original strike", d: "Follow the softer notes between the low strikes", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan-after", n: "Handpan · revised strike", d: "Listen for the pattern at 0:06, 0:12, 0:18 and 0:25.", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan_grooves-before", n: "Handpan grooves · original strike", d: "Listen to the quick notes leading into each beat", len: "0:30" },
+  { g: "instruments", f: "instrument-handpan_grooves-after", n: "Handpan grooves · revised strike", d: "", len: "0:30" },
   { g: "tabla", f: "tabla-bansuri-legacy", n: "Original timing", d: "Free flute over six beats", len: "2:00" },
   { g: "tabla", f: "tabla-bansuri", n: "Shared beat", d: "Same tune and drum pattern, with the flute joining the pulse", len: "2:00" },
   { g: "tabla", f: "tabla-bansuri-echo", n: "Shared beat with echo", d: "Listen for the flute in the gaps between phrases", len: "2:00" },
@@ -269,8 +285,8 @@ const tracks = [
   { g: "music", f: "music-choir", n: "Choir", d: "Wordless voices on aah and ooh holding slow, shifting chords", len: "3:00" },
   { g: "music", f: "music-choir_uplifting", n: "Choir, uplifting", d: "The same voices in a major key, moving through bright, hymn-like chords", len: "3:00", tag: "+0.5 dB" },
   { g: "music", f: "music-kalimba", n: "Kalimba", d: "A thumb piano played freely: notes, pairs and little runs at irregular times, over a drone that moves now and then", len: "3:00", tag: "+2 dB" },
-  { g: "music", f: "music-handpan", n: "Handpan", d: "Slow grooves on a steel handpan around its deep central note", len: "3:00", tag: "+1.5 dB" },
-  { g: "music", f: "music-handpan_grooves", n: "Handpan grooves", d: "A fuller groove played eight times with small changes, then a new one", len: "3:00", tag: "+0.5 dB" },
+  { g: "music", f: "music-handpan", n: "Handpan · earlier pattern", d: "Slow grooves on a steel handpan around its deep central note", len: "3:00", tag: "+1.5 dB" },
+  { g: "music", f: "music-handpan_grooves", n: "Handpan grooves · earlier pattern", d: "A fuller groove played eight times with small changes, then a new one", len: "3:00", tag: "+0.5 dB" },
   { g: "new", f: "music-santoor", n: "Santoor", d: "A hammered dulcimer over a quiet drone: single strikes, bouncing hammers and short runs in a raga", len: "3:00", tag: "Earlier recording" },
   { g: "new", f: "music-loops", n: "Loops", d: "A few held notes and short piano phrases on loops of unequal length, falling together differently each time", len: "3:00", tag: "−0.5 dB" },
   { g: "new", f: "flow-santoor", n: "Santoor, ebb and flow", d: "Single strikes around Sa when low; runs and bounces higher up when high; ends on Sa and Pa", len: "3:30" },
@@ -288,8 +304,8 @@ const tracks = [
   { g: "flow", f: "flow-choir", n: "Choir, ebb and flow", d: "The sopranos, then the altos, fade when low and the vowel darkens; at the peak the sopranos rise", len: "3:30" },
   { g: "flow", f: "flow-choir_uplifting", n: "Choir, uplifting, ebb and flow", d: "The same, in the major key", len: "3:30" },
   { g: "flow", f: "flow-kalimba", n: "Kalimba, ebb and flow", d: "Single low notes far apart when low; runs and higher tines when high; ends on the home note", len: "3:30" },
-  { g: "flow", f: "flow-handpan", n: "Handpan, ebb and flow", d: "Notes drop out of the groove from the weakest beats first; ghost notes fill in when high; ends on the ding alone", len: "3:30" },
-  { g: "flow", f: "flow-handpan_grooves", n: "Handpan grooves, ebb and flow", d: "The same, on the fuller grooves", len: "3:30" },
+  { g: "flow", f: "flow-handpan", n: "Handpan, ebb and flow · earlier pattern", d: "Notes drop out of the groove from the weakest beats first; ghost notes fill in when high; ends on the ding alone", len: "3:30" },
+  { g: "flow", f: "flow-handpan_grooves", n: "Handpan grooves, ebb and flow · earlier pattern", d: "The same, on the fuller grooves", len: "3:30" },
   { g: "old", f: "old-reverb-kalimba", n: "Kalimba, old reverb", d: "The same take as Kalimba above, in the long room it had before", len: "3:00" },
   { g: "old", f: "old-reverb-handpan", n: "Handpan, old reverb", d: "The same take as Handpan above, in the old reverb", len: "3:00" },
   { g: "old", f: "old-reverb-handpan_grooves", n: "Handpan grooves, old reverb", d: "The same take as Handpan grooves above, in the old reverb", len: "3:00" },
@@ -312,7 +328,7 @@ const nowEl = document.getElementById("now");
 const timeEl = document.getElementById("time");
 const play = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
 const pause = '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
-const canLayerNature = new Set(["reed", "glass", "sky", "cello", "majestic", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
+const canLayerNature = new Set(["pan", "grooves", "reed", "glass", "sky", "cello", "majestic", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
 let current = null;
 let ambience = "";
 

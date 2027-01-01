@@ -854,14 +854,24 @@ The vocal writing is shared with the original recordings.
 ### Handpan (`HandpanMusic.kt`)
 
 - Both Handpan variants choose equally among natural minor (Kurd), Celtic minor, Integral, Phrygian and Lydian. Each has a central low ding on C3–E3 and eight tone fields drawn from that tuning, starting a fifth above the ding.
-- 66–76 bpm in sixteenth notes, in two-bar grooves: the ding on the first
-  beat of each bar, the fields on about 60% of the eighth notes in a line of
-  small steps, and 30% of the time a quiet ghost note just before a beat.
-  A pattern plays once, then repeats four to eight times. Each repeat
-  has a 35% chance of attempting a change in one slot. The new note can
-  match the old one or fall on a beat that is silent at low energy.
-  At neutral energy each two-bar pass has an 8% chance of ding alone.
-  Timing jitter is up to 10 ms.
+- At 66–76 bpm the ding marks the first beat of each bar. A two-bar
+  theme uses mainly eighth notes and occasional softer sixteenths.
+  The fields can land up to 10 ms either side of their step. At peak
+  energy the extra octave on beat three is omitted if a field already
+  plays that pitch.
+- `HandpanPhrases.kt` keeps a note on the third beat of each bar so
+  the answer survives even when quieter playing removes the offbeats.
+  The second bar can rise, fall or turn around that central note. The
+  original theme returns once after at least one intervening pass. The
+  last reply descends to the lowest field and leaves room for the next
+  theme. Separate random streams control the theme, answers and strikes.
+- **Handpan** plays each theme for five to nine passes. The first bar
+  can pause after beat three or lead back into the ding. The second
+  bar can enter late or finish early. Sometimes the ding plays on its
+  own for two bars, more often at low energy.
+- **Handpan grooves** keeps the first bar for eight passes. Answers
+  retain more of the original rhythm, including pickups and quiet ghost
+  notes on a fixed field. There are no separate ding-only breaks.
 - Each note: partials at 1, 2 and 3 × f (a handpan's tuned fundamental,
   octave and compound fifth), each a beating pair 0.35–1.1 Hz apart,
   ringing about 5 s (the ding 7.5 s, higher fields a little less), with a
@@ -872,14 +882,16 @@ The vocal writing is shared with the original recordings.
   level falls from 0.22 to 0.18 to compensate. Across 128 seeds the
   opening ding’s first 100 ms span 1.2 dB between the 10th and 90th
   percentiles, down from 10.6 dB (`ReplayTest`, left channel before reverb).
-- **Handpan grooves** (`HANDPAN_GROOVES`, `grooves = true`): patterned. A
-  fuller two-bar groove (the ding on each bar, fields on 78% of the eighth
-  notes, two or three sixteenth pickups leading into the next note, ghost
-  notes before the beats on one fixed field) is played eight times. Each
-  pass has a 60% chance of attempting one small change to the original
-  pattern. A note may move to its neighbour, drop out or gain a quiet
-  pickup. The next pass starts from the original again. There is no
-  separate choice to play the ding alone.
+
+New pieces record `variedHandpan` alongside `revisedInstrument`. Without
+`variedHandpan`, Saved and History use the previous patterns with occasional
+single-note changes (fingerprints ending in `/V2.12`). Pieces without
+`revisedInstrument` also keep the earlier strike sound.
+
+The [listening page](../tools/listening/index.html#handpan-phrases)
+compares both versions at neutral energy (seed 42) and with Ebb and flow
+following a quiet practice (seed 153, energy 0.22). Render the four
+90-second pairs with `DEMO_ONLY=pan- DEMO_MINUTES=1.5 ./gradlew :core:renderDemos`.
 
 ### Santoor (`SantoorMusic.kt`)
 
@@ -1160,6 +1172,10 @@ With the softer strings and stronger drone, Santoor averages −31.3 LUFS
 over six seeds, down from −24.9 LUFS in v2.5.0. Keep the +1.5 dB trim.
 Matching the median would raise the hammer strikes by 6.5 dB and undo
 the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
+
+The revised Handpan and Handpan grooves averaged −24.6 and −24.7 LUFS
+respectively across six 90-second measurements, unchanged to the nearest
+0.1 LU. Both keep their existing trims.
 
 With varied phrases, Celestial averaged −24.8 LUFS across six seeds
 (−25.4 to −24.5 LUFS, 90 seconds each). That matches the preset median

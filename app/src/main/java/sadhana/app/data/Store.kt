@@ -39,6 +39,7 @@ class Store(context: Context) {
 
     private val _savedMusic = MutableStateFlow(sp.getString("savedMusic", null)?.let {
         runCatching { json.decodeFromString(ListSerializer(SavedMusic.serializer()), it) }.getOrNull()
+            ?.distinctBy { saved -> saved.piece.playbackKey }
     } ?: emptyList())
     /** Pieces of music the person kept, newest first. */
     val savedMusic: StateFlow<List<SavedMusic>> = _savedMusic.asStateFlow()
@@ -46,7 +47,8 @@ class Store(context: Context) {
     /** Keeps [piece], or lets it go if it is already kept. */
     @Synchronized
     fun toggleSavedMusic(piece: MusicPiece) = setSavedMusic(_savedMusic.value.let { list ->
-        if (list.any { it.piece == piece }) list.filter { it.piece != piece }
+        val key = piece.playbackKey
+        if (list.any { it.piece.playbackKey == key }) list.filter { it.piece.playbackKey != key }
         else listOf(SavedMusic(piece, System.currentTimeMillis())) + list
     })
 

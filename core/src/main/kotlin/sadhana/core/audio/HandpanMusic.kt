@@ -1,20 +1,13 @@
 package sadhana.core.audio
 
 /**
- * A handpan: a central low "ding" and eight tone fields in the chosen tuning, played in slow grooves.
- * The ding marks the start of each bar; the fields answer in
- * a rising-and-falling line with the odd quiet ghost note just before a beat. A groove repeats
- * four to eight times, shifting a note now and then, before a new one; sometimes a bar of ding
- * alone lets it breathe. Each note rings with the instrument's tuned partials: the fundamental,
- * its octave and the compound fifth above.
- *
- * [grooves] plays it as patterns instead: a fuller two-bar groove (fields on most eighth notes,
- * a couple of sixteenth pickups, ghost notes on a fixed field) is played eight times, each
- * time with at most one small change that is undone the next time round (a note moved to its
- * neighbour, a note left out, an extra ghost note), then a new groove takes over. No bars of
- * ding alone.
+ * A low ding marks each bar. The tone fields answer in two-bar lines with occasional pickups.
+ * [grooves] keeps the first bar for eight passes. Earlier pieces replay the original mutations.
  */
-class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean = false, tonality: PitchSet? = null, private val legacy: Boolean = false) : Music {
+class HandpanMusic(
+    private val sr: Int, seed: Long, private val grooves: Boolean = false, tonality: PitchSet? = null,
+    private val legacy: Boolean = false, varied: Boolean = true,
+) : Music {
     private val rng = Rng(seed)
     override var energy = Energy.NEUTRAL
     /** Chooses what energy adds, so the main sequence of random numbers is undisturbed. */
@@ -34,7 +27,9 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
     private var t = 0L
     private val notes = mutableListOf<Voice>()
 
-    // Groove mode: the groove as composed, and this time round's copy with its small change.
+    // Previously every strike consumed draws from the pattern generator. Preserve that on replay.
+    private val phrases = if (varied && !legacy) HandpanPhrases(seed, grooves, fields.size) else null
+    private val sound = if (phrases == null) rng else Rng(seed xor 0x1D8B926CL)
     private val play = IntArray(32) { NONE }
     private var ghostField = 0
 
@@ -99,7 +94,7 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
             t60 = doubleArrayOf(5.0 * ring, 3.0 * ring, 1.4 * ring),
             beats = doubleArrayOf(0.35, 0.7, 1.1),
             level = (if (legacy) 0.22f else 0.18f) * vel, pan = pan, send = 0.5f, strike = 0.035f * vel,
-            delaySamples = delay, rng = rng, attackSpread = if (legacy) null else 0.125f)
+            delaySamples = delay, rng = sound, attackSpread = if (legacy) null else 0.125f)
     }
 
     override fun render(b: Bus, n: Int) {
@@ -107,7 +102,13 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
         while (nextStep < end) {
             val offset = (nextStep - t).toInt().coerceAtLeast(0)
             if (step == 0) {
-                if (grooves) {
+                if (phrases != null) {
+                    val fresh = repeatsLeft == 0
+                    if (fresh) {
+                        if (grooves) newGroove() else newPattern()
+                    } else repeatsLeft--
+                    dingOnly = phrases.next(pattern, play, fresh, repeatsLeft, energy)
+                } else if (grooves) {
                     if (repeatsLeft == 0) newGroove() else repeatsLeft--
                     varyGroove()
                 } else {
@@ -115,25 +116,26 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
                     dingOnly = rng.chance(0.08 * eScale(4.0, 0.0))
                 }
             }
-            val p = if (grooves) play[step] else pattern[step]
-            val delay = (offset + (rng.range(-0.01, 0.01) * sr).toInt()).coerceAtLeast(0)
+            val p = if (grooves || phrases != null) play[step] else pattern[step]
+            val delay = (offset + (sound.range(-0.01, 0.01) * sr).toInt()).coerceAtLeast(0)
             when {
                 // At home, one ding a bar pair and nothing else.
-                p == DING -> if (step == 0 || !atHome) hit(root, 0.85f + rng.range(0.0, 0.15).toFloat(), 0f, 1.5, offset)
+                p == DING -> if (step == 0 || !atHome) hit(root, 0.85f + sound.range(0.0, 0.15).toFloat(), 0f, 1.5, offset)
                 dingOnly -> {}
                 energy < threshold(step) -> {}
                 // High energy fills some of the gaps with ghost notes.
                 p == NONE -> if (step % 2 == 1 && energy > 0.75f && dyn.chance((energy - 0.75) * 0.8))
                     hit(fields[dyn.int(4)], 0.25f, dyn.bipolar() * 0.4f, 0.6, delay)
-                p == GHOST -> hit(fields[if (grooves) ghostField else rng.int(4)], 0.25f, rng.bipolar() * 0.4f, 0.6, delay)
+                p == GHOST -> hit(fields[if (grooves) ghostField else sound.int(4)], 0.25f, sound.bipolar() * 0.4f, 0.6, delay)
                 p >= 0 -> {
                     // Tone fields sit in a zigzag around the ding, so neighbours land on opposite sides.
                     val side = if (p % 2 == 0) -1f else 1f
-                    hit(fields[p], 0.55f + rng.range(0.0, 0.3).toFloat(), side * (0.2f + 0.06f * p), 1.0 - 0.04 * p, delay)
+                    hit(fields[p], 0.55f + sound.range(0.0, 0.3).toFloat(), side * (0.2f + 0.06f * p), 1.0 - 0.04 * p, delay)
                 }
             }
             // At the peak the ding's octave marks the middle of each bar.
-            if (atPeak && step % 16 == 8) hit(root + 12, 0.4f, 0f, 1.0, offset)
+            if (atPeak && step % 16 == 8 && (phrases == null || p < 0 || fields[p] != root + 12))
+                hit(root + 12, 0.4f, 0f, 1.0, offset)
             step = (step + 1) % 32
             nextStep += stepLen
         }
@@ -141,7 +143,7 @@ class HandpanMusic(private val sr: Int, seed: Long, private val grooves: Boolean
         t = end
     }
 
-    private companion object {
+    internal companion object {
         const val NONE = -1
         const val DING = -2
         const val GHOST = -3
