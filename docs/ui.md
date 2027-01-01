@@ -197,7 +197,9 @@ piece draws a new seed. It can pick the same key again.
   for Shruti box and bells, Celestial, Majestic, Santoor, Loops and both Handpan presets.
   New [Celestial pieces](audio.md#celestial-and-majestic) also record
   `variedCelestial`. New Handpan and Handpan grooves pieces record
-  `variedHandpan`. Older pieces keep their original phrasing.
+  `variedHandpan`. New Majestic and Mehfil pieces record `variedEnsemble`.
+  Older pieces keep their original phrasing, including when changing a
+  Music lab switch during replay.
   Changing Music lab settings preserves these choices.
 - **Music lab** saves each switch. Changing a setting can restart the
   current piece with the same seed and a short crossfade, here or during

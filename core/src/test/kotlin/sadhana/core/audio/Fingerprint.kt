@@ -10,7 +10,7 @@ fun main() {
     val sr = 24000
     val frames = sr * 120
     val originals = listOf(MusicPreset.CHOIR, MusicPreset.CHOIR_UPLIFTING, MusicPreset.SHRUTI, MusicPreset.BANSURI_SOLO)
-    val pieces = (MusicPreset.playable - MusicPreset.ENSEMBLE + originals).map { it to MusicOptions(mehfilVersion = MehfilVersion.ORIGINAL) } +
+    val pieces = (MusicPreset.playable - MusicPreset.ENSEMBLE + originals).map { it to MusicOptions(mehfilVersion = MehfilVersion.ORIGINAL, variedEnsemble = false) } +
         ChoirArrangement.entries.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it, variedCello = !it.hasSoloCello) } +
         ChoirArrangement.entries.filter { it.hasSoloCello }.map { MusicPreset.ENSEMBLE to MusicOptions(arrangement = it) } +
         (MusicPreset.HANDPAN to MusicOptions(variedHandpan = false)) +
@@ -19,8 +19,11 @@ fun main() {
         (MusicPreset.CELESTIAL to MusicOptions(legacyInstruments = true)) +
         (MusicPreset.CELESTIAL to MusicOptions(variedCelestial = false)) +
         (MusicPreset.MAJESTIC to MusicOptions(legacyInstruments = true)) +
+        (MusicPreset.MAJESTIC to MusicOptions(memory = true, variedEnsemble = false)) +
+        (MusicPreset.MAJESTIC to MusicOptions()) +
         (MusicPreset.MAJESTIC to MusicOptions(memory = true)) +
-        (MusicPreset.MEHFIL to MusicOptions(courtyardSpeed = .75)) +
+        (MusicPreset.MEHFIL to MusicOptions(variedEnsemble = false)) +
+        (MusicPreset.MEHFIL to MusicOptions(courtyardSpeed = .75, variedEnsemble = false)) +
         (MusicPreset.MEHFIL to MusicOptions())
     for ((preset, options) in pieces) for (o in listOf(options, options.copy(pureTuning = true))) {
         if (o.pureTuning && preset !in MusicPreset.pureTunable) continue
@@ -30,7 +33,10 @@ fun main() {
         mixer.render(out, frames)
         var h = 1125899906842597L
         for (v in out) h = 31 * h + v.toRawBits()
-        val name = if (preset == MusicPreset.MEHFIL && o.mehfilVersion == MehfilVersion.COURTYARD) "MEHFIL/COURTYARD" + if (o.courtyardSpeed == .75) "/75" else ""
+        val name = if (preset == MusicPreset.MAJESTIC && !o.legacyInstruments && o.variedEnsemble)
+            if (o.memory) "MAJESTIC/ALAP/VARIED" else "MAJESTIC/VARIED"
+            else if (preset == MusicPreset.MEHFIL && o.variedEnsemble) "MEHFIL/COURTYARD/VARIED"
+            else if (preset == MusicPreset.MEHFIL && o.mehfilVersion == MehfilVersion.COURTYARD) "MEHFIL/COURTYARD" + if (o.courtyardSpeed == .75) "/75" else ""
             else if (o.legacyInstruments) "${preset.name}/OLD"
             else if (!o.variedHandpan) "${preset.name}/V2.12"
             else if (!o.variedCelestial) "CELESTIAL/V2.11"

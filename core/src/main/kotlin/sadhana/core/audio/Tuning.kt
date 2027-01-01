@@ -29,6 +29,7 @@ data class MusicOptions(
     val variedCelestial: Boolean = true,
     val variedCello: Boolean = true,
     val variedHandpan: Boolean = true,
+    val variedEnsemble: Boolean = true,
 )
 
 /** Direct core callers can also request a seeded choice. Saved pieces always name the result. */

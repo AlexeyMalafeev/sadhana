@@ -7,8 +7,8 @@ The ⚠️ marks in `docs/*.md` point at the same items.
 ## Next release
 
 The chosen codename is **Crystal Steps**. The new melodies in Celestial,
-Shruti box and bells and the three Choir arrangements (*Cello*, *Cello
-and harp* and *Contemplative*) are approved for new performances.
+Handpan, Handpan grooves, Shruti box and bells and three Choir arrangements
+(*Cello*, *Cello and harp* and *Contemplative*) are approved for new performances.
 Keep earlier tunes for Saved and History replays. Publication is on hold.
 
 ## Features (requested)
@@ -77,28 +77,23 @@ Keep earlier tunes for Saved and History replays. Publication is on hold.
 
 ## Melody review (2026-12-30)
 
-Start with the [Handpan comparisons](tools/listening/index.html#handpan-phrases).
+Start with the [Majestic and Mehfil comparisons](tools/listening/index.html#ensemble-phrases).
 
 1. **Choir.** Check the harp and Choir's own flute separately.
    Both draw on a small set of shapes.
 2. **Custom mix.** Soft bells still uses the earlier Shruti melody
    generator with the mix's own scale. Check whether it needs more variety.
-3. **Handpan.** Check the balance between a familiar opening and a new
-   answer. At quiet energy, consecutive two-bar patterns matched in pitch
-   and beat placement in 1 of 201 pairs for Handpan (previously 93) and
-   0 of 201 for Handpan grooves (previously 140).
-4. **Majestic and Mehfil.** Try letting the strings take an occasional
-   horn call in quiet Majestic. In quiet Mehfil try a short answer
-   between returns of the refrain. Keep the pulse and the main themes.
-5. **Kalimba and Santoor.** Runs can get stuck repeating the highest or
+3. **Majestic and Mehfil.** Check whether the bowed calls in quiet Majestic
+   stand out enough and whether the new horn lines leave the clarinet room.
+   In quiet Riverside, listen for the flute at 0:20 and lute at 0:32.
+4. **Kalimba and Santoor.** Runs can get stuck repeating the highest or
    lowest note. Try turning back at the limit. At peak energy occasionally
    let a Santoor run ring out without the finishing rebounds.
 
 Checks used seeds 3, 42, 50, 153, 207 and 708. Each seed had four
 four-minute runs. Three held energy steady at 0.22, 0.5 or 0.9. The
-fourth spent a minute each at 0.22, 0.5, 0.9 and 0.15. The Handpan
-comparison uses complete passes at 0.22 and
-ignores small differences in strike timing and strength.
+fourth spent a minute each at 0.22, 0.5, 0.9 and 0.15. For the new comparisons,
+see the [Majestic and Mehfil settings](docs/audio.md#celestial-and-majestic).
 
 ## Music (audit of 2026-11-10)
 

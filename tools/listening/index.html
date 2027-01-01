@@ -58,6 +58,14 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <h1>Sadhana Listening Room</h1>
   <p class="lede">These are fixed recordings from several versions of Sadhana. In the app, starting a new piece can change the key, melody and rhythm.</p>
 
+  <h2 id="ensemble-phrases">Majestic</h2>
+  <p class="lede">Each pair keeps the same key, tempo and settings. Follow the horns over the long string chords. In the quiet pair a solo string sometimes takes their place.</p>
+  <div class="group" id="horns"></div>
+
+  <h2 id="mehfil-phrases">Mehfil</h2>
+  <p class="lede">Listen for the same opening melody in each pair. Compare the first reply, then the ending when the opening comes back. Riverside leaves the most space between phrases.</p>
+  <div class="group" id="replies"></div>
+
   <h2 id="handpan-phrases">Handpan</h2>
   <p class="lede">Each pair uses the same key, tuning and tempo. Follow the low strike at the start of every bar. In the new pieces the higher notes can answer it with a run or leave it ringing alone.</p>
   <div class="group" id="pan"></div>
@@ -78,7 +86,7 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <p class="lede">Start with the quiet pair to hear the melody on its own over the held chords. In the three fuller examples, listen for a softer answer on the other side. Each comparison uses the same key, chords and instruments.</p>
   <div class="group" id="sky"></div>
 
-  <h2>Majestic</h2>
+  <h2>Majestic · earlier horn calls</h2>
   <p class="lede">Each set keeps the same horn and string parts. Listen for the clarinet after the opening, then compare the same piece with Melodies with memory off or with the original frame drum.</p>
   <div class="group" id="majestic"></div>
 
@@ -102,7 +110,7 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
   <p class="lede">New performances include echo automatically. These earlier recordings compare the same passage with and without it. Listen for a soft repeat behind the melody while the drone stays steady.</p>
   <div class="group" id="repeats"></div>
 
-  <h2>Mehfil</h2>
+  <h2>Mehfil · earlier melodies</h2>
   <p class="lede">The six arrangements use the slower tempo, reverb and echo from v2.7.0. Start with the two Darbar takes to hear how the tune changes. Listen for the guitar break around 1:04 in the first take.</p>
   <div class="group" id="courtyard" style="margin-top:16px"></div>
 
@@ -176,6 +184,18 @@ h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; colo
 
 <script>
 const tracks = [
+  { g: "horns", f: "duet-majestic-quiet-before", n: "Quiet · before", d: "Two horns enter in turn at the start of each call, about five seconds apart from one call to the next.", len: "1:30" },
+  { g: "horns", f: "duet-majestic-quiet-after", n: "Quiet · after", d: "A bowed string takes two notes at 0:05 and a single long note at 0:32. The opening returns at 0:41.", len: "1:30" },
+  { g: "horns", f: "duet-majestic-before", n: "Horns and strings · before", d: "The horn call repeats its rhythm at 0:05, 0:10 and 0:16. The replies change a little.", len: "1:30" },
+  { g: "horns", f: "duet-majestic-after", n: "Horns and strings · after", d: "A dip and rise opens the piece. Five notes start at 0:05, three at 0:11. The opening returns at 0:42.", len: "1:30" },
+  { g: "horns", f: "duet-majestic-clarinet-before", n: "With clarinet · before", d: "Follow the two-note horn calls until the clarinet enters around 0:13.", len: "1:30" },
+  { g: "horns", f: "duet-majestic-clarinet-after", n: "With clarinet · after", d: "The horns rise and fall, then reverse direction at 0:04. Compare the changing line under the same clarinet.", len: "1:30" },
+  { g: "replies", f: "duet-riverside-before", n: "Riverside · quiet · before", d: "After the opening flute melody, the accompaniment plays alone until about 0:25.", len: "1:30" },
+  { g: "replies", f: "duet-riverside-after", n: "Riverside · quiet · after", d: "Listen for two flute notes at 0:20, three lute notes at 0:32 and a four-note flute reply at 1:03.", len: "1:30" },
+  { g: "replies", f: "duet-darbar-before", n: "Darbar · before", d: "The flute at 0:08 and the lute at 0:14 each play eight notes. The full opening returns at 0:27.", len: "1:30" },
+  { g: "replies", f: "duet-darbar-after", n: "Darbar · after", d: "Six flute notes at 0:08 lead to a four-note lute reply at 0:14. The opening comes back with a shorter ending.", len: "1:30" },
+  { g: "replies", f: "duet-dialogue-before", n: "Dialogue · before", d: "At 0:07 the flute plays four notes and hands the next four to the lute.", len: "1:30" },
+  { g: "replies", f: "duet-dialogue-after", n: "Dialogue · after", d: "At 0:07 three flute notes pass to two lute notes. At 0:14 the lute leads and the two players share six notes equally.", len: "1:30" },
   { g: "pan", f: "pan-handpan-steady-before", n: "Handpan · steady · before", d: "Compare the endings around 0:05 and 0:18. At 0:27 only the low note remains.", len: "1:30" },
   { g: "pan", f: "pan-handpan-steady-after", n: "Handpan · steady · after", d: "A long climb at 0:17 turns back at the top. The opening returns at 0:20, then the melody descends at 0:30.", len: "1:30" },
   { g: "pan", f: "pan-handpan-quiet-before", n: "Handpan · quiet · before", d: "The same high note starts the answer at 0:12, 0:20 and 0:27.", len: "1:30" },
@@ -328,7 +348,7 @@ const nowEl = document.getElementById("now");
 const timeEl = document.getElementById("time");
 const play = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
 const pause = '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
-const canLayerNature = new Set(["pan", "grooves", "reed", "glass", "sky", "cello", "majestic", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
+const canLayerNature = new Set(["horns", "replies", "pan", "grooves", "reed", "glass", "sky", "cello", "majestic", "tempo", "instruments", "tabla", "repeats", "courtyard", "new", "music", "flow", "melody"]);
 let current = null;
 let ambience = "";
 

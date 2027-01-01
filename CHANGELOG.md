@@ -6,6 +6,8 @@ All notable changes to Sadhana are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- Majestic varies the length and rhythm of its horn calls. A solo string occasionally takes the melody in quiet passages. The optional clarinet keeps its part.
+- Mehfil varies the replies and endings in all six arrangements, with a short answer between quiet refrains. Older Majestic and Mehfil pieces in Saved and History keep their original melodies.
 - Handpan varies its replies and pauses over the same low pulse. Handpan grooves keeps the first bar across eight passes, with changing answers and a low ending. Older pieces in Saved and History keep their original patterns.
 - The star stays filled when replaying Shruti box and bells pieces saved with tabla. Saved and backup restore now treat entries that differ only in that retired setting as one piece.
 - Shruti box and bells now varies the openings, timing and direction of its melodies. An opening pair can return with a different ending. The reed drone, Custom mix's Soft bells and earlier pieces in Saved and History keep their original sound.

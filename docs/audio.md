@@ -350,7 +350,7 @@ at 1 (always ×1 at 0.5).
 | Shruti box and bells | quieter (×0.7) and darker; the upper reed closed (below 0.3); no Ma (below 0.2); bell phrases 2.2 times rarer, none below 0.15 | a little louder (×1.1) and brighter; bell phrases more often | as low energy: Sa, Pa and low Sa | a high Pa reed opens |
 | Bansuri | silences ×2.2, phrases two notes shorter, the line stays within two notes above Sa (below 0.3); flute softer | silences ×0.6, phrases a note longer, the line may go nine notes above Sa | the flute rests; the pad plays on | the line is drawn up to the upper Sa |
 | Bansuri with Melodies with memory | silences ×2.2, phrases a note shorter (below 0.25), the range closed around Sa; flute softer | silences ×0.6, phrases a note longer (above 0.75), the range fully open from 0.55 | the flute rests; what follows doesn't answer what came before | as high energy |
-| Mehfil | sparse guitar below 0.32, no new drum patterns at or below 0.23 | bass pickups, bowed strings and fuller percussion | drone and fading notes | as high energy |
+| Mehfil | sparse guitar below 0.32, one short reply per eight bars from 0.15 to below 0.28, no new drum patterns at or below 0.23 | bass pickups, bowed strings and fuller percussion | drone and fading notes | as high energy |
 | Choir | sopranos fade out (×0), altos ×0.25, tenors ×0.6, basses ×0.8; chords change 1.6 times more slowly; "ooh" below 0.25 | all parts a little louder, sopranos most (×1.25); chords change faster | the tonic chord | sopranos up to a fourth higher, "aah" |
 | Kalimba | pauses ×2.2, softer; single notes and the odd low one only (below 0.25); lower tines; the drone stays put (below 0.25) | pauses ×0.65, more runs, higher tines | only the tonic tines; the drone returns to the tonic | runs two notes longer |
 | Both Handpan presets | notes left out by their place in the bar: pickups and ghosts below 0.45, off-beat eighths below 0.35, quarters below 0.2, the rest below 0.1; softer; more bars of ding alone | louder; ghost notes fill some gaps (above 0.75) | one ding every two bars | the ding's octave marks the middle of each bar |
@@ -358,7 +358,7 @@ at 1 (always ×1 at 0.5).
 | Loops | extra held notes join at 0.15 and 0.30, piano phrases at 0.20 and 0.40 | the last piano phrase joins at 0.60 | only Sa and Pa | held notes doubled an octave up |
 | Mystical I and II | one glass note per phrase below 0.35 | longer phrases, with harp, bronze and lower glass notes in II | two sustained tones | an extra high glass tone |
 | Celestial | two to five more widely spaced notes below 0.35 | the reflected line can join above 0.38 | only the held tonic chord | the lead doubles an octave up |
-| Majestic | no horn answers at or below 0.32, narrower clarinet range | horn answers and wider clarinet range | only strings start new notes once the clarinet finishes its phrase | a horn doubles the top note an octave up |
+| Majestic | one to three notes per call at or below 0.32, occasional bowed lead, narrower clarinet range | two to five notes per call and wider clarinet range | only strings start new notes once the clarinet finishes its phrase | a horn doubles the accent an octave up |
 
 Measured over 90 s of one seed, a preset at energy 0 is 2–11 dB quieter
 than at neutral and at energy 1 up to 3.5 dB louder (the handpans and
@@ -723,14 +723,29 @@ The extra reverb send is 32% for flute and lute and about 15% for guitar.
 Bass, drone, bowed strings and drums keep their existing sends. The shared
 room settings are unchanged.
 
-The theme returns every eight bars, except when a four-bar guitar break
-takes its place every 24 bars. The replies vary direction, timing, slides,
-ornaments and length. The fifth and sixth eight-bar sections use a different
-chord progression before the first returns. Ebb and flow follows practice
-or listening energy. Without it, the arrangement swells over 32 bars.
+Each 24-bar cycle opens with the full theme. Eight bars later the first
+four notes return with a new ending. The guitar leads the next break at
+bar 17. Each reply spans up to two bars. Fuller phrases use four to eight
+notes, with extra lute ornaments at higher energy. At lower energy the
+replies shrink to two to four notes. Below 0.28 only one reply remains
+per eight bars, moving between the three available slots. Below 0.15
+only the refrain remains, and at home the lead rests. Dialogue hands over
+halfway through the actual line. A reply in bars seven and eight
+resolves to the tonic.
+The fifth and sixth eight-bar sections use a different chord progression
+before the first returns. Ebb and flow follows practice or listening
+energy. Without it, the arrangement swells over 32 bars.
+
+New Courtyard pieces record `variedEnsemble`. The lead has its own random
+stream for timing and touch so changes in phrase length do not move the
+guitar and bass. Earlier Saved and History entries keep the shared stream,
+full refrain and original replies at their recorded tempo. The
+[Mehfil comparisons](../tools/listening/index.html#mehfil-phrases) use the
+current tempo for Darbar (seed 50), Riverside (seed 114 at practice energy
+0.22) and Dialogue (seed 26). Use the render command in the Majestic section for both presets.
 
 `DEMO_ONLY=courtyard DEMO_MINUTES=2.1333333333333333 ./gradlew :core:renderDemos`
-recreates the seven 128-second samples. Darbar uses seeds 50 and 207,
+recreates the seven earlier 128-second samples. Darbar uses seeds 50 and 207,
 Riverside 114, Twilight 7, Earth 81, Dialogue 26 and Moonlight 43.
 `DEMO_ONLY=courtyard-parts` isolates the nine parts of
 Darbar 50 before the shared reverb for listening checks. Open the
@@ -996,9 +1011,14 @@ the listening page, run `DEMO_ONLY=celestial DEMO_MINUTES=1.5 ./gradlew :core:re
 
 **Majestic** (`MajesticMusic.kt`) uses a Dorian refrain in 6/8. Eight
 bars alternate with a changing response. A filter opens through each
-horn attack above staggered bowed strings. New pieces omit the frame
-drum. The engine still advances the random stream for each drum stroke
-so the horns and strings keep their timing, notes and tone.
+horn attack above staggered bowed strings. Each call spans two bars.
+Entrances can fall between the main beats. A call can climb through the
+chord, turn around the top note or leave a gap before the reply. At
+steady energy the opening returns after 16 bars. Each eight-bar section
+ends on the tonic. At quiet energy a solo bowed string takes one of the
+two middle calls. The held strings continue underneath. The generator
+advances the earlier horn and frame drum draws separately so the chord
+progression and sustained strings keep their original seeds.
 
 With **Melodies with memory** on (the app default), a synthesised
 clarinet usually joins the horns and strings after 10–16 seconds. It shares
@@ -1014,8 +1034,10 @@ and waits. With Ebb and flow off, Alap follows its own arc.
 breath falls away. Filtered air gives the reed its onset. Vibrato depth
 is 35% of the flute's. The player synthesises the sound as it goes.
 
-Saved and History identify the Majestic mix by two fields. The last
-column gives the matching line in `./gradlew :core:fingerprint`.
+Saved and History identify the Majestic instruments by two fields.
+The last column gives the matching line in `./gradlew :core:fingerprint`
+for the previous calls. New drum-free performances also record
+`variedEnsemble` and add `/VARIED` to the corresponding fingerprint name.
 
 | Majestic instruments | `revisedInstrument` | `memory` | Fingerprint |
 |---|---|---|---|
@@ -1023,7 +1045,13 @@ column gives the matching line in `./gradlew :core:fingerprint`.
 | Horns and strings | true | false or absent | `MAJESTIC` |
 | Horns, strings and live clarinet | true | true | `MAJESTIC/ALAP` |
 
-The [Majestic recordings](../tools/listening/index.html#majestic) compare
+Run `DEMO_ONLY=duet- DEMO_MINUTES=1.5 ./gradlew :core:renderDemos` for
+the six pairs of [Majestic and Mehfil recordings](../tools/listening/index.html#ensemble-phrases).
+Majestic uses seed 42 for steady horns, 153 at practice energy 0.22 and
+708 for steady horns with clarinet. Both quiet pairs use Ebb and flow
+with its small practice ripple.
+
+The [earlier Majestic recordings](../tools/listening/index.html#majestic) compare
 all three mixes for seeds 42, 153 and 708. The clarinet enters at about
 16, 15 and 13 seconds respectively.
 
@@ -1172,6 +1200,11 @@ With the softer strings and stronger drone, Santoor averages −31.3 LUFS
 over six seeds, down from −24.9 LUFS in v2.5.0. Keep the +1.5 dB trim.
 Matching the median would raise the hammer strikes by 6.5 dB and undo
 the reduction in strike volume chosen for practice. The spread across presets is 7.0 LU.
+
+Across six 90-second measurements the revised Majestic averaged −24.8 LUFS
+without clarinet and −24.9 LUFS with it. Mehfil averaged −25.7 LUFS.
+These means moved by at most 0.2 LU from the previous phrases, so all
+three mixes keep their existing trims.
 
 The revised Handpan and Handpan grooves averaged −24.6 and −24.7 LUFS
 respectively across six 90-second measurements, unchanged to the nearest

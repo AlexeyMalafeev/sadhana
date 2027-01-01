@@ -11,6 +11,8 @@ internal class CourtyardMusic(
 ) : Music {
     private val form = Rng(seed xor 0x33AF732BL)
     private val touch = Rng(seed xor 0x56C7851EL)
+    private val phrases = if (options.variedEnsemble) CourtyardPhrases(seed) else null
+    private val leadTouch = if (phrases == null) touch else Rng(seed xor 0x6CBA27L)
     private val drums = Rng(seed xor 0x431AF70EL)
     private val arrangement = options.mehfilFor(seed)
     private val night = arrangement == MehfilArrangement.MOONLIGHT
@@ -184,7 +186,8 @@ internal class CourtyardMusic(
     }
 
     private fun sing(section: Int, at: Int, lift: Float) {
-        if (bridge && section == 0 || lift < .28f && !refrain) return
+        if (bridge && section == 0) return
+        if (lift < .28f && !refrain && phrases?.quietAnswer(bar, lift) != true) return
         val resolve = section == 6
         val improvise = section == 4 || section == 2 && bar >= 8
         val flute = when (arrangement) {
@@ -193,7 +196,7 @@ internal class CourtyardMusic(
             MehfilArrangement.EARTH -> section == 6
             else -> section == 2 || section == 6
         }
-        val timings = if (refrain) rhythm else replies[form.int(replies.size)]
+        val pattern = if (refrain) rhythm else replies[form.int(replies.size)]
         // Resolve to the tonic every eight bars. The middle phrases can roam.
         val rising = form.chance(.5)
         var direction = if (rising) 1 else -1
@@ -213,32 +216,33 @@ internal class CourtyardMusic(
             }
         }
         if (improvise) answer[7] = if (form.chance(.5)) 3 else 0
+        val timings = phrases?.shape(bar, lift, pattern, answer) ?: pattern
+        val linger = phrases == null && !refrain && (bridge || resolve || lift < .4f)
         val octave = if (arrangement == MehfilArrangement.EARTH && !flute) -12 else 0
         var last = answer[0]
-        for (k in answer.indices) {
+        for (k in timings.indices) {
             val t = timings[k]
-            val linger = !refrain && (bridge || resolve || lift < .4f)
             if (linger && k % 2 == 1) continue
             val nextIndex = k + if (linger) 2 else 1
-            val until = if (nextIndex >= timings.size) 29 else timings[nextIndex]
-            val start = at + tick(t) + touch.int(sr / 65)
+            val until = if (nextIndex >= timings.size) phrases?.end ?: 29 else timings[nextIndex]
+            val start = at + tick(t) + leadTouch.int(sr / 65)
             val duration = tick(until) - tick(t)
-            val note = pitch(if (resolve && k == 6) 0 else answer[k]) + octave
+            val note = pitch(if (phrases == null && resolve && k == 6) 0 else answer[k]) + octave
             val hz = tuning.hz(note)
-            val velocity = touch.range(.84, 1.02).toFloat() * (.8f + lift * .27f)
-            val swap = arrangement == MehfilArrangement.DIALOGUE && k >= 4
+            val velocity = leadTouch.range(.84, 1.02).toFloat() * (.8f + lift * .27f)
+            val swap = arrangement == MehfilArrangement.DIALOGUE && k >= (timings.size + 1) / 2
             if (flute != swap) {
                 val slide = k != 0 && abs(last - answer[k]) == 1 && form.chance(.52)
                 val from = if (slide) tuning.hz(pitch(last)) else hz * .996
-                add(FLUTE, MehfilNote(sr, Player.FLUTE, hz, from, duration, velocity * .89f, start, touch))
+                add(FLUTE, MehfilNote(sr, Player.FLUTE, hz, from, duration, velocity * .89f, start, leadTouch))
             } else {
-                add(LUTE, PickedString(sr, hz, LUTE, duration, velocity * .079f, .21f, start, touch,
-                    if (abs(last - answer[k]) == 1 && duration > beat / 2 && touch.chance(.4))
+                add(LUTE, PickedString(sr, hz, LUTE, duration, velocity * .079f, .21f, start, leadTouch,
+                    if (abs(last - answer[k]) == 1 && duration > beat / 2 && leadTouch.chance(.4))
                         tuning.hz(pitch(last) + octave) / hz else 1.0))
             }
             if (improvise && lift > .51f && until - t >= 4 && form.chance(.55)) {
                 add(LUTE, PickedString(sr, tuning.hz(pitch(answer[k] + 1)), LUTE, tick(1),
-                    .042f, .21f, at + tick(until - 1), touch))
+                    .042f, .21f, at + tick(until - 1), leadTouch))
             }
             last = answer[k]
         }
@@ -273,5 +277,59 @@ internal class CourtyardMusic(
                 add(TABLA, Brush(sr, TABLA, gain * .108f, time, Rng(drums.nextLong())))
             }
         }
+    }
+}
+
+/** Shape the lead in sixteenths across two bars. Keep the opening intact,
+ * vary the tail on alternate returns, and leave air around quiet answers. */
+internal class CourtyardPhrases(seed: Long) {
+    private val rng = Rng(seed xor 0x46AA51L)
+    private val quietOffset = rng.int(3)
+    private val short = arrayOf(
+        intArrayOf(6, 12), intArrayOf(3, 6, 14), intArrayOf(8, 11, 16, 22),
+        intArrayOf(2, 9, 12), intArrayOf(5, 8, 14, 16), intArrayOf(10, 16)
+    )
+    private val flowing = arrayOf(
+        intArrayOf(0, 3, 6, 14, 18), intArrayOf(2, 6, 8, 11, 16, 22),
+        intArrayOf(4, 7, 10, 12, 15, 18, 24), intArrayOf(0, 6, 9, 16),
+        intArrayOf(3, 6, 12, 14, 20, 23), intArrayOf(1, 4, 6, 10, 12, 18, 21)
+    )
+    private val tail = Array(3) { IntArray(5 + it) }
+    private var last = -1
+    var end = 29
+        private set
+
+    fun quietAnswer(bar: Int, lift: Float) =
+        lift >= .15f && bar % 8 == 2 + 2 * ((quietOffset + bar / 8) % 3)
+
+    fun shape(bar: Int, lift: Float, pattern: IntArray, notes: IntArray): IntArray {
+        end = 29
+        if (bar % 8 == 0) {
+            // Every third opening is the instrumental bridge, so count only sung refrains.
+            if (bar % 24 == 0) return pattern
+            val beats = tail[rng.int(tail.size)]
+            for (i in 0..3) beats[i] = pattern[i]
+            for (i in 4..beats.lastIndex) beats[i] = 14 + 4 * (i - 4) + rng.int(2)
+            notes[beats.lastIndex] = if (notes[beats.lastIndex - 1] == 0) 2 else 0
+            return beats
+        }
+
+        val sparse = lift < .4f || bar % 24 == 18
+        val options = if (sparse) short else flowing
+        var index = rng.int(options.size)
+        if (index == last) index = (index + 1 + rng.int(options.size - 1)) % options.size
+        last = index
+        val beats = if (!sparse && lift > .6f && rng.chance(.28)) pattern else options[index]
+        end = minOf(29, beats.last() + 4 + rng.int(6))
+        if (bar % 8 == 6) {
+            val final = beats.lastIndex
+            if (final >= 2) notes[final - 1] = if (notes[final - 2] == 1) 2 else 1
+            else if (notes[0] == 0) notes[0] = 1
+            notes[final] = 0
+        } else if (bar % 8 == 4) {
+            val previous = notes[beats.lastIndex - 1]
+            notes[beats.lastIndex] = if (previous in 1..3) 0 else 3
+        }
+        return beats
     }
 }

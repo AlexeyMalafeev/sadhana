@@ -9,6 +9,40 @@ class CourtyardTest {
     private val sr = 16000
     private val options = MusicOptions(mehfilVersion = MehfilVersion.COURTYARD, mehfil = MehfilArrangement.DARBAR)
 
+    @Test fun quietAnswersLeaveSpaceAndTheThemeReturnsWithDifferentEndings() {
+        val line = CourtyardPhrases(114)
+        val opening = intArrayOf(2, 5, 6, 10, 12, 15, 18, 22)
+        val theme = intArrayOf(0, 2, 3, 2, 5, 3, 2, 0)
+        val lengths = mutableSetOf<Int>()
+        val answers = mutableSetOf<List<Int>>()
+        for (bar in 0 until 384 step 8) {
+            val slots = listOf(bar + 2, bar + 4, bar + 6)
+            assertTrue(slots.none { line.quietAnswer(it, .11f) })
+            val reply = slots.single { line.quietAnswer(it, .22f) }
+            val notes = theme.copyOf()
+            if (bar % 24 != 16) {
+                val beats = line.shape(bar, .22f, opening, notes)
+                assertEquals(opening.take(4), beats.take(4))
+                assertEquals(theme.take(4), notes.take(4))
+                if (bar % 24 == 0) assertContentEquals(opening, beats)
+                else assertTrue(beats.size in 5..7)
+            }
+            val beats = line.shape(reply, .22f, opening, notes)
+            assertTrue(beats.last() < line.end && line.end <= 29)
+            if (reply % 8 == 6) assertEquals(0, notes[beats.lastIndex])
+            lengths += beats.size
+            answers += beats.toList()
+        }
+        assertEquals(setOf(2, 3, 4), lengths)
+        assertTrue(answers.size >= 5)
+        for (bar in 0 until 128 step 8) {
+            val notes = theme.copyOf()
+            val beats = line.shape(bar + 6, .8f, opening, notes)
+            assertTrue(beats.size in 4..8 && beats.last() < line.end)
+            assertEquals(0, notes[beats.lastIndex])
+        }
+    }
+
     @Test fun freshStartsVaryTheNotesEvenInTheSameArrangement() {
         val themes = (1L..256L).map { CourtyardMusic(sr, it, options).themeDegrees() }
         assertTrue(themes.distinct().size > 90)

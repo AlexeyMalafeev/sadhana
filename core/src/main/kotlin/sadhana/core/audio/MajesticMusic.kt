@@ -2,7 +2,7 @@ package sadhana.core.audio
 
 internal val MusicOptions.majesticClarinet get() = memory && !legacyInstruments
 
-/** A processional in 6/8. Two horn phrases answer each other across four bars. */
+/** A processional in 6/8. The strings can take a call from the horns. */
 internal class MajesticMusic(private val sr: Int, seed: Long, options: MusicOptions) : Music {
     private val rng = Rng(seed)
     override val root = 46 + rng.int(6)
@@ -12,6 +12,8 @@ internal class MajesticMusic(private val sr: Int, seed: Long, options: MusicOpti
     private val clarinet = if (options.majesticClarinet) MajesticClarinet(sr, seed, root, options.dynamics) else null
     override var energy = Energy.NEUTRAL
         set(value) { field = value; clarinet?.energy = value }
+    private val phrases = if (options.variedEnsemble && !legacy) MajesticPhrases(seed) else null
+    private val touch = Rng(seed xor 0x7A560BL)
     private val voices = mutableListOf<Voice>()
     private val eighth = (sr * rng.range(.34, .46)).toInt()
     private val horn = listOf(OscSpec(Wave.SINE, 1.0, 1f), OscSpec(Wave.SINE, 2.0, .69f),
@@ -44,17 +46,19 @@ internal class MajesticMusic(private val sr: Int, seed: Long, options: MusicOpti
                         (i - 1) * .38f, next + i * eighth / 2, Rng(rng.nextLong()))
                 }
             }
+            if (part % 2 == 0) phrases?.plan(bar, chord, energy)
             if (!atHome) {
+                phrases?.let { play(it, part % 2 * 6, gain) }
                 val top = chord[2]
                 if (part % 2 == 0) {
-                    sound(chord[call], 0, 3, -.32f, .046f * gain)
-                    sound(top, 3, 7, .28f, .054f * gain)
-                    if (atPeak) sound(top + 12, 3, 5, -.46f, .021f)
+                    originalHorn(chord[call], 0, 3, -.32f, .046f * gain)
+                    originalHorn(top, 3, 7, .28f, .054f * gain)
+                    if (atPeak) originalHorn(top + 12, 3, 5, -.46f, .021f)
                 } else if (energy > .32f) {
                     val late = rng.chance(.35)
-                    if (!late) sound(chord[1], 1, 2, -.25f, .037f * gain)
+                    if (!late) originalHorn(chord[1], 1, 2, -.25f, .037f * gain)
                     val answer = if (part == 7) 12 else chord[rng.int(2)]
-                    sound(answer, if (late) 4 else 3, 3, -.25f, .042f * gain)
+                    originalHorn(answer, if (late) 4 else 3, 3, -.25f, .042f * gain)
                 }
                 if (!resting && energy > .24f) {
                     drum(0, .115f * gain, false)
@@ -72,7 +76,30 @@ internal class MajesticMusic(private val sr: Int, seed: Long, options: MusicOpti
 
     private fun hz(note: Int) = midiToHz((root + note).toDouble())
 
-    private fun sound(note: Int, start: Int, length: Int, pan: Float, gain: Float) {
+    private fun originalHorn(note: Int, start: Int, length: Int, pan: Float, gain: Float) {
+        // Keep the chord and bow seeds in step with earlier performances.
+        if (phrases == null) horn(note, start, length, pan, gain, rng)
+        else repeat(horn.size) { rng.nextLong() }
+    }
+
+    private fun play(line: MajesticPhrases, offset: Int, gain: Float) {
+        for (i in line.starts.indices) {
+            val start = line.starts[i] - offset
+            if (start !in 0..5) continue
+            val length = line.length(i)
+            val note = line.notes[i]
+            if (line.bowed) {
+                voices += BowedVoice(sr, hz(note), length.toDouble() * eighth / sr + .85,
+                    true, .067f * gain, -.22f, next + start * eighth, Rng(touch.nextLong()))
+            } else {
+                val level = if (i == line.accent) .055f else if (length <= 2) .037f else .046f
+                horn(note, start, length, if (i == line.accent) .28f else -.3f, level * gain, touch)
+                if (atPeak && i == line.accent) horn(note + 12, start, minOf(length, 5), -.46f, .021f, touch)
+            }
+        }
+    }
+
+    private fun horn(note: Int, start: Int, length: Int, pan: Float, gain: Float, rng: Rng) {
         voices += PadVoice(sr, hz(note), horn, gain, pan, .54f, 410.0, .36,
             holdSamples = eighth * length, autoReleaseSec = 1.3, cutoffEnd = 1650.0,
             sweepSamples = eighth * 2, delaySamples = next + start * eighth, rng = rng)
@@ -114,4 +141,67 @@ internal class MajesticClarinet(sr: Int, seed: Long, root: Int, dynamics: Boolea
         val air = reed.band * (.025f + .22f * chiff)
         return bore.process(body + pressure * odd + air)
     }
+}
+
+/** A call spans two bars. Each shape pairs eighth-note entrances with chord tones.
+ * A turn (3) approaches the top from below. The opening comes back every 16 bars. */
+internal class MajesticPhrases(seed: Long) {
+    private class Shape(val tones: String, vararg val beats: Int)
+    private val soft = arrayOf(
+        Shape("12", 0, 3), Shape("21", 1, 7), Shape("132", 0, 5, 6),
+        Shape("2", 3), Shape("012", 0, 3, 8), Shape("21", 0, 5)
+    )
+    private val full = arrayOf(
+        Shape("0121", 0, 3, 6, 9), Shape("121", 0, 3, 8), Shape("2321", 1, 4, 6, 9),
+        Shape("01321", 0, 2, 5, 6, 9), Shape("12", 2, 6), Shape("212", 0, 5, 9),
+        Shape("12321", 0, 3, 6, 7, 10), Shape("012", 1, 3, 6)
+    )
+    private val rng = Rng(seed xor 0x36A277L)
+    private val opening = rng.int(3)
+    private var last = -1
+    private var bowAt = 0
+    var starts = intArrayOf()
+        private set
+    val notes = IntArray(5)
+    var accent = 0
+        private set
+    var bowed = false
+        private set
+
+    fun plan(bar: Int, chord: IntArray, energy: Float) {
+        if (bar % 8 == 0) bowAt = 2 + rng.int(2) * 2
+        val quiet = energy <= .32f
+        bowed = quiet && bar % 8 == bowAt
+        if (energy < Energy.HOME) {
+            starts = EMPTY
+            return
+        }
+        val shapes = if (quiet) soft else full
+        var index = if (bar % 16 == 0) opening else rng.int(shapes.size)
+        if (index == last && bar % 16 != 0) index = (index + 1 + rng.int(shapes.size - 1)) % shapes.size
+        val shape = shapes[index]
+        last = index
+        starts = shape.beats
+        accent = shape.tones.indexOf('2')
+        for (i in starts.indices) {
+            val tone = shape.tones[i].digitToInt()
+            notes[i] = when {
+                tone == 3 -> chord[2] - if (chord[2] == 10) 1 else 2
+                else -> chord[tone]
+            }
+        }
+        if (bar % 8 == 6) {
+            val final = starts.lastIndex
+            // Approach the tonic from above or below if the call is already there.
+            if (final > 0 && notes[final - 1] == 12) {
+                notes[final - 1] = if (final > 1 && notes[final - 2] == 10) 14 else 10
+            }
+            notes[final] = 12
+        }
+    }
+
+    fun length(i: Int): Int = if (i < starts.lastIndex) starts[i + 1] - starts[i]
+        else (12 - starts[i]).coerceIn(2, 7)
+
+    private companion object { val EMPTY = intArrayOf() }
 }

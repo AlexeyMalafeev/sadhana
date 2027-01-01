@@ -119,7 +119,7 @@ class BackupTest {
         }
     }
 
-    @Test fun majesticKeepsAllThreeVersionsInSavedMusicAndHistory() {
+    @Test fun majesticKeepsItsInstrumentsAndPhrasingInSavedMusicAndHistory() {
         val preset = MusicPreset.MAJESTIC
         val settings = Settings()
         val drum = kotlinx.serialization.json.Json.decodeFromString<MusicPiece>("""{"preset":"MAJESTIC","seed":42}""")
@@ -134,13 +134,33 @@ class BackupTest {
             val toggled = settings.labOptions(preset, piece.options()) { it.copy(melodies = true) }
             assertEquals(piece.copy(memory = piece == horns), MusicPiece(preset, piece.seed, toggled))
         }
-        val pieces = listOf(drum, horns, clarinet)
+        assertTrue(!horns.options().variedEnsemble && clarinet.variedEnsemble)
+        val pieces = listOf(drum, horns, horns.copy(memory = true), clarinet.copy(memory = false), clarinet)
         val history = pieces.mapIndexed { i, piece -> rec(i.toLong()).copy(music = piece) }
         val saved = pieces.map { SavedMusic(it, 1) }
         val restored = Backup.decode(Backup.encode(Backup.create(settings, Preferences(), history, "test", savedMusic = saved)))
         assertEquals(saved, restored.savedMusic)
         assertEquals(history, restored.history.map { it.toRecord() })
         for (piece in pieces) assertEquals(piece, MusicPiece(preset, piece.seed, piece.options()))
+    }
+
+    @Test fun courtyardKeepsOldAndNewPhrasesInSavedMusicAndHistory() {
+        val preset = MusicPreset.MEHFIL
+        val settings = Settings(mehfilArrangement = MehfilArrangement.DIALOGUE)
+        val fresh = MusicPiece(preset, 26, settings.newMusicOptions(preset, preset, null))
+        val previous = fresh.copy(variedEnsemble = false)
+        assertTrue(fresh.variedEnsemble && !previous.options().variedEnsemble)
+        val pieces = listOf(previous.copy(courtyardSpeed = null), previous, fresh)
+        val saved = pieces.map { SavedMusic(it, 1) }
+        val history = pieces.mapIndexed { i, piece -> rec(i.toLong()).copy(music = piece) }
+        val restored = Backup.decode(Backup.encode(Backup.create(settings, Preferences(), history, "test", savedMusic = saved)))
+        assertEquals(saved, restored.savedMusic)
+        assertEquals(history, restored.history.map { it.toRecord() })
+        for (piece in pieces) {
+            assertEquals(piece, MusicPiece(preset, piece.seed, piece.options()))
+            val changed = settings.labOptions(preset, piece.options()) { it.copy(dynamics = !piece.dynamics) }
+            assertEquals(piece.variedEnsemble, changed.variedEnsemble)
+        }
     }
 
     @Test fun mehfilVersionsSurviveBackupAndOlderPiecesDefaultToOriginal() {

@@ -27,6 +27,24 @@ fun main(args: Array<String>) {
         mixer.startMusic(preset, fadeSec = 3.0, options = MusicOptions(legacyInstruments = true))
         renderScripted(mixer, minutes * 60, emptyList(), File(dir, "previous-${preset.name.lowercase()}.wav"), sr)
     }
+    for ((name, seed, options) in listOf(
+        Triple("majestic", 42L, MusicOptions()),
+        Triple("majestic-quiet", 153L, MusicOptions(dynamics = true)),
+        Triple("majestic-clarinet", 708L, MusicOptions(memory = true)),
+        Triple("darbar", 50L, MusicOptions(mehfil = MehfilArrangement.DARBAR)),
+        Triple("riverside", 114L, MusicOptions(mehfil = MehfilArrangement.RIVERSIDE, dynamics = true)),
+        Triple("dialogue", 26L, MusicOptions(mehfil = MehfilArrangement.DIALOGUE))
+    )) {
+        val preset = if (options.mehfil == null) MusicPreset.MAJESTIC else MusicPreset.MEHFIL
+        for (varied in listOf(false, true)) {
+            val mixer = Mixer(sr, seed = 42)
+            mixer.energy = .22f
+            mixer.startMusic(preset, fadeSec = 1.2, options = options.copy(variedEnsemble = varied), seed = seed)
+            val version = if (varied) "after" else "before"
+            val file = File(dir, "duet-$name-$version.wav")
+            renderScripted(mixer, minutes * 60, emptyList(), file, sr, fadeOut = true)
+        }
+    }
     for (preset in listOf(MusicPreset.HANDPAN, MusicPreset.HANDPAN_GROOVES)) {
         for (quiet in listOf(false, true)) for (varied in listOf(false, true)) {
             val mixer = Mixer(sr, seed = 42)
@@ -62,12 +80,12 @@ fun main(args: Array<String>) {
         celestial.startMusic(MusicPreset.CELESTIAL, fadeSec = 1.2, seed = seed)
         renderScripted(celestial, minutes * 60, emptyList(), File(dir, "take-celestial-$seed-varied.wav"), sr, fadeOut = true)
         val clarinet = Mixer(sr, seed = 42)
-        clarinet.startMusic(MusicPreset.MAJESTIC, fadeSec = 1.2, options = MusicOptions(memory = true), seed = seed)
+        clarinet.startMusic(MusicPreset.MAJESTIC, fadeSec = 1.2, options = MusicOptions(memory = true, variedEnsemble = false), seed = seed)
         renderScripted(clarinet, minutes * 60, emptyList(), File(dir, "take-majestic-$seed-clarinet.wav"), sr, fadeOut = true)
         for (preset in listOf(MusicPreset.MYSTICAL, MusicPreset.MYSTICAL_II, MusicPreset.CELESTIAL, MusicPreset.MAJESTIC)) {
             for (old in if (preset in MusicPreset.revisedInstruments) listOf(true, false) else listOf(false)) {
                 val mixer = Mixer(sr, seed = 42)
-                mixer.startMusic(preset, fadeSec = 1.2, options = MusicOptions(legacyInstruments = old, variedCelestial = false), seed = seed)
+                mixer.startMusic(preset, fadeSec = 1.2, options = MusicOptions(legacyInstruments = old, variedCelestial = false, variedEnsemble = false), seed = seed)
                 val name = "take-${preset.name.lowercase()}-$seed" + if (old) "-before" else ""
                 renderScripted(mixer, minutes * 60, emptyList(), File(dir, "$name.wav"), sr, fadeOut = true)
             }
@@ -78,7 +96,7 @@ fun main(args: Array<String>) {
     for ((take, seed) in courtyard.filter { it.first in setOf("darbar", "twilight", "riverside") }) {
         for (speed in listOf(75, 90, 100)) {
             val mixer = Mixer(sr, seed = 42)
-            val options = MusicOptions(mehfil = MehfilArrangement.valueOf(take.uppercase()), courtyardSpeed = speed / 100.0)
+            val options = MusicOptions(variedEnsemble = false, mehfil = MehfilArrangement.valueOf(take.uppercase()), courtyardSpeed = speed / 100.0)
             mixer.startMusic(MusicPreset.MEHFIL, fadeSec = 1.2, options = options, seed = seed)
             renderScripted(mixer, minutes * 60, emptyList(), File(dir, "tempo-$take-$speed.wav"), sr, fadeOut = true)
         }
@@ -87,7 +105,7 @@ fun main(args: Array<String>) {
         val file = File(dir, "courtyard-$take.wav")
         if (skipped(file)) continue
         val a = MehfilArrangement.valueOf(take.substringBefore('-').uppercase())
-        val o = MusicOptions(mehfil = a, mehfilVersion = MehfilVersion.COURTYARD)
+        val o = MusicOptions(variedEnsemble = false, mehfil = a, mehfilVersion = MehfilVersion.COURTYARD)
         val mixer = Mixer(sr, seed = 42)
         mixer.startMusic(MusicPreset.MEHFIL, fadeSec = 1.2, options = o, seed = seed)
         println("Courtyard $take: ${MusicPreset.MEHFIL.replayScaleName(seed, o)}")

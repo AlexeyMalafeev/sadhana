@@ -9,6 +9,34 @@ class MajesticTest {
     private val sr = 16000
     private val block = Mixer.BLOCK
 
+    @Test fun callsChangeShapeAndReturnOverTheSamePulse() {
+        val chord = intArrayOf(0, 7, 12)
+        for (energy in listOf(.22f, .5f, .9f)) {
+            val line = MajesticPhrases(42)
+            val lengths = mutableSetOf<Int>()
+            val rhythms = mutableSetOf<List<Int>>()
+            var bows = 0
+            for (bar in 0 until 128 step 2) {
+                line.plan(bar, chord, energy)
+                val starts = line.starts.toList()
+                assertTrue(starts.all { it in 0..11 } && starts.zipWithNext().all { (a, b) -> a < b })
+                assertTrue(starts.indices.all { line.length(it) in 1..7 && line.notes[it].mod(12) in PitchSet.DORIAN.notes })
+                if (bar % 16 == 0 && bar > 0) assertEquals(rhythms.first(), starts)
+                if (bar % 8 == 6) {
+                    assertEquals(12, line.notes[starts.lastIndex])
+                    if (starts.size > 1) assertTrue(line.notes[starts.lastIndex - 1] != 12)
+                }
+                if (line.bowed) bows++
+                rhythms += starts
+                lengths += starts.size
+            }
+            assertTrue(rhythms.size >= 5 && lengths.size >= 3)
+            assertEquals(if (energy < .32f) 16 else 0, bows)
+            line.plan(128, chord, 0f)
+            assertTrue(line.starts.isEmpty())
+        }
+    }
+
     @Test fun clarinetSharesTheFlutesAlapTimingButHasADifferentTone() {
         val options = MusicOptions(memory = true, dayPart = DayPart.AFTERNOON)
         fun flute(seed: Long) = BansuriMusic(sr, seed, options, accompaniment = false)

@@ -18,6 +18,18 @@ class ReplayTest {
         return out
     }
 
+    @Test fun earlierAndNewEnsemblePhrasesReplaySeparately() {
+        for (preset in listOf(MusicPreset.MAJESTIC, MusicPreset.MEHFIL)) {
+            val old = MusicOptions(variedEnsemble = false)
+            val previous = render(preset, 42, 1, old)
+            assertContentEquals(previous, render(preset, 42, 2, old))
+            assertFalse(previous.contentEquals(render(preset, 42, 1)))
+            val original = if (preset == MusicPreset.MAJESTIC) old.copy(legacyInstruments = true)
+                else old.copy(mehfilVersion = MehfilVersion.ORIGINAL)
+            assertContentEquals(render(preset, 42, 1, original), render(preset, 42, 1, original.copy(variedEnsemble = true)))
+        }
+    }
+
     @Test fun shrutiBellsIgnoreTablaAndMysticalVariantsRemainDistinct() {
         val bells = MusicPreset.SHRUTI_BELLS
         assertTrue(render(bells, 42, 1).contentEquals(render(bells, 42, 1, MusicOptions(tabla = true))))
